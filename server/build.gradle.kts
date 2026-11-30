@@ -47,6 +47,7 @@ dependencies {
     jsMainImplementation(project("secret"))
     jsMainImplementation(project("slack"))
     jsMainImplementation(project(":libraries:json"))
+    jsMainImplementation(project(":libraries:logging"))
     jsMainImplementation(project(":libraries:repository:dynamo"))
     jsMainImplementation(project(":libraries:repository:memory"))
     jsMainImplementation("com.zegreatrob.jsmints:minjson")

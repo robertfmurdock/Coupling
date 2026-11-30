@@ -73,7 +73,7 @@ internal object ClientLogCapture {
     private fun captureAction(event: KLoggingEvent) {
         if (event.loggerName != "ActionLogger") return
         runCatching {
-            val formatted = JsonFormatter.formatMessage(event)
+            val formatted = JsonFormatter.formatMessage(event.copy(payload = null))
             val message = Json.decodeFromString<Message>(formatted)
             val safePayload = event.payload?.filterKeys { it in safeActionFields }
             history.append(

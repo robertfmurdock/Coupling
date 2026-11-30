@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.logging
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 data class Message(
@@ -11,4 +12,5 @@ data class Message(
     val timestamp: String,
     val marker: String? = null,
     val stackTrace: List<String>? = null,
+    val structuredProperties: JsonObject? = null,
 )

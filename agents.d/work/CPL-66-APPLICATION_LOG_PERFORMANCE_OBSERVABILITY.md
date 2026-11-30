@@ -4,112 +4,119 @@
 
 ## Goal and Constraints
 
-Make existing application command/request logs sufficient for routine latency,
-failure and cancellation investigation using standard log queries, without a
-profiler, custom parser or dedicated performance runner. Reuse the same signals
-for operational diagnosis, release comparisons and performance measurement.
-
-Own runtime command timing, structured serialization and the minimum correlation
-needed to follow an operation through existing client/SDK/server paths. Preserve
-business behavior, cancellation/exception propagation and existing consumers.
-Do not turn this into a new tracing platform, logging backend, dashboard project,
-all-operation instrumentation sweep or mandatory deployment. No vendor dependency,
-new ingestion endpoint or changes to retention/access policy are implied.
+Use ordinary server logs to investigate command latency, failures,
+cancellations, and release differences with standard log queries. Scope the work
+to command lifecycle events, their runtime serialization, and correlation with
+the existing request path. Preserve action results, exception and cancellation
+propagation, and existing log consumers. Use existing destinations and access.
 
 [CPL-5](CPL-5-TEST_SUITE_PERFORMANCE_IMPROVEMENT_TASK.md) owns test runtime
-improvement; [CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md) owns semantic
-route readiness and CDN assessment. This card delivers a useful runtime-log
-contract independently. Either may ship a necessary shared change first; reuse its
-committed contract and evidence rather than waiting or duplicating implementation.
+improvements. [CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md) owns
+semantic route readiness and CDN assessment. Reuse any relevant changes that
+have already landed. See the [observability contract](../context/ARCHITECTURE_CANONICAL.md#observability).
 
-## Starting Evidence and Ownership
+## Feature Flow
 
-- `libraries/action/.../ActionLoggingSyntax.kt` already emits action, phase,
-  trace ID and successful-command duration. Exception/cancellation terminal events
-  omit duration. A trace ID alone must not be assumed unique per command invocation.
-- `libraries/logging/.../JsonFormatter.kt` currently converts payload values to
-  strings. Test JSONL normalization is not proof that runtime logs retain numeric
-  types. Inspect the actual emitted and collected shape before selecting a migration.
-- Client `routing/PageProps.kt`, SDK request construction, server tracing/request
-  middleware and command dispatch already carry correlation. Inspect and reuse
-  those paths; establish actual propagation rather than infer it from field names.
+Exercise the Party Configuration page with an existing accessible party. Its
+`PartyQuery` is a read operation that can be exercised today.
 
-One contributor owns a slice end to end. Shared command semantics belong to
-`libraries/action`, serialization to `libraries/logging`, and request context to
-existing SDK/server boundaries. Keep runtime/test consumers compatible in the same
-slice. Consult architecture, testing and production-style guidance on resume;
-use Testmints and current Modern Web Guidance where the implementation requires them.
+```text
+PartyConfigPage requests GqlQuery(PartyQuery(partyId))
+  → MasterCommander supplies the trace ID to LoggingActionPipe and the SDK
+  → SDK sends the GraphQL request with X-Request-ID
+  → Express Tracer sets request.traceId for RequestLogger and dispatch
+  → PartyResolver dispatches the server PartyQuery through LoggingActionPipe
+  → action events pass through JsonFormatter to existing runtime log output
+  → operator groups records by operation and joins them by correlation ID
+```
 
-## Acceptance Evidence
+The server action pipe owns command elapsed time. The request logger provides request
+context and a separate elapsed boundary. A trace may span several invocations,
+including repeated or concurrent calls to the same command. This card ends at
+ordinary server records and queries over supported outputs. The browser is a
+caller for the request check. Client log capture and additional infrastructure
+are outside its scope.
 
-- Define a small documented event contract with operation name, invocation identity,
-  trace/request correlation, phase, numeric monotonic elapsed milliseconds and
-  terminal outcome (success/error/cancelled). Define nesting/concurrency semantics;
-  parent linkage is required only where a stated query needs it. Reuse existing
-  fields, documenting compatibility for additions or type changes.
-- Every supported terminal path emits one terminal event with duration, including
-  failure and cancellation. An interrupted process may have an unmatched start;
-  queries must expose this instead of reporting success or zero duration.
-- Preserve numeric/boolean fields through actual runtime formatting and the
-  existing collection path. Existing downstream/test consumers continue to work.
-  Identify log level, filtering, sampling, retention and volume limitations that
-  affect coverage. Include available service/environment/release metadata through
-  existing context, without assuming it already exists.
-- Provide copyable `jq` and destination-native queries over ordinary records for
-  counts, p50/p95 latency by operation/outcome/release where available, error and
-  cancellation rates, missing terminal/duration coverage, and a correlated request.
-  Specify time window, denominator and sample size. Do not mix client/server elapsed
-  boundaries or sum overlapping child durations into request latency.
-- Show sanitized records from representative success, error and cancellation flows
-  through normal application execution. Validate one correlated client/request/server
-  flow where collection is available. Console-only and server-only coverage must be
-  labeled; centrally collected client telemetry is not assumed. If access or delivery
-  is unavailable, record the exact gap and leave that acceptance item open.
-- Keep payloads bounded and free of tokens, headers, bodies, user content and dynamic
-  resource IDs. Use stable operation names. Record event volume for representative
-  work and check for duplicate/error double counting using existing paths.
-- Focused contract/consumer tests and `./gradlew check` pass per implementation
-  slice. Normal CI/deployment health cannot alone prove log typing or completeness;
-  verify these with actual records. Deployment still requires user authorization.
+## Current Evidence
+
+- `ActionLoggingSyntax` emits start and end phases with a trace ID. Success
+  carries numeric duration in the in-process payload. Exception and cancellation
+  terminals omit duration. `LoggingActionPipe` also emits a diagnostic error for
+  ordinary failures.
+- The server bundle calls `main()` and starts with Kotlin Logging's default
+  formatter. The shared `JsonFormatter` omits properties for `ActionLogger`
+  and stringifies property values for other loggers.
+- `ClientLogCapture`, the Gradle `CommandLogNormalizer`, and E2E `CheckLogs`
+  are affected consumer boundaries. Structured fields in test JSONL or client
+  capture alone cannot establish the raw runtime JSON or destination shape.
+
+## Event Contract
+
+Keep the existing operation, phase and trace fields. Give each invocation its
+own ID, shared by its start and terminal events. For success, thrown errors and
+cancellation, emit exactly one terminal record with an explicit outcome and
+nonnegative numeric elapsed milliseconds from a monotonic clock. An interrupted
+process can leave an unmatched start. Add parent linkage only if a supported
+query requires it.
+
+Keep structured command fields bounded and allowlisted, with stable operation
+names and no tokens, headers, bodies, user content or dynamic resource IDs.
+Preserve the existing message and compatible consumer behavior. Carry service,
+environment and release dimensions where existing context supplies them.
 
 ## Safe Slice Sequence
 
-- [ ] Inspect existing emission, formatting, consumers and destinations. Retain a
-  small sanitized inventory and queries showing the current gaps. Choose one
-  representative operation and document the contract and compatibility strategy.
-  Keep probes temporary; no maintained analyzer is needed to establish the gap.
-- [ ] Complete command terminal timing in `libraries/action`. Before edits, test
-  success, thrown error, cancellation and overlapping/nested invocations at the
-  existing boundary. Expect absent duration or ambiguous/duplicate terminal events
-  to fail. Measure elapsed time with a monotonic clock on all terminal paths,
-  preserving results, original exceptions and cancellation semantics. Include
-  required test-normalizer/validator consumers in this independently useful slice.
-- [ ] Preserve structured runtime types in the existing logging formatter. Test
-  numeric duration, booleans, strings, null/unsupported payload handling and existing
-  message compatibility; expect current string coercion to fail the selected typed
-  contract. Update affected consumers together. Demonstrate ordinary queries against
-  emitted application records, not just normalized test JSONL. Do not introduce a
-  second performance-only serializer or extend payload scope beyond need.
-- [ ] Close the demonstrated correlation gap for one existing request path, if any.
-  Test context preservation across asynchronous/concurrent work and isolation between
-  requests; expect lost or leaked context to fail. Reuse current tracing and SDK
-  headers, preserve trust boundaries and avoid raw URL/resource identifiers. If
-  current propagation already suffices, retain evidence and make no redundant change.
-- [ ] Verify actual destination coverage and publish queries in existing logging
-  documentation. State supported boundaries, completeness, volume and remaining
-  collection gaps. Use existing access and delivery evidence; if a new transport is
-  necessary, resolve that concrete scope choice with the user before implementing.
-  Do not hide an unavailable destination behind a synthetic acceptance report.
+One contributor carries each slice across its affected boundaries.
 
-Each production slice follows the repository's call-shot, red/green where behavior
-changes, focused validation, full-check and commit protocol. Do not invent a red
-for investigation or documentation. Follow
-[tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime):
-standard queries are the supported analysis path; retained automation requires a
-concrete recurring need and an existing owner, expressed through Gradle where applicable.
+1. **Expose typed command fields on the server.** Select command formatting at
+   server startup. The action emitter supplies a structured payload alongside
+   its legacy message fields. The formatter selects structured payloads by
+   type and exposes them in `structuredProperties`. Exercise a successful
+   command through the action pipe. Expect its formatted record to omit the
+   numeric timing field before the change. Preserve legacy messages and
+   delegate formatting of ordinary payloads to the server's existing formatter.
+2. **Complete command timing in `libraries/action`.** Start the monotonic
+   measurement and assign invocation identity at the existing action boundary.
+   Extend the action-pipe scenarios for success, error, cancellation and
+   overlapping or nested invocations on a shared trace. Expect missing failure
+   and cancellation durations and ambiguous pairing on the current code. Verify
+   that results and original failures propagate and diagnostic errors retain
+   their existing behavior. Include any affected consumers in the same slice.
+   This makes timing complete at the emitter boundary.
+3. **Verify correlation and publish queries.** Use the existing SDK and server
+   path to exercise the flow above. If the trace is lost or leaks between
+   requests, fix it at the boundary where that occurs. Cover asynchronous
+   propagation and concurrent request isolation there, expecting missing or
+   shared correlation before the fix. Preserve existing request trust boundaries.
+   Record verified coverage and publish the queries alongside the runtime
+   logging contract. Use temporary probes under the
+   [tooling lifetime guidance](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
 
-## Resume Note
+## Acceptance Evidence
 
-No implementation or deployment is claimed. Begin with actual runtime event shape
-and collection coverage, then the smallest terminal-timing slice. Broad browser
-field metrics and infrastructure changes remain outside this card's default scope.
+- Capture sanitized success, error and cancellation records from normal
+  application execution. Show one timed terminal per completed invocation and
+  numeric and boolean JSON types in raw runtime output and available collected
+  output. Record observed event counts for a representative operation and verify
+  the diagnostic error does not count as a second terminal.
+- Follow the Party Configuration request from its SDK header to its server
+  request and command logs. Verify distinct invocation IDs for separate action
+  executions on the same trace. Record unavailable access or collection as an
+  open evidence gap.
+- Provide copyable `jq` and available destination-native queries for counts,
+  p50/p95 by operation and outcome (and release where available), error and
+  cancellation rates, unmatched starts, missing durations, and a correlated
+  request. State window, denominator and sample size. Compute latency within
+  each boundary and keep overlapping child timings out of request totals.
+  Report filtering, sampling, retention or volume limits that affect coverage.
+- Use focused tests for the emitter, formatter and affected readers. Use normal
+  CI and any authorized deployment health evidence for delivery. Those signals
+  leave runtime typing, completeness and collection coverage to the record
+  checks above. Follow the [shared delivery and closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
+
+The local Serverless container emitted a `PartyQuery` terminal with
+`structuredProperties.command_duration_ms` of `1.493` as a JSON number.
+A `jq` query over the container output found the matching `RequestLogger`
+record by trace ID. This verifies local formatting and request correlation for
+that success. Runtime error and cancellation samples and deployed collection
+coverage remain open.

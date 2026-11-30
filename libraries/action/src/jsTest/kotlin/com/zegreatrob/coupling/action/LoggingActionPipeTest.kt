@@ -11,6 +11,8 @@ import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import io.github.oshai.kotlinlogging.Level
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
@@ -40,9 +42,21 @@ class LoggingActionPipeTest {
         (end.message == end.payload.toString()).assertIsEqualTo(true)
         (end.payload?.get("command_duration_ms") is Number).assertIsEqualTo(true)
         (end.payload?.get("command_trace_id") == start.payload?.get("command_trace_id")).assertIsEqualTo(true)
-        val formattedEvent = Json.decodeFromString<Message>(JsonFormatter.formatMessage(end))
+        val formatter = JsonFormatter.withStructuredFields(JsonFormatter)
+        val formatted = formatter.formatMessage(end)
+        val formattedEvent = Json.decodeFromString<Message>(formatted)
         formattedEvent.message.assertIsEqualTo(end.message)
         formattedEvent.properties.assertIsEqualTo(null)
+        val command = requireNotNull(formattedEvent.structuredProperties)
+        command["command_trace_id"].assertIsEqualTo(JsonPrimitive(pipe.traceId.toString()))
+        command["command_phase"].assertIsEqualTo(JsonPrimitive("end"))
+        command.keys.assertIsEqualTo(setOf("command_action", "command_phase", "command_trace_id", "command_duration_ms"))
+        val duration = command["command_duration_ms"]?.jsonPrimitive
+        duration?.isString.assertIsEqualTo(false)
+        duration?.content?.toDoubleOrNull().assertIsEqualTo(end.payload?.get("command_duration_ms"))
+        val renamed = Json.decodeFromString<Message>(formatter.formatMessage(end.copy(loggerName = "OtherLogger")))
+        renamed.structuredProperties.assertIsEqualTo(command)
+        Json.decodeFromString<Message>(JsonFormatter.formatMessage(end)).structuredProperties.assertIsEqualTo(null)
     }
 
     @Test
@@ -70,6 +84,11 @@ class LoggingActionPipeTest {
             .map { it.message?.contains("command_cancelled=true") }
             .assertIsEqualTo(listOf(true))
         events.any { it.message?.contains("command_error=true") == true }.assertIsEqualTo(false)
+        val end = events.single { it.payload?.get("command_phase") == "end" }
+        val formatted = JsonFormatter.withStructuredFields(JsonFormatter).formatMessage(end)
+        val command = Json.decodeFromString<Message>(formatted).structuredProperties
+        command?.get("command_cancelled").assertIsEqualTo(JsonPrimitive(true))
+        command?.get("command_error").assertIsEqualTo(JsonPrimitive(false))
     }
 
     @Test

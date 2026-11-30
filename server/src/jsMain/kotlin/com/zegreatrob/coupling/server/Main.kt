@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.server
 
+import com.zegreatrob.coupling.logging.JsonFormatter
 import com.zegreatrob.coupling.server.express.Config
 import com.zegreatrob.coupling.server.express.env
 import com.zegreatrob.coupling.server.express.middleware.middleware
@@ -7,6 +8,7 @@ import com.zegreatrob.coupling.server.express.port
 import com.zegreatrob.coupling.server.express.route.routes
 import com.zegreatrob.coupling.server.external.express.Express
 import com.zegreatrob.coupling.server.external.express.express
+import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineStart
@@ -44,6 +46,8 @@ private suspend fun Express.startListening() = CompletableDeferred<Unit>()
     }.await()
 
 fun main() {
+    val logging = KotlinLoggingConfiguration.direct
+    logging.formatter = JsonFormatter.withStructuredFields(logging.formatter)
     if (Process.getEnv("IS_OFFLINE") != "true" &&
         Process.getEnv("AWS_LAMBDA_FUNCTION_NAME").unsafeCast<String?>() == null
     ) {

@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.action
 
+import com.zegreatrob.coupling.logging.StructuredLogFields
 import com.zegreatrob.testmints.action.Action
 import com.zegreatrob.testmints.action.ActionWrapper
 import kotlinx.coroutines.CancellationException
@@ -34,47 +35,52 @@ interface ActionLoggingSyntax :
     }
 
     private fun logStart(className: String?) = logger.atInfo {
-        val fields = mapOf(
+        payload = mapOf(
             "command_action" to className,
             "command_phase" to "start",
             "command_trace_id" to traceId,
+        ).withLegacyFields(
             "action" to className,
             "type" to "Start",
             "traceId" to traceId,
         )
-        message = fields.toString()
-        payload = fields
+        message = payload.toString()
     }
 
     private fun logEnd(className: String?, duration: Duration) = logger.atInfo {
         val durationMs = duration.inWholeMicroseconds.toDouble() / 1000.0
-        val fields = mapOf(
+        payload = mapOf(
             "command_action" to className,
             "command_phase" to "end",
             "command_trace_id" to traceId,
             "command_duration_ms" to durationMs,
+        ).withLegacyFields(
             "action" to className,
             "type" to "End",
             "duration" to "$duration",
             "traceId" to traceId,
         )
-        message = fields.toString()
-        payload = fields
+        message = payload.toString()
     }
 
     private fun logException(exception: Exception, className: String?) = logger.atInfo {
-        val fields = mapOf(
+        payload = mapOf(
             "command_action" to className,
             "command_phase" to "end",
             "command_trace_id" to traceId,
             "command_error" to (exception !is CancellationException),
             "command_cancelled" to (exception is CancellationException),
+        ).withLegacyFields(
             "action" to className,
             "type" to "End",
             "traceId" to traceId,
         )
-        message = fields.toString()
+        message = payload.toString()
         cause = exception
-        payload = fields
     }
+
+    private fun Map<String, Any?>.withLegacyFields(vararg fields: Pair<String, Any?>) = StructuredLogFields(
+        fields = this,
+        legacyPayload = this + fields,
+    )
 }
