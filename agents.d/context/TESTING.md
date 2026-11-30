@@ -42,6 +42,16 @@ when the contract crosses it:
 
 Choose by the capabilities the assertion needs, not the suite’s label.
 
+Exercise automatic work through the operation that promises it. For example,
+call the migration party repository's `load()` against local DynamoDB and verify
+the returned party and persisted changes before wiring in catalog selection.
+
+If a test seems to need wider access to a helper, revisit the design. Exercise
+the owning operation or refactor the steps so their effects are observable there.
+If a distinct responsibility emerges, extract a collaborator and test the
+contract its production caller uses. See
+[The Practical Test Pyramid](https://www.martinfowler.com/articles/practical-test-pyramid.html#but-i-really-need-to-test-this-private-method).
+
 ### Choose the UI Suite Before Writing the Test
 
 In the delivery shot, name the owner, required runtime capabilities, and existing

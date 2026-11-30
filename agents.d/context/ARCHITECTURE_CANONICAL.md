@@ -89,11 +89,14 @@ consider the integration path, build/deploy ergonomics, and rollback.
 
 ### Commands and automatic work
 
-Commands represent work explicitly requested by a user or operator. Automatic
-work belongs to the component that owns the triggering flow. For example, the
-migration catalog can catch up legacy records while serving a read through its
-repository path. Introduce a maintenance command when an operator workflow
-needs to invoke that work explicitly.
+Commands represent work explicitly requested by a user or operator. Keep
+automatic work inside the operation that triggers it. For example, `PartyQuery`
+calls the party repository's `load()`, and the migration implementation handles
+catch-up within that call. Add a maintenance command for an operator workflow
+that needs to invoke the work explicitly.
+
+Describe repositories by their domain and operations. Small Kotlin interfaces
+support composition within that design.
 
 ## Persistence and concurrent writes
 

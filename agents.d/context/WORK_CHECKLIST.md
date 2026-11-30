@@ -14,12 +14,25 @@ with other contributors. Keep the ID and filename when moving the card.
 ## Define Done and Plan the Slices
 
 - **Goal and constraints:** outcome, scope, and compatibility requirements.
+- **Feature flow:** illustrate how the application layers turn a caller's intent
+  into an observable outcome. Name the command or query, where applicable, and
+  show what crosses each boundary. Mark where the card ends, any future wiring,
+  and the operation that can be exercised today. Update the illustration when
+  the flow changes.
 - **Acceptance evidence:** observable proof of completion, favoring objective
   checks already produced by normal delivery. State which outcome each check
   covers and any essential behavior it cannot establish.
 - **Safe slice sequence:** delivery order and each slice’s behavior, owner, design,
   and independent release value. For behavior changes, name test scenarios and
   expected failure. Include required cross-layer changes in the same slice.
+
+Use the application's architectural vocabulary and choose illustrations that
+answer the slice's design questions. Bring them to the pre-test design discussion.
+
+Plan around the existing operation when it can own the behavior. For each API
+addition, name its caller and the contract that caller needs. See
+[architecture](ARCHITECTURE_CANONICAL.md#commands-and-automatic-work) and
+[testing](TESTING.md#choosing-a-test-boundary).
 
 Evidence requirements do not justify provisioning temporary external resources.
 Use existing capabilities first; any strictly necessary new infrastructure needs
