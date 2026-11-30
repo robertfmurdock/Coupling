@@ -10,6 +10,10 @@ import io.github.oshai.kotlinlogging.KLoggingEvent
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import io.github.oshai.kotlinlogging.Level
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
@@ -50,7 +54,16 @@ class LoggingActionPipeTest {
         val command = requireNotNull(formattedEvent.structuredProperties)
         command["command_trace_id"].assertIsEqualTo(JsonPrimitive(pipe.traceId.toString()))
         command["command_phase"].assertIsEqualTo(JsonPrimitive("end"))
-        command.keys.assertIsEqualTo(setOf("command_action", "command_phase", "command_trace_id", "command_duration_ms"))
+        command.keys.assertIsEqualTo(
+            setOf(
+                "command_action",
+                "command_phase",
+                "command_trace_id",
+                "command_invocation_id",
+                "command_duration_ms",
+                "command_outcome",
+            ),
+        )
         val duration = command["command_duration_ms"]?.jsonPrimitive
         duration?.isString.assertIsEqualTo(false)
         duration?.content?.toDoubleOrNull().assertIsEqualTo(end.payload?.get("command_duration_ms"))
@@ -89,6 +102,10 @@ class LoggingActionPipeTest {
         val command = Json.decodeFromString<Message>(formatted).structuredProperties
         command?.get("command_cancelled").assertIsEqualTo(JsonPrimitive(true))
         command?.get("command_error").assertIsEqualTo(JsonPrimitive(false))
+        command?.get("command_outcome").assertIsEqualTo(JsonPrimitive("cancelled"))
+        val duration = command?.get("command_duration_ms")?.jsonPrimitive
+        duration?.isString.assertIsEqualTo(false)
+        duration?.content?.toDoubleOrNull()?.let { it >= 1 }.assertIsEqualTo(true)
     }
 
     @Test
@@ -112,11 +129,64 @@ class LoggingActionPipeTest {
     } verify { result ->
         result.exceptionOrNull().assertIsEqualTo(failure)
         events.filter { it.level == Level.ERROR }.map { it.cause }.assertIsEqualTo(listOf(failure))
+        val terminal = events.single { it.payload?.get("command_phase") == "end" }
+        terminal.payload?.get("command_outcome").assertIsEqualTo("error")
+        (terminal.payload?.get("command_duration_ms") as? Number)?.toDouble()?.let { it >= 1 }.assertIsEqualTo(true)
+    }
+
+    @Test
+    fun overlappingCallsToTheSameActionPairByInvocationOnOneTrace() = asyncSetup(object {
+        val events = mutableListOf<KLoggingEvent>()
+        val originalAppender = KotlinLoggingConfiguration.direct.appender
+        val pipe = LoggingActionPipe(Uuid.random())
+        val firstStarted = CompletableDeferred<Unit>()
+        val releaseFirst = CompletableDeferred<Unit>()
+    }) {
+        KotlinLoggingConfiguration.direct.appender = object : Appender {
+            override fun log(loggingEvent: KLoggingEvent) {
+                events.add(loggingEvent)
+            }
+        }
+    } exercise {
+        try {
+            coroutineScope {
+                val first = async {
+                    val action = TestAction {
+                        firstStarted.complete(Unit)
+                        releaseFirst.await()
+                    }
+                    pipe.execute(Unit, action)
+                }
+                firstStarted.await()
+                pipe.execute(Unit, TestAction {})
+                releaseFirst.complete(Unit)
+                first.await()
+            }
+        } finally {
+            KotlinLoggingConfiguration.direct.appender = originalAppender
+        }
+        events.mapNotNull { it.payload }.filter { it["command_trace_id"] == pipe.traceId }
+    } verify { records ->
+        records.map { it["command_phase"] }.assertIsEqualTo(listOf("start", "start", "end", "end"))
+        records.map { it["command_action"] }.distinct().assertIsEqualTo(listOf("TestAction"))
+        records.map { it["command_trace_id"] }.distinct().assertIsEqualTo(listOf(pipe.traceId))
+        val invocationIds = records.map { it["command_invocation_id"] }
+        (invocationIds.none { it == null }).assertIsEqualTo(true)
+        invocationIds.distinct().size.assertIsEqualTo(2)
+        invocationIds.take(2).assertIsEqualTo(invocationIds.takeLast(2).reversed())
+        records.takeLast(2).map { it["command_outcome"] }.assertIsEqualTo(listOf("success", "success"))
     }
 }
 
+private class TestAction(private val block: suspend () -> Unit) : SuspendAction<Unit, Unit> {
+    override suspend fun execute(dispatcher: Unit) = block()
+}
+
 private class ThrowingAction(private val failure: Throwable) : SuspendAction<Unit, Unit> {
-    override suspend fun execute(dispatcher: Unit): Unit = throw failure
+    override suspend fun execute(dispatcher: Unit) {
+        delay(10)
+        throw failure
+    }
 }
 
 private data object SuccessfulAction : SuspendAction<Unit, Unit> {

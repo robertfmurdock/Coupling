@@ -5,7 +5,8 @@ import com.zegreatrob.testmints.action.Action
 import com.zegreatrob.testmints.action.ActionWrapper
 import kotlinx.coroutines.CancellationException
 import kotlin.time.Duration
-import kotlin.time.measureTimedValue
+import kotlin.time.TimeSource
+import kotlin.uuid.Uuid
 
 interface ActionLoggingSyntax :
     LoggingProvider,
@@ -17,29 +18,29 @@ interface ActionLoggingSyntax :
 
     private inline fun <I : Action, O> I.logBlock(anotherBlock: () -> O): O {
         val actionName = if (this is ActionWrapper<*, *>) action::class.simpleName else this::class.simpleName
-        logStart(actionName)
+        val invocationId = Uuid.random()
+        logStart(actionName, invocationId)
+        val started = TimeSource.Monotonic.markNow()
 
-        return try {
-            runBlock(anotherBlock, actionName)
-        } catch (exception: Exception) {
-            logException(exception, actionName)
-            throw exception
+        val result = try {
+            anotherBlock()
+        } catch (failure: Throwable) {
+            logFailure(failure, actionName, invocationId, started.elapsedNow())
+            throw failure
         }
+        logEnd(actionName, invocationId, started.elapsedNow())
+        return result
     }
 
-    private inline fun <O> runBlock(block: () -> O, className: String?): O {
-        val result = measureTimedValue { block() }
-        val duration = result.duration
-        logEnd(className, duration)
-        return result.value
-    }
+    private fun commandFields(className: String?, invocationId: Uuid, phase: String) = mapOf(
+        "command_action" to className,
+        "command_phase" to phase,
+        "command_trace_id" to traceId,
+        "command_invocation_id" to invocationId,
+    )
 
-    private fun logStart(className: String?) = logger.atInfo {
-        payload = mapOf(
-            "command_action" to className,
-            "command_phase" to "start",
-            "command_trace_id" to traceId,
-        ).withLegacyFields(
+    private fun logStart(className: String?, invocationId: Uuid) = logger.atInfo {
+        payload = commandFields(className, invocationId, "start").withLegacyFields(
             "action" to className,
             "type" to "Start",
             "traceId" to traceId,
@@ -47,14 +48,8 @@ interface ActionLoggingSyntax :
         message = payload.toString()
     }
 
-    private fun logEnd(className: String?, duration: Duration) = logger.atInfo {
-        val durationMs = duration.inWholeMicroseconds.toDouble() / 1000.0
-        payload = mapOf(
-            "command_action" to className,
-            "command_phase" to "end",
-            "command_trace_id" to traceId,
-            "command_duration_ms" to durationMs,
-        ).withLegacyFields(
+    private fun logEnd(className: String?, invocationId: Uuid, duration: Duration) = logger.atInfo {
+        payload = terminalFields(className, invocationId, duration, "success").withLegacyFields(
             "action" to className,
             "type" to "End",
             "duration" to "$duration",
@@ -63,21 +58,31 @@ interface ActionLoggingSyntax :
         message = payload.toString()
     }
 
-    private fun logException(exception: Exception, className: String?) = logger.atInfo {
-        payload = mapOf(
-            "command_action" to className,
-            "command_phase" to "end",
-            "command_trace_id" to traceId,
-            "command_error" to (exception !is CancellationException),
-            "command_cancelled" to (exception is CancellationException),
-        ).withLegacyFields(
+    private fun logFailure(failure: Throwable, className: String?, invocationId: Uuid, duration: Duration) = logger.atInfo {
+        val cancelled = failure is CancellationException
+        val outcome = if (cancelled) "cancelled" else "error"
+        val fields = terminalFields(className, invocationId, duration, outcome) + mapOf(
+            "command_error" to !cancelled,
+            "command_cancelled" to cancelled,
+        )
+        payload = fields.withLegacyFields(
             "action" to className,
             "type" to "End",
             "traceId" to traceId,
         )
         message = payload.toString()
-        cause = exception
+        cause = failure
     }
+
+    private fun terminalFields(
+        className: String?,
+        invocationId: Uuid,
+        duration: Duration,
+        outcome: String,
+    ) = commandFields(className, invocationId, "end") + mapOf(
+        "command_duration_ms" to duration.inWholeMicroseconds.toDouble() / 1000.0,
+        "command_outcome" to outcome,
+    )
 
     private fun Map<String, Any?>.withLegacyFields(vararg fields: Pair<String, Any?>) = StructuredLogFields(
         fields = this,
