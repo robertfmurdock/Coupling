@@ -62,13 +62,17 @@ class PartyConfigurationBackfillTest {
     } exercise {
         val sourceBefore = JSON.stringify(legacy().toTypedArray())
         val first = loadParty(pageSize = 1)
+        val persisted = importProgress()
         val second = loadParty(pageSize = 1)
-        SnapshotImportResult(first, second, history(), sourceBefore)
-    } verify { (first, second, revisions, sourceBefore) ->
-        checkpoint()?.get("completedCount").assertIsEqualTo(3)
-        checkpoint()?.get("lastKey").assertIsEqualTo("20240103000000.000")
-        checkpoint()?.get("complete").assertIsEqualTo(true)
+        ImportReplay(first, second, persisted) to sourceBefore
+    } verify { (replayResult, sourceBefore) ->
+        val (first, second, persisted) = replayResult
+        persisted.checkpoint?.get("completedCount").assertIsEqualTo(3)
+        persisted.checkpoint?.get("lastKey").assertIsEqualTo("20240103000000.000")
+        persisted.checkpoint?.get("complete").assertIsEqualTo(true)
         second.assertIsEqualTo(first)
+        importProgress().assertMatches(persisted)
+        val revisions = persisted.history
         revisions.map { it["version"] }.assertIsEqualTo(listOf(1, 2, 3))
         revisions.map { it["actorId"] }.assertIsEqualTo(List(3) { actor.id.value.toString() })
         revisions.map { it["timestamp"] }.assertIsEqualTo(listOf("20240101000000.000", "20240102000000.000", "20240103000000.000"))
@@ -120,12 +124,18 @@ class PartyConfigurationBackfillTest {
     } exercise {
         val before = JSON.stringify(metadata())
         val result = loadParty(pageSize = 1)
+        val persisted = importProgress()
         val replay = loadParty(pageSize = 1)
-        Triple(result, replay, before)
-    } verify { (result, replay, before) ->
+        ImportReplay(result, replay, persisted) to before
+    } verify { (replayResult, before) ->
+        val (result, replay, persisted) = replayResult
         result?.data?.name.assertIsEqualTo("Current")
         replay.assertIsEqualTo(result)
-        val revisions = history()
+        persisted.checkpoint?.get("completedCount").assertIsEqualTo(3)
+        persisted.checkpoint?.get("lastKey").assertIsEqualTo("20240103000000.000")
+        persisted.checkpoint?.get("complete").assertIsEqualTo(true)
+        importProgress().assertMatches(persisted)
+        val revisions = persisted.history
         revisions.map { it["party"].unsafeCast<Json>()["name"] }.assertIsEqualTo(listOf("First", "Late", "Current"))
         revisions.map { it["version"] }.assertIsEqualTo(listOf(1, 3, 2))
         revisions.map { it["isDeleted"] }.assertIsEqualTo(listOf(false, true, false))
@@ -497,14 +507,13 @@ class PartyConfigurationBackfillTest {
     }
 
     @Test
-    fun ledgerChangeDuringImportPreventsAllRevisionEffects() = asyncSetup(Fixture()) {
+    fun ledgerVersionChangeDuringImportPreventsAllRevisionEffects() = asyncSetup(Fixture()) {
         prepare()
         source("20240101000000.000", "Source")
     } exercise {
         val syntax = interceptTransactions { transaction ->
             if (transaction.input.transactItems.any { it.put?.tableName == "test-coupling-history" }) {
                 val state = ledger()!!
-                state["phase"] = "CUTOVER"
                 state["ledgerVersion"] = state["ledgerVersion"].unsafeCast<Number>().toInt() + 1
                 put("test-coupling-core", state)
             }
@@ -520,19 +529,20 @@ class PartyConfigurationBackfillTest {
         checkpoint()?.get("completedCount").assertIsEqualTo(0)
         history().assertIsEqualTo(emptyList())
         metadata().assertIsEqualTo(null)
-        ledger()?.get("phase").assertIsEqualTo("CUTOVER")
     }
 
     @Test
     fun missingLedgerSchemaIsRejectedBeforeAnyWrites() = asyncSetup(Fixture()) {
         prepare()
-        put("test-coupling-core", json("PK" to "MIGRATION#$stage", "SK" to "STATE", "phase" to "DISABLED", "ledgerVersion" to 1))
+        val state = ledger()!!
+        js("delete state.targetSchemaVersion")
+        put("test-coupling-core", state)
     } exercise {
         assertFailsWith<IllegalStateException> {
             loadParty()
         }
-    } verify {
-        ledger()?.get("phase").assertIsEqualTo("DISABLED")
+    } verify { failure ->
+        failure.message.assertIsEqualTo("Unsupported target schema version in MIGRATION#$stage")
         checkpoint().assertIsEqualTo(null)
     }
 
@@ -669,6 +679,8 @@ private class Fixture {
         ).await()
     }
 
+    suspend fun importProgress() = ImportProgress(history(), checkpoint())
+
     suspend fun legacy() = query("test-TRIBE", "id", party.id.value.toString())
 
     private suspend fun get(pk: String, sk: String) = DynamoDbProvider.dynamoDBClient.get(
@@ -722,9 +734,15 @@ private data class ResumeResult(
     val result: Record<PartyDetails>?,
 )
 
-private data class SnapshotImportResult(
+private data class ImportReplay(
     val first: Record<PartyDetails>?,
     val replay: Record<PartyDetails>?,
-    val history: List<Json>,
-    val sourceBefore: String,
+    val progress: ImportProgress,
 )
+
+private data class ImportProgress(val history: List<Json>, val checkpoint: Json?) {
+    fun assertMatches(expected: ImportProgress) {
+        JSON.stringify(history.toTypedArray()).assertIsEqualTo(JSON.stringify(expected.history.toTypedArray()))
+        JSON.stringify(checkpoint).assertIsEqualTo(JSON.stringify(expected.checkpoint))
+    }
+}
