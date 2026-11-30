@@ -83,18 +83,41 @@ class PartyConfigurationBackfillTest {
     }
 
     @Test
-    fun lateLegacyRevisionMakesCatchUpIncomplete() = asyncSetup(Fixture()) {
+    fun lateLegacyRevisionIsImportedOnceWithoutReplacingCurrentMetadata() = asyncSetup(Fixture()) {
         prepare()
         source("20240101000000.000", "First")
         source("20240103000000.000", "Current")
         repository().backfill(party.id, runId)
-        source("20240102000000.000", "Late")
+        source("20240102000000.000", "Late", deleted = true)
     } exercise {
-        repository(pageSize = 1).backfill(party.id, runId)
+        val before = JSON.stringify(metadata())
+        val result = repository(pageSize = 1).backfill(party.id, runId)
+        val replay = repository(pageSize = 1).backfill(party.id, runId)
+        Triple(result, replay, before)
+    } verify { (result, replay, before) ->
+        result.assertIsEqualTo(PartyConfigurationBackfillResult(3, "20240103000000.000", complete = true))
+        replay.assertIsEqualTo(result)
+        val revisions = history()
+        revisions.map { it["party"].unsafeCast<Json>()["name"] }.assertIsEqualTo(listOf("First", "Late", "Current"))
+        revisions.map { it["version"] }.assertIsEqualTo(listOf(1, 3, 2))
+        revisions.map { it["isDeleted"] }.assertIsEqualTo(listOf(false, true, false))
+        JSON.stringify(metadata()).assertIsEqualTo(before)
+    }
+
+    @Test
+    fun laterAppendAdvancesMetadataAfterImportingAnOlderRevision() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240103000000.000", "Current")
+        repository().backfill(party.id, runId)
+        source("20240102000000.000", "Late")
+        repository().backfill(party.id, runId)
+        source("20240104000000.000", "Append")
+    } exercise {
+        repository().backfill(party.id, runId)
     } verify { result ->
-        result.assertIsEqualTo(PartyConfigurationBackfillResult(2, "20240103000000.000", complete = false))
-        history().map { it["timestamp"] }.assertIsEqualTo(listOf("20240101000000.000", "20240103000000.000"))
-        metadata()?.get("name").assertIsEqualTo("Current")
+        result.assertIsEqualTo(PartyConfigurationBackfillResult(3, "20240104000000.000", complete = true))
+        metadata()?.get("name").assertIsEqualTo("Append")
+        metadata()?.get("version").assertIsEqualTo(3)
     }
 
     @Test

@@ -90,6 +90,9 @@ sealed external interface DynamoPutItemInput {
 
     @JsName("ExpressionAttributeValues")
     val expressionAttributeValues: Json?
+
+    @JsName("ExpressionAttributeNames")
+    val expressionAttributeNames: Json?
 }
 
 @JsPlainObject
@@ -105,6 +108,9 @@ sealed external interface DynamoDeleteItemInput {
 
     @JsName("ExpressionAttributeValues")
     val expressionAttributeValues: Json?
+
+    @JsName("ExpressionAttributeNames")
+    val expressionAttributeNames: Json?
 }
 
 sealed external interface DynamoDBServiceError {
@@ -176,5 +182,8 @@ sealed external interface DynamoConditionCheck {
     val conditionExpression: String
 
     @JsName("ExpressionAttributeValues")
-    val expressionAttributeValues: Json
+    val expressionAttributeValues: Json?
+
+    @JsName("ExpressionAttributeNames")
+    val expressionAttributeNames: Json?
 }

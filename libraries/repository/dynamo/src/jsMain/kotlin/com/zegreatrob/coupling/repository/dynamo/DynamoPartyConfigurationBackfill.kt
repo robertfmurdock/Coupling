@@ -46,7 +46,7 @@ class DynamoPartyConfigurationBackfill internal constructor(
         check(existing == null || ledger["phase"] == "BACKFILLING") { "Existing checkpoint requires its active backfill ledger" }
         var checkpoint = if (existing == null) initialize(run, ledger) else reopenIfAppended(run, ledger, existing)
         while (!checkpoint.complete) checkpoint = importPage(run, ledger, checkpoint)
-        return compareSourceHistory(run, checkpoint)
+        return reconcileSourceHistory(run, ledger, checkpoint)
     }
 
     private suspend fun loadLedger(run: Run): Json {
@@ -69,6 +69,7 @@ class DynamoPartyConfigurationBackfill internal constructor(
             checksum = it.getDynamoStringValue("checksum")!!,
             complete = it.getDynamoBoolValue("complete")!!,
             metadataPresent = it.getDynamoBoolValue("metadataPresent")!!,
+            metadataVersion = it.getDynamoNumberValue("metadataVersion")?.toInt() ?: it.getDynamoNumberValue("completedCount")!!.toInt(),
         )
     }
 
@@ -129,25 +130,52 @@ class DynamoPartyConfigurationBackfill internal constructor(
         return checkpoint
     }
 
-    private suspend fun compareSourceHistory(run: Run, checkpoint: Checkpoint): PartyConfigurationBackfillResult {
-        val result = PartyConfigurationBackfillResult(checkpoint.count, checkpoint.lastKey, complete = true)
-        val watermark = checkpoint.watermark ?: return result
+    private suspend fun reconcileSourceHistory(run: Run, ledger: Json, start: Checkpoint): PartyConfigurationBackfillResult {
+        val watermark = start.watermark ?: return PartyConfigurationBackfillResult(start.count, start.lastKey, complete = true)
+        var checkpoint = start
         var missingRevision = false
         var after: String? = null
         do {
             val page = querySource(run, through = watermark, after = after)
             for (source in page.items) {
+                val timestamp = source.getDynamoStringValue("timestamp")!!
                 val revisionId = sourceRevisionId(run, source)
                 val imported = get(historyTable, run.historyPartition, "REV#$revisionId")
-                if (imported == null) {
+                if (imported == null && checkpoint.lastKey?.let { timestamp < it } == true) {
+                    checkpoint = importOlderRevision(run, ledger, checkpoint, source, revisionId)
+                } else if (imported == null) {
                     missingRevision = true
                 } else if (!matchesSourceRevision(run, source, imported)) {
-                    return result.copy(complete = false, conflictingSourceKey = source.getDynamoStringValue("timestamp"))
+                    return PartyConfigurationBackfillResult(checkpoint.count, checkpoint.lastKey, complete = false, conflictingSourceKey = timestamp)
                 }
             }
             after = page.lastEvaluatedKey?.getDynamoStringValue("timestamp")
         } while (after != null)
-        return result.copy(complete = !missingRevision)
+        return PartyConfigurationBackfillResult(checkpoint.count, checkpoint.lastKey, complete = !missingRevision)
+    }
+
+    private suspend fun importOlderRevision(run: Run, ledger: Json, previous: Checkpoint, source: Json, revisionId: String): Checkpoint {
+        val history = historyItem(run, previous, source, revisionId)
+        val next = previous.copy(
+            count = previous.count + 1,
+            checksum = sha256("${previous.checksum}\n${JSON.stringify(history)}"),
+        )
+        val items = arrayOf(
+            ledgerGuard(run, ledger),
+            historyPut(history),
+            TransactWriteItem(
+                conditionCheck = DynamoConditionCheck(
+                    tableName = coreTable,
+                    key = DynamoKey(partitionKey = "PARTY#${run.partyId}", sortKey = "META"),
+                    conditionExpression = metadataCondition(previous),
+                    expressionAttributeNames = metadataConditionNames(previous).dynamoOptional(),
+                    expressionAttributeValues = metadataConditionValues(run, previous).dynamoOptional(),
+                ),
+            ),
+            checkpointPut(run, next, previous),
+        )
+        dynamoDBClient.transactWrite(TransactWriteCommandInput(transactItems = items)).await()
+        return next
     }
 
     private fun matchesSourceRevision(run: Run, source: Json, imported: Json): Boolean {
@@ -168,16 +196,21 @@ class DynamoPartyConfigurationBackfill internal constructor(
             sha256("${previous.checksum}\n${JSON.stringify(history)}"),
             source["timestamp"] == previous.watermark,
             source.getDynamoBoolValue("isDeleted") != true,
+            previous.count + 1,
         )
         val items = arrayOf(
             ledgerGuard(run, ledger),
-            TransactWriteItem(put = DynamoPutItemInput(tableName = historyTable, item = history, conditionExpression = "attribute_not_exists(PK)")),
+            historyPut(history),
             metadataWrite(run, previous, next, source),
             checkpointPut(run, next, previous),
         )
         dynamoDBClient.transactWrite(TransactWriteCommandInput(transactItems = items)).await()
         return next
     }
+
+    private fun historyPut(history: Json) = TransactWriteItem(
+        put = DynamoPutItemInput(tableName = historyTable, item = history, conditionExpression = "attribute_not_exists(PK)"),
+    )
 
     private fun sourceRevisionId(run: Run, source: Json): String {
         val timestamp = source.getDynamoDateTimeValue("timestamp") ?: error("Source timestamp is required")
@@ -206,9 +239,27 @@ class DynamoPartyConfigurationBackfill internal constructor(
         party.asDynamoJson().add(json("imageURL" to party.imageURL))
     }
 
+    private fun metadataCondition(checkpoint: Checkpoint) = if (checkpoint.metadataPresent) {
+        "version = :version AND backfillRunId = :run AND #timestamp = :timestamp"
+    } else {
+        "attribute_not_exists(PK)"
+    }
+
+    private fun metadataConditionValues(run: Run, checkpoint: Checkpoint) = if (checkpoint.metadataPresent) {
+        json(":version" to checkpoint.metadataVersion, ":run" to run.id, ":timestamp" to checkpoint.lastKey)
+    } else {
+        null
+    }
+
+    private fun metadataConditionNames(checkpoint: Checkpoint) = if (checkpoint.metadataPresent) {
+        json("#timestamp" to "timestamp")
+    } else {
+        null
+    }
+
     private fun metadataWrite(run: Run, previous: Checkpoint, next: Checkpoint, source: Json): TransactWriteItem {
-        val condition = if (previous.metadataPresent) "version = :version AND backfillRunId = :run" else "attribute_not_exists(PK)"
-        val values = if (previous.metadataPresent) json(":version" to previous.count, ":run" to run.id) else null
+        val condition = metadataCondition(previous)
+        val values = metadataConditionValues(run, previous)
         return if (next.metadataPresent) {
             TransactWriteItem(
                 put = DynamoPutItemInput(
@@ -217,13 +268,14 @@ class DynamoPartyConfigurationBackfill internal constructor(
                         json(
                             "PK" to "PARTY#${run.partyId}",
                             "SK" to "META",
-                            "version" to next.count,
+                            "version" to next.metadataVersion,
                             "modifyingUserId" to source.getDynamoStringValue("modifyingUserEmail"),
                             "timestamp" to source["timestamp"],
                             "backfillRunId" to run.id,
                         ),
                     ),
                     conditionExpression = condition,
+                    expressionAttributeNames = metadataConditionNames(previous).dynamoOptional(),
                     expressionAttributeValues = values.dynamoOptional(),
                 ),
             )
@@ -233,6 +285,7 @@ class DynamoPartyConfigurationBackfill internal constructor(
                     tableName = coreTable,
                     key = json("PK" to "PARTY#${run.partyId}", "SK" to "META"),
                     conditionExpression = condition,
+                    expressionAttributeNames = metadataConditionNames(previous).dynamoOptional(),
                     expressionAttributeValues = values.dynamoOptional(),
                 ),
             )
@@ -247,6 +300,7 @@ class DynamoPartyConfigurationBackfill internal constructor(
                 "targetSchemaVersion" to TARGET_SCHEMA_VERSION, "runId" to run.id, "source" to sourceTable, "partyId" to run.partyId,
                 "sourceWatermark" to next.watermark, "lastKey" to next.lastKey, "completedCount" to next.count,
                 "checksum" to next.checksum, "complete" to next.complete, "metadataPresent" to next.metadataPresent,
+                "metadataVersion" to next.metadataVersion,
             ),
             conditionExpression = if (previous == null) {
                 "attribute_not_exists(PK)"
@@ -323,5 +377,6 @@ class DynamoPartyConfigurationBackfill internal constructor(
         val checksum: String,
         val complete: Boolean,
         val metadataPresent: Boolean,
+        val metadataVersion: Int = count,
     )
 }

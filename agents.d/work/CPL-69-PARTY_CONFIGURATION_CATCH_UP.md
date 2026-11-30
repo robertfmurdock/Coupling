@@ -172,10 +172,13 @@ for that bounded snapshot. The append path retains its existing guard and
 checkpoint format.
 
 The repository compares source revisions through its completed watermark against
-History. Missing revisions return incomplete. A same-key content difference
-returns incomplete with the conflicting source timestamp and preserves the
-imported revision. This check does not establish target-only History or Core
-parity. It compares the canonical fields shared with the import writer.
+History. It imports missing older revisions in a ledger- and checkpoint-guarded
+transaction and preserves Core. History stays in source timestamp order with
+existing version values preserved. Core's guarded version is tracked separately
+from the cumulative History count, with existing checkpoints using their count
+as the starting Core version. A same-key content difference returns incomplete
+with the conflicting source timestamp and preserves the imported revision.
 
-Next: import missing older revisions, then detect target-only History and
-reconcile Core with an ownership check independent of import count.
+Next: detect target-only History and compare Core against the current legacy
+revision, then exercise reconciliation through the migration repository's
+`load()` boundary.
