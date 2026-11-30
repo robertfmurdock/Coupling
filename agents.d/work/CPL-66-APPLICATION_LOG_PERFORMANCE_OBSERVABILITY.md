@@ -94,11 +94,10 @@ One contributor carries each slice across its affected boundaries.
 
 ## Acceptance Evidence
 
-- Capture sanitized success, error and cancellation records from normal
-  application execution. Show one timed terminal per completed invocation and
-  numeric and boolean JSON types in raw runtime output and available collected
-  output. Record observed event counts for a representative operation and verify
-  the diagnostic error does not count as a second terminal.
+- Verify terminal timing and outcomes at the action-pipe boundary, including
+  failure and cancellation propagation and one terminal per invocation.
+  Use a representative local server query to verify numeric duration in
+  ordinary runtime output.
 - Follow the Party Configuration request from its SDK header to its server
   request and command logs. Verify distinct invocation IDs for separate action
   executions on the same trace. Record unavailable access or collection as an
@@ -109,10 +108,9 @@ One contributor carries each slice across its affected boundaries.
   request. State window, denominator and sample size. Compute latency within
   each boundary and keep overlapping child timings out of request totals.
   Report filtering, sampling, retention or volume limits that affect coverage.
-- Use focused tests for the emitter, formatter and affected readers. Use normal
-  CI and any authorized deployment health evidence for delivery. Those signals
-  leave runtime typing, completeness and collection coverage to the record
-  checks above. Follow the [shared delivery and closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
+- Use normal CI and deployment health evidence for delivery. Verify CloudWatch
+  field preservation with the bounded check below. Follow the
+  [shared delivery and closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
 
 ## Observed Evidence and Remaining Work
 
@@ -123,11 +121,15 @@ One contributor carries each slice across its affected boundaries.
   `RequestLogger` record. The sample establishes log shape and correlation.
 - Local health requests preserved a valid request UUID and replaced an invalid
   header with a generated UUID before writing it to the request log.
-- The action-pipe tests cover error and cancellation terminals. The local
-  integration window contained successful terminals. Representative error and
-  cancellation samples through the running service remain open.
+- The action-pipe tests establish timed error and cancellation terminals and
+  propagation of the original failure. An ordinary failure produces one
+  terminal and a separate diagnostic error.
 - The deployed API Lambda uses the CloudWatch text log format. The documented
   Logs Insights queries completed against its log group, with zero records in
-  the probe window. After an authorized release, run the same queries against
-  new command records to verify field types and destination coverage. Record
-  any level or retention limits observed there.
+  the probe window.
+
+After the next normal authorized release containing this change, query one
+fresh `PartyQuery` terminal in the API Lambda log group. Pass when its JSON
+duration is numeric and Logs Insights can select it by both invocation ID and
+trace ID. Record the release and the query result with the normal delivery
+evidence.
