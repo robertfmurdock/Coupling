@@ -63,10 +63,18 @@ legacy revisions and migration state, call `load()`, then verify the result and
 durable effects. Move the existing direct backfill tests to this boundary and
 keep the catch-up function internal to the implementation.
 
-Before implementing that boundary, decide how `load()` obtains the active
-migration run and how it behaves when the run is unavailable or catch-up is
-incomplete or conflicts. Cover those cases through `load()` while preserving
-the application query contract and existing catalog selection.
+The migration repository implements `PartyDetailsGet`, which is the existing
+boundary behind `PartyId.load()`. It resolves the run from the configured
+namespace's migration ledger. The ledger must be in BACKFILLING with a supported
+schema and a nonblank active run ID. Loads use that ledger version for the
+conditional writes. A party load does not start or take over a run.
+
+The load reports the checked party and the watermark from the internal catch-up
+result. A complete result permits the Core read and returns the usual party record or null for an
+absent or deleted party. A missing or unsupported run, ownership rejection,
+incomplete result, or conflict fails the migration load before it reads Core.
+Fixtures seed the active run explicitly and use `PartyId.load()` to exercise
+these rules. Application catalog selection continues to use the legacy repository.
 
 ```mermaid
 sequenceDiagram
@@ -75,8 +83,9 @@ sequenceDiagram
     participant Source as Legacy TRIBE
     participant Target as DynamoDB target and migration state
 
-    Caller->>Backfill: backfill(partyId, runId)
-    Backfill->>Target: Load run ownership and checkpoint
+    Caller->>Target: Resolve active run from the configured namespace ledger
+    Caller->>Backfill: Catch up party for the resolved run and ledger version
+    Backfill->>Target: Load and validate checkpoint ownership
     Backfill->>Source: Read revisions through the invocation watermark
     Backfill->>Target: Read History and Core for comparison
     alt Conflicting content or unproven target ownership
@@ -87,6 +96,9 @@ sequenceDiagram
             Note over Backfill,Target: A retry resumes from durable progress
         end
         Backfill-->>Caller: Return bounded complete or incomplete outcome
+    end
+    opt Catch-up is complete
+        Caller->>Target: Read Party Core
     end
 ```
 
@@ -165,11 +177,15 @@ implementation of this card.
 
 ## Current State
 
+The migration repository resolves the active ledger run and runs catch-up on
+each `PartyId.load()`. Complete loads return the Core record or null. Rejected
+or incomplete loads and source conflicts fail before reading the Core record.
+The local integration scenarios now exercise this boundary. The application
+still selects the legacy repository.
+
 Same-run catch-up reopens completed checkpoints for appends, including after
 an empty snapshot. An unfinished invocation keeps its original watermark.
-The repository result reports cumulative count and last key
-for that bounded snapshot. The append path retains its existing guard and
-checkpoint format.
+The durable checkpoint retains the cumulative count and last imported source key.
 
 The repository compares source revisions through its completed watermark against
 History. It imports missing older revisions in a ledger- and checkpoint-guarded
@@ -179,6 +195,5 @@ from the cumulative History count, with existing checkpoints using their count
 as the starting Core version. A same-key content difference returns incomplete
 with the conflicting source timestamp and preserves the imported revision.
 
-Next: detect target-only History and compare Core against the current legacy
-revision, then exercise reconciliation through the migration repository's
-`load()` boundary.
+Next: extend the load tests and reconciliation to cover target-only History
+and Core parity, and verify the remaining acceptance scenarios before closeout.

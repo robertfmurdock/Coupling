@@ -1,13 +1,17 @@
 package com.zegreatrob.coupling.repository.dynamo
 
+import com.zegreatrob.coupling.model.Record
+import com.zegreatrob.coupling.model.party.PartyDetails
 import com.zegreatrob.coupling.model.party.defaultParty
 import com.zegreatrob.coupling.repository.dynamo.external.awslibdynamodb.DynamoDBDocumentClient
 import com.zegreatrob.coupling.repository.dynamo.external.awslibdynamodb.TransactWriteCommand
 import com.zegreatrob.coupling.repository.dynamo.external.awslibdynamodb.TransactionCanceledError
+import com.zegreatrob.coupling.repository.dynamo.external.deleteIt
 import com.zegreatrob.coupling.repository.dynamo.external.get
 import com.zegreatrob.coupling.repository.dynamo.external.put
 import com.zegreatrob.coupling.repository.dynamo.external.query
-import com.zegreatrob.coupling.repository.party.PartyConfigurationBackfillResult
+import com.zegreatrob.coupling.repository.party.PartyDetailsGet
+import com.zegreatrob.coupling.repository.party.PartyIdLoadSyntax
 import com.zegreatrob.coupling.repository.validation.MagicClock
 import com.zegreatrob.coupling.stubmodel.stubPartyDetails
 import com.zegreatrob.coupling.stubmodel.stubUserDetails
@@ -25,6 +29,29 @@ import kotlin.time.Instant
 class PartyConfigurationBackfillTest {
 
     @Test
+    fun loadImportsBeforeReturningCurrentParty() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "Source")
+    } exercise {
+        loadParty()
+    } verify { result ->
+        result?.data?.name.assertIsEqualTo("Source")
+        checkpoint()?.get("complete").assertIsEqualTo(true)
+    }
+
+    @Test
+    fun loadRejectsAnUnavailableRunEvenWhenCoreHasAParty() = asyncSetup(Fixture()) {
+        prepare()
+        changePhase("DISABLED")
+        TargetPartyConfigurationRepository(actor.id, MagicClock()).save(party)
+    } exercise {
+        assertFailsWith<IllegalStateException> { loadParty() }
+    } verify {
+        checkpoint().assertIsEqualTo(null)
+        metadata()?.get("name").assertIsEqualTo(party.name)
+    }
+
+    @Test
     fun importsAllPagesAndReplaysWithoutDuplicatingHistory() = asyncSetup(Fixture()) {
         prepare()
         source("20240101000000.000", "Original")
@@ -33,20 +60,20 @@ class PartyConfigurationBackfillTest {
         source("20240101000000.000", "Integration", id = "INTEGRATION-${party.id.value}")
     } exercise {
         val sourceBefore = JSON.stringify(legacy().toTypedArray())
-        val first = repository(pageSize = 1).backfill(party.id, runId)
-        val second = repository(pageSize = 1).backfill(party.id, runId)
+        val first = loadParty(pageSize = 1)
+        val second = loadParty(pageSize = 1)
         SnapshotImportResult(first, second, history(), sourceBefore)
     } verify { (first, second, revisions, sourceBefore) ->
-        first.importedCount.assertIsEqualTo(3)
-        first.checkpoint.assertIsEqualTo("20240103000000.000")
-        first.complete.assertIsEqualTo(true)
+        checkpoint()?.get("completedCount").assertIsEqualTo(3)
+        checkpoint()?.get("lastKey").assertIsEqualTo("20240103000000.000")
+        checkpoint()?.get("complete").assertIsEqualTo(true)
         second.assertIsEqualTo(first)
         revisions.map { it["version"] }.assertIsEqualTo(listOf(1, 2, 3))
         revisions.map { it["actorId"] }.assertIsEqualTo(List(3) { actor.id.value.toString() })
         revisions.map { it["timestamp"] }.assertIsEqualTo(listOf("20240101000000.000", "20240102000000.000", "20240103000000.000"))
         revisions.map { it["party"].unsafeCast<Json>()["name"] }.assertIsEqualTo(listOf("Original", "Updated", "Current"))
         revisions.map { it["SK"].toString() }.let { it.assertIsEqualTo(it.sorted()) }
-        val current = TargetPartyConfigurationRepository(actor.id, MagicClock()).getDetails(party.id)
+        val current = first
         current?.data.assertIsEqualTo(defaultParty.copy(id = party.id, name = "Current", defaultBadgeName = "", alternateBadgeName = ""))
         current?.timestamp.assertIsEqualTo(Instant.parse("2024-01-03T00:00:00Z"))
         current?.modifyingUserId.assertIsEqualTo(actor.id.value)
@@ -58,13 +85,13 @@ class PartyConfigurationBackfillTest {
     fun completedSnapshotImportsMultiplePagesOfLaterRevisions() = asyncSetup(Fixture()) {
         prepare()
         source("20240101000000.000", "Snapshot")
-        repository().backfill(party.id, runId)
+        loadParty()
         source("20240102000000.000", "First append")
         source("20240103000000.000", "Second append")
     } exercise {
-        repository(pageSize = 1).backfill(party.id, runId)
+        loadParty(pageSize = 1)
     } verify { result ->
-        result.assertIsEqualTo(PartyConfigurationBackfillResult(3, "20240103000000.000", complete = true))
+        result?.data?.name.assertIsEqualTo("Second append")
         history().map { it["party"].unsafeCast<Json>()["name"] }.assertIsEqualTo(listOf("Snapshot", "First append", "Second append"))
         metadata()?.get("name").assertIsEqualTo("Second append")
     }
@@ -72,13 +99,13 @@ class PartyConfigurationBackfillTest {
     @Test
     fun completedEmptySnapshotImportsFirstRevision() = asyncSetup(Fixture()) {
         prepare()
-        repository().backfill(party.id, runId)
+        loadParty()
         source("20240101000000.000", "First")
     } exercise {
-        repository().backfill(party.id, runId)
+        loadParty()
     } verify { result ->
-        result.assertIsEqualTo(PartyConfigurationBackfillResult(1, "20240101000000.000", complete = true))
-        history().single()["timestamp"].assertIsEqualTo(result.checkpoint)
+        result?.data?.name.assertIsEqualTo("First")
+        history().single()["timestamp"].assertIsEqualTo("20240101000000.000")
         metadata()?.get("name").assertIsEqualTo("First")
     }
 
@@ -87,15 +114,15 @@ class PartyConfigurationBackfillTest {
         prepare()
         source("20240101000000.000", "First")
         source("20240103000000.000", "Current")
-        repository().backfill(party.id, runId)
+        loadParty()
         source("20240102000000.000", "Late", deleted = true)
     } exercise {
         val before = JSON.stringify(metadata())
-        val result = repository(pageSize = 1).backfill(party.id, runId)
-        val replay = repository(pageSize = 1).backfill(party.id, runId)
+        val result = loadParty(pageSize = 1)
+        val replay = loadParty(pageSize = 1)
         Triple(result, replay, before)
     } verify { (result, replay, before) ->
-        result.assertIsEqualTo(PartyConfigurationBackfillResult(3, "20240103000000.000", complete = true))
+        result?.data?.name.assertIsEqualTo("Current")
         replay.assertIsEqualTo(result)
         val revisions = history()
         revisions.map { it["party"].unsafeCast<Json>()["name"] }.assertIsEqualTo(listOf("First", "Late", "Current"))
@@ -108,14 +135,14 @@ class PartyConfigurationBackfillTest {
     fun laterAppendAdvancesMetadataAfterImportingAnOlderRevision() = asyncSetup(Fixture()) {
         prepare()
         source("20240103000000.000", "Current")
-        repository().backfill(party.id, runId)
+        loadParty()
         source("20240102000000.000", "Late")
-        repository().backfill(party.id, runId)
+        loadParty()
         source("20240104000000.000", "Append")
     } exercise {
-        repository().backfill(party.id, runId)
+        loadParty()
     } verify { result ->
-        result.assertIsEqualTo(PartyConfigurationBackfillResult(3, "20240104000000.000", complete = true))
+        result?.data?.name.assertIsEqualTo("Append")
         metadata()?.get("name").assertIsEqualTo("Append")
         metadata()?.get("version").assertIsEqualTo(3)
     }
@@ -124,15 +151,30 @@ class PartyConfigurationBackfillTest {
     fun changedLegacyRevisionIsReportedWithoutOverwritingTheImport() = asyncSetup(Fixture()) {
         prepare()
         source("20240101000000.000", "Imported")
-        repository().backfill(party.id, runId)
+        loadParty()
         source("20240101000000.000", "Changed")
     } exercise {
-        repository().backfill(party.id, runId)
-    } verify { result ->
-        val timestamp = "20240101000000.000"
-        result.assertIsEqualTo(PartyConfigurationBackfillResult(1, timestamp, complete = false, conflictingSourceKey = timestamp))
+        assertFailsWith<IllegalStateException> { loadParty() }
+    } verify { failure ->
+        failure.message.assertIsEqualTo("Catch-up conflict for party ${party.id.value} through 20240101000000.000 at 20240101000000.000")
         history().single()["party"].unsafeCast<Json>()["name"].assertIsEqualTo("Imported")
         metadata()?.get("name").assertIsEqualTo("Imported")
+    }
+
+    @Test
+    fun incompleteHistoryStopsLoadBeforeReadingCore() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "Source")
+        loadParty()
+        removeHistory(history().single())
+    } exercise {
+        assertFailsWith<IllegalStateException> {
+            loadParty(target = PartyDetailsGet { error("Core read was attempted") })
+        }
+    } verify { failure ->
+        failure.message.assertIsEqualTo("Incomplete catch-up for party ${party.id.value} through 20240101000000.000")
+        history().assertIsEqualTo(emptyList())
+        metadata()?.get("name").assertIsEqualTo("Source")
     }
 
     @Test
@@ -149,20 +191,19 @@ class PartyConfigurationBackfillTest {
             }
         }
         assertFailsWith<IllegalStateException> {
-            repository(syntax, pageSize = 1).backfill(party.id, runId)
+            loadParty(syntax, pageSize = 1)
         }
         val interruptedCheckpoint = checkpoint()
         val interruptedHistory = history()
         val interruptedMetadata = metadata()
         source("20240103000000.000", "Outside snapshot")
-        val result = repository(pageSize = 1).backfill(party.id, runId)
+        val result = loadParty(pageSize = 1)
         ResumeResult(interruptedCheckpoint, interruptedHistory, interruptedMetadata, result)
     } verify { result ->
         result.checkpoint?.get("completedCount").assertIsEqualTo(1)
         result.history.size.assertIsEqualTo(1)
         result.metadata?.get("name").assertIsEqualTo("First")
-        val completed = result.result
-        completed.importedCount.assertIsEqualTo(2)
+        result.result?.data?.name.assertIsEqualTo("Snapshot")
         history().size.assertIsEqualTo(2)
         metadata()?.get("name").assertIsEqualTo("Snapshot")
     }
@@ -173,8 +214,9 @@ class PartyConfigurationBackfillTest {
         source("20240101000000.000", "First")
         source("20240102000000.000", "First", deleted = true)
     } exercise {
-        repository().backfill(party.id, runId)
-    } verify {
+        loadParty()
+    } verify { result ->
+        result.assertIsEqualTo(null)
         metadata().assertIsEqualTo(null)
         history().map { it["action"] }.assertIsEqualTo(listOf("SAVE_PARTY", "DELETE_PARTY"))
         history().map { it["isDeleted"] }.assertIsEqualTo(listOf(false, true))
@@ -187,7 +229,7 @@ class PartyConfigurationBackfillTest {
         source("20240102000000.000", "First", deleted = true)
         source("20240103000000.000", "Restored")
     } exercise {
-        repository().backfill(party.id, runId)
+        loadParty()
     } verify {
         metadata()?.get("name").assertIsEqualTo("Restored")
         metadata()?.get("version").assertIsEqualTo(3)
@@ -198,11 +240,11 @@ class PartyConfigurationBackfillTest {
     fun absentPartyCompletesAnEmptySnapshot() = asyncSetup(Fixture()) {
         prepare()
     } exercise {
-        repository().backfill(party.id, runId)
+        loadParty()
     } verify { result ->
-        result.importedCount.assertIsEqualTo(0)
-        result.checkpoint.assertIsEqualTo(null)
-        result.complete.assertIsEqualTo(true)
+        result.assertIsEqualTo(null)
+        checkpoint()?.get("completedCount").assertIsEqualTo(0)
+        checkpoint()?.get("lastKey").assertIsEqualTo(null)
         history().assertIsEqualTo(emptyList())
         checkpoint()?.get("complete").assertIsEqualTo(true)
     }
@@ -214,7 +256,7 @@ class PartyConfigurationBackfillTest {
         TargetPartyConfigurationRepository(actor.id, MagicClock()).save(party)
     } exercise {
         val failure = try {
-            repository().backfill(party.id, runId)
+            loadParty()
             null
         } catch (error: Throwable) {
             error
@@ -236,7 +278,7 @@ class PartyConfigurationBackfillTest {
         put("test-coupling-core", state)
     } exercise {
         assertFailsWith<IllegalStateException> {
-            repository().backfill(party.id, runId)
+            loadParty()
         }
     } verify {
         ledger()?.get("targetSchemaVersion").assertIsEqualTo(2)
@@ -255,20 +297,19 @@ class PartyConfigurationBackfillTest {
         val syntax = interceptTransactions { transaction ->
             if (transaction.input.transactItems.any { it.put?.tableName == "test-coupling-history" }) {
                 imports++
-                if (imports == 2) repository(pageSize = 1).backfill(party.id, runId)
+                if (imports == 2) loadParty(pageSize = 1)
             }
         }
         val failure = try {
-            repository(syntax, pageSize = 1).backfill(party.id, runId)
+            loadParty(syntax, pageSize = 1)
             null
         } catch (error: Throwable) {
             error
         }
-        failure to repository().backfill(party.id, runId)
+        failure to loadParty()
     } verify { (failure, replay) ->
         failure?.unsafeCast<TransactionCanceledError>()?.name.assertIsEqualTo("TransactionCanceledException")
-        replay.importedCount.assertIsEqualTo(3)
-        replay.complete.assertIsEqualTo(true)
+        replay?.data?.name.assertIsEqualTo("Third")
         history().map { it["version"] }.assertIsEqualTo(listOf(1, 2, 3))
         metadata()?.get("name").assertIsEqualTo("Third")
         checkpoint()?.get("completedCount").assertIsEqualTo(3)
@@ -288,7 +329,7 @@ class PartyConfigurationBackfillTest {
             }
         }
         try {
-            repository(syntax).backfill(party.id, runId)
+            loadParty(syntax)
             null
         } catch (error: Throwable) {
             error
@@ -307,7 +348,7 @@ class PartyConfigurationBackfillTest {
         put("test-coupling-core", json("PK" to "MIGRATION#$stage", "SK" to "STATE", "phase" to "DISABLED", "ledgerVersion" to 1))
     } exercise {
         assertFailsWith<IllegalStateException> {
-            repository().backfill(party.id, runId)
+            loadParty()
         }
     } verify {
         ledger()?.get("phase").assertIsEqualTo("DISABLED")
@@ -324,8 +365,8 @@ class PartyConfigurationBackfillTest {
         dualWrite.changePhase("DUAL_WRITE")
         cutover.changePhase("CUTOVER")
     } exercise {
-        assertFailsWith<IllegalStateException> { dualWrite.repository().backfill(dualWrite.party.id, dualWrite.runId) }
-        assertFailsWith<IllegalStateException> { cutover.repository().backfill(cutover.party.id, cutover.runId) }
+        assertFailsWith<IllegalStateException> { dualWrite.loadParty() }
+        assertFailsWith<IllegalStateException> { cutover.loadParty() }
     } verify {
         dualWrite.ledger()?.get("phase").assertIsEqualTo("DUAL_WRITE")
         cutover.ledger()?.get("phase").assertIsEqualTo("CUTOVER")
@@ -337,11 +378,12 @@ class PartyConfigurationBackfillTest {
     fun differentRunCannotTakeOverAnExistingCheckpoint() = asyncSetup(Fixture()) {
         prepare()
         source("20240101000000.000", "Source")
-        repository().backfill(party.id, runId)
+        loadParty()
+        val state = ledger()!!
+        state["activeRunId"] = "different-run"
+        put("test-coupling-core", state)
     } exercise {
-        assertFailsWith<IllegalStateException> {
-            repository().backfill(party.id, "different-run")
-        }
+        assertFailsWith<IllegalStateException> { loadParty() }
     } verify {
         checkpoint()?.get("runId").assertIsEqualTo(runId)
         history().size.assertIsEqualTo(1)
@@ -356,14 +398,13 @@ class PartyConfigurationBackfillTest {
             if (transaction.input.transactItems.any { it.put?.tableName == "test-coupling-history" }) error("response lost")
         }) { }
         assertFailsWith<IllegalStateException> {
-            repository(syntax).backfill(party.id, runId)
+            loadParty(syntax)
         }
         val committedCheckpoint = JSON.stringify(checkpoint())
-        val replay = repository().backfill(party.id, runId)
+        val replay = loadParty()
         replay to committedCheckpoint
     } verify { (replay, committedCheckpoint) ->
-        replay.importedCount.assertIsEqualTo(1)
-        replay.complete.assertIsEqualTo(true)
+        replay?.data?.name.assertIsEqualTo("Source")
         history().size.assertIsEqualTo(1)
         metadata()?.get("version").assertIsEqualTo(1)
         JSON.stringify(checkpoint()).assertIsEqualTo(committedCheckpoint)
@@ -381,7 +422,7 @@ class PartyConfigurationBackfillTest {
             }
         }
         try {
-            repository(syntax).backfill(party.id, runId)
+            loadParty(syntax)
             null
         } catch (error: Throwable) {
             error
@@ -396,11 +437,11 @@ class PartyConfigurationBackfillTest {
     @Test
     fun disabledLedgerCannotResumeAnExistingCheckpoint() = asyncSetup(Fixture()) {
         prepare()
-        repository().backfill(party.id, runId)
+        loadParty()
         changePhase("DISABLED")
     } exercise {
         assertFailsWith<IllegalStateException> {
-            repository().backfill(party.id, runId)
+            loadParty()
         }
     } verify {
         ledger()?.get("phase").assertIsEqualTo("DISABLED")
@@ -414,10 +455,20 @@ private class Fixture {
     val stage = "party-backfill-${party.id.value}"
     val runId = "run-${party.id.value}"
 
-    fun repository(syntax: DynamoDBSyntax = DynamoDbProvider, pageSize: Int = 100) = DynamoPartyConfigurationBackfill(stage, syntax, pageSize)
+    suspend fun loadParty(
+        syntax: DynamoDBSyntax = DynamoDbProvider,
+        pageSize: Int = 100,
+        target: PartyDetailsGet = TargetPartyConfigurationRepository(actor.id, MagicClock(), dynamoDBSyntax = syntax),
+    ) = with(object : PartyIdLoadSyntax {
+        override val partyRepository = DynamoMigrationPartyRepository(stage, target, syntax, pageSize)
+    }) { party.id.load() }
 
     suspend fun prepare() {
         TargetSchemaBootstrap.ensureUncached(stage, MigrationMode.DISABLED)
+        val state = ledger()!!
+        state["phase"] = "BACKFILLING"
+        state["activeRunId"] = runId
+        put("test-coupling-core", state)
         DynamoPartyRepository(actor.id, MagicClock())
     }
 
@@ -430,6 +481,12 @@ private class Fixture {
     suspend fun ledger() = get("MIGRATION#$stage", "STATE")
     suspend fun checkpoint() = get("MIGRATION#$stage", "BACKFILL#TRIBE#${party.id.value}")
     suspend fun history() = query("test-coupling-history", "PK", "ENTITY#PARTY#PARTY#${party.id.value}")
+    suspend fun removeHistory(revision: Json) {
+        DynamoDbProvider.dynamoDBClient.deleteIt(
+            json("TableName" to "test-coupling-history", "Key" to json("PK" to revision["PK"], "SK" to revision["SK"])),
+        ).await()
+    }
+
     suspend fun legacy() = query("test-TRIBE", "id", party.id.value.toString())
 
     private suspend fun get(pk: String, sk: String) = DynamoDbProvider.dynamoDBClient.get(
@@ -472,12 +529,12 @@ private data class ResumeResult(
     val checkpoint: Json?,
     val history: List<Json>,
     val metadata: Json?,
-    val result: PartyConfigurationBackfillResult,
+    val result: Record<PartyDetails>?,
 )
 
 private data class SnapshotImportResult(
-    val first: PartyConfigurationBackfillResult,
-    val replay: PartyConfigurationBackfillResult,
+    val first: Record<PartyDetails>?,
+    val replay: Record<PartyDetails>?,
     val history: List<Json>,
     val sourceBefore: String,
 )

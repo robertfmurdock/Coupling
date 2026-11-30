@@ -1,5 +1,7 @@
 package com.zegreatrob.coupling.repository.dynamo
 
+import com.zegreatrob.coupling.model.Record
+import com.zegreatrob.coupling.model.party.PartyDetails
 import com.zegreatrob.coupling.model.party.PartyId
 import com.zegreatrob.coupling.repository.dynamo.external.awslibdynamodb.DynamoConditionCheck
 import com.zegreatrob.coupling.repository.dynamo.external.awslibdynamodb.DynamoDeleteItemInput
@@ -13,48 +15,51 @@ import com.zegreatrob.coupling.repository.dynamo.external.dynamoOptional
 import com.zegreatrob.coupling.repository.dynamo.external.getItem
 import com.zegreatrob.coupling.repository.dynamo.external.queryItems
 import com.zegreatrob.coupling.repository.dynamo.external.transactWrite
-import com.zegreatrob.coupling.repository.party.PartyConfigurationBackfill
-import com.zegreatrob.coupling.repository.party.PartyConfigurationBackfillResult
+import com.zegreatrob.coupling.repository.party.PartyDetailsGet
 import js.objects.Object.Companion.keys
 import kotlinx.coroutines.await
 import kotlin.js.Json
 import kotlin.js.json
-import kotlin.time.Clock
 
-class DynamoPartyConfigurationBackfill internal constructor(
+internal class DynamoMigrationPartyRepository(
     stage: String,
+    private val target: PartyDetailsGet,
     private val dynamoDBSyntax: DynamoDBSyntax = DynamoDbProvider,
     private val pageSize: Int = 100,
-) : PartyConfigurationBackfill,
+) : PartyDetailsGet,
     LegacyPartyConfigurationMapping,
     DynamoDBSyntax by dynamoDBSyntax {
-
-    constructor() : this(requireNotNull(configuredStage()) { "STAGE is required for DynamoDB schema migration" })
 
     private val ledgerPartition = "MIGRATION#$stage"
 
     init {
+        require(pageSize in 1..1000) { "Page size must be between 1 and 1000" }
         require(stage.isNotBlank()) { "STAGE is required for DynamoDB schema migration" }
     }
 
-    override suspend fun backfill(partyId: PartyId, runId: String): PartyConfigurationBackfillResult {
-        require(runId.isNotBlank()) { "Run ID is required" }
-        require(pageSize in 1..1000) { "Page size must be between 1 and 1000" }
-        val run = Run(partyId.value.toString(), runId)
-        val ledger = loadLedger(run)
+    override suspend fun getDetails(partyId: PartyId): Record<PartyDetails>? {
+        val ledger = loadActiveLedger()
+        val run = Run(partyId.value.toString(), ledger.getDynamoStringValue("activeRunId")!!)
+        val outcome = catchUp(run, ledger)
+        val scope = "party ${run.partyId} through ${outcome.watermark ?: "empty source"}"
+        check(outcome.conflictingSourceKey == null) { "Catch-up conflict for $scope at ${outcome.conflictingSourceKey}" }
+        check(outcome.complete) { "Incomplete catch-up for $scope" }
+        return target.getDetails(partyId)
+    }
+
+    private suspend fun catchUp(run: Run, ledger: Json): CatchUpOutcome {
         val existing = loadCheckpoint(run)
-        check(existing == null || ledger["phase"] == "BACKFILLING") { "Existing checkpoint requires its active backfill ledger" }
         var checkpoint = if (existing == null) initialize(run, ledger) else reopenIfAppended(run, ledger, existing)
         while (!checkpoint.complete) checkpoint = importPage(run, ledger, checkpoint)
         return reconcileSourceHistory(run, ledger, checkpoint)
     }
 
-    private suspend fun loadLedger(run: Run): Json {
+    private suspend fun loadActiveLedger(): Json {
         val ledger = get(coreTable, ledgerPartition, "STATE") ?: error("Migration ledger is required")
         check(ledger["targetSchemaVersion"] == TARGET_SCHEMA_VERSION) { "Unsupported target schema version in $ledgerPartition" }
-        val phase = ledger["phase"]
-        check(phase == "DISABLED" || phase == "BACKFILLING") { "Backfill requires disabled or backfilling phase" }
-        check(phase == "DISABLED" || ledger["activeRunId"] == run.id) { "Migration run is owned by another worker" }
+        check(ledger["phase"] == "BACKFILLING" && !ledger.getDynamoStringValue("activeRunId").isNullOrBlank()) {
+            "An active backfill run is required in $ledgerPartition"
+        }
         check(ledger["ledgerVersion"] is Number) { "Migration ledger version is required" }
         return ledger
     }
@@ -78,13 +83,8 @@ class DynamoPartyConfigurationBackfill internal constructor(
         check(queryHistory(run).isEmpty()) { "Target party history already exists" }
         val watermark = latestSourceKey(run)
         val checkpoint = Checkpoint(watermark, null, 0, sha256(""), watermark == null, false)
-        val items = arrayOf(startLedger(run, ledger), checkpointPut(run, checkpoint, null))
+        val items = arrayOf(ledgerGuard(run, ledger), checkpointPut(run, checkpoint, null))
         dynamoDBClient.transactWrite(TransactWriteCommandInput(transactItems = items)).await()
-        if (ledger["phase"] == "DISABLED") {
-            ledger["phase"] = "BACKFILLING"
-            ledger["activeRunId"] = run.id
-            ledger["ledgerVersion"] = ledger.getDynamoNumberValue("ledgerVersion")!!.toInt() + 1
-        }
         return checkpoint
     }
 
@@ -101,27 +101,6 @@ class DynamoPartyConfigurationBackfill internal constructor(
 
     private suspend fun latestSourceKey(run: Run) = querySource(run, descending = true).items.firstOrNull()?.getDynamoStringValue("timestamp")
 
-    private fun startLedger(run: Run, ledger: Json): TransactWriteItem = if (ledger["phase"] == "DISABLED") {
-        val next = json().add(ledger).add(
-            json(
-                "phase" to "BACKFILLING",
-                "activeRunId" to run.id,
-                "ledgerVersion" to ledger.getDynamoNumberValue("ledgerVersion")!!.toInt() + 1,
-                "updatedAt" to Clock.System.now().toString(),
-            ),
-        )
-        TransactWriteItem(
-            put = DynamoPutItemInput(
-                tableName = coreTable,
-                item = next,
-                conditionExpression = "targetSchemaVersion = :schema AND ledgerVersion = :version AND phase = :phase",
-                expressionAttributeValues = json(":schema" to TARGET_SCHEMA_VERSION, ":version" to ledger["ledgerVersion"], ":phase" to "DISABLED"),
-            ),
-        )
-    } else {
-        ledgerGuard(run, ledger)
-    }
-
     private suspend fun importPage(run: Run, ledger: Json, start: Checkpoint): Checkpoint {
         val page = querySource(run, through = start.watermark, after = start.lastKey)
         check(page.items.isNotEmpty()) { "Legacy snapshot changed before its watermark was imported" }
@@ -130,8 +109,8 @@ class DynamoPartyConfigurationBackfill internal constructor(
         return checkpoint
     }
 
-    private suspend fun reconcileSourceHistory(run: Run, ledger: Json, start: Checkpoint): PartyConfigurationBackfillResult {
-        val watermark = start.watermark ?: return PartyConfigurationBackfillResult(start.count, start.lastKey, complete = true)
+    private suspend fun reconcileSourceHistory(run: Run, ledger: Json, start: Checkpoint): CatchUpOutcome {
+        val watermark = start.watermark ?: return CatchUpOutcome(start.watermark, complete = true)
         var checkpoint = start
         var missingRevision = false
         var after: String? = null
@@ -146,12 +125,12 @@ class DynamoPartyConfigurationBackfill internal constructor(
                 } else if (imported == null) {
                     missingRevision = true
                 } else if (!matchesSourceRevision(run, source, imported)) {
-                    return PartyConfigurationBackfillResult(checkpoint.count, checkpoint.lastKey, complete = false, conflictingSourceKey = timestamp)
+                    return CatchUpOutcome(watermark, complete = false, conflictingSourceKey = timestamp)
                 }
             }
             after = page.lastEvaluatedKey?.getDynamoStringValue("timestamp")
         } while (after != null)
-        return PartyConfigurationBackfillResult(checkpoint.count, checkpoint.lastKey, complete = !missingRevision)
+        return CatchUpOutcome(watermark, complete = !missingRevision)
     }
 
     private suspend fun importOlderRevision(run: Run, ledger: Json, previous: Checkpoint, source: Json, revisionId: String): Checkpoint {
@@ -369,6 +348,12 @@ class DynamoPartyConfigurationBackfill internal constructor(
         val historyPartition get() = "ENTITY#PARTY#PARTY#$partyId"
         val checkpointKey get() = "BACKFILL#TRIBE#$partyId"
     }
+
+    private data class CatchUpOutcome(
+        val watermark: String?,
+        val complete: Boolean,
+        val conflictingSourceKey: String? = null,
+    )
 
     private data class Checkpoint(
         val watermark: String?,
