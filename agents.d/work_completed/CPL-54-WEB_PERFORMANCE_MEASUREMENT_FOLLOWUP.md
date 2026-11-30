@@ -97,6 +97,4 @@ query URLs, bodies or party identifiers are captured by these reports.
 CPL-62 owns non-resetting auth fixtures, authenticated routes, warm-observer/abort
 calibration and interaction evidence. The normal E2E bootstrap clears test-account
 parties and is not an appropriate profiling entry point. CPL-62 also owns further
-active-library deferral, including local-bundle and first-use tradeoffs. CPL-56
-continues the separate accessibility data/reflow work. None of those findings is
-claimed resolved by this closeout.
+active-library deferral, including local-bundle and first-use tradeoffs. Separate accessibility findings are recorded in the [manual checklist](../research/WEB_ACCESSIBILITY_MANUAL_REVIEW.md).

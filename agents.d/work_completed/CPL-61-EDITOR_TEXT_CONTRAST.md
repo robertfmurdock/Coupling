@@ -2,7 +2,7 @@
 
 ## Goal and Constraints
 
-Slice of [CPL-56](../work/CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md). Raise
+Slice of [CPL-56](CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md). Raise
 shared Editor label/hint text contrast to at least 4.5:1 on existing backgrounds.
 Preserve layout, text sizes, borders, background colors and form behavior. This is
 not a general palette, state-contrast or forced-colors audit.
@@ -49,4 +49,4 @@ Focused browser suite (52 tests), formatting and full
 `/tmp/coupling-editor-contrast-check.log`. Diff checked. Only documentation changed
 after that successful implementation gate. Closed with bounded owner visual
 acceptance and the contextual-browser gap above. No form data saved, push or release
-performed. Broader accessibility work remains on CPL-56.
+performed. Broader findings remain in the [manual accessibility checklist](../research/WEB_ACCESSIBILITY_MANUAL_REVIEW.md).

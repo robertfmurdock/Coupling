@@ -2,7 +2,7 @@
 
 ## Goal and Constraints
 
-Split from [accessible data/reflow review](../work/CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md).
+Split from [accessible data/reflow review](CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md).
 Correct Integrations being titled Pin List and distinguish contribution Overview,
 List and Visualization in browser tabs. Preserve page headings, controls, layout,
 and the existing app-name prefix. No route/auth/service behavior changes.

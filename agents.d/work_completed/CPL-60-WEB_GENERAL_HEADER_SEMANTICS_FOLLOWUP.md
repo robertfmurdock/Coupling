@@ -2,7 +2,7 @@
 
 ## Goal and Constraints
 
-Bounded slice from [accessible data/reflow review](../work/CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md).
+Bounded slice from [accessible data/reflow review](CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md).
 GeneralControlBar should expose only its page title as the level-one heading.
 Preserve established typography, wrapping, notification position, control order,
 and page layout. This card does not fix narrow Party List reflow or redesign headers.

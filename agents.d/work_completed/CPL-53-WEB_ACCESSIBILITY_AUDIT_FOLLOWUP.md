@@ -70,14 +70,10 @@ The following work remains outside this completed card:
   The closeout records the remaining Safari and VoiceOver verification gap.
 - [Contributor popup](CPL-57-WEB_CONTRIBUTOR_POPOVER_FOLLOWUP.md): test the real
   participant trigger and agree keyboard/focus/dismissal semantics.
-- [Data, reflow and contrast](../work/CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md):
-  semantic numeric data, chart/library runtime behavior, source contrast findings,
-  shared form/Party List reflow (horizontal overflow observed at 200%), document
-  titles/heading outline and query-error recovery. This card also owns disposition
-  of remaining general manual-matrix conditions: populated saved routes,
-  integration/status review without real connections, calibrated AT, runtime
-  contrast and forced-colors checks. Scope those into separate deliverables before
-  playing; do not silently treat this closure as passing evidence.
+- [Party List reflow](CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md):
+  the owner accepted the measured overflow. Chart data alternatives, shared form
+  reflow, contrast, forced colors and other pending matrix conditions remain in
+  the [manual accessibility checklist](../research/WEB_ACCESSIBILITY_MANUAL_REVIEW.md).
 
 Completed About reflow and unsaved-card fixes remain here; they are not deferred.
 Other new-party navigation controls still use party routes and should be evaluated

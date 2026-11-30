@@ -5,10 +5,10 @@ matrix not recorded. Rows below remain unverified unless explicit evidence is
 listed here. Owner reported player configuration tabbing good and everything else
 reviewed good, after identifying the unsaved-card defect fixed in `421fe94ca`.
 Safari/macOS versions and VoiceOver calibration were not supplied. Native Chrome
-About/news results are recorded in the completed card. Remaining matrix conditions
-are owned by the [data/reflow follow-up](../work/CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md)
-and the pairing/contributor cards linked from that audit. This checklist remains
-available for those cards; its pending rows do not reopen the accepted bounded card.
+About/news results are recorded in the completed card. The
+[Party List reflow card](../work_completed/CPL-56-WEB_ACCESSIBLE_DATA_AND_REFLOW_FOLLOWUP.md)
+and the pairing/contributor cards linked from that audit own their scoped findings.
+Other outstanding findings are recorded here for independent follow-up.
 Related card: [Extended Web Accessibility Audit](../work_completed/CPL-53-WEB_ACCESSIBILITY_AUDIT_FOLLOWUP.md).
 
 ## Environment and fixture
@@ -57,6 +57,19 @@ Space operates checkboxes, Enter/VO-Space activates links and buttons.
 
 ## Reflow, contrast and report format
 
+The pair heatmap encodes values in color and lacks semantic cell relationships.
+`PairReportTable` renders a card list. `CouplingResponsiveLine` legend toggles
+still need keyboard and assistive-technology verification. Compare any structured
+alternative with the corresponding chart series because spin counts can differ.
+Statistics and contributions have fixed 600px plots and nowrap containers.
+Identify which controls or data become unreachable before changing layout.
+Editor full-page visual verification remains pending.
+
+Shared query loading folds failures into the missing-data fallback. Distinct
+network, authorization and missing-data recovery needs a separate state contract.
+Some pre-save party navigation still targets unsaved IDs. The audit records the
+new-party card navigation fix at `421fe94ca`.
+
 Repeat About, one form and Recent information at 200% zoom and narrow width. Confirm
 article/dialog final lines remain reachable, controls do not overlap, and keyboard
 focus stays visible. Record actual dimensions/zoom; do not infer a 320px reflow pass
@@ -72,3 +85,18 @@ For each failure: route, fixture/state, exact action, spoken/visible result,
 expected result, browser/version, size/zoom and whether it repeats. For each pass:
 record the row and tested conditions. Partial results are useful. No full-matrix pass or screen-reader certification is claimed for untested rows;
 the bounded audit closed with these conditions explicitly deferred to follow-ups.
+
+### Party List reflow baseline
+
+Local production build at `fdb65a958`, signed-in E2E account with populated
+Party List, light theme, animations and external avatars disabled. Measured in
+headless Chrome 158.0.8127.88 on macOS 27.2.1 using Chrome's page zoom.
+
+| Zoom | CSS viewport | Document client width | Document scroll width | Recent information right edge |
+| --- | --- | --- | --- | --- |
+| 100% | 1280 × 900 | 1265 | 1265 | Within viewport |
+| 200% | 640 × 450 | 632 | 633 | 633.5 |
+| 100% | 320 × 844 | 305 | 306 | 306 |
+
+Widths and edges are CSS pixels. The button is the only measured action outside
+the available width. Keyboard operation and visible focus still need verification.
