@@ -114,9 +114,20 @@ One contributor carries each slice across its affected boundaries.
   leave runtime typing, completeness and collection coverage to the record
   checks above. Follow the [shared delivery and closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
 
-The local Serverless container emitted a `PartyQuery` terminal with
-`structuredProperties.command_duration_ms` of `1.493` as a JSON number.
-A `jq` query over the container output found the matching `RequestLogger`
-record by trace ID. This verifies local formatting and request correlation for
-that success. Runtime error and cancellation samples and deployed collection
-coverage remain open.
+## Observed Evidence and Remaining Work
+
+- The [server log queries](../../Architecture.md#query-server-command-logs)
+  found 1,944 successful `PartyQuery` terminals in a 30-minute local integration
+  window. All had numeric duration. The invocation coverage query reported no
+  gaps in that window. A selected `PartyQuery` trace matched one
+  `RequestLogger` record. The sample establishes log shape and correlation.
+- Local health requests preserved a valid request UUID and replaced an invalid
+  header with a generated UUID before writing it to the request log.
+- The action-pipe tests cover error and cancellation terminals. The local
+  integration window contained successful terminals. Representative error and
+  cancellation samples through the running service remain open.
+- The deployed API Lambda uses the CloudWatch text log format. The documented
+  Logs Insights queries completed against its log group, with zero records in
+  the probe window. After an authorized release, run the same queries against
+  new command records to verify field types and destination coverage. Record
+  any level or retention limits observed there.
