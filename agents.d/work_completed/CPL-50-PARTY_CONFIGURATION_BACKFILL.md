@@ -23,7 +23,11 @@ catch-up orchestration remain later work. Target tables use configured STAGE;
 local and repository tests retain their configured local Dynamo namespace.
 Later slices own fleet discovery, catch-up, reconciliation and dual writes.
 
-## Internal Entry Point
+## Historical Internal Entry Point
+
+[CPL-69](CPL-69-PARTY_CONFIGURATION_CATCH_UP.md) moved the import behind the
+migration party repository’s load operation.
+
 The server-side `PartyConfigurationBackfillDispatcher` implements
 `BackfillPartyConfigurationCommand.Dispatcher`. Call its `perform` with
 `BackfillPartyConfigurationCommand(stage, partyId, runId)` from internal Kotlin

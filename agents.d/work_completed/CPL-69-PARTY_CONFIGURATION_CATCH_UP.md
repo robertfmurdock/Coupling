@@ -24,12 +24,10 @@ migration uses that flag for incubation, then becomes unconditional.
 
 ## Starting Point
 
-[CPL-50](../work_completed/CPL-50-PARTY_CONFIGURATION_BACKFILL.md) delivered a
+[CPL-50](CPL-50-PARTY_CONFIGURATION_BACKFILL.md) delivered a
 fixed-watermark snapshot with atomic History/Core/checkpoint transactions and
-deterministic source revision IDs. `DynamoPartyConfigurationBackfill` returns
-immediately for a completed checkpoint, rejects pre-existing target data on first
-initialization, and ties progress to an active BACKFILLING run. It cannot currently
-import later appends or prove parity after source changes.
+deterministic source revision IDs. Its one-time importer is the starting point
+for the repeatable catch-up delivered here.
 
 The source is legacy `TRIBE`, keyed by party ID and canonical millisecond revision
 timestamp. Deletes are revisions. Application clocks and possible same-key changes
@@ -70,8 +68,8 @@ schema and a nonblank active run ID. Loads use that ledger version for the
 conditional writes. A party load does not start or take over a run.
 
 The load reports the checked party and the watermark from the internal catch-up
-result. A complete result permits the Core read and returns the usual party record or null for an
-absent or deleted party. A missing or unsupported run, ownership rejection,
+result. A complete result permits the Core read and returns the usual party
+record or null for an absent or deleted party. A missing or unsupported run, ownership rejection,
 incomplete result, or conflict fails the migration load before it reads Core.
 Fixtures seed the active run explicitly and use `PartyId.load()` to exercise
 these rules. Application catalog selection continues to use the legacy repository.
@@ -133,67 +131,36 @@ sequenceDiagram
   ledger, select target runtime reads or claim safety against concurrent legacy
   writers beyond the stated comparison boundary.
 
-## Safe Slice Sequence
+## Delivery Evidence
 
-1. **Repeat a completed snapshot.** Extend the repository operation
-   to reopen bounded work for the same party, including an initially
-   empty source. Test later appends, unchanged reruns, delete/restoration, multiple
-   pages, interruption/lost-response replay, competing workers, ownership changes
-   and existing checkpoint compatibility. Expected red: completed checkpoints
-   currently return without importing new revisions. Keep each transaction's
-   effects and checkpoint advancement atomic. Independently useful for repeatable
-   testing migration reads through the party repository while runtime remains
-   legacy-backed.
-2. **Reconcile complete named-party history.** Add full-scope comparison and safe
-   missing-revision import, with explicit conflicts and boundary evidence. Test
-   delayed older revisions, inclusive timestamp replay, same-key changed content,
-   missing history despite newer metadata, empty/deleted sources, target conflicts,
-   concurrent source changes and interruption during comparison. Expected red:
-   incremental progress misses changes behind its watermark and cannot establish
-   semantic parity. Reuse canonical mapping and deterministic identity. This
-   slice independently establishes bounded reconciliation for one named party.
+Local DynamoDB integration tests exercise the migration repository through
+`PartyId.load()`. They assert canonical History and Core values, actor and
+timestamp preservation, deletes and restoration, empty parties, and unchanged
+legacy records. They also exercise pagination, an inclusive same-key comparison,
+late revisions and missing older History, target-only History, Core conflicts,
+checkpoint compatibility, rejected ownership, and replay after interrupted or
+committed writes.
 
-## Acceptance Evidence
+A load checks source content through its watermark, compares target History keys
+in both directions, and checks Core against the latest bounded source revision.
+A Core write checks the prior canonical fields as well as version, timestamp,
+and run ownership. The prior revision is verified against both legacy and
+History before its canonical fields authorize the write. Same-run retries
+preserve durable progress, and another run cannot take over an existing
+checkpoint. Structured events include the party scope, watermark, and progress
+or outcome, with configuration payloads omitted.
 
-- Local DynamoDB tests prove exact historical and current-state equality for the
-  scenarios above, with preserved legacy data and no duplicate history on replay.
-  Counts and checksums alone do not establish semantic equality.
-- Repository tests through `load()` prove the observable handling of incomplete
-  reconciliation, conflicts, and schema or ownership rejection, and verify
-  preservation of existing snapshot progress.
-- Existing catalog-selection tests continue to prove legacy routing. No checked-in
-  migration enablement changes accompany this card.
-- Local evidence covers the checked source scope and boundary. Deployed-data
-  parity remains outside this card.
+## Remaining Scope
 
-## Scope After Completion
+The comparison observes paginated reads through one watermark. Concurrent source
+changes beyond that boundary can be caught on a later load. Rebuilding an older
+missing History row retains the source-derived identity and canonical content,
+and assigns a new import version. Existing rows retain their versions. A missing
+revision at the checkpoint boundary leaves the load incomplete. Conflicting
+target records are preserved for reviewed repair.
 
-Fleet discovery, other legacy sources, online read-triggered freshness, coordinated
-dual writes, migration catalog activation through `ENABLE_PRERELEASE_FEATURES`
-and target-only retirement remain later
-outcomes. [CPL-48](../work_completed/CPL-48-DYNAMODB_MIGRATION_IAM.md) delivered
-the scoped IAM implementation. No temporary AWS fixtures are required for local
-implementation of this card.
-
-## Current State
-
-The migration repository resolves the active ledger run and runs catch-up on
-each `PartyId.load()`. Complete loads return the Core record or null. Rejected
-or incomplete loads and source conflicts fail before reading the Core record.
-The local integration scenarios now exercise this boundary. The application
-still selects the legacy repository.
-
-Same-run catch-up reopens completed checkpoints for appends, including after
-an empty snapshot. An unfinished invocation keeps its original watermark.
-The durable checkpoint retains the cumulative count and last imported source key.
-
-The repository compares source revisions through its completed watermark against
-History. It imports missing older revisions in a ledger- and checkpoint-guarded
-transaction and preserves Core. History stays in source timestamp order with
-existing version values preserved. Core's guarded version is tracked separately
-from the cumulative History count, with existing checkpoints using their count
-as the starting Core version. A same-key content difference returns incomplete
-with the conflicting source timestamp and preserves the imported revision.
-
-Next: extend the load tests and reconciliation to cover target-only History
-and Core parity, and verify the remaining acceptance scenarios before closeout.
+Application catalog selection remains legacy-backed. Fleet discovery, coordinated
+dual writes, online freshness, migration catalog activation through
+`ENABLE_PRERELEASE_FEATURES`, and target-only retirement remain future work.
+The evidence is local and covers the checked party scope. Deployed-data parity
+and execution were outside this card.

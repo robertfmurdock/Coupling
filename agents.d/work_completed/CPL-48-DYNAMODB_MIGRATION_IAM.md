@@ -32,8 +32,8 @@ or that every function already has a separate role.
 
 [Ledger schema compatibility](../work_completed/CPL-46-TARGET_LEDGER_SCHEMA_COMPATIBILITY.md)
 and the [party snapshot importer](../work_completed/CPL-50-PARTY_CONFIGURATION_BACKFILL.md)
-are delivered. [Party catch-up](../work/CPL-69-PARTY_CONFIGURATION_CATCH_UP.md) is planned;
-online migration catalogs, coordinated writes and freshness detection remain
+are delivered, along with [party catch-up](CPL-69-PARTY_CONFIGURATION_CATCH_UP.md).
+Online migration catalogs, coordinated writes and freshness detection remain
 implementation work. Inventory implemented paths now and update permissions with
 later capabilities rather than granting speculative operations in advance.
 

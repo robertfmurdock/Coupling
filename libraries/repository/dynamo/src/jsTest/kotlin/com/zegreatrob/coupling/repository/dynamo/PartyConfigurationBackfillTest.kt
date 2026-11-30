@@ -6,6 +6,7 @@ import com.zegreatrob.coupling.model.party.defaultParty
 import com.zegreatrob.coupling.repository.dynamo.external.awslibdynamodb.DynamoDBDocumentClient
 import com.zegreatrob.coupling.repository.dynamo.external.awslibdynamodb.TransactWriteCommand
 import com.zegreatrob.coupling.repository.dynamo.external.awslibdynamodb.TransactionCanceledError
+import com.zegreatrob.coupling.repository.dynamo.external.awslibdynamodb.TypedQueryCommand
 import com.zegreatrob.coupling.repository.dynamo.external.deleteIt
 import com.zegreatrob.coupling.repository.dynamo.external.get
 import com.zegreatrob.coupling.repository.dynamo.external.put
@@ -148,6 +149,88 @@ class PartyConfigurationBackfillTest {
     }
 
     @Test
+    fun missingOlderHistoryIsRecreatedWithItsOriginalIdentity() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "First", deleted = true)
+        source("20240102000000.000", "Current")
+        loadParty()
+        val older = history().first()
+        removedRevision = older
+        removeHistory(older)
+    } exercise {
+        loadParty(pageSize = 1)
+    } verify { result ->
+        result?.data?.name.assertIsEqualTo("Current")
+        val recovered = history().first()
+        val original = checkNotNull(removedRevision)
+        listOf("SK", "timestamp", "actorId", "action", "source", "sourceId", "sourceTimestamp", "isDeleted").forEach { field ->
+            recovered[field].assertIsEqualTo(original[field])
+        }
+        JSON.stringify(recovered["party"]).assertIsEqualTo(JSON.stringify(original["party"]))
+        metadata()?.get("version").assertIsEqualTo(2)
+    }
+
+    @Test
+    fun appendResumesCheckpointWrittenBeforeMetadataVersionWasStored() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "First")
+        loadParty()
+        val state = checkpoint()!!
+        js("delete state.metadataVersion")
+        put("test-coupling-core", state)
+        source("20240102000000.000", "Append")
+    } exercise {
+        loadParty()
+    } verify { result ->
+        result?.data?.name.assertIsEqualTo("Append")
+        checkpoint()?.get("metadataVersion").assertIsEqualTo(2)
+        history().map { it["version"] }.assertIsEqualTo(listOf(1, 2))
+    }
+
+    @Test
+    fun appendDuringComparisonIsPickedUpOnTheNextLoad() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "Original")
+        loadParty()
+    } exercise {
+        val syntax = interceptCommands { command ->
+            if (command is TypedQueryCommand && command.input.tableName == "test-coupling-history") {
+                source("20240102000000.000", "Concurrent append")
+            }
+        }
+        val bounded = loadParty(syntax)
+        val next = loadParty()
+        bounded to next
+    } verify { (bounded, next) ->
+        bounded?.data?.name.assertIsEqualTo("Original")
+        next?.data?.name.assertIsEqualTo("Concurrent append")
+        history().map { it["timestamp"] }.assertIsEqualTo(listOf("20240101000000.000", "20240102000000.000"))
+    }
+
+    @Test
+    fun reconciliationResumesAfterLosingAnOlderRevisionWriteResponse() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240103000000.000", "Current")
+        loadParty()
+        source("20240101000000.000", "First late arrival")
+        source("20240102000000.000", "Second late arrival")
+    } exercise {
+        val syntax = interceptTransactions(after = { transaction ->
+            if (transaction.input.transactItems.any { it.put?.tableName == "test-coupling-history" }) error("response lost")
+        }) { }
+        val failure = assertFailsWith<IllegalStateException> { loadParty(syntax, pageSize = 1) }
+        val interruptedHistory = history()
+        val result = loadParty(pageSize = 1)
+        Triple(failure, interruptedHistory, result)
+    } verify { (failure, interruptedHistory, result) ->
+        failure.message.assertIsEqualTo("response lost")
+        interruptedHistory.map { it["timestamp"] }.assertIsEqualTo(listOf("20240101000000.000", "20240103000000.000"))
+        result?.data?.name.assertIsEqualTo("Current")
+        history().map { it["timestamp"] }.assertIsEqualTo(listOf("20240101000000.000", "20240102000000.000", "20240103000000.000"))
+        checkpoint()?.get("completedCount").assertIsEqualTo(3)
+    }
+
+    @Test
     fun changedLegacyRevisionIsReportedWithoutOverwritingTheImport() = asyncSetup(Fixture()) {
         prepare()
         source("20240101000000.000", "Imported")
@@ -159,6 +242,104 @@ class PartyConfigurationBackfillTest {
         failure.message.assertIsEqualTo("Catch-up conflict for party ${party.id.value} through 20240101000000.000 at 20240101000000.000")
         history().single()["party"].unsafeCast<Json>()["name"].assertIsEqualTo("Imported")
         metadata()?.get("name").assertIsEqualTo("Imported")
+    }
+
+    @Test
+    fun targetOnlyHistoryOnALaterPageStopsLoad() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "Source")
+        loadParty()
+        put("test-coupling-history", history().single().also { it["SK"] = "REV#zz-extra" })
+    } exercise {
+        assertFailsWith<IllegalStateException> { loadParty(pageSize = 1) }
+    } verify { failure ->
+        failure.message?.contains("target-only History").assertIsEqualTo(true)
+        history().size.assertIsEqualTo(2)
+        metadata()?.get("name").assertIsEqualTo("Source")
+    }
+
+    @Test
+    fun unexpectedCoreForAnEmptySourceStopsLoad() = asyncSetup(Fixture()) {
+        prepare()
+        loadParty()
+        put("test-coupling-core", json("PK" to "PARTY#${party.id.value}", "SK" to "META", "name" to party.name))
+    } exercise {
+        assertFailsWith<IllegalStateException> { loadParty() }
+    } verify { failure ->
+        failure.message?.contains("Core differs").assertIsEqualTo(true)
+        metadata()?.get("name").assertIsEqualTo(party.name)
+        checkpoint()?.get("completedCount").assertIsEqualTo(0)
+    }
+
+    @Test
+    fun changedCoreContentStopsLoadWithoutAnAppend() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "Source")
+        loadParty()
+        put("test-coupling-core", metadata()!!.also { it["name"] = "Target edit" })
+    } exercise {
+        assertFailsWith<IllegalStateException> { loadParty() }
+    } verify { failure ->
+        failure.message?.contains("Core differs").assertIsEqualTo(true)
+        metadata()?.get("name").assertIsEqualTo("Target edit")
+        history().size.assertIsEqualTo(1)
+    }
+
+    @Test
+    fun appendDoesNotOverwriteCoreChangedAfterItsOwnershipWasRead() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "Source")
+        loadParty()
+        source("20240102000000.000", "Append")
+    } exercise {
+        val syntax = interceptTransactions { transaction ->
+            if (transaction.input.transactItems.any { it.put?.tableName == "test-coupling-history" }) {
+                put("test-coupling-core", metadata()!!.also { it["name"] = "Target edit" })
+            }
+        }
+        runCatching { loadParty(syntax) }.exceptionOrNull()
+    } verify { failure ->
+        failure?.unsafeCast<TransactionCanceledError>()?.name.assertIsEqualTo("TransactionCanceledException")
+        metadata()?.get("name").assertIsEqualTo("Target edit")
+        history().size.assertIsEqualTo(1)
+        checkpoint()?.get("completedCount").assertIsEqualTo(1)
+    }
+
+    @Test
+    fun matchingTargetEditsToCoreAndHistoryDoNotGrantAppendOwnership() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "Source")
+        loadParty()
+        val revision = history().single()
+        revision["party"].unsafeCast<Json>()["name"] = "Target edit"
+        put("test-coupling-history", revision)
+        put("test-coupling-core", metadata()!!.also { it["name"] = "Target edit" })
+        source("20240102000000.000", "Append")
+    } exercise {
+        assertFailsWith<IllegalStateException> { loadParty() }
+    } verify { failure ->
+        failure.message?.contains("Catch-up conflict").assertIsEqualTo(true)
+        metadata()?.get("name").assertIsEqualTo("Target edit")
+        history().size.assertIsEqualTo(1)
+        checkpoint()?.get("completedCount").assertIsEqualTo(1)
+    }
+
+    @Test
+    fun historyDisappearingDuringComparisonStopsLoad() = asyncSetup(Fixture()) {
+        prepare()
+        source("20240101000000.000", "Source")
+        loadParty()
+    } exercise {
+        val syntax = interceptCommands { command ->
+            if (command is TypedQueryCommand && command.input.tableName == "test-coupling-history") {
+                removeHistory(history().single())
+            }
+        }
+        assertFailsWith<IllegalStateException> { loadParty(syntax) }
+    } verify { failure ->
+        failure.message?.contains("Incomplete catch-up").assertIsEqualTo(true)
+        history().assertIsEqualTo(emptyList())
+        metadata()?.get("name").assertIsEqualTo("Source")
     }
 
     @Test
@@ -454,6 +635,7 @@ private class Fixture {
     val actor = stubUserDetails()
     val stage = "party-backfill-${party.id.value}"
     val runId = "run-${party.id.value}"
+    var removedRevision: Json? = null
 
     suspend fun loadParty(
         syntax: DynamoDBSyntax = DynamoDbProvider,
@@ -511,14 +693,22 @@ private class Fixture {
 private fun interceptTransactions(
     after: suspend (TransactWriteCommand) -> Unit = {},
     before: suspend (TransactWriteCommand) -> Unit,
+) = interceptCommands(
+    after = { command -> if (command is TransactWriteCommand) after(command) },
+    before = { command -> if (command is TransactWriteCommand) before(command) },
+)
+
+private fun interceptCommands(
+    after: suspend (Any) -> Unit = {},
+    before: suspend (Any) -> Unit,
 ) = object : DynamoDBSyntax {
     override val dynamoDB = DynamoDbProvider.dynamoDB
     override val dynamoDBClient = js("({})").unsafeCast<DynamoDBDocumentClient>().also { client ->
         client.asDynamic().send = { command: Any ->
             MainScope().promise {
-                if (command is TransactWriteCommand) before(command)
+                before(command)
                 val result = DynamoDbProvider.dynamoDBClient.send<Json>(command).await()
-                if (command is TransactWriteCommand) after(command)
+                after(command)
                 result
             }
         }

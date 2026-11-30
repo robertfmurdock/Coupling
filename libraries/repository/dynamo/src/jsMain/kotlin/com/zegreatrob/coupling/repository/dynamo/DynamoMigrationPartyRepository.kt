@@ -28,6 +28,7 @@ internal class DynamoMigrationPartyRepository(
     private val pageSize: Int = 100,
 ) : PartyDetailsGet,
     LegacyPartyConfigurationMapping,
+    DynamoLoggingSyntax,
     DynamoDBSyntax by dynamoDBSyntax {
 
     private val ledgerPartition = "MIGRATION#$stage"
@@ -42,14 +43,33 @@ internal class DynamoMigrationPartyRepository(
         val run = Run(partyId.value.toString(), ledger.getDynamoStringValue("activeRunId")!!)
         val outcome = catchUp(run, ledger)
         val scope = "party ${run.partyId} through ${outcome.watermark ?: "empty source"}"
-        check(outcome.conflictingSourceKey == null) { "Catch-up conflict for $scope at ${outcome.conflictingSourceKey}" }
-        check(outcome.complete) { "Incomplete catch-up for $scope" }
+        logger.info {
+            mapOf(
+                "event" to "partyConfigurationCatchUp",
+                "partyId" to run.partyId,
+                "watermark" to outcome.watermark,
+                "status" to outcome.status.name,
+                "reason" to outcome.conflict,
+            )
+        }
+        check(outcome.status != CatchUpStatus.CONFLICT) { "Catch-up conflict for $scope ${outcome.conflict}" }
+        check(outcome.status == CatchUpStatus.COMPLETE) { "Incomplete catch-up for $scope" }
         return target.getDetails(partyId)
     }
 
     private suspend fun catchUp(run: Run, ledger: Json): CatchUpOutcome {
         val existing = loadCheckpoint(run)
         var checkpoint = if (existing == null) initialize(run, ledger) else reopenIfAppended(run, ledger, existing)
+        val watermark = checkpoint.watermark
+        val startingCount = checkpoint.count
+        logger.info {
+            mapOf(
+                "event" to "partyConfigurationCatchUpStarted",
+                "partyId" to run.partyId,
+                "watermark" to watermark,
+                "completedCount" to startingCount,
+            )
+        }
         while (!checkpoint.complete) checkpoint = importPage(run, ledger, checkpoint)
         return reconcileSourceHistory(run, ledger, checkpoint)
     }
@@ -79,8 +99,8 @@ internal class DynamoMigrationPartyRepository(
     }
 
     private suspend fun initialize(run: Run, ledger: Json): Checkpoint {
-        check(get(coreTable, "PARTY#${run.partyId}", "META") == null) { "Target party metadata already exists" }
-        check(queryHistory(run).isEmpty()) { "Target party history already exists" }
+        check(get(coreTable, run.corePartition, "META") == null) { "Target party metadata already exists" }
+        check(queryHistory(run, limit = 1).items.isEmpty()) { "Target party history already exists" }
         val watermark = latestSourceKey(run)
         val checkpoint = Checkpoint(watermark, null, 0, sha256(""), watermark == null, false)
         val items = arrayOf(ledgerGuard(run, ledger), checkpointPut(run, checkpoint, null))
@@ -110,27 +130,62 @@ internal class DynamoMigrationPartyRepository(
     }
 
     private suspend fun reconcileSourceHistory(run: Run, ledger: Json, start: Checkpoint): CatchUpOutcome {
-        val watermark = start.watermark ?: return CatchUpOutcome(start.watermark, complete = true)
+        val watermark = start.watermark
         var checkpoint = start
+        val sourceKeys = mutableSetOf<String>()
+        var latest: Json? = null
         var missingRevision = false
         var after: String? = null
-        do {
+        while (watermark != null) {
             val page = querySource(run, through = watermark, after = after)
             for (source in page.items) {
+                latest = source
                 val timestamp = source.getDynamoStringValue("timestamp")!!
                 val revisionId = sourceRevisionId(run, source)
-                val imported = get(historyTable, run.historyPartition, "REV#$revisionId")
+                val historyKey = "REV#$revisionId"
+                sourceKeys.add(historyKey)
+                val imported = get(historyTable, run.historyPartition, historyKey)
                 if (imported == null && checkpoint.lastKey?.let { timestamp < it } == true) {
                     checkpoint = importOlderRevision(run, ledger, checkpoint, source, revisionId)
                 } else if (imported == null) {
                     missingRevision = true
                 } else if (!matchesSourceRevision(run, source, imported)) {
-                    return CatchUpOutcome(watermark, complete = false, conflictingSourceKey = timestamp)
+                    return CatchUpOutcome(watermark, CatchUpStatus.CONFLICT, "at $timestamp")
                 }
             }
-            after = page.lastEvaluatedKey?.getDynamoStringValue("timestamp")
+            after = page.lastEvaluatedKey?.getDynamoStringValue("timestamp") ?: break
+        }
+        if (hasUnexpectedHistoryKeys(run, sourceKeys)) {
+            return CatchUpOutcome(watermark, CatchUpStatus.CONFLICT, "because target-only History exists")
+        }
+        if (missingRevision || sourceKeys.isNotEmpty() || latest?.getDynamoStringValue("timestamp") != watermark) {
+            return CatchUpOutcome(watermark, CatchUpStatus.INCOMPLETE)
+        }
+        if (!coreMatches(run, checkpoint, latest)) {
+            return CatchUpOutcome(watermark, CatchUpStatus.CONFLICT, "because Core differs from the bounded source")
+        }
+        val currentLedger = loadActiveLedger()
+        if (currentLedger["ledgerVersion"] != ledger["ledgerVersion"] || currentLedger["activeRunId"] != run.id || loadCheckpoint(run) != checkpoint) {
+            return CatchUpOutcome(watermark, CatchUpStatus.INCOMPLETE)
+        }
+        return CatchUpOutcome(watermark, CatchUpStatus.COMPLETE)
+    }
+
+    private suspend fun hasUnexpectedHistoryKeys(run: Run, unmatchedSourceKeys: MutableSet<String>): Boolean {
+        var after: Json? = null
+        do {
+            val page = queryHistory(run, after = after)
+            if (page.items.any { !unmatchedSourceKeys.remove(it.getDynamoStringValue("SK")) }) return true
+            after = page.lastEvaluatedKey
         } while (after != null)
-        return CatchUpOutcome(watermark, complete = !missingRevision)
+        return false
+    }
+
+    private suspend fun coreMatches(run: Run, checkpoint: Checkpoint, latest: Json?): Boolean {
+        val actual = get(coreTable, run.corePartition, "META")
+        if (latest == null || latest.getDynamoBoolValue("isDeleted") == true) return actual == null
+        val expected = metadataItem(run, checkpoint.metadataVersion, latest)
+        return actual?.containsFields(expected) == true
     }
 
     private suspend fun importOlderRevision(run: Run, ledger: Json, previous: Checkpoint, source: Json, revisionId: String): Checkpoint {
@@ -139,16 +194,17 @@ internal class DynamoMigrationPartyRepository(
             count = previous.count + 1,
             checksum = sha256("${previous.checksum}\n${JSON.stringify(history)}"),
         )
+        val guard = metadataGuard(run, previous)
         val items = arrayOf(
             ledgerGuard(run, ledger),
             historyPut(history),
             TransactWriteItem(
                 conditionCheck = DynamoConditionCheck(
                     tableName = coreTable,
-                    key = DynamoKey(partitionKey = "PARTY#${run.partyId}", sortKey = "META"),
-                    conditionExpression = metadataCondition(previous),
-                    expressionAttributeNames = metadataConditionNames(previous).dynamoOptional(),
-                    expressionAttributeValues = metadataConditionValues(run, previous).dynamoOptional(),
+                    key = DynamoKey(partitionKey = run.corePartition, sortKey = "META"),
+                    conditionExpression = guard.expression,
+                    expressionAttributeNames = guard.names.dynamoOptional(),
+                    expressionAttributeValues = guard.values.dynamoOptional(),
                 ),
             ),
             checkpointPut(run, next, previous),
@@ -218,54 +274,64 @@ internal class DynamoMigrationPartyRepository(
         party.asDynamoJson().add(json("imageURL" to party.imageURL))
     }
 
-    private fun metadataCondition(checkpoint: Checkpoint) = if (checkpoint.metadataPresent) {
-        "version = :version AND backfillRunId = :run AND #timestamp = :timestamp"
-    } else {
-        "attribute_not_exists(PK)"
+    @OptIn(ExperimentalWasmJsInterop::class)
+    private suspend fun metadataGuard(run: Run, checkpoint: Checkpoint): MetadataGuard {
+        if (!checkpoint.metadataPresent) return MetadataGuard("attribute_not_exists(PK)")
+        val timestamp = checkNotNull(checkpoint.lastKey)
+        val source = querySource(run, descending = true, through = timestamp).items.firstOrNull()
+        check(source?.getDynamoStringValue("timestamp") == timestamp) {
+            "Incomplete catch-up for party ${run.partyId} at $timestamp"
+        }
+        val historyKey = "REV#${sourceRevisionId(run, source)}"
+        val history = get(historyTable, run.historyPartition, historyKey)
+        check(history != null && history["version"] == checkpoint.metadataVersion && history["isDeleted"] == false) {
+            "Incomplete catch-up for party ${run.partyId} at ${checkpoint.lastKey}"
+        }
+        check(matchesSourceRevision(run, source, history)) { "Catch-up conflict for party ${run.partyId} at $timestamp" }
+        val expected = canonicalParty(source).add(metadataFields(run, checkpoint.metadataVersion, source))
+        val names = json()
+        val values = json()
+        val expression = keys(expected).withIndex().joinToString(" AND ") { (index, field) ->
+            val name = "#field$index"
+            val value = ":value$index"
+            names[name] = field
+            values[value] = expected[field]
+            "$name = $value"
+        }
+        return MetadataGuard(expression, names, values)
     }
 
-    private fun metadataConditionValues(run: Run, checkpoint: Checkpoint) = if (checkpoint.metadataPresent) {
-        json(":version" to checkpoint.metadataVersion, ":run" to run.id, ":timestamp" to checkpoint.lastKey)
-    } else {
-        null
-    }
+    private fun metadataFields(run: Run, version: Int, source: Json) = json(
+        "version" to version,
+        "modifyingUserId" to source.getDynamoStringValue("modifyingUserEmail"),
+        "timestamp" to source["timestamp"],
+        "backfillRunId" to run.id,
+    )
 
-    private fun metadataConditionNames(checkpoint: Checkpoint) = if (checkpoint.metadataPresent) {
-        json("#timestamp" to "timestamp")
-    } else {
-        null
-    }
+    private fun metadataItem(run: Run, version: Int, source: Json) = canonicalParty(source)
+        .add(metadataFields(run, version, source))
+        .add(json("PK" to run.corePartition, "SK" to "META"))
 
-    private fun metadataWrite(run: Run, previous: Checkpoint, next: Checkpoint, source: Json): TransactWriteItem {
-        val condition = metadataCondition(previous)
-        val values = metadataConditionValues(run, previous)
+    private suspend fun metadataWrite(run: Run, previous: Checkpoint, next: Checkpoint, source: Json): TransactWriteItem {
+        val guard = metadataGuard(run, previous)
         return if (next.metadataPresent) {
             TransactWriteItem(
                 put = DynamoPutItemInput(
                     tableName = coreTable,
-                    item = canonicalParty(source).add(
-                        json(
-                            "PK" to "PARTY#${run.partyId}",
-                            "SK" to "META",
-                            "version" to next.metadataVersion,
-                            "modifyingUserId" to source.getDynamoStringValue("modifyingUserEmail"),
-                            "timestamp" to source["timestamp"],
-                            "backfillRunId" to run.id,
-                        ),
-                    ),
-                    conditionExpression = condition,
-                    expressionAttributeNames = metadataConditionNames(previous).dynamoOptional(),
-                    expressionAttributeValues = values.dynamoOptional(),
+                    item = metadataItem(run, next.metadataVersion, source),
+                    conditionExpression = guard.expression,
+                    expressionAttributeNames = guard.names.dynamoOptional(),
+                    expressionAttributeValues = guard.values.dynamoOptional(),
                 ),
             )
         } else {
             TransactWriteItem(
                 delete = DynamoDeleteItemInput(
                     tableName = coreTable,
-                    key = json("PK" to "PARTY#${run.partyId}", "SK" to "META"),
-                    conditionExpression = condition,
-                    expressionAttributeNames = metadataConditionNames(previous).dynamoOptional(),
-                    expressionAttributeValues = values.dynamoOptional(),
+                    key = json("PK" to run.corePartition, "SK" to "META"),
+                    conditionExpression = guard.expression,
+                    expressionAttributeNames = guard.names.dynamoOptional(),
+                    expressionAttributeValues = guard.values.dynamoOptional(),
                 ),
             )
         }
@@ -324,7 +390,7 @@ internal class DynamoMigrationPartyRepository(
         ),
     ).await()
 
-    private suspend fun queryHistory(run: Run) = dynamoDBClient.queryItems(
+    private suspend fun queryHistory(run: Run, limit: Int = pageSize, after: Json? = null) = dynamoDBClient.queryItems(
         DynamoQueryInput(
             tableName = historyTable,
             keyConditionExpression = "#pk = :pk",
@@ -332,9 +398,10 @@ internal class DynamoMigrationPartyRepository(
             expressionAttributeValues = json(":pk" to run.historyPartition),
             consistentRead = true,
             scanIndexForward = true,
-            limit = 1,
+            limit = limit,
+            exclusiveStartKey = after.dynamoOptional(),
         ),
-    ).await().items
+    ).await()
 
     private suspend fun get(table: String, pk: String, sk: String) = dynamoDBClient.getItem(
         GetItemCommandInput(tableName = table, key = DynamoKey(partitionKey = pk, sortKey = sk), consistentRead = true),
@@ -345,15 +412,20 @@ internal class DynamoMigrationPartyRepository(
     private val sourceTable = "${legacyDynamoPrefix()}TRIBE"
 
     private data class Run(val partyId: String, val id: String) {
+        val corePartition get() = "PARTY#$partyId"
         val historyPartition get() = "ENTITY#PARTY#PARTY#$partyId"
         val checkpointKey get() = "BACKFILL#TRIBE#$partyId"
     }
 
     private data class CatchUpOutcome(
         val watermark: String?,
-        val complete: Boolean,
-        val conflictingSourceKey: String? = null,
+        val status: CatchUpStatus,
+        val conflict: String? = null,
     )
+
+    private enum class CatchUpStatus { COMPLETE, INCOMPLETE, CONFLICT }
+
+    private data class MetadataGuard(val expression: String, val names: Json? = null, val values: Json? = null)
 
     private data class Checkpoint(
         val watermark: String?,
