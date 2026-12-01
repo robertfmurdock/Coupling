@@ -167,16 +167,21 @@ Offline and Express + `ws`, with no behavior differences between backends.
 ## Closeout review
 
 - `server/local-express/start.cjs` loads the existing local settings and
-  selects the standalone runner. `Main.kt` starts the socket listener and
-  supplies its communicator to HTTP requests so application broadcasts reach
-  the same sockets. It selects this branch only with the explicit environment
-  flag and outside Lambda and Serverless Offline.
+  selects the standalone runner. Both standalone modes use `startDeferred`
+  for HTTP startup and readiness signaling. With the explicit local flag,
+  `Main.kt` adds the socket listener and supplies its communicator to HTTP
+  requests so application broadcasts reach the same sockets. Lambda and
+  Serverless Offline use the deployed entry points.
 - `LocalWebSocketServer.kt` owns HTTP upgrades, the in-memory connection
   registry, and the timing of frame delivery and cleanup. An API Gateway
   Management API client cannot deliver to these local sockets. The adapter
   translates upgrades, frames, and closes into AWS-shaped events and calls
-  all four handlers in `Handler.kt` that the deployment names. The connect
-  handler runs the same `serverless-http` translation and authentication
+  all four handlers in `Handler.kt` that the deployment names. Startup passes
+  those functions as typed references in `WebSocketHandlers`. The handler
+  return types describe the plain JavaScript responses Lambda receives.
+  The adapter reuses the Kotlin Node bindings for upgrades, events, buffers,
+  and query parsing, with the remaining `ws` declarations in `external.ws`.
+  The connect handler runs the same `serverless-http` translation and authentication
   middleware. The handlers use the in-process communicator from an explicit
   local context, and the adapter calls `notifyConnect` once the socket can
   receive frames. Deployed invocations use API Gateway delivery and Lambda
@@ -192,6 +197,11 @@ Offline and Express + `ws`, with no behavior differences between backends.
   invocation so it executes the live suites. The default `check release` dry
   run selected `:composeUp` and `:caddyComposeUp` and contained no Express
   startup or test tasks.
+
+The [production code style playbook](../context/PLAYBOOK_CODE_STYLE.md#design)
+captures the design principle behind this refactor. Route traffic through the
+same implementation where practical, evaluate each rule at its owning boundary,
+and pass the decision forward.
 
 ## Test performance comparison
 
