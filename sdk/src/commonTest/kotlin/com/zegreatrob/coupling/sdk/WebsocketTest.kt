@@ -33,196 +33,121 @@ import kotlinx.coroutines.withTimeout
 import kotools.types.text.toNotBlankString
 import kotlin.test.Test
 
+private const val SOCKET_HOST = "socket.localhost"
+
 class WebsocketTest {
 
-    private val socketHost = "socket.localhost"
+    private open class SocketContext(context: SdkContext) : SdkContext by context {
+        val party = stubPartyDetails()
+        val sockets = mutableListOf<DefaultClientWebSocketSession>()
 
-    @Test
-    fun whenOnlyOneConnectionWillReturnCountOfOne() = asyncSetup.with({
-        object : SdkContext by it {
-            val party = stubPartyDetails()
-        }
-    }) {
-        sdk.fire(SavePartyCommand(party))
-    } exercise {
-        val webSocketSession = couplingSocketSession(party.id)
-        val message = (webSocketSession.incoming.receive() as? Frame.Text)
-        webSocketSession to message
-    } verifyAnd { (_, message) ->
-        message?.readText()?.toCouplingServerMessage()
-            .assertIsEqualTo(
-                CouplingSocketMessage("Users viewing this page: 1", expectedOnlinePlayerList(username).toSet(), null),
-            )
-    } teardown { result ->
-        result?.let { (session) ->
-            session.close()
-            sdk.fire(DeletePartyCommand(party.id))
-        }
-    }
+        suspend fun openSocket() = couplingSocketSession(party.id).also(sockets::add)
 
-    private suspend fun SdkContext.couplingSocketSession(partyId: PartyId): DefaultClientWebSocketSession {
-        val token = ((sdk as DispatcherPipeCannon).dispatcher as KtorCouplingSdkDispatcher).getIdTokenFunc()
-        return generalPurposeClient.webSocketSession {
-            url("wss://$socketHost/api/websocket?partyId=${partyId.value}&token=$token")
-        }
-    }
-
-    @Test
-    fun whenMultipleConnectionsWillReturnTheTotalCount() = asyncSetup.with({
-        object : SdkContext by it {
-            val party = stubPartyDetails()
-        }
-    }) {
-        sdk.fire(SavePartyCommand(party))
-    } exercise {
-        val twoSessions = listOf(
-            couplingSocketSession(party.id),
-            couplingSocketSession(party.id),
-        )
-        twoSessions.forEach { it.incoming.receive() }
-
-        val thirdSocket = couplingSocketSession(party.id)
-        val thirdSocketMessage = thirdSocket.incoming.receive() as? Frame.Text
-        (twoSessions + thirdSocket) to thirdSocketMessage
-    } verifyAnd { (_, thirdSocketMessage) ->
-        thirdSocketMessage
-            ?.readText()
-            ?.toCouplingServerMessage()
-            .assertIsEqualTo(
-                CouplingSocketMessage(
-                    "Users viewing this page: 3",
-                    expectedOnlinePlayerList(username).toSet(),
-                    null,
-                ),
-            )
-    } teardown { result ->
-        result?.let { (session) ->
-            session.forEach { it.close() }
+        suspend fun cleanUp() {
+            sockets.forEach { it.close() }
             sdk.fire(DeletePartyCommand(party.id))
         }
     }
 
     @Test
-    fun whenNewConnectionIsOpenExistingConnectionsReceiveMessage() = asyncSetup.with({
-        object : SdkContext by it {
-            val party = stubPartyDetails()
-        }
-    }) {
+    fun whenOnlyOneConnectionWillReturnCountOfOne() = asyncSetup.with(::SocketContext) {
         sdk.fire(SavePartyCommand(party))
     } exercise {
-        val socket1 = couplingSocketSession(party.id).alsoWaitForFirstFrame()
-        val socket2 = couplingSocketSession(party.id).alsoWaitForFirstFrame()
-        listOf(socket1, socket2)
-    } verifyAnd { (socket1) ->
-        runCatching { withTimeout(2000) { socket1.readTextFrame() } }
-            .getOrNull()
-            ?.toCouplingServerMessage()
-            .assertIsEqualTo(
-                CouplingSocketMessage("Users viewing this page: 2", expectedOnlinePlayerList(username).toSet()),
-                "Did not receive appropriate message in 2 seconds",
-            )
-    } teardown { result ->
-        result?.forEach { it.close() }
-        sdk.fire(DeletePartyCommand(party.id))
+        openSocket().nextCouplingMessage()
+    } verifyAnd { message ->
+        message.assertIsEqualTo(presence(1, username))
+    } teardown {
+        cleanUp()
     }
 
-    private suspend fun DefaultClientWebSocketSession.readTextFrame() = (incoming.receive() as? Frame.Text)?.readText()
+    @Test
+    fun whenMultipleConnectionsWillReturnTheTotalCount() = asyncSetup.with(::SocketContext) {
+        sdk.fire(SavePartyCommand(party))
+        repeat(2) { openSocket().alsoWaitForFirstFrame() }
+    } exercise {
+        openSocket().nextCouplingMessage()
+    } verifyAnd { thirdSocketMessage ->
+        thirdSocketMessage.assertIsEqualTo(presence(3, username))
+    } teardown {
+        cleanUp()
+    }
+
+    @Test
+    fun whenNewConnectionIsOpenExistingConnectionsReceiveMessage() = asyncSetup.with(::SocketContext) {
+        sdk.fire(SavePartyCommand(party))
+        openSocket().alsoWaitForFirstFrame()
+    } exercise {
+        openSocket()
+    } verifyAnd {
+        sockets.first().nextCouplingMessage()
+            .assertIsEqualTo(presence(2, username))
+    } teardown {
+        cleanUp()
+    }
 
     @Test
     fun whenPairsAreSavedWillSendMessageToClients() = asyncSetup.with({
-        object : SdkContext by it {
-            val party = stubPartyDetails()
-            val sockets = mutableListOf<DefaultClientWebSocketSession>()
+        object : SocketContext(it) {
             val expectedPairDoc = stubPairAssignmentDoc()
         }
     }) {
         sdk.fire(SavePartyCommand(party))
-        sockets.add(couplingSocketSession(party.id).alsoWaitForFirstFrame())
+        openSocket().alsoWaitForFirstFrame()
     } exercise {
         sdk.fire(SavePairAssignmentsCommand(party.id, expectedPairDoc))
     } verifyAnd {
-        sockets.first()
-            .readTextFrame()
-            ?.toMessage()
+        sockets.first().nextText()?.toMessage()
             .assertIsEqualTo(PairAssignmentAdjustmentMessage(expectedPairDoc))
     } teardown {
-        sockets.forEach { it.close() }
-        sdk.fire(DeletePartyCommand(party.id))
-    }
-
-    private suspend fun DefaultClientWebSocketSession.alsoWaitForFirstFrame() = also {
-        incoming.receive()
+        cleanUp()
     }
 
     @Test
-    fun whenConnectionClosesOtherConnectionsGetMessageWithNewCount() = asyncSetup.with({
-        object : SdkContext by it {
-            val party = stubPartyDetails()
-        }
-    }) {
+    fun whenConnectionClosesOtherConnectionsGetMessageWithNewCount() = asyncSetup.with(::SocketContext) {
         sdk.fire(SavePartyCommand(party))
+        repeat(2) { openSocket().alsoWaitForFirstFrame() }
     } exercise {
-        val socketToClose = couplingSocketSession(party.id)
-            .alsoWaitForFirstFrame()
-
-        couplingSocketSession(party.id)
-            .alsoWaitForFirstFrame()
-            .also { socketToClose.close() }
-    } verifyAnd { openSocket ->
-        openSocket
-            .readTextFrame()
-            ?.toCouplingServerMessage()
-            .assertIsEqualTo(
-                CouplingSocketMessage("Users viewing this page: 1", expectedOnlinePlayerList(username).toSet()),
-            )
-    } teardown { openSocket ->
-        openSocket?.close()
-        sdk.fire(DeletePartyCommand(party.id))
+        sockets.first().close()
+    } verifyAnd {
+        sockets.last().nextCouplingMessage()
+            .assertIsEqualTo(presence(1, username))
+    } teardown {
+        cleanUp()
     }
 
     @Test
-    fun whenNotAuthenticatedTheUpgradeDoesNotCreatePresence() = asyncSetup.with({
-        object : SdkContext by it {
-            val party = stubPartyDetails()
-            var acceptedSocket: DefaultClientWebSocketSession? = null
-        }
-    }) {
+    fun whenNotAuthenticatedTheUpgradeDoesNotCreatePresence() = asyncSetup.with(::SocketContext) {
         sdk.fire(SavePartyCommand(party))
     } exercise {
         val rejected = runCatching {
             generalPurposeClient.webSocketSession {
-                url("wss://$socketHost/api/websocket?partyId=${party.id.value}")
+                url("wss://$SOCKET_HOST/api/websocket?partyId=${party.id.value}")
             }.close()
         }
-        val socket = couplingSocketSession(party.id).also { acceptedSocket = it }
-        rejected.isFailure to withTimeout(2_000) { socket.readTextFrame()?.toCouplingServerMessage() }
+        rejected.isFailure to openSocket().nextCouplingMessage()
     } verifyAnd { (rejected, presence) ->
         rejected.assertIsEqualTo(true)
-        presence.assertIsEqualTo(CouplingSocketMessage("Users viewing this page: 1", expectedOnlinePlayerList(username).toSet()))
+        presence.assertIsEqualTo(presence(1, username))
     } teardown {
-        acceptedSocket?.close()
-        sdk.fire(DeletePartyCommand(party.id))
+        cleanUp()
     }
 
     @Test
     fun whenAClientSendsPairAssignmentsAnotherClientReceivesThem() = asyncSetup.with({
-        object : SdkContext by it {
-            val party = stubPartyDetails()
+        object : SocketContext(it) {
             val document = stubPairAssignmentDoc()
-            val sockets = mutableListOf<DefaultClientWebSocketSession>()
         }
     }) {
         sdk.fire(SavePartyCommand(party))
-        repeat(2) { sockets.add(couplingSocketSession(party.id).alsoWaitForFirstFrame()) }
+        repeat(2) { openSocket().alsoWaitForFirstFrame() }
     } exercise {
-        val frame = PairAssignmentAdjustmentMessage(document).toSerializable().toJsonString()
-        sockets.first().send(Frame.Text(frame))
-        withTimeout(2_000) { sockets.last().readTextFrame()?.toCouplingServerMessage() }
-    } verifyAnd { message ->
-        message?.currentPairAssignments.assertIsEqualTo(document)
+        sockets.first().send(Frame.Text(PairAssignmentAdjustmentMessage(document).toSerializable().toJsonString()))
+    } verifyAnd {
+        sockets.last().nextCouplingMessage()
+            ?.currentPairAssignments
+            .assertIsEqualTo(document)
     } teardown {
-        sockets.forEach { it.close() }
-        sdk.fire(DeletePartyCommand(party.id))
+        cleanUp()
     }
 
     @Test
@@ -235,7 +160,7 @@ class WebsocketTest {
 
     @Test
     fun willNotCrashWhenGoingToNonExistingSocketLocation() = asyncSetup() exercise {
-        val url = "wss://$socketHost/api/404WTF"
+        val url = "wss://$SOCKET_HOST/api/404WTF"
         runCatching { generalPurposeClient.webSocketSession { url(url) } }
     } verify { result ->
         result.getOrNull()
@@ -243,15 +168,10 @@ class WebsocketTest {
     }
 
     @Test
-    fun whenSocketIsImmediatelyClosedDoesNotCrashServer() = asyncSetup.with({
-        object : SdkContext by it {
-            val party = stubPartyDetails()
-        }
-    }) {
+    fun whenSocketIsImmediatelyClosedDoesNotCrashServer() = asyncSetup.with(::SocketContext) {
         sdk.fire(SavePartyCommand(party))
     } exercise {
-        couplingSocketSession(party.id)
-            .apply { close() }
+        openSocket().apply { close() }
     } verifyAnd { socket ->
         withTimeout(400) {
             runCatching {
@@ -266,9 +186,29 @@ class WebsocketTest {
                 .assertIsEqualTo(ClosedReceiveChannelException::class)
         }
     } teardown {
-        sdk.fire(DeletePartyCommand(party.id))
+        cleanUp()
     }
 }
+
+private suspend fun SdkContext.couplingSocketSession(partyId: PartyId): DefaultClientWebSocketSession {
+    val token = ((sdk as DispatcherPipeCannon).dispatcher as KtorCouplingSdkDispatcher).getIdTokenFunc()
+    return generalPurposeClient.webSocketSession {
+        url("wss://$SOCKET_HOST/api/websocket?partyId=${partyId.value}&token=$token")
+    }
+}
+
+private suspend fun DefaultClientWebSocketSession.nextText() = withTimeout(2_000) {
+    (incoming.receive() as? Frame.Text)?.readText()
+}
+
+private suspend fun DefaultClientWebSocketSession.nextCouplingMessage() = nextText()?.toCouplingServerMessage()
+
+private suspend fun DefaultClientWebSocketSession.alsoWaitForFirstFrame() = also { nextText() }
+
+private fun presence(count: Int, email: String) = CouplingSocketMessage(
+    "Users viewing this page: $count",
+    expectedOnlinePlayerList(email).toSet(),
+)
 
 private fun String.toCouplingServerMessage(): CouplingSocketMessage = fromJsonString<JsonCouplingSocketMessage>().toModel()
 
