@@ -129,6 +129,10 @@ The release dry run selected the default `:composeUp`. Explicitly requesting
 removed its containers and network while preserving the default server and
 DynamoDB containers.
 
+Compose startup tracks the producer-owned server executable and client browser
+directories as inputs. The existing runners share a lazy backend selection
+and bypass result caching for Express so a comparison exercises the live stack.
+
 ## Test performance comparison
 
 Compare Serverless Offline and Express + `ws` on the same revision and machine.

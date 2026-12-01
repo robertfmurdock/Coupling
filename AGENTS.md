@@ -80,6 +80,7 @@ Load the documents relevant to the work, not the entire context directory:
   that gap and consult current authoritative web-platform documentation.
 - [GraphQL](agents.d/context/PLAYBOOK_GRAPHQL.md): schema, operations, and mutation routing.
 - [Gradle](agents.d/context/GRADLE_PLAYBOOK.md): build logic, dependencies, automation, or build failures.
+  Use `$gradle-best-practices` when reviewing or changing Gradle build logic.
 - [GitHub Actions](agents.d/context/GITHUB_ACTIONS_PLAYBOOK.md): workflow changes.
 - [Context index](agents.d/context/README.md): further task-specific references.
 

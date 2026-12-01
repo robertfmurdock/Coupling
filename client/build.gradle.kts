@@ -5,6 +5,7 @@ import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.deploy.S3SyncTask
+import com.zegreatrob.coupling.plugins.util.localExpressRuntimeAttribute
 import com.zegreatrob.tools.tagger.ReleaseVersion
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
@@ -60,6 +61,11 @@ val clientConfiguration: Configuration = configurations.create("clientConfigurat
     attributes {
         attribute(Attribute.of("com.zegreatrob.executable", String::class.java), "client")
     }
+}
+val localExpressRuntime = configurations.create("localExpressRuntime") {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+    attributes.attribute(localExpressRuntimeAttribute, "directory")
 }
 val cdnLookupConfiguration: Configuration = configurations.create("cdnLookupConfiguration") {
     isCanBeConsumed = false
@@ -236,6 +242,7 @@ tasks {
 }
 
 artifacts {
+    add(localExpressRuntime.name, tasks.jsBrowserProductionVite.flatMap { it.outputDirectory })
     add(clientConfiguration.name, tasks.compileProductionExecutableKotlinJs.map { it.destinationDirectory }) {
         builtBy(tasks.compileProductionExecutableKotlinJs)
     }

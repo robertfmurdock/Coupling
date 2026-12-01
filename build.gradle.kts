@@ -5,6 +5,9 @@ import com.zegreatrob.coupling.plugins.testlogging.registerTestLogCliTask
 import com.zegreatrob.coupling.plugins.util.AwsParameters
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameter
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameters
+import com.zegreatrob.coupling.plugins.util.localExpressRuntimeAttribute
+import com.zegreatrob.coupling.plugins.util.localExpressSelection
+import com.zegreatrob.coupling.plugins.util.localExpressSuites
 import com.zegreatrob.tools.dashboard.CollectJUnitCounts
 import com.zegreatrob.tools.dashboard.WriteDashboardTestSummary
 import org.gradle.api.tasks.testing.AbstractTestTask
@@ -82,22 +85,19 @@ dockerCompose {
     }
 }
 
-val localExpressTestTasks = listOf(":sdk:jsNodeTest", ":sdk:jvmTest", ":e2e:e2eRun")
-val localExpressSelected = providers.gradleProperty("couplingLocalExpress").isPresent
-if (localExpressSelected) {
-    val allowedTasks = localExpressTestTasks + ":localExpressTest"
-    val arguments = gradle.startParameter.taskNames
-    val requestedTasks = arguments.filterIndexed { index, argument ->
-        argument != "--tests" && !argument.startsWith("--tests=") && argument != "--rerun" &&
-            arguments.getOrNull(index - 1) != "--tests"
-    }
-    require(requestedTasks.isNotEmpty() && requestedTasks.all { it in allowedTasks }) {
-        "Use -PcouplingLocalExpress with :localExpressTest or one of $localExpressTestTasks only."
-    }
+val localExpressRuntime = configurations.create("localExpressRuntime") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = false
+    attributes.attribute(localExpressRuntimeAttribute, "directory")
+}
+dependencies {
+    localExpressRuntime(project(":server"))
+    localExpressRuntime(project(":client"))
 }
 
 tasks.named<ComposeUp>("localExpressComposeUp") {
-    dependsOn(":server:serverAssemble", ":client:jsBrowserProductionVite")
+    inputs.files(localExpressRuntime)
 }
 tasks.register("localExpressSmoke") {
     group = "verification"
@@ -120,11 +120,10 @@ tasks.register("localExpressSmoke") {
 tasks.register("localExpressTest") {
     group = "verification"
     description = "Runs all server-dependent test suites with -PcouplingLocalExpress."
-    if (localExpressSelected) {
-        dependsOn(localExpressTestTasks)
-    } else {
-        doLast { throw GradleException("Run :localExpressTest with -PcouplingLocalExpress.") }
-    }
+    dependsOn(project.localExpressSelection().map { selected ->
+        require(selected) { "Run :localExpressTest with -PcouplingLocalExpress." }
+        localExpressSuites
+    })
 }
 
 tagger {

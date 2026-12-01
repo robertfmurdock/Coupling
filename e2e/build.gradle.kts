@@ -1,6 +1,8 @@
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameter
+import com.zegreatrob.coupling.plugins.util.localExpressSelection
+import com.zegreatrob.coupling.plugins.util.useCouplingTestBackend
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
 import org.jetbrains.kotlin.gradle.targets.js.ir.JsIrBinary
@@ -159,10 +161,7 @@ tasks {
     }
 
     e2eRun {
-        val localExpress = providers.gradleProperty("couplingLocalExpress").isPresent
-        inputs.property("localExpress", localExpress)
-        outputs.doNotCacheIf("Live local Express comparison") { localExpress }
-        outputs.upToDateWhen { !localExpress }
+        useCouplingTestBackend(project.localExpressSelection())
         val testFilter = providers.environmentVariable("FGREP").orElse("")
         inputs.property("testFilter", testFilter)
         environment("FGREP", testFilter.get())
@@ -172,8 +171,7 @@ tasks {
         dependsOn(
             appConfiguration,
             clientConfiguration,
-            testLoggingLib,
-            if (localExpress) ":localExpressSmoke" else ":composeUp"
+            testLoggingLib
         )
         inputs.files(
             appConfiguration,

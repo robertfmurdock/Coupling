@@ -1,6 +1,8 @@
 @file:OptIn(ApolloExperimental::class)
 
 import com.apollographql.apollo.annotations.ApolloExperimental
+import com.zegreatrob.coupling.plugins.util.localExpressSelection
+import com.zegreatrob.coupling.plugins.util.useCouplingTestBackend
 import com.zegreatrob.coupling.plugins.util.useSdkTestPasswords
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.gradle.api.tasks.testing.Test
@@ -115,29 +117,24 @@ dependencies {
     "jvmTestImplementation"("io.ktor:ktor-client-java")
 }
 
+val localExpress = localExpressSelection()
 tasks {
-    val localExpress = providers.gradleProperty("couplingLocalExpress").isPresent
-    val serverStartup = if (localExpress) ":localExpressSmoke" else ":composeUp"
-    val jsNodeTest = getByName("jsNodeTest") {
-        dependsOn(serverStartup)
-        inputs.property("localExpress", localExpress)
+    val jsNodeTest = named<KotlinJsTest>("jsNodeTest") {
+        useCouplingTestBackend(localExpress)
         outputs.cacheIf { true }
-        outputs.doNotCacheIf("Live local Express comparison") { localExpress }
-        outputs.upToDateWhen { !localExpress }
     }
     "jvmTest" {
         mustRunAfter(jsNodeTest)
-        dependsOn(serverStartup)
+        useCouplingTestBackend(localExpress)
         dependsOn(installCert)
-        inputs.property("localExpress", localExpress)
-        outputs.doNotCacheIf("Live local Express comparison") { localExpress }
-        outputs.upToDateWhen { !localExpress }
     }
     installCert {
-        dependsOn(if (localExpress) ":localExpressComposeUp" else ":caddyComposeUp")
+        dependsOn(localExpress.map { if (it) ":localExpressComposeUp" else ":caddyComposeUp" })
         jdkSelector = "22"
-        val caddyData = if (localExpress) "caddy_data_local_express" else "caddy_data"
-        certificatePath = "${System.getenv("HOME")}/$caddyData/caddy/pki/authorities/local/root.crt"
+        certificatePath.set(providers.environmentVariable("HOME").zip(localExpress) { home, selected ->
+            val caddyData = if (selected) "caddy_data_local_express" else "caddy_data"
+            "$home/$caddyData/caddy/pki/authorities/local/root.crt"
+        })
     }
 }
 

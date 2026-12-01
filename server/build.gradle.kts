@@ -2,6 +2,7 @@ import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.util.useServerlessAccessKey
+import com.zegreatrob.coupling.plugins.util.localExpressRuntimeAttribute
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 
 plugins {
@@ -29,6 +30,11 @@ val appConfiguration: Configuration = configurations.create("appConfiguration") 
     attributes {
         attribute(Attribute.of("com.zegreatrob.executable", String::class.java), "server")
     }
+}
+val localExpressRuntime = configurations.create("localExpressRuntime") {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+    attributes.attribute(localExpressRuntimeAttribute, "directory")
 }
 
 val clientConfiguration: Configuration = configurations.create("clientConfiguration") {
@@ -228,6 +234,9 @@ tasks {
 }
 
 artifacts {
+    add(localExpressRuntime.name, layout.buildDirectory.dir("executable")) {
+        builtBy(tasks.named("serverAssemble"))
+    }
     add(appConfiguration.name, tasks.compileKotlinJs.map { compileTask ->
         compileTask.destinationDirectory.file(compileTask.compilerOptions.moduleName.map { "$it.js" })
     }) {

@@ -3,6 +3,10 @@
 Use this playbook when a task modifies Gradle build logic, dependency wiring, or
 repository automation behavior.
 
+Use `$gradle-best-practices` when reviewing or changing Gradle build logic.
+If the skill is unavailable, consult the official Gradle best-practices guide
+for the affected area and record that fallback in the review.
+
 ## Scope Classification
 - Classify the change before editing:
   - Root build logic (`build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`)
