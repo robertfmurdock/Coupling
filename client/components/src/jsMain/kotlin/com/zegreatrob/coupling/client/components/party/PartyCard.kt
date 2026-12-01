@@ -13,8 +13,8 @@ import com.zegreatrob.coupling.model.pin.Pin
 import com.zegreatrob.coupling.model.pin.PinId
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.react.css
+import emotion.serialize.CSSObject
 import kotools.types.text.toNotBlankString
 import react.ChildrenBuilder
 import react.Props
@@ -22,6 +22,7 @@ import react.dom.html.ReactHTML.div
 import react.dom.html.ReactHTML.img
 import react.dom.html.ReactHTML.span
 import react.router.dom.Link
+import web.cssom.`&:hover`
 import web.cssom.AnimationIterationCount
 import web.cssom.Auto
 import web.cssom.BoxShadow
@@ -37,6 +38,7 @@ import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.ident
 import web.cssom.integer
+import web.cssom.invoke
 import web.cssom.number
 import web.cssom.px
 import web.cssom.rgb
@@ -96,7 +98,7 @@ private fun ChildrenBuilder.boostIndicator(boost: Boost) {
             animationName = ident("pulsate")
             animationDuration = 0.75.s
             animationIterationCount = AnimationIterationCount.infinite
-            hover {
+            `&:hover` {
                 animationDuration = 0.25.s
             }
         }
@@ -112,7 +114,7 @@ private fun ChildrenBuilder.boostPinButton(boost: Boost) {
     )
 }
 
-private fun PropertiesBuilder.staticCardStyles() {
+private fun CSSObject.staticCardStyles() {
     display = Display.inlineBlock
     borderStyle = LineStyle.outset
     borderColor = Color("#f5f5f5")
@@ -129,7 +131,7 @@ private fun PropertiesBuilder.staticCardStyles() {
     }
 }
 
-private fun PropertiesBuilder.partyCardCss(size: Int) {
+private fun CSSObject.partyCardCss(size: Int) {
     val totalExtraMarginNeededForImage = 2 * (size * 0.02)
     width = (size + totalExtraMarginNeededForImage).px
     height = (size * 1.4).px

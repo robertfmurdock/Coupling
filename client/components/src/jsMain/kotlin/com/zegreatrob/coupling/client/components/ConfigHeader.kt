@@ -26,6 +26,7 @@ import web.cssom.WhiteSpace
 import web.cssom.em
 import web.cssom.fr
 import web.cssom.integer
+import web.cssom.invoke
 import web.cssom.px
 import web.cssom.repeat
 

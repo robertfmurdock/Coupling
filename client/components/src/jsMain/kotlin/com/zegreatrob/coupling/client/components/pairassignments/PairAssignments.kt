@@ -18,8 +18,8 @@ import com.zegreatrob.coupling.model.party.PartyDetails
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.css.ClassName
+import emotion.serialize.CSSObject
 import react.Key
 import react.Props
 import react.dom.html.ReactHTML.div
@@ -65,7 +65,7 @@ val PairAssignments by nfc<PairAssignmentsProps> { props ->
     }
 }
 
-private fun PropertiesBuilder.pairAssignmentStyles() {
+private fun CSSObject.pairAssignmentStyles() {
     display = Display.inlineBlock
     minHeight = 100.vh
     padding = Padding(0.px, 25.px, 25.px, 25.px)

@@ -11,6 +11,7 @@ import react.Key
 import react.Props
 import react.ReactNode
 import react.useRef
+import web.cssom.`&:hover`
 import web.cssom.Angle
 import web.cssom.AnimationIterationCount
 import web.cssom.NamedColor
@@ -18,6 +19,7 @@ import web.cssom.TransitionProperty
 import web.cssom.TransitionTimingFunction
 import web.cssom.deg
 import web.cssom.ident
+import web.cssom.invoke
 import web.cssom.rotate
 import web.cssom.s
 import web.html.HTMLElement
@@ -60,7 +62,7 @@ val DraggablePlayer by nfc<DraggablePlayerProps> { props ->
             assignmentAction = props.assignmentAction,
             className = ClassName {
                 if (zoomOnHover) {
-                    hover {
+                    `&:hover` {
                         transitionProperty = TransitionProperty.all
                         transitionTimingFunction = TransitionTimingFunction.easeIn
                         transitionDuration = 0.2.s

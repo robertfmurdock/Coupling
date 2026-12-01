@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.client.components
 
 import emotion.react.css
+import js.objects.Object
 import react.FC
 import react.PropsWithChildren
 import react.dom.html.ReactHTML
@@ -14,7 +15,7 @@ val CouplingDropDown = FC<PropsWithChildren> { props ->
         css {
             fontSize = 14.px
             position = Position.absolute
-            +black
+            Object.assign(this, black)
             padding = Padding(0.2.em, 0.5.em, 0.5.em)
             borderRadius = 1.em
         }

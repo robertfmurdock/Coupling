@@ -9,8 +9,8 @@ import com.zegreatrob.coupling.model.player.AvatarType
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.react.css
+import emotion.serialize.CSSObject
 import js.uri.encodeURIComponent
 import react.ChildrenBuilder
 import react.Props
@@ -40,6 +40,7 @@ import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.deg
 import web.cssom.em
+import web.cssom.invoke
 import web.cssom.number
 import web.cssom.px
 import web.cssom.rgb
@@ -89,7 +90,7 @@ val PlayerCard by nfc<PlayerCardProps> { props ->
     }
 }
 
-private fun PropertiesBuilder.playerCardStyles(tilt: Angle, deselected: Boolean) {
+private fun CSSObject.playerCardStyles(tilt: Angle, deselected: Boolean) {
     position = Position.relative
     clear = Clear.both
     display = Display.inlineBlock
@@ -113,7 +114,7 @@ private fun PropertiesBuilder.playerCardStyles(tilt: Angle, deselected: Boolean)
     }
 }
 
-private fun PropertiesBuilder.playerCardRuleSet(size: Int) {
+private fun CSSObject.playerCardRuleSet(size: Int) {
     val sizeInEm = size.inCouplingEm()
     val totalExtraMarginNeededForImage = 2 * (sizeInEm * 0.02)
     width = (sizeInEm + totalExtraMarginNeededForImage).em

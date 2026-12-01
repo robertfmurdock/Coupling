@@ -21,6 +21,7 @@ import web.cssom.Display
 import web.cssom.Position
 import web.cssom.Visibility
 import web.cssom.integer
+import web.cssom.invoke
 import web.cssom.pct
 import web.cssom.translate
 

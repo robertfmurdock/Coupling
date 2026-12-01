@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.client.components.pairassignments
 
+import com.zegreatrob.coupling.client.components.styleFor
 import com.zegreatrob.coupling.model.map
 import com.zegreatrob.coupling.model.pairassignmentdocument.PairingSet
 import com.zegreatrob.coupling.model.pairassignmentdocument.PinnedCouplingPair
@@ -31,6 +32,7 @@ import react.dom.html.ReactHTML.button
 import react.dom.html.ReactHTML.div
 import react.popper.UsePopperOptions
 import react.popper.usePopper
+import react.unaryPlus
 import react.useEffect
 import react.useId
 import react.useRef
@@ -44,6 +46,7 @@ import web.cssom.LineStyle
 import web.cssom.Position
 import web.cssom.WhiteSpace
 import web.cssom.integer
+import web.cssom.invoke
 import web.cssom.pct
 import web.cssom.px
 import web.dom.ElementId
@@ -300,7 +303,7 @@ private val AssignmentActionPopover by nfc<AssignmentActionPopoverProps> { props
             id = ElementId("${props.triggerId}-action")
             type = ButtonType.button
             ref = actionRef
-            style = popper.styles[Popper]
+            style = popper.styleFor(Popper)
             +popper.attributes[Popper]
             css {
                 position = Position.fixed

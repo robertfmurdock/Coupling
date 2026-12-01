@@ -9,6 +9,7 @@ import react.Props
 import react.ReactNode
 import react.dom.html.ReactHTML.option
 import react.dom.html.SelectHTMLAttributes
+import react.unaryPlus
 import web.cssom.BackgroundColor
 import web.html.HTMLSelectElement
 import kotlin.enums.enumEntries

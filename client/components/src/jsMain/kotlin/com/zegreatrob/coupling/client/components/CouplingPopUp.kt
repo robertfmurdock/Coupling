@@ -3,12 +3,16 @@ package com.zegreatrob.coupling.client.components
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
+import js.objects.ReadonlyRecord
+import popper.core.Name
 import popper.core.Popper
 import popper.core.modifiers.Arrow
 import react.PropsWithChildren
 import react.RefObject
 import react.dom.html.ReactHTML.div
 import react.popper.PopperInstance
+import react.unaryPlus
+import web.cssom.`&::before`
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.FontWeight
@@ -17,9 +21,11 @@ import web.cssom.NamedColor
 import web.cssom.None
 import web.cssom.Padding
 import web.cssom.Position
+import web.cssom.StandardProperties
 import web.cssom.Visibility
 import web.cssom.deg
 import web.cssom.integer
+import web.cssom.invoke
 import web.cssom.px
 import web.cssom.rotate
 import web.cssom.string
@@ -51,7 +57,7 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                 display = Display.inlineBlock
             }
             ref = popperRef
-            style = popperInstance.styles[Popper]
+            style = popperInstance.styleFor(Popper)
 
             +popperInstance.attributes[Popper]
 
@@ -74,7 +80,7 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                         "left" -> right = (-4).px
                         "right" -> left = (-4).px
                     }
-                    before {
+                    `&::before` {
                         position = Position.absolute
                         width = 8.px
                         height = 8.px
@@ -87,9 +93,16 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                     }
                 }
                 ref = arrowRef
-                style = popperInstance.styles[Arrow]
+                style = popperInstance.styleFor(Arrow)
                 +popperInstance.attributes[Arrow]
             }
         }
     }
+}
+
+internal fun PopperInstance.styleFor(name: Name): StandardProperties? = unsafeCast<PopperStyles>().styles[name]
+
+private external interface PopperStyles {
+    // react-popper still types these JS objects with the removed csstype API.
+    val styles: ReadonlyRecord<Name, StandardProperties>
 }

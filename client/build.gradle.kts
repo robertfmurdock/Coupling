@@ -29,6 +29,7 @@ kotlin {
         useEsModules()
         compilerOptions {
             target = "es2015"
+            freeCompilerArgs.add("-Xcontext-parameters")
             moduleKind = JsModuleKind.MODULE_ES
         }
     }

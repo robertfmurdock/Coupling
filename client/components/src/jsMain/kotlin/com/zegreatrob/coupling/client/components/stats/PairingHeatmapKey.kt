@@ -1,7 +1,7 @@
 package com.zegreatrob.coupling.client.components.stats
 
-import csstype.PropertiesBuilder
 import emotion.react.css
+import emotion.serialize.CSSObject
 import react.ChildrenBuilder
 import react.dom.html.ReactHTML.div
 import react.dom.html.ReactHTML.span
@@ -20,10 +20,11 @@ import web.cssom.JustifyContent
 import web.cssom.LineStyle
 import web.cssom.None
 import web.cssom.deg
+import web.cssom.invoke
 import web.cssom.linearGradient
 import web.cssom.px
 
-internal fun PropertiesBuilder.heatmapInformationPanel(accent: Color) {
+internal fun CSSObject.heatmapInformationPanel(accent: Color) {
     boxSizing = BoxSizing.borderBox
     minWidth = 0.px
     border = Border(2.px, LineStyle.solid, accent)

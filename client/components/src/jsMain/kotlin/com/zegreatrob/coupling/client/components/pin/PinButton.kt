@@ -4,13 +4,15 @@ import com.zegreatrob.coupling.client.components.CouplingImages
 import com.zegreatrob.coupling.model.pin.Pin
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.react.css
+import emotion.serialize.CSSObject
 import react.Props
 import react.ReactNode
 import react.dom.events.MouseEvent
 import react.dom.html.ReactHTML
 import react.useCallback
+import web.cssom.`&::after`
+import web.cssom.`&:hover`
 import web.cssom.BackgroundRepeat
 import web.cssom.ClassName
 import web.cssom.Color
@@ -26,6 +28,7 @@ import web.cssom.TextAlign
 import web.cssom.Visibility
 import web.cssom.WhiteSpace
 import web.cssom.integer
+import web.cssom.invoke
 import web.cssom.pct
 import web.cssom.px
 import web.cssom.string
@@ -94,7 +97,7 @@ private val tooltipStyles = emotion.css.ClassName {
     lineHeight = Normal.normal
     fontSize = FontSize.larger
     whiteSpace = WhiteSpace.nowrap
-    after {
+    `&::after` {
         content = string("''")
         position = Position.absolute
         top = 96.pct
@@ -109,14 +112,14 @@ private val tooltipStyles = emotion.css.ClassName {
     }
 }
 
-private fun PropertiesBuilder.pinButtonStyles() {
+private fun CSSObject.pinButtonStyles() {
     display = Display.inlineBlock
     backgroundColor = NamedColor.white
     borderStyle = LineStyle.double
     borderColor = NamedColor.black
     textAlign = TextAlign.center
     position = Position.relative
-    hover {
+    `&:hover` {
         tooltipStyles {
             visibility = Visibility.visible
             position = Position.absolute
@@ -125,7 +128,7 @@ private fun PropertiesBuilder.pinButtonStyles() {
     }
 }
 
-private fun PropertiesBuilder.scaledStyles(scale: PinButtonScale) {
+private fun CSSObject.scaledStyles(scale: PinButtonScale) {
     padding = ((3.2 * scale.factor).px)
     borderWidth = (2 * scale.factor).px
     borderRadius = (12 * scale.factor).px

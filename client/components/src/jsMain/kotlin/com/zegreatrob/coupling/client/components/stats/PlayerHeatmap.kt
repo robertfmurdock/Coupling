@@ -16,6 +16,7 @@ import web.cssom.Display
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
 import web.cssom.deg
+import web.cssom.invoke
 import web.cssom.px
 import kotlin.random.Random
 

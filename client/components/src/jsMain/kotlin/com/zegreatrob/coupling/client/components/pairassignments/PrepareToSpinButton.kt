@@ -8,9 +8,11 @@ import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.css.ClassName
 import react.Props
+import web.cssom.`&:hover`
 import web.cssom.AnimationIterationCount
 import web.cssom.ClassName
 import web.cssom.ident
+import web.cssom.invoke
 import web.cssom.s
 
 val prepareToSpinButtonClassName = ClassName("prepare-to-spin")
@@ -29,7 +31,7 @@ val PrepareToSpinButton by nfc<PrepareToSpinButtonProps> { (party) ->
             animationName = ident("pulsate")
             animationDuration = 2.s
             animationIterationCount = AnimationIterationCount.infinite
-            hover {
+            `&:hover` {
                 animationDuration = 0.75.s
             }
         }
