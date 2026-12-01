@@ -121,8 +121,7 @@ with Vite assets from `static.localhost`. The Gradle preflight verified the
 same backend identity on the standard HTTPS port using the experimental CA.
 The existing `canSaveEditsCorrectly` browser scenario exercised an authenticated
 party edit on both backends. The Node and JVM `SdkPartyTest` reports contained
-the same passing cases on both backends. Full-suite parity remains a WebSocket
-slice acceptance gate.
+the same passing cases on both backends. The full-suite comparison below confirms case parity.
 
 The release dry run selected the default `:composeUp`. Explicitly requesting
 `:check` with the experiment selected was rejected. The experimental teardown
@@ -165,6 +164,31 @@ the evidence for that behavior.
 All `WebsocketTest` cases passed on Node and JVM against both Serverless
 Offline and Express + `ws`, with no behavior differences between backends.
 
+## Closeout review
+
+- `server/local-express/start.cjs` loads the existing local settings and
+  selects the standalone runner. `Main.kt` starts the socket listener and
+  supplies its communicator to HTTP requests so application broadcasts reach
+  the same sockets. It selects this branch only with the explicit environment
+  flag and outside Lambda and Serverless Offline.
+- `LocalWebSocketServer.kt` owns HTTP upgrades, the in-memory connection
+  registry, and the timing of frame delivery and cleanup. An API Gateway
+  Management API client cannot deliver to these local sockets. Both this
+  adapter and `Handler.kt` call `SocketFlow.kt` for authentication, connection
+  registration, initial state, frame dispatch, and disconnect. The Lambda
+  handlers use the deployed communicator.
+- `docker-compose.local-express.yml` supplies an isolated Compose project and
+  DynamoDB instance. It reuses the existing Caddy routes through the
+  `serverless` network alias. The Express Caddy instance keeps its own CA on the
+  host for repeat runs. The Express app and Caddy health probes use the
+  Serverless app probe settings of a two second interval and one second timeout.
+- The root Gradle build owns startup and the HTTPS identity probe. Server
+  and client publish the mounted directories as outputs, and the SDK and E2E
+  tasks reuse their normal runners. Express bypasses the test result cache per
+  invocation so it executes the live suites. The default `check release` dry
+  run selected `:composeUp` and `:caddyComposeUp` and contained no Express
+  startup or test tasks.
+
 ## Test performance comparison
 
 Compare Serverless Offline and Express + `ws` on the same revision and machine.
@@ -181,29 +205,42 @@ If a suite slows down, use task and test reports to check where the time went,
 including fixture setup, endpoint calls, and browser waits where those timings
 are available.
 
-## Acceptance evidence
+The comparison ran on one Mac using installed Chrome 158.0.8127.91 and an
+outside-sandbox Gradle daemon. It reused built bundles and existing Caddy CAs,
+recreated the Compose containers between backends, and ran the SDK and E2E
+suites with identical arguments except for the backend selector. A temporary
+Gradle init script forced fresh execution of the three suite tasks. The HTTPS
+health response identified Express on the experimental runs and lacked that
+runner header on the Serverless runs.
 
-- From a clean checkout with the usual local test configuration, the documented
-  commands start the experimental stack, run the complete server-dependent
-  test inventory against it, and stop only that stack. Verify every baseline
-  test case ran and passed with the experiment selected. Use fresh test results
-  from both backends, compare executed test cases, and capture which backend
-  served each run. Filters, cached results, and skipped cases cannot satisfy
-  this completion gate.
-- Show that a rejected upgrade creates no party connection. With two authorized
-  clients, show initial state on connect, an update delivered to the other
-  client, and updated presence when one disconnects. Run the same behavior checks
-  against Serverless Offline and record any differences.
-- Inspect the default check and release task dependencies for experimental
-  startup or test wiring. Run the normal `./gradlew check` with the experiment
-  off and confirm its browser tests used Serverless Offline.
-- Review the local-only code by file and entry point. For each piece, record
-  the local capability it supplies and why the deployed flow cannot supply it.
-  Confirm the deployed entry points cannot select the local transport and that
-  the experiment introduces no second implementation of application behavior.
-- Record conditions, sample counts, median and range for startup and each
-  suite, and the absolute and percentage change versus Serverless Offline.
-  Flag improvements or regressions that stand out from run-to-run variation
-  and report inconclusive comparisons as such.
-- Record whether the local runner is worth keeping based on the performance
-  findings and any behavior gaps.
+Startup uses the Compose up task duration from a stopped stack and includes
+each project's health checks. Both stacks returned HTTPS 200 after startup.
+The suite timings use Gradle task durations with the stack already running,
+including runner setup and teardown. XML reports verify case parity and help
+distinguish time spent in cases from test process overhead.
+
+Five measured runs per backend alternated after a warmup on each. All runs
+executed identical test case names with no skips or failures.
+
+| Measurement | Serverless Offline median (range), s | Express median (range), s | Express change |
+| --- | ---: | ---: | ---: |
+| Compose readiness | 9.17 (9.05–9.46) | 5.52 (5.38–5.63) | −3.65 s (−39.8%) |
+| SDK Node | 19.79 (18.68–21.06) | 18.54 (17.32–22.28) | −1.25 s (−6.3%) |
+| SDK JVM | 17.66 (16.77–18.70) | 16.36 (15.76–17.20) | −1.30 s (−7.4%) |
+| Browser E2E | 45.81 (41.51–49.31) | 42.63 (39.11–46.34) | −3.17 s (−6.9%) |
+
+Express reached readiness faster in every pair. That measures the configured
+stacks, including different DynamoDB probe intervals. All three suite timing
+ranges overlap. Test case durations showed the same direction at the median,
+so runner setup does not appear to be masking a slowdown. These workloads
+showed no sign of a substantial penalty accumulating across requests. They
+do not establish per-request latency or throughput under load.
+
+## Decision
+
+Keep Express as an opt-in local runner. It covers the same HTTP and WebSocket
+behavior in the existing suites and starts faster on the measured machine.
+Keep Serverless Offline as the default for contributor checks and release
+verification. The normal `./gradlew check` passed outside the sandbox on
+Serverless Offline. Experimental teardown removed its containers and network,
+and the comparison ended by restoring the default stack.
