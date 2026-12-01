@@ -29,10 +29,10 @@ fun Project.localExpressSelection(): Provider<Boolean> {
     )
 }
 
-fun Task.useCouplingTestBackend(localExpress: Provider<Boolean>) {
+fun Task.useCouplingTestBackend(localExpress: Boolean) {
     dependsOn(":couplingTestBackend")
     inputs.property("localExpress", localExpress)
     // Caching varies by invocation of the same runner; a task-type annotation would also change the default suite.
-    outputs.doNotCacheIf("Live local Express comparison") { localExpress.get() }
-    outputs.upToDateWhen { !localExpress.get() }
+    outputs.doNotCacheIf("Live local Express comparison") { localExpress }
+    outputs.upToDateWhen { !localExpress }
 }

@@ -117,7 +117,7 @@ dependencies {
     "jvmTestImplementation"("io.ktor:ktor-client-java")
 }
 
-val localExpress = localExpressSelection()
+val localExpress = providers.gradleProperty("couplingLocalExpress").isPresent
 tasks {
     val jsNodeTest = named<KotlinJsTest>("jsNodeTest") {
         useCouplingTestBackend(localExpress)
@@ -131,10 +131,14 @@ tasks {
     installCert {
         jdkSelector = "22"
         dependsOn(":couplingTestCertificateAuthority")
-        certificatePath = localExpress.map { selected ->
-            val caddyData = if (selected) "caddy_data_local_express" else "caddy_data"
-            "${System.getenv("HOME")}/$caddyData/caddy/pki/authorities/local/root.crt"
-        }
+        certificatePath.set(
+            providers.environmentVariable("HOME").zip(
+                providers.gradleProperty("couplingLocalExpress").map { true }.orElse(false),
+            ) { home, selected ->
+                val caddyData = if (selected) "caddy_data_local_express" else "caddy_data"
+                "$home/$caddyData/caddy/pki/authorities/local/root.crt"
+            },
+        )
     }
 }
 

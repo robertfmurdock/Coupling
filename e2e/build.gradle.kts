@@ -161,7 +161,7 @@ tasks {
     }
 
     e2eRun {
-        useCouplingTestBackend(project.localExpressSelection())
+        useCouplingTestBackend(providers.gradleProperty("couplingLocalExpress").isPresent)
         val browserDownloadDirectory = rootProject.layout.buildDirectory.dir("test-downloads/e2e")
         val testFilter = providers.environmentVariable("FGREP").orElse("")
         inputs.property("testFilter", testFilter)
