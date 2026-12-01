@@ -1,15 +1,19 @@
 package com.zegreatrob.coupling.client.components
 
-import csstype.Properties
-import csstype.PropertiesBuilder
 import emotion.css.ClassName
 import emotion.css.cx
+import emotion.serialize.CSSObject
+import js.objects.Object
 import js.objects.unsafeJso
 import react.FC
 import react.PropsWithChildren
 import react.PropsWithClassName
 import react.dom.html.ButtonHTMLAttributes
 import react.dom.html.ReactHTML
+import react.unaryPlus
+import web.cssom.`&:disabled`
+import web.cssom.`&:hover`
+import web.cssom.`&:visited`
 import web.cssom.AlignItems
 import web.cssom.AnimationPlayState
 import web.cssom.BackgroundRepeat
@@ -27,6 +31,7 @@ import web.cssom.Padding
 import web.cssom.Position
 import web.cssom.TextShadow
 import web.cssom.VerticalAlign
+import web.cssom.invoke
 import web.cssom.number
 import web.cssom.px
 import web.cssom.rgb
@@ -35,7 +40,7 @@ import web.html.ButtonType
 import web.html.HTMLButtonElement
 import web.html.button
 
-val buttonRuleset: PropertiesBuilder.() -> Unit = {
+val buttonRuleset: CSSObject.() -> Unit = {
     backgroundImage = url(CouplingImages.images.overlayPng)
     backgroundRepeat = BackgroundRepeat.repeatX
 
@@ -59,73 +64,73 @@ val buttonRuleset: PropertiesBuilder.() -> Unit = {
         margin = Margin(0.px, 5.px, 0.px, 0.px)
     }
 
-    visited {
+    `&:visited` {
         borderBottom = Border(1.px, LineStyle.solid, rgb(0, 0, 0, 0.25))
     }
 
-    disabled {
+    `&:disabled` {
         animationPlayState = AnimationPlayState.paused
     }
 }
 
-val small: Properties = unsafeJso {
+val small: CSSObject = unsafeJso {
     fontSize = 11.px
 }
-val medium: Properties = unsafeJso {
+val medium: CSSObject = unsafeJso {
     fontSize = 13.px
     fontWeight = FontWeight.bold
     lineHeight = number(1.0)
 }
-val large: Properties = unsafeJso {
+val large: CSSObject = unsafeJso {
     fontSize = 14.px
     padding = Padding(8.px, 14.px, 9.px)
 }
-val supersize: Properties = unsafeJso {
+val supersize: CSSObject = unsafeJso {
     fontSize = 34.px
     padding = Padding(8.px, 14.px, 9.px)
 }
-val pink: Properties = unsafeJso<PropertiesBuilder>().apply {
+val pink: CSSObject = unsafeJso {
     backgroundColor = Color("#e22092")
-    hover {
+    `&:hover` {
         backgroundColor = Color("#c81e82")
     }
-    disabled {
+    `&:disabled` {
         backgroundColor = Color("#c81e82")
     }
 }
-val lightGreen: Properties = unsafeJso<PropertiesBuilder>().apply {
+val lightGreen: CSSObject = unsafeJso {
     backgroundColor = Color("#7fd8be")
     color = Color("#3e474c")
     textShadow = None.none
-    hover {
+    `&:hover` {
         backgroundColor = Color("#68b39d")
     }
 }
-val green: Properties = unsafeJso<PropertiesBuilder>().apply {
+val green: CSSObject = unsafeJso {
     backgroundColor = Color("#42805e")
-    hover {
+    `&:hover` {
         backgroundColor = Color("#29533d")
     }
 }
-val red: Properties = unsafeJso<PropertiesBuilder>().apply {
+val red: CSSObject = unsafeJso {
     backgroundColor = Color("#e62727")
-    hover {
+    `&:hover` {
         backgroundColor = Color("#cf2525")
     }
 }
-val orange: Properties = unsafeJso<PropertiesBuilder>().apply {
+val orange: CSSObject = unsafeJso {
     backgroundColor = Color("#ff5c00")
-    hover {
+    `&:hover` {
         backgroundColor = Color("#d45500")
     }
 }
-val blue: Properties = unsafeJso<PropertiesBuilder>().apply {
+val blue: CSSObject = unsafeJso {
     backgroundColor = Color("#345995")
-    hover {
+    `&:hover` {
         backgroundColor = Color("#5188e1")
     }
 }
-val white: Properties = unsafeJso<PropertiesBuilder>().apply {
+val white: CSSObject = unsafeJso {
     buttonColors(
         backgroundColor = Color("#f3ffff"),
         color = Color("#3e474c"),
@@ -135,7 +140,7 @@ val white: Properties = unsafeJso<PropertiesBuilder>().apply {
         backgroundColor = Color("#cdd7d7")
     }
 }
-val yellow: Properties = unsafeJso<PropertiesBuilder>().apply {
+val yellow: CSSObject = unsafeJso {
     buttonColors(
         backgroundColor = Color("#eac435"),
         color = Color("#3e474c"),
@@ -146,12 +151,12 @@ val yellow: Properties = unsafeJso<PropertiesBuilder>().apply {
     }
 }
 
-private fun PropertiesBuilder.buttonColors(backgroundColor: Color, color: Color) {
+private fun CSSObject.buttonColors(backgroundColor: Color, color: Color) {
     this.backgroundColor = backgroundColor
     this.color = color
 }
 
-val black: Properties = unsafeJso<PropertiesBuilder>().apply {
+val black: CSSObject = unsafeJso {
     backgroundColor = Color("#222222")
     ":hover" {
         backgroundColor = Color("#333")
@@ -161,8 +166,8 @@ val black: Properties = unsafeJso<PropertiesBuilder>().apply {
 external interface CouplingButtonProps :
     PropsWithChildren,
     PropsWithClassName {
-    var sizeRuleSet: Properties?
-    var colorRuleSet: Properties?
+    var sizeRuleSet: CSSObject?
+    var colorRuleSet: CSSObject?
     var onClick: (() -> Unit)?
     var buttonProps: ButtonHTMLAttributes<HTMLButtonElement>?
 }
@@ -181,8 +186,7 @@ val CouplingButton = FC<CouplingButtonProps> { props ->
             ClassName {
                 "*" { verticalAlign = VerticalAlign.middle }
                 buttonRuleset()
-                +sizeRuleSet
-                +colorRuleSet
+                Object.assign(this, sizeRuleSet, colorRuleSet)
             },
             props.className,
         )

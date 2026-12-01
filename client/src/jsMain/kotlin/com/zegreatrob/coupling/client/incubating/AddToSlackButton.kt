@@ -7,6 +7,7 @@ import react.Props
 import react.dom.html.ReactHTML.a
 import react.dom.svg.ReactSVG.path
 import react.dom.svg.ReactSVG.svg
+import web.cssom.`&:hover`
 import web.cssom.AlignItems
 import web.cssom.Color
 import web.cssom.Display
@@ -14,6 +15,7 @@ import web.cssom.JustifyContent
 import web.cssom.LineStyle.Companion.solid
 import web.cssom.None
 import web.cssom.integer
+import web.cssom.invoke
 import web.cssom.px
 import web.cssom.rgb
 import web.cssom.string
@@ -41,7 +43,7 @@ val AddToSlackButton by nfc<AddToSlackButtonProps> { props ->
             justifyContent = JustifyContent.center
             textDecoration = None.none
             width = 276.px
-            hover {
+            `&:hover` {
                 backgroundColor = Color("#f7f7f7")
             }
         }

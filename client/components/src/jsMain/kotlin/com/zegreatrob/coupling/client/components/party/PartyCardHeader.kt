@@ -8,6 +8,7 @@ import emotion.react.css
 import react.Props
 import web.cssom.Globals
 import web.cssom.None
+import web.cssom.invoke
 
 external interface PartyCardHeaderProps : Props {
     var party: PartyDetails

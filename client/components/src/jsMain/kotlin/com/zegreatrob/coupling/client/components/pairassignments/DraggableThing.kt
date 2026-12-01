@@ -4,8 +4,8 @@ import com.zegreatrob.coupling.client.components.external.reactdnd.useDrag
 import com.zegreatrob.coupling.client.components.external.reactdnd.useDrop
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.react.css
+import emotion.serialize.CSSObject
 import react.Props
 import react.ReactNode
 import react.RefObject
@@ -22,7 +22,7 @@ external interface DraggableThingProps : Props {
     var itemId: String
     var dropCallback: (String) -> Unit
     var endCallback: (itemId: String, dropResult: Json?) -> Unit
-    var css: (PropertiesBuilder) -> Unit
+    var css: (CSSObject) -> Unit
     var children: (isOver: Boolean) -> ReactNode
     var onDragStarted: (() -> Unit)?
     var dragSource: RefObject<HTMLElement>

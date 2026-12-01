@@ -11,6 +11,7 @@ import web.cssom.Globals
 import web.cssom.None
 import web.cssom.TransitionProperty
 import web.cssom.TransitionTimingFunction
+import web.cssom.invoke
 import web.cssom.s
 
 external interface PlayerCardHeaderProps : Props {

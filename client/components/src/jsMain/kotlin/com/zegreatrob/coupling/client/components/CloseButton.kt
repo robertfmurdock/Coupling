@@ -4,11 +4,13 @@ import emotion.react.css
 import react.FC
 import react.Props
 import react.dom.html.ReactHTML
+import web.cssom.`&:hover`
 import web.cssom.ClassName
 import web.cssom.Cursor
 import web.cssom.Globals
 import web.cssom.None
 import web.cssom.em
+import web.cssom.invoke
 import web.cssom.rgb
 import web.html.ButtonType
 import web.html.button
@@ -29,7 +31,7 @@ val CloseButton = FC<CloseButtonProps> { props ->
             backgroundColor = Globals.inherit
             cursor = Cursor.pointer
             borderRadius = 0.2.em
-            hover {
+            `&:hover` {
                 backgroundColor = rgb(0, 0, 0, 0.12)
             }
         }

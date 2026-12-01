@@ -13,9 +13,9 @@ import com.zegreatrob.coupling.model.player.PlayerId
 import com.zegreatrob.coupling.model.player.defaultPlayer
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.css.ClassName
 import emotion.react.css
+import emotion.serialize.CSSObject
 import kotools.types.text.toNotBlankString
 import react.ChildrenBuilder
 import react.Key
@@ -27,6 +27,7 @@ import react.dom.html.ReactHTML.span
 import react.useLayoutEffect
 import react.useRef
 import react.useState
+import web.cssom.`&:hover`
 import web.cssom.AnimationIterationCount
 import web.cssom.AnimationPlayState
 import web.cssom.Border
@@ -45,6 +46,7 @@ import web.cssom.deg
 import web.cssom.em
 import web.cssom.ident
 import web.cssom.integer
+import web.cssom.invoke
 import web.cssom.number
 import web.cssom.px
 import web.cssom.rotate
@@ -74,7 +76,7 @@ val Welcome by nfc<WelcomeProps> { props ->
     }
 }
 
-private fun PropertiesBuilder.welcomeStyles(animationsDisabled: Boolean) {
+private fun CSSObject.welcomeStyles(animationsDisabled: Boolean) {
     display = Display.inlineBlock
     overflow = Overflow.hidden
     paddingTop = 75.px
@@ -183,7 +185,7 @@ private fun ChildrenBuilder.welcomePair(pair: CouplingPair.Double, animationsDis
                 animationDuration = 4.s
                 animationName = ident("slide-up-left")
                 animationIterationCount = number(1.0)
-                hover { cardZoom() }
+                `&:hover` { cardZoom() }
             }
         }
         PlayerCard(pair.player1, leftCardStyles, size = 100, tilt = (-8).deg, key = Key("player-1"))
@@ -195,14 +197,14 @@ private fun ChildrenBuilder.welcomePair(pair: CouplingPair.Double, animationsDis
                 animationDuration = 5.s
                 animationName = ident("slide-up-right")
                 animationIterationCount = number(1.0)
-                hover { cardZoom() }
+                `&:hover` { cardZoom() }
             }
         }
         PlayerCard(pair.player2, rightCardStyles, size = 100, tilt = 8.deg, key = Key("player-2"))
     }
 }
 
-private fun PropertiesBuilder.cardZoom() {
+private fun CSSObject.cardZoom() {
     transitionProperty = TransitionProperty.all
     transitionDuration = 0.4.s
     transitionTimingFunction = TransitionTimingFunction.easeIn
@@ -220,7 +222,7 @@ private fun ChildrenBuilder.comeOnIn(showLoginChooser: Boolean, animationsDisabl
             animationName = ident("pulsate")
             animationIterationCount = number(2.0)
 
-            hover {
+            `&:hover` {
                 animationPlayState = AnimationPlayState.paused
             }
         }
@@ -238,7 +240,7 @@ private fun ChildrenBuilder.comeOnIn(showLoginChooser: Boolean, animationsDisabl
                     animationDuration = 0.5.s
                     animationIterationCount = AnimationIterationCount.infinite
                     animationPlayState = AnimationPlayState.paused
-                    hover {
+                    `&:hover` {
                         animationPlayState = AnimationPlayState.running
                     }
                 }

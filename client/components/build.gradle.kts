@@ -17,7 +17,10 @@ kotlin {
             }
         }
         useEsModules()
-        compilerOptions { target = "es2015" }
+        compilerOptions {
+            target = "es2015"
+            freeCompilerArgs.add("-Xcontext-parameters")
+        }
         compilations.named("test") {
             packageJson {
                 customField("mocha", mapOf("require" to "global-jsdom/register"))

@@ -6,8 +6,8 @@ import com.zegreatrob.coupling.model.party.with
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.react.css
+import emotion.serialize.CSSObject
 import react.Key
 import react.Props
 import react.dom.html.ReactHTML.div
@@ -27,7 +27,7 @@ external interface PlayerRosterProps : Props {
     @Suppress("INLINE_CLASS_IN_EXTERNAL_DECLARATION_WARNING")
     var partyId: PartyId
     var className: ClassName?
-    var cssOverrides: ((PropertiesBuilder) -> Unit)?
+    var cssOverrides: ((CSSObject) -> Unit)?
 }
 
 @ReactFunc

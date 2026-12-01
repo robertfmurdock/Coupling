@@ -9,6 +9,7 @@ import react.ReactNode
 import react.dom.html.InputHTMLAttributes
 import react.dom.html.ReactHTML
 import react.dom.html.SelectHTMLAttributes
+import react.unaryPlus
 import web.cssom.BackgroundColor
 import web.cssom.Border
 import web.cssom.Color

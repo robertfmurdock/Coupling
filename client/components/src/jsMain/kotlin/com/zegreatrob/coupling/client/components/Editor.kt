@@ -18,6 +18,7 @@ import web.cssom.Overflow
 import web.cssom.Padding
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
+import web.cssom.invoke
 import web.cssom.pct
 import web.cssom.px
 import web.cssom.string

@@ -16,8 +16,8 @@ import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.model.player.emails
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.react.css
+import emotion.serialize.CSSObject
 import org.w3c.dom.HTMLInputElement
 import react.ChildrenBuilder
 import react.Key
@@ -42,6 +42,7 @@ import web.cssom.None
 import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
+import web.cssom.invoke
 import web.cssom.number
 import web.cssom.px
 import web.dom.ElementId
@@ -96,7 +97,7 @@ val PlayerConfigContent by nfc<PlayerConfigContentProps> { props ->
             }
         }
         div {
-            PlayerRoster(players = players, partyId = party.id, cssOverrides = fun PropertiesBuilder.() {
+            PlayerRoster(players = players, partyId = party.id, cssOverrides = fun CSSObject.() {
                 display = Display.inlineBlock
                 borderRadius = 20.px
                 padding = 10.px

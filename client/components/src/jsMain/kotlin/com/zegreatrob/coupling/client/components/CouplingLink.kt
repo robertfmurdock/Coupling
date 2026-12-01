@@ -1,20 +1,22 @@
 package com.zegreatrob.coupling.client.components
 
-import csstype.Properties
 import emotion.css.ClassName
 import emotion.css.cx
+import emotion.serialize.CSSObject
+import js.objects.Object
 import react.FC
 import react.PropsWithChildren
 import react.PropsWithClassName
 import react.router.dom.Link
 import web.cssom.VerticalAlign
+import web.cssom.invoke
 
 external interface CouplingLinkProps :
     PropsWithChildren,
     PropsWithClassName {
     var to: String
-    var sizeRuleSet: Properties?
-    var colorRuleSet: Properties?
+    var sizeRuleSet: CSSObject?
+    var colorRuleSet: CSSObject?
     var ariaLabel: String?
 }
 
@@ -27,8 +29,7 @@ val CouplingLink = FC<CouplingLinkProps> { props ->
             ClassName {
                 "*" { verticalAlign = VerticalAlign.middle }
                 buttonRuleset()
-                +(props.sizeRuleSet ?: medium)
-                +(props.colorRuleSet ?: black)
+                Object.assign(this, props.sizeRuleSet ?: medium, props.colorRuleSet ?: black)
             },
             props.className,
         )

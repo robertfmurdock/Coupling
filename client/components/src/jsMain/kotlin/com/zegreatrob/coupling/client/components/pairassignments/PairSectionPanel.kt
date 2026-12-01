@@ -8,8 +8,8 @@ import com.zegreatrob.coupling.model.party.PartyDetails
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.react.css
+import emotion.serialize.CSSObject
 import react.ChildrenBuilder
 import react.Props
 import react.dom.html.ReactHTML.div
@@ -60,7 +60,7 @@ val PairSectionPanel by nfc<PairSectionPanelProps> { props ->
     }
 }
 
-private fun PropertiesBuilder.pairSectionCss() {
+private fun CSSObject.pairSectionCss() {
     display = Display.inlineBlock
     borderRadius = 20.px
     padding = 5.px

@@ -9,8 +9,8 @@ import com.zegreatrob.coupling.model.party.PartyDetails
 import com.zegreatrob.coupling.model.pin.Pin
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import csstype.PropertiesBuilder
 import emotion.react.css
+import emotion.serialize.CSSObject
 import react.Key
 import react.Props
 import react.dom.html.ReactHTML.div
@@ -57,7 +57,7 @@ val PinList by nfc<PinListProps> { (party, pins) ->
     }
 }
 
-private fun PropertiesBuilder.pinListStyles() {
+private fun CSSObject.pinListStyles() {
     display = Display.inlineBlock
     backgroundColor = Color("#FDF9EDFF")
     padding = 25.px
