@@ -6,6 +6,7 @@ import com.zegreatrob.coupling.server.buildApp
 import com.zegreatrob.coupling.server.external.awssdk.clientlambda.InvokeCommand
 import com.zegreatrob.coupling.server.external.awssdk.clientlambda.LambdaClient
 import com.zegreatrob.coupling.server.external.serverless.http.serverlessHttp
+import com.zegreatrob.coupling.server.socket.LocalSocketContext
 import com.zegreatrob.coupling.server.socket.SocketConnectResult
 import com.zegreatrob.coupling.server.socket.connectSocket
 import com.zegreatrob.coupling.server.socket.disconnectSocket
@@ -37,18 +38,19 @@ private val websocketApp by lazy {
     socketConnectApp().apply {
         all("*path") { request, response, _ ->
             val connectionId = request.connectionId
+            val local = request.asDynamic().localSocketContext as? LocalSocketContext
             with(
                 request.scope.async {
-                    when (connectSocket(request, connectionId)) {
+                    when (connectSocket(request, connectionId, local?.communicator)) {
                         SocketConnectResult.Unauthenticated -> {
-                            delete(connectionId, apiGatewayManagementApiClient()).await()
+                            if (local == null) delete(connectionId, apiGatewayManagementApiClient()).await()
                             401
                         }
 
                         SocketConnectResult.Forbidden -> 403
 
                         SocketConnectResult.Connected -> {
-                            notifyConnectLambda(request.event).await()
+                            if (local == null) notifyConnectLambda(request.event).await()
                             200
                         }
                     }
@@ -77,6 +79,7 @@ fun serverlessSocketConnect(event: dynamic, context: dynamic) = serverlessHttp(
             request.connectionId = e.requestContext.connectionId
             request.domainName = e.requestContext.domainName
             request.event = e
+            request.localSocketContext = context as? LocalSocketContext
         },
     ),
 )(event, context)
@@ -109,19 +112,19 @@ private fun notifyLambdaOptions() = if (Process.getEnv("IS_OFFLINE") == "true") 
 
 @JsExport
 @JsName("serverlessSocketMessage")
-fun serverlessSocketMessage(event: Json): dynamic {
+fun serverlessSocketMessage(event: Json, context: dynamic = null): Promise<Json> {
     val connectionId = event.at<String>("/requestContext/connectionId") ?: ""
     return MainScope().promise {
-        socketDispatcher().dispatchSocketMessage(connectionId, event.at<String>("body"))
+        socketDispatcher((context as? LocalSocketContext)?.communicator).dispatchSocketMessage(connectionId, event.at<String>("body"))
         json("statusCode" to 200)
     }
 }
 
 @JsExport
 @JsName("notifyConnect")
-fun notifyConnect(event: Json) = MainScope().promise {
+fun notifyConnect(event: Json, context: dynamic = null) = MainScope().promise {
     val connectionId = event.at<String>("/requestContext/connectionId") ?: ""
-    check(socketDispatcher().sendInitialSocketState(connectionId) == null)
+    check(socketDispatcher((context as? LocalSocketContext)?.communicator).sendInitialSocketState(connectionId) == null)
 }.then {
     json("statusCode" to 200)
 }.catch {
@@ -131,9 +134,9 @@ fun notifyConnect(event: Json) = MainScope().promise {
 
 @JsExport
 @JsName("serverlessSocketDisconnect")
-fun serverlessSocketDisconnect(event: dynamic) = MainScope().promise {
+fun serverlessSocketDisconnect(event: dynamic, context: dynamic = null) = MainScope().promise {
     val connectionId = "${event.requestContext.connectionId}"
-    socketDispatcher().disconnectSocket(connectionId)
+    socketDispatcher((context as? LocalSocketContext)?.communicator).disconnectSocket(connectionId)
     json("statusCode" to 200)
 }
 

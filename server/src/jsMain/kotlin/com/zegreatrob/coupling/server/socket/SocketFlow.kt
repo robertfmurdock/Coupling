@@ -24,8 +24,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotools.types.text.toNotBlankString
 import kotlin.uuid.Uuid
 
-internal fun socketConnectApp(httpResponse: Boolean = true) = express().apply {
-    middleware(httpResponse)
+internal fun socketConnectApp() = express().apply {
+    middleware()
     use(jwtMiddleware { request -> request.query["token"] })
     use(userLoadingMiddleware())
 }

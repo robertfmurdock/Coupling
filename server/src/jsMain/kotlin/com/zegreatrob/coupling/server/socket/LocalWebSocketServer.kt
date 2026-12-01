@@ -3,15 +3,20 @@ package com.zegreatrob.coupling.server.socket
 import com.zegreatrob.coupling.json.toJsonString
 import com.zegreatrob.coupling.json.toSerializable
 import com.zegreatrob.coupling.model.Message
-import com.zegreatrob.coupling.server.CommandDispatcher
 import com.zegreatrob.coupling.server.action.SocketCommunicator
 import com.zegreatrob.coupling.server.external.express.Request
-import com.zegreatrob.coupling.server.external.express.Response
 import com.zegreatrob.coupling.server.external.express.express
 import com.zegreatrob.coupling.server.serverScope
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.await
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import notifyConnect
+import serverlessSocketConnect
+import serverlessSocketDisconnect
+import serverlessSocketMessage
+import kotlin.js.Json
+import kotlin.js.Promise
 import kotlin.js.json
 import kotlin.uuid.Uuid
 
@@ -20,66 +25,64 @@ internal class LocalWebSocketServer : SocketCommunicator {
     private val connections = mutableMapOf<String, LocalWebSockets.WebSocket>()
     private val webSockets = LocalWebSockets.WebSocketServer(json("noServer" to true))
 
-    // Node owns the upgrade response. The Express response only lets middleware read the request.
-    private val connectApp = socketConnectApp(httpResponse = false)
+    private val context = LocalSocketContext(this)
 
     fun listen() {
         val listener = express().listen(3001) {}
         listener.on("upgrade") { request: Request, socket: dynamic, head: dynamic ->
             socket.once("error") { _: dynamic -> socket.destroy() }
-            authenticateUpgrade(request, socket, head)
-        }
-    }
-
-    private fun authenticateUpgrade(request: Request, socket: dynamic, head: dynamic) {
-        if (request.url.substringBefore('?') != "/api/websocket") {
-            reject(socket, "404 Not Found")
-            return
-        }
-        // Express applies the shared authentication middleware without writing an HTTP response.
-        connectApp.handle(request, LocalNodeHttp.ServerResponse(request).unsafeCast<Response>()) { error ->
-            if (error != null) {
-                reject(socket, "401 Unauthorized")
-            } else {
+            if (request.url.substringBefore('?') == "/api/websocket") {
                 serverScope.launch { upgrade(request, socket, head) }
+            } else {
+                reject(socket, "404 Not Found")
             }
         }
     }
 
     private suspend fun upgrade(request: Request, socket: dynamic, head: dynamic) {
         val connectionId = Uuid.random().toString()
+        val event = socketEvent(connectionId).apply {
+            this["path"] = request.url.substringBefore('?')
+            this["httpMethod"] = request.method
+            this["headers"] = request.asDynamic().headers
+            this["multiValueQueryStringParameters"] = LocalQueryString.parse(request.url.substringAfter('?', ""))
+        }
         var connected = false
         var accepted = false
         try {
             if (socket.destroyed == true) return
-            when (connectSocket(request, connectionId, this)) {
-                SocketConnectResult.Unauthenticated -> reject(socket, "401 Unauthorized")
-
-                SocketConnectResult.Forbidden -> reject(socket, "403 Forbidden")
-
-                SocketConnectResult.Connected -> {
+            val response = serverlessSocketConnect(event, context).unsafeCast<Promise<dynamic>>().await()
+            when (val status = response.statusCode.unsafeCast<Int>()) {
+                200 -> {
                     connected = true
-                    val dispatcher = serverScope.socketDispatcher(this)
                     if (socket.destroyed != true) {
                         webSockets.handleUpgrade(request, socket, head) { webSocket ->
-                            startSession(connectionId, webSocket, dispatcher)
+                            startSession(connectionId, webSocket)
                             accepted = true
                         }
                     }
+                }
+
+                401 -> reject(socket, "401 Unauthorized")
+
+                403 -> reject(socket, "403 Forbidden")
+
+                else -> {
+                    logger.error { "Socket connect handler returned status $status" }
+                    reject(socket, "500 Internal Server Error")
                 }
             }
         } catch (error: Exception) {
             logger.error(error) { "Local WebSocket upgrade failed" }
             reject(socket, "500 Internal Server Error")
         } finally {
-            if (connected && !accepted) serverScope.socketDispatcher(this).disconnectSocket(connectionId)
+            if (connected && !accepted) serverlessSocketDisconnect(socketEvent(connectionId), context).await()
         }
     }
 
     private fun startSession(
         connectionId: String,
         socket: LocalWebSockets.WebSocket,
-        dispatcher: CommandDispatcher,
     ) {
         val messages = Channel<String>(Channel.UNLIMITED)
         connections[connectionId] = socket
@@ -88,14 +91,16 @@ internal class LocalWebSocketServer : SocketCommunicator {
         socket.onError("error") { socket.close() }
         serverScope.launch {
             try {
-                dispatcher.sendInitialSocketState(connectionId)
-                for (message in messages) dispatcher.dispatchSocketMessage(connectionId, message)
+                notifyConnect(socketEvent(connectionId), context).await()
+                for (message in messages) {
+                    serverlessSocketMessage(socketEvent(connectionId, message), context).await()
+                }
             } catch (error: Exception) {
                 logger.error(error) { "Local WebSocket session failed" }
                 socket.close()
             } finally {
                 connections.remove(connectionId)
-                dispatcher.disconnectSocket(connectionId)
+                serverlessSocketDisconnect(socketEvent(connectionId), context).await()
             }
         }
     }
@@ -112,9 +117,16 @@ internal class LocalWebSocketServer : SocketCommunicator {
     }
 }
 
-@JsModule("node:http")
-private external object LocalNodeHttp {
-    class ServerResponse(request: Request)
+internal class LocalSocketContext(val communicator: SocketCommunicator)
+
+private fun socketEvent(connectionId: String, body: String? = null): Json = json(
+    "requestContext" to json("connectionId" to connectionId),
+    "body" to body,
+)
+
+@JsModule("node:querystring")
+private external object LocalQueryString {
+    fun parse(query: String): dynamic
 }
 
 @JsModule("ws")

@@ -173,10 +173,14 @@ Offline and Express + `ws`, with no behavior differences between backends.
   flag and outside Lambda and Serverless Offline.
 - `LocalWebSocketServer.kt` owns HTTP upgrades, the in-memory connection
   registry, and the timing of frame delivery and cleanup. An API Gateway
-  Management API client cannot deliver to these local sockets. Both this
-  adapter and `Handler.kt` call `SocketFlow.kt` for authentication, connection
-  registration, initial state, frame dispatch, and disconnect. The Lambda
-  handlers use the deployed communicator.
+  Management API client cannot deliver to these local sockets. The adapter
+  translates upgrades, frames, and closes into AWS-shaped events and calls
+  all four handlers in `Handler.kt` that the deployment names. The connect
+  handler runs the same `serverless-http` translation and authentication
+  middleware. The handlers use the in-process communicator from an explicit
+  local context, and the adapter calls `notifyConnect` once the socket can
+  receive frames. Deployed invocations use API Gateway delivery and Lambda
+  notification.
 - `docker-compose.local-express.yml` supplies an isolated Compose project and
   DynamoDB instance. It reuses the existing Caddy routes through the
   `serverless` network alias. The Express Caddy instance keeps its own CA on the

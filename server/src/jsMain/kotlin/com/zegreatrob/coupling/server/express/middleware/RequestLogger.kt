@@ -10,7 +10,9 @@ import kotlin.time.measureTime
 private val logger by lazy { KotlinLogging.logger("RequestLogger") }
 
 fun logRequestAsync(request: Request, response: Response, block: (() -> Unit) -> Unit) = request.scope.launch {
-    val url = request.originalUrl ?: request.url
+    val requestUrl = request.originalUrl ?: request.url
+    // WebSocket connect events carry their authentication token in the query string.
+    val url = if (request.asDynamic().connectionId != null) requestUrl.substringBefore('?') else requestUrl
 
     logger.debug {
         mapOf("method" to request.method, "url" to url, "message" to "STARTING", "traceId" to "${request.traceId}")
