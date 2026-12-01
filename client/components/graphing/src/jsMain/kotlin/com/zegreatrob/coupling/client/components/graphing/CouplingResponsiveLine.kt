@@ -18,7 +18,6 @@ import com.zegreatrob.coupling.client.components.graphing.external.recharts.Tool
 import com.zegreatrob.coupling.client.components.graphing.external.recharts.XAxis
 import com.zegreatrob.coupling.client.components.graphing.external.recharts.YAxis
 import emotion.react.css
-import js.lazy.Lazy
 import js.objects.Object
 import js.objects.recordOf
 import js.objects.unsafeJso
@@ -42,7 +41,6 @@ external interface CouplingResponsiveLineProps : Props {
     var yAxisDomain: Array<Any>?
 }
 
-@Lazy
 val CouplingResponsiveLine = FC<CouplingResponsiveLineProps> { props ->
     val (activeSeries, setActiveSeries) = useState(emptyList<String>())
     val onLegendClick = fun(event: LegendEvent) {

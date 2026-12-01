@@ -11,7 +11,7 @@ plugins {
 
 kotlin {
     js {
-        nodejs { testTask { useMocha { timeout = "10s" } } }
+        nodejs()
         useEsModules()
         compilerOptions { target = "es2015" }
         compilations.named("test") {
