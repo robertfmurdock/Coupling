@@ -159,6 +159,10 @@ tasks {
     }
 
     e2eRun {
+        val localExpress = providers.gradleProperty("couplingLocalExpress").isPresent
+        inputs.property("localExpress", localExpress)
+        outputs.doNotCacheIf("Live local Express comparison") { localExpress }
+        outputs.upToDateWhen { !localExpress }
         val testFilter = providers.environmentVariable("FGREP").orElse("")
         inputs.property("testFilter", testFilter)
         environment("FGREP", testFilter.get())
@@ -169,7 +173,7 @@ tasks {
             appConfiguration,
             clientConfiguration,
             testLoggingLib,
-            ":composeUp"
+            if (localExpress) ":localExpressSmoke" else ":composeUp"
         )
         inputs.files(
             appConfiguration,

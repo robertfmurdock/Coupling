@@ -4,9 +4,9 @@
 
 ## Goal and constraints
 
-Give Coupling contributors documented, opt-in Gradle commands to start and stop
-the app on Express + `ws` and run every existing test that requires a running Coupling server against it. Use the
-experiment to decide whether Coupling can replace Serverless Offline locally.
+Give Coupling contributors opt-in Gradle commands to start and stop the app on
+Express + `ws` and run every test suite that requires a running Coupling server.
+Use the experiment to decide whether Coupling can replace Serverless Offline locally.
 
 Preserve the existing Serverless Offline startup and the normal
 `./gradlew check`, `:e2e:e2eRun`, CI, packaging, and release paths. The experiment
@@ -53,12 +53,17 @@ The local adapter handles when and how bytes reach a socket.
 
 ## Test inventory
 
-Start with `:e2e:e2eRun`, `:sdk:jsNodeTest`, and `:sdk:jvmTest`. Trace test
-task dependencies, endpoint configuration, and code that launches a server
-directly to find the rest. Record each server-dependent test entry point and
-its experimental invocation. The opt-in verification command must cover the
-complete inventory, including tasks that also contain tests that run without
-a server.
+| Suite | Default invocation | Experimental invocation |
+| --- | --- | --- |
+| Browser E2E | `./gradlew :e2e:e2eRun` | `./gradlew -PcouplingLocalExpress :e2e:e2eRun` |
+| SDK Node | `./gradlew :sdk:jsNodeTest` | `./gradlew -PcouplingLocalExpress :sdk:jsNodeTest` |
+| SDK JVM | `./gradlew :sdk:jvmTest` | `./gradlew -PcouplingLocalExpress :sdk:jvmTest` |
+
+Both SDK tasks also contain tests that do not call the Coupling endpoint. The
+browser diagnostics tests launch their own fixture server. DynamoDB repository
+tests use their own Compose service. Visual evidence capture and Welcome
+performance measurement depend on the application stack and are separate from
+the test suites.
 
 ## Safe slice sequence
 
@@ -66,23 +71,63 @@ a server.
    Express startup. The root build owns the experimental Compose lifecycle,
    and each test module owns its opt-in invocation. Reuse existing runners,
    configuration, and filters. Wire the full test inventory in this slice so
-   contributors can run individual suites or the complete set. Begin with an HTTP smoke check that proves the
-   responding instance is the experimental server. Before wiring it, the check
-   should fail because the endpoint is unavailable or identifies the default
-   backend. This slice gives contributors a usable HTTP baseline for diagnosing
-   the socket migration.
+   contributors can run individual suites or the complete set. The HTTPS
+   preflight requires a healthy response with `X-Coupling-Runner: express-local`.
+   Serverless Offline should fail the identity assertion. Run the existing
+   `canSaveEditsCorrectly` browser scenario to exercise login, HTTP reads, and a
+   write through the experimental stack. Socket-dependent scenarios begin
+   passing when the second slice adds local upgrades and delivery.
 2. **WebSocket lifecycle and comparison.** The server module owns the local
    transport and shares the relevant application behavior with Lambda. Start
-   with the same authenticated browser scenario on the current stack and the
-   experiment. Expect the baseline to pass and the HTTP-only experiment to fail
-   at upgrade or initial-state delivery. Use an existing scenario where it
-   covers the flow and extend coverage only for a concrete gap. This slice
-   makes the experimental runner useful for collaborative workflows.
+   by running the existing SDK `WebsocketTest` suite and an authenticated browser
+   pairing flow on both backends. Expect the HTTP-only runner to fail at upgrade
+   or initial-state delivery. Extend the existing coverage for any missing
+   rejection or cleanup behavior before wiring the new transport.
 
-The Gradle entry points support repeated local comparisons by contributors.
-Document invocation, configuration, test filtering, port use, and teardown.
-Keep one-off diagnostics temporary. Follow the shared
+Follow the shared
 [delivery and closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
+
+## Run locally
+
+Use the [usual SDK and browser test credentials](../context/TESTING.md#local-integration-environment),
+Docker Compose, and `curl` 7.84 or later. The experimental
+startup reads the same local deployment settings and Stripe SSM parameters.
+
+- `./gradlew :localExpressComposeUp` starts Express, Caddy, and an in-memory DynamoDB.
+- `./gradlew :localExpressSmoke` starts the stack if needed and prints the
+  backend identity for the HTTPS health response.
+- `./gradlew -PcouplingLocalExpress :e2e:e2eRun --tests 'canSaveEditsCorrectly'`
+  runs the focused browser smoke. Each individual suite keeps its usual
+  `--tests` filter. `./gradlew -PcouplingLocalExpress :localExpressTest` runs
+  all three suites with the experimental backend.
+- `./gradlew :localExpressComposeDown` stops the `coupling-local-express` project.
+  DynamoDB state is ephemeral. Caddy stores its experimental CA under
+  `~/caddy_data_local_express`, where the HTTPS preflight and JVM tests read it
+  directly.
+
+The experiment uses the standard `localhost`, `static.localhost`,
+`cli.localhost`, and `socket.localhost` names on host ports 80 and 443. Free
+those ports before starting it. On a port conflict, the Gradle Compose plugin
+cleans up the experimental containers and the existing stack stays running.
+Stop and start the stack after changing server code so Node reloads the
+assembled bundle.
+
+## HTTP baseline evidence
+
+Serverless Offline returned HTTP 200 at `/api/health` without the runner
+header. The isolated stack returned HTTP 200 with `express-local` through
+Caddy at both `/api/health` and `/`. Its Welcome page rendered in Chromium
+with Vite assets from `static.localhost`. The Gradle preflight verified the
+same backend identity on the standard HTTPS port using the experimental CA.
+The existing `canSaveEditsCorrectly` browser scenario exercised an authenticated
+party edit on both backends. The Node and JVM `SdkPartyTest` reports contained
+the same passing cases on both backends. Full-suite parity remains a WebSocket
+slice acceptance gate.
+
+The release dry run selected the default `:composeUp`. Explicitly requesting
+`:check` with the experiment selected was rejected. The experimental teardown
+removed its containers and network while preserving the default server and
+DynamoDB containers.
 
 ## Test performance comparison
 

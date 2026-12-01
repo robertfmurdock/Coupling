@@ -116,19 +116,28 @@ dependencies {
 }
 
 tasks {
+    val localExpress = providers.gradleProperty("couplingLocalExpress").isPresent
+    val serverStartup = if (localExpress) ":localExpressSmoke" else ":composeUp"
     val jsNodeTest = getByName("jsNodeTest") {
-        dependsOn(":composeUp")
+        dependsOn(serverStartup)
+        inputs.property("localExpress", localExpress)
         outputs.cacheIf { true }
+        outputs.doNotCacheIf("Live local Express comparison") { localExpress }
+        outputs.upToDateWhen { !localExpress }
     }
     "jvmTest" {
         mustRunAfter(jsNodeTest)
-        dependsOn(":composeUp")
+        dependsOn(serverStartup)
         dependsOn(installCert)
+        inputs.property("localExpress", localExpress)
+        outputs.doNotCacheIf("Live local Express comparison") { localExpress }
+        outputs.upToDateWhen { !localExpress }
     }
     installCert {
-        dependsOn(":caddyComposeUp")
+        dependsOn(if (localExpress) ":localExpressComposeUp" else ":caddyComposeUp")
         jdkSelector = "22"
-        certificatePath = "${System.getenv("HOME")}/caddy_data/caddy/pki/authorities/local/root.crt"
+        val caddyData = if (localExpress) "caddy_data_local_express" else "caddy_data"
+        certificatePath = "${System.getenv("HOME")}/$caddyData/caddy/pki/authorities/local/root.crt"
     }
 }
 

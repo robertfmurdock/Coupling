@@ -56,6 +56,10 @@ or wrapping a script in a Gradle task does not by itself justify permanent code.
 
 ## Task and Automation Conventions
 - Express repository automation as Gradle tasks executed via `./gradlew`.
+- Prefer the repository's established plugin, task type, or helper for the same
+  operation. Look for comparable build scripts before adding a tool or invoking
+  its CLI directly. When the existing integration lacks a required capability,
+  keep the direct invocation scoped to that operation and document the reason.
 - Use the same task graph and artifact generation locally and in CI. CI metadata
   may enrich outputs; its absence must not skip core build or reporting behavior.
   Keep GitHub-specific integration in the workflow; see [GitHub Actions](GITHUB_ACTIONS_PLAYBOOK.md).

@@ -3,6 +3,7 @@ import com.avast.gradle.dockercompose.tasks.ComposeUp
 import com.zegreatrob.coupling.plugins.testlogging.readAttributionCoverage
 import com.zegreatrob.coupling.plugins.testlogging.registerTestLogCliTask
 import com.zegreatrob.coupling.plugins.util.AwsParameters
+import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameter
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameters
 import com.zegreatrob.tools.dashboard.CollectJUnitCounts
 import com.zegreatrob.tools.dashboard.WriteDashboardTestSummary
@@ -42,6 +43,8 @@ allprojects {
     collectDashboardResults.configure { mustRunAfter(verificationTasks) }
 }
 
+val localExpressProject = "coupling-local-express"
+val localExpressComposeFile = "docker-compose.local-express.yml"
 dockerCompose {
     setProjectName("Coupling-root")
     tcpPortsToIgnoreWhenWaiting.set(listOf(5555))
@@ -49,17 +52,78 @@ dockerCompose {
     containerLogToDir.set(project.file("build/test-output/containers-logs"))
     waitForTcpPorts.set(false)
     waitAfterHealthyStateProbeFailure.set(Duration.ofMillis(100))
+    nested("localExpress").apply {
+        setProjectName(localExpressProject)
+        useComposeFiles.set(listOf(localExpressComposeFile))
+        startedServices.empty()
+        containerLogToDir.set(project.file("build/test-output/local-express-containers-logs"))
+        waitForHealthyStateTimeout.set(Duration.ofSeconds(90))
+        removeVolumes.set(false)
+        // The plugin shares environment settings between startup and teardown.
+        val requests = gradle.startParameter.taskNames
+        val teardownOnly = requests.isNotEmpty() && requests.all {
+            it.removePrefix(":") in setOf("localExpressComposeDown", "localExpressComposeDownForced")
+        }
+        if (!teardownOnly) {
+            environment.put("STRIPE_PUBLISHABLE_KEY", providers.fetchAwsSsmParameter("/prerelease/stripe_pk"))
+            environment.put("STRIPE_SECRET_KEY", providers.fetchAwsSsmParameter("/prerelease/stripe_sk"))
+        }
+    }
+    nested("caddy").apply {
+        setProjectName("Coupling-root")
+        startedServices.set(listOf("caddy"))
+        waitForTcpPorts.set(false)
+    }
     if (gradle.startParameter.taskNames.any { !it.startsWith(":deploy:dashboard:") }) {
         val awsParams = providers.fetchAwsSsmParameters()
         environment.put("SERVERLESS_ACCESS_KEY", awsParams.map(AwsParameters::serverlessAccessKey))
         environment.put("STRIPE_PUBLISHABLE_KEY", awsParams.map(AwsParameters::stripePublishableKey))
         environment.put("STRIPE_SECRET_KEY", awsParams.map(AwsParameters::stripeSecretKey))
     }
+}
 
-    nested("caddy").apply {
-        setProjectName("Coupling-root")
-        startedServices.set(listOf("caddy"))
-        waitForTcpPorts.set(false)
+val localExpressTestTasks = listOf(":sdk:jsNodeTest", ":sdk:jvmTest", ":e2e:e2eRun")
+val localExpressSelected = providers.gradleProperty("couplingLocalExpress").isPresent
+if (localExpressSelected) {
+    val allowedTasks = localExpressTestTasks + ":localExpressTest"
+    val arguments = gradle.startParameter.taskNames
+    val requestedTasks = arguments.filterIndexed { index, argument ->
+        argument != "--tests" && !argument.startsWith("--tests=") && argument != "--rerun" &&
+            arguments.getOrNull(index - 1) != "--tests"
+    }
+    require(requestedTasks.isNotEmpty() && requestedTasks.all { it in allowedTasks }) {
+        "Use -PcouplingLocalExpress with :localExpressTest or one of $localExpressTestTasks only."
+    }
+}
+
+tasks.named<ComposeUp>("localExpressComposeUp") {
+    dependsOn(":server:serverAssemble", ":client:jsBrowserProductionVite")
+}
+tasks.register("localExpressSmoke") {
+    group = "verification"
+    description = "Verifies the HTTPS health endpoint is served by the local Express experiment."
+    dependsOn("localExpressComposeUp")
+    val localExpressCa = "${System.getenv("HOME")}/caddy_data_local_express/caddy/pki/authorities/local/root.crt"
+    val runner = providers.exec {
+        commandLine(
+            "curl", "--cacert", localExpressCa, "--fail", "--silent", "--show-error",
+            "--max-time", "10", "--output", "/dev/null", "--write-out", "%header{x-coupling-runner}",
+            "https://localhost/api/health",
+        )
+    }.standardOutput.asText
+    doLast {
+        val observed = runner.get().trim()
+        check(observed == "express-local") { "Expected the local Express runner at https://localhost, found '${observed.ifEmpty { "no runner header" }}'." }
+        logger.lifecycle("Coupling test backend: $observed")
+    }
+}
+tasks.register("localExpressTest") {
+    group = "verification"
+    description = "Runs all server-dependent test suites with -PcouplingLocalExpress."
+    if (localExpressSelected) {
+        dependsOn(localExpressTestTasks)
+    } else {
+        doLast { throw GradleException("Run :localExpressTest with -PcouplingLocalExpress.") }
     }
 }
 

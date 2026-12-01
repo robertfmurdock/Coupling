@@ -1,0 +1,62 @@
+services:
+  express:
+    image: node:26.13.0
+    working_dir: /server
+    command: ["node", "local-express/start.cjs"]
+    environment:
+      LOCAL_DYNAMO_URL: http://dynamo:8000
+      STAGE: local
+      PUBLIC_URL: https://localhost
+      CLIENT_URL: https://static.localhost
+      CLI_URL: https://cli.localhost
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+      WEBSOCKET_HOST: socket.localhost
+      NODE_ENV: production
+      STRIPE_PUBLISHABLE_KEY:
+      STRIPE_SECRET_KEY:
+    volumes:
+      - ./server/build/executable:/server/build/executable:ro
+      - ./server/deploy/config.local.json:/server/deploy/config.local.json:ro
+      - ./server/local-express:/server/local-express:ro
+    depends_on:
+      dynamo:
+        condition: service_healthy
+    networks:
+      default:
+        aliases:
+          - serverless
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => { if (!r.ok || r.headers.get('x-coupling-runner') !== 'express-local') process.exitCode = 1 })"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+  caddy:
+    image: caddy:2.4.6-alpine
+    user: "${UID-}:${GID-}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./client:/client:ro
+      - ./cli:/cli:ro
+      - ~/caddy_data_local_express:/data
+      - caddy_config:/config
+    networks:
+      default:
+        aliases:
+          - static.localhost
+    healthcheck:
+      test: ["CMD", "wget", "--no-check-certificate", "-q", "-O", "/dev/null", "https://localhost/api/health"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+  dynamo:
+    image: amazon/dynamodb-local
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:8000)\" = 400"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+volumes:
+  caddy_config:

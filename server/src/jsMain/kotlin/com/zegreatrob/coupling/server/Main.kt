@@ -30,8 +30,11 @@ private val startDeferred = serverScope.async(start = CoroutineStart.LAZY) {
     Process.send("ready")
 }
 
-fun buildApp(): Express {
+fun buildApp(): Express = buildApp { }
+
+private fun buildApp(configure: Express.() -> Unit): Express {
     val app = express()
+    app.configure()
     app.middleware()
     app.routes()
     return app
@@ -51,6 +54,17 @@ fun main() {
     if (Process.getEnv("IS_OFFLINE") != "true" &&
         Process.getEnv("AWS_LAMBDA_FUNCTION_NAME").unsafeCast<String?>() == null
     ) {
-        serverScope.launch { startDeferred.await() }
+        serverScope.launch {
+            if (Process.getEnv("COUPLING_LOCAL_EXPRESS") == "true") {
+                buildApp {
+                    use { _, response, next ->
+                        response.setHeader("X-Coupling-Runner", "express-local")
+                        next()
+                    }
+                }.startListening()
+            } else {
+                startDeferred.await()
+            }
+        }
     }
 }

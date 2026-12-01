@@ -15,6 +15,7 @@ external interface Response {
     fun send(body: Any?)
 
     fun sendStatus(statusCode: Int)
+    fun setHeader(name: String, value: String)
     fun redirect(path: String)
     fun render(view: String, json: Json)
     fun pipe(stream: Stream): Pipe
