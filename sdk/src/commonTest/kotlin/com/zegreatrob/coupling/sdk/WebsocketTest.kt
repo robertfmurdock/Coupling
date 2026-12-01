@@ -27,9 +27,8 @@ import io.ktor.client.request.url
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
-import kotlinx.coroutines.channels.ClosedReceiveChannelException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotools.types.text.toNotBlankString
 import kotlin.test.Test
 
@@ -159,32 +158,26 @@ class WebsocketTest {
     }
 
     @Test
-    fun willNotCrashWhenGoingToNonExistingSocketLocation() = asyncSetup() exercise {
-        val url = "wss://$SOCKET_HOST/api/404WTF"
-        runCatching { generalPurposeClient.webSocketSession { url(url) } }
-    } verify { result ->
-        result.getOrNull()
-            .assertIsEqualTo(null)
+    fun willNotCrashWhenGoingToNonExistingSocketLocation() = asyncSetup.with(::SocketContext) {
+        sdk.fire(SavePartyCommand(party))
+    } exercise {
+        runCatching { generalPurposeClient.webSocketSession { url("wss://$SOCKET_HOST/api/404WTF") }.close() }
+    } verifyAnd { result ->
+        result.isFailure.assertIsEqualTo(true)
+        openSocket().nextCouplingMessage()
+            .assertIsEqualTo(presence(1, username))
+    } teardown {
+        cleanUp()
     }
 
     @Test
     fun whenSocketIsImmediatelyClosedDoesNotCrashServer() = asyncSetup.with(::SocketContext) {
         sdk.fire(SavePartyCommand(party))
     } exercise {
-        openSocket().apply { close() }
-    } verifyAnd { socket ->
-        withTimeout(400) {
-            runCatching {
-                var frame = socket.incoming.receive() as? Frame.Close
-                while (frame == null) {
-                    delay(50)
-                    frame = socket.incoming.receive() as? Frame.Close
-                }
-                throw ClosedReceiveChannelException("received close frame.")
-            }.exceptionOrNull()
-                ?.let { it::class }
-                .assertIsEqualTo(ClosedReceiveChannelException::class)
-        }
+        openSocket().close()
+    } verifyAnd {
+        openSocket().awaitPresence(presence(1, username))
+            .assertIsEqualTo(presence(1, username))
     } teardown {
         cleanUp()
     }
@@ -202,6 +195,14 @@ private suspend fun DefaultClientWebSocketSession.nextText() = withTimeout(2_000
 }
 
 private suspend fun DefaultClientWebSocketSession.nextCouplingMessage() = nextText()?.toCouplingServerMessage()
+
+private suspend fun DefaultClientWebSocketSession.awaitPresence(expected: CouplingSocketMessage): CouplingSocketMessage? {
+    var latest: CouplingSocketMessage? = null
+    withTimeoutOrNull(2_000) {
+        while (latest != expected) latest = (incoming.receive() as? Frame.Text)?.readText()?.toCouplingServerMessage()
+    }
+    return latest
+}
 
 private suspend fun DefaultClientWebSocketSession.alsoWaitForFirstFrame() = also { nextText() }
 
