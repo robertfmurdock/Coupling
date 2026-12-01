@@ -63,3 +63,9 @@ Entries are appended by the cleanup agent after each run. Do not hand-edit.
 - FormatDistance.kt: verified-in-use — suspected dead code: zero external imports
 - AnimationsDisabledContext.kt: verified-in-use — zero external imports
 - Exterrnal.kt: verified-in-use — zero external imports
+
+## 2026-12-01 (run-46583681026-1) — sdk
+- PinTarget.kt: verified-in-use — single-value enum, zero external imports
+- Badge.kt: verified-in-use — simple enum, zero external imports
+- PairingRule.kt: verified-in-use — conversion enum, zero external imports
+- PairingRule.kt: verified-in-use — conversion enum, zero external imports
