@@ -130,12 +130,10 @@ tasks {
     }
     installCert {
         jdkSelector = "22"
-        if (localExpress.get()) {
-            dependsOn(":localExpressComposeUp")
-            certificatePath = "${System.getenv("HOME")}/caddy_data_local_express/caddy/pki/authorities/local/root.crt"
-        } else {
-            dependsOn(":caddyComposeUp")
-            certificatePath = "${System.getenv("HOME")}/caddy_data/caddy/pki/authorities/local/root.crt"
+        dependsOn(":couplingTestCertificateAuthority")
+        certificatePath = localExpress.map { selected ->
+            val caddyData = if (selected) "caddy_data_local_express" else "caddy_data"
+            "${System.getenv("HOME")}/$caddyData/caddy/pki/authorities/local/root.crt"
         }
     }
 }

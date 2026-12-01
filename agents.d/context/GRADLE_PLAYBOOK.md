@@ -123,6 +123,27 @@ Always wrap access in `.map {}`, `.flatMap {}`, or similar Provider transformati
 
 See: [Gradle Configuration Cache: Task access](https://docs.gradle.org/current/userguide/configuration_cache_requirements.html#config_cache:requirements:task_access)
 
+### Choosing a Task Dependency from a Setting
+
+`dependsOn(provider)` depends on the tasks that produce the provider's value.
+Gradle reads the value as a task reference only while the producer is unknown.
+A provider derived from a Gradle property reports a known producer with no tasks
+once anything reads it. After that, `dependsOn(setting.map { ":taskPath" })`
+silently adds nothing. Whether it works then depends on task realization order,
+so it can pass in a focused run and fail under the root `check`.
+
+To choose a task from a setting, `flatMap` the setting onto the chosen
+`TaskProvider`. That task then becomes the producer. When the chosen task lives
+in another project, register a lifecycle task there that performs the
+`flatMap`, and depend on that task by its path. `:couplingTestBackend` and
+`:couplingTestCertificateAuthority` follow this pattern. Plain path strings and
+`TaskProvider`s are reliable dependencies. A mapped path string is not.
+Selected values that are not dependencies, such as a file path, can use `map`
+into a `Property`.
+
+To verify a dependency, resolve it in the graph in question. Gradle's default
+order can hide this failure, so ordering in a focused `--dry-run` is not proof.
+
 ### Cross-Project Dependency Patterns
 
 First establish which files the consumer needs and whether its existing plugin

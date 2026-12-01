@@ -123,13 +123,16 @@ tasks.register("couplingTestBackend") {
     // flatMap makes the chosen startup task this provider's producer; a mapped task path would add no dependency.
     dependsOn(project.localExpressSelection().flatMap { selected -> tasks.named(if (selected) "localExpressSmoke" else "composeUp") })
 }
+tasks.register("couplingTestCertificateAuthority") {
+    group = "verification"
+    description = "Starts the Caddy instance whose local CA the selected test backend uses."
+    dependsOn(project.localExpressSelection().flatMap { selected -> tasks.named(if (selected) "localExpressComposeUp" else "caddyComposeUp") })
+}
 tasks.register("localExpressTest") {
     group = "verification"
     description = "Runs all server-dependent test suites with -PcouplingLocalExpress."
-    dependsOn(project.localExpressSelection().map { selected ->
-        require(selected) { "Run :localExpressTest with -PcouplingLocalExpress." }
-        localExpressSuites
-    })
+    // Each suite reads the selection through :couplingTestBackend, which rejects this task without the flag.
+    dependsOn(localExpressSuites)
 }
 
 tagger {

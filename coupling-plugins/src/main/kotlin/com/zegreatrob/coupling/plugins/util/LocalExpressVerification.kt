@@ -11,17 +11,22 @@ val localExpressSuites = listOf(":sdk:jsNodeTest", ":sdk:jvmTest", ":e2e:e2eRun"
 
 fun Project.localExpressSelection(): Provider<Boolean> {
     val arguments = gradle.startParameter.taskNames
+    // Gradle includes task options and their values in startParameter.taskNames.
+    val requestedTasks = arguments.filterIndexed { index, argument ->
+        argument != "--tests" && !argument.startsWith("--tests=") && argument != "--rerun" &&
+            arguments.getOrNull(index - 1) != "--tests"
+    }
     return providers.gradleProperty("couplingLocalExpress").map {
-        // Gradle includes task options and their values in startParameter.taskNames.
-        val requestedTasks = arguments.filterIndexed { index, argument ->
-            argument != "--tests" && !argument.startsWith("--tests=") && argument != "--rerun" &&
-                arguments.getOrNull(index - 1) != "--tests"
-        }
         require(requestedTasks.isNotEmpty() && requestedTasks.all { it == ":localExpressTest" || it in localExpressSuites }) {
             "Use -PcouplingLocalExpress with :localExpressTest or one of $localExpressSuites only."
         }
         true
-    }.orElse(false)
+    }.orElse(
+        providers.provider {
+            require(requestedTasks.none { it.removePrefix(":") == "localExpressTest" }) { "Run :localExpressTest with -PcouplingLocalExpress." }
+            false
+        },
+    )
 }
 
 fun Task.useCouplingTestBackend(localExpress: Provider<Boolean>) {
