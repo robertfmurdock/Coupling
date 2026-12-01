@@ -8,7 +8,9 @@ import com.zegreatrob.coupling.action.party.fire
 import com.zegreatrob.coupling.json.JsonCouplingSocketMessage
 import com.zegreatrob.coupling.json.JsonMessage
 import com.zegreatrob.coupling.json.fromJsonString
+import com.zegreatrob.coupling.json.toJsonString
 import com.zegreatrob.coupling.json.toModel
+import com.zegreatrob.coupling.json.toSerializable
 import com.zegreatrob.coupling.model.CouplingSocketMessage
 import com.zegreatrob.coupling.model.Message
 import com.zegreatrob.coupling.model.PairAssignmentAdjustmentMessage
@@ -179,16 +181,48 @@ class WebsocketTest {
     }
 
     @Test
-    fun whenNotAuthenticatedDoesNotTalkToYou() = asyncSetup() exercise {
-        val url = "wss://$socketHost/api/${PartyId("whoops").value}/pairAssignments/current"
-        runCatching {
-            generalPurposeClient.webSocketSession {
-                url(url)
-            }
+    fun whenNotAuthenticatedTheUpgradeDoesNotCreatePresence() = asyncSetup.with({
+        object : SdkContext by it {
+            val party = stubPartyDetails()
+            var acceptedSocket: DefaultClientWebSocketSession? = null
         }
-    } verify { result ->
-        result.getOrNull()
-            .assertIsEqualTo(null)
+    }) {
+        sdk.fire(SavePartyCommand(party))
+    } exercise {
+        val rejected = runCatching {
+            generalPurposeClient.webSocketSession {
+                url("wss://$socketHost/api/websocket?partyId=${party.id.value}")
+            }.close()
+        }
+        val socket = couplingSocketSession(party.id).also { acceptedSocket = it }
+        rejected.isFailure to withTimeout(2_000) { socket.readTextFrame()?.toCouplingServerMessage() }
+    } verifyAnd { (rejected, presence) ->
+        rejected.assertIsEqualTo(true)
+        presence.assertIsEqualTo(CouplingSocketMessage("Users viewing this page: 1", expectedOnlinePlayerList(username).toSet()))
+    } teardown {
+        acceptedSocket?.close()
+        sdk.fire(DeletePartyCommand(party.id))
+    }
+
+    @Test
+    fun whenAClientSendsPairAssignmentsAnotherClientReceivesThem() = asyncSetup.with({
+        object : SdkContext by it {
+            val party = stubPartyDetails()
+            val document = stubPairAssignmentDoc()
+            val sockets = mutableListOf<DefaultClientWebSocketSession>()
+        }
+    }) {
+        sdk.fire(SavePartyCommand(party))
+        repeat(2) { sockets.add(couplingSocketSession(party.id).alsoWaitForFirstFrame()) }
+    } exercise {
+        val frame = PairAssignmentAdjustmentMessage(document).toSerializable().toJsonString()
+        sockets.first().send(Frame.Text(frame))
+        withTimeout(2_000) { sockets.last().readTextFrame()?.toCouplingServerMessage() }
+    } verifyAnd { message ->
+        message?.currentPairAssignments.assertIsEqualTo(document)
+    } teardown {
+        sockets.forEach { it.close() }
+        sdk.fire(DeletePartyCommand(party.id))
     }
 
     @Test

@@ -8,7 +8,8 @@ external interface Express {
     fun use(middlewareFunction: Handler)
     fun set(key: String, value: dynamic)
     fun get(key: String): dynamic
-    fun listen(port: Int, function: () -> Unit)
+    fun listen(port: Int, function: () -> Unit): dynamic
+    fun handle(request: Request, response: Response, done: (dynamic) -> Unit)
     fun get(path: String, function: Handler)
     fun all(path: String, function: Handler)
     fun use(path: String, router: Router)

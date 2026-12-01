@@ -19,6 +19,7 @@ import com.zegreatrob.coupling.repository.dynamo.external.awsgatewaymanagement.A
 import com.zegreatrob.coupling.server.action.BroadcastAction
 import com.zegreatrob.coupling.server.action.GlobalStatsQuery
 import com.zegreatrob.coupling.server.action.ServerCreateSecretCommandDispatcher
+import com.zegreatrob.coupling.server.action.SocketCommunicator
 import com.zegreatrob.coupling.server.action.boost.ServerDeleteBoostCommandDispatcher
 import com.zegreatrob.coupling.server.action.boost.ServerPartyBoostQueryDispatcher
 import com.zegreatrob.coupling.server.action.boost.ServerSaveBoostCommandDispatcher
@@ -84,8 +85,7 @@ import kotlin.js.json
 import kotlin.uuid.Uuid
 
 interface ICommandDispatcher :
-    AwsManagementApiSyntax,
-    AwsSocketCommunicator,
+    SocketCommunicator,
     ConnectionsQuery.Dispatcher,
     ContributorPlayerQuery.Dispatcher,
     ServerCreateConnectUserSecretCommandDispatcher,
@@ -133,9 +133,10 @@ class CommandDispatcher(
     private val repositoryCatalog: RepositoryCatalog,
     override val scope: CoroutineScope,
     override val traceId: Uuid,
-    override val managementApiClient: ApiGatewayManagementApiClient = apiGatewayManagementApiClient(),
+    socketCommunicator: SocketCommunicator,
 ) : ICommandDispatcher,
     RepositoryCatalog by repositoryCatalog,
+    SocketCommunicator by socketCommunicator,
     TraceIdProvider,
     BroadcastAction.Dispatcher<ICommandDispatcher>,
     ConnectPartyUserCommand.Dispatcher<ICommandDispatcher> {

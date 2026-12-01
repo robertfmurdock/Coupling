@@ -8,6 +8,7 @@ import com.zegreatrob.coupling.server.express.port
 import com.zegreatrob.coupling.server.express.route.routes
 import com.zegreatrob.coupling.server.external.express.Express
 import com.zegreatrob.coupling.server.external.express.express
+import com.zegreatrob.coupling.server.socket.LocalWebSocketServer
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineName
@@ -56,8 +57,11 @@ fun main() {
     ) {
         serverScope.launch {
             if (Process.getEnv("COUPLING_LOCAL_EXPRESS") == "true") {
+                val sockets = LocalWebSocketServer()
+                sockets.listen()
                 buildApp {
-                    use { _, response, next ->
+                    use { request, response, next ->
+                        request.asDynamic().socketCommunicator = sockets
                         response.setHeader("X-Coupling-Runner", "express-local")
                         next()
                     }

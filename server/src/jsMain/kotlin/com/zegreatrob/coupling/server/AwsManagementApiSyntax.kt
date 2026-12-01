@@ -9,13 +9,7 @@ import com.zegreatrob.coupling.server.action.SocketCommunicator
 import kotlinx.coroutines.await
 import kotlin.js.json
 
-interface AwsManagementApiSyntax {
-    val managementApiClient: ApiGatewayManagementApiClient
-}
-
-interface AwsSocketCommunicator :
-    SocketCommunicator,
-    AwsManagementApiSyntax {
+fun awsSocketCommunicator(managementApiClient: ApiGatewayManagementApiClient = apiGatewayManagementApiClient()): SocketCommunicator = object : SocketCommunicator {
     override suspend fun sendMessageAndReturnIdWhenFail(connectionId: String, message: Message): String? = managementApiClient.send(
         PostToConnectionCommand(
             json("ConnectionId" to connectionId, "Data" to message.toSerializable().toJsonString()),

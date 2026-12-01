@@ -17,6 +17,7 @@ import com.zegreatrob.coupling.repository.player.PlayerEmailRepository
 import com.zegreatrob.coupling.repository.secret.SecretRepository
 import com.zegreatrob.coupling.repository.slack.SlackAccessRepository
 import com.zegreatrob.coupling.repository.user.UserRepository
+import com.zegreatrob.coupling.server.action.SocketCommunicator
 import kotlinx.coroutines.CoroutineScope
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -35,7 +36,12 @@ interface RepositoryCatalog {
     val contributionRepository: ContributionRepository
 }
 
-suspend fun commandDispatcher(user: UserDetails, scope: CoroutineScope, traceId: Uuid) = CommandDispatcher(user, repositoryCatalog(user), scope, traceId)
+suspend fun commandDispatcher(
+    user: UserDetails,
+    scope: CoroutineScope,
+    traceId: Uuid,
+    socketCommunicator: SocketCommunicator? = null,
+) = CommandDispatcher(user, repositoryCatalog(user), scope, traceId, socketCommunicator ?: awsSocketCommunicator())
 
 private suspend fun repositoryCatalog(user: UserDetails): RepositoryCatalog = if (useInMemory()) {
     memoryRepositoryCatalog(user.id)

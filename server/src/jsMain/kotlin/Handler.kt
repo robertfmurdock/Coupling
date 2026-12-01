@@ -1,46 +1,28 @@
-import com.zegreatrob.coupling.json.JsonMessage
-import com.zegreatrob.coupling.json.fromJsonString
-import com.zegreatrob.coupling.json.toJsonString
-import com.zegreatrob.coupling.json.toModel
-import com.zegreatrob.coupling.json.toSerializable
-import com.zegreatrob.coupling.model.CouplingConnection
-import com.zegreatrob.coupling.model.CouplingSocketMessage
-import com.zegreatrob.coupling.model.PairAssignmentAdjustmentMessage
-import com.zegreatrob.coupling.model.party.PartyId
-import com.zegreatrob.coupling.model.user.UserDetails
-import com.zegreatrob.coupling.model.user.UserId
 import com.zegreatrob.coupling.repository.dynamo.external.awsgatewaymanagement.ApiGatewayManagementApiClient
 import com.zegreatrob.coupling.repository.dynamo.external.awsgatewaymanagement.DeleteConnectionCommand
-import com.zegreatrob.coupling.repository.dynamo.external.awsgatewaymanagement.PostToConnectionCommand
-import com.zegreatrob.coupling.server.CommandDispatcher
 import com.zegreatrob.coupling.server.Process
-import com.zegreatrob.coupling.server.action.BroadcastAction
-import com.zegreatrob.coupling.server.action.connection.ConnectPartyUserCommand
-import com.zegreatrob.coupling.server.action.connection.ConnectionsQuery
-import com.zegreatrob.coupling.server.action.connection.DisconnectPartyUserCommand
-import com.zegreatrob.coupling.server.action.connection.ReportDocCommand
 import com.zegreatrob.coupling.server.apiGatewayManagementApiClient
 import com.zegreatrob.coupling.server.buildApp
-import com.zegreatrob.coupling.server.commandDispatcher
 import com.zegreatrob.coupling.server.express.middleware.middleware
-import com.zegreatrob.coupling.server.express.route.jwtMiddleware
-import com.zegreatrob.coupling.server.express.route.userLoadingMiddleware
 import com.zegreatrob.coupling.server.external.awssdk.clientlambda.InvokeCommand
 import com.zegreatrob.coupling.server.external.awssdk.clientlambda.LambdaClient
 import com.zegreatrob.coupling.server.external.express.Request
 import com.zegreatrob.coupling.server.external.express.express
 import com.zegreatrob.coupling.server.external.serverless.http.serverlessHttp
+import com.zegreatrob.coupling.server.socket.connectSocket
+import com.zegreatrob.coupling.server.socket.disconnectSocket
+import com.zegreatrob.coupling.server.socket.dispatchSocketMessage
+import com.zegreatrob.coupling.server.socket.sendInitialSocketState
+import com.zegreatrob.coupling.server.socket.socketAuthentication
+import com.zegreatrob.coupling.server.socket.socketDispatcher
 import com.zegreatrob.minjson.at
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.await
 import kotlinx.coroutines.promise
-import kotools.types.text.toNotBlankString
 import kotlin.js.Json
 import kotlin.js.Promise
 import kotlin.js.json
-import kotlin.uuid.Uuid
 
 private val app by lazy {
     buildApp()
@@ -56,8 +38,7 @@ fun serverless(event: dynamic, context: dynamic): dynamic {
 private val websocketApp by lazy {
     express().apply {
         middleware()
-        use(jwtMiddleware { request -> request.query["token"] })
-        use(userLoadingMiddleware())
+        socketAuthentication()
 
         all("*path") { request, response, _ ->
             val connectionId = request.connectionId
@@ -99,17 +80,9 @@ fun serverlessSocketConnect(event: dynamic, context: dynamic) = serverlessHttp(
 )(event, context)
 
 private suspend fun handleConnect(request: Request, connectionId: String, event: Any?): Int {
-    val commandDispatcher = with(request) { commandDispatcher(user, scope, traceId) }
-    val partyId = request.query["partyId"].toString().let(::PartyId)
-    val result = commandDispatcher.perform(ConnectPartyUserCommand(partyId, connectionId))
-    return if (result == null) {
-        403
-    } else {
-        with(result) { first.filterNot { it.connectionId == connectionId } to second }
-            .broadcast(commandDispatcher)
-        notifyConnectLambda(event).await()
-        200
-    }
+    if (!connectSocket(request, connectionId)) return 403
+    notifyConnectLambda(event).await()
+    return 200
 }
 
 private fun notifyConnectLambda(event: dynamic): Promise<Unit> {
@@ -142,14 +115,8 @@ private fun notifyLambdaOptions() = if (Process.getEnv("IS_OFFLINE") == "true") 
 @JsName("serverlessSocketMessage")
 fun serverlessSocketMessage(event: Json): dynamic {
     val connectionId = event.at<String>("/requestContext/connectionId") ?: ""
-    val message = event.at<String>("body")?.fromJsonString<JsonMessage>()?.toModel()
     return MainScope().promise {
-        val socketDispatcher = socketDispatcher()
-        if (message is PairAssignmentAdjustmentMessage) {
-            socketDispatcher.perform(
-                ReportDocCommand(connectionId, message.currentPairAssignments),
-            )?.broadcast(socketDispatcher)
-        }
+        socketDispatcher().dispatchSocketMessage(connectionId, event.at<String>("body"))
         json("statusCode" to 200)
     }
 }
@@ -158,15 +125,7 @@ fun serverlessSocketMessage(event: Json): dynamic {
 @JsName("notifyConnect")
 fun notifyConnect(event: Json) = MainScope().promise {
     val connectionId = event.at<String>("/requestContext/connectionId") ?: ""
-    val socketDispatcher = socketDispatcher()
-    socketDispatcher.perform(ConnectionsQuery(connectionId))
-        ?.let { results ->
-            socketDispatcher.managementApiClient.send(
-                PostToConnectionCommand(
-                    json("ConnectionId" to connectionId, "Data" to results.second.toSerializable().toJsonString()),
-                ),
-            )
-        }
+    check(socketDispatcher().sendInitialSocketState(connectionId) == null)
 }.then {
     json("statusCode" to 200)
 }.catch {
@@ -178,28 +137,9 @@ fun notifyConnect(event: Json) = MainScope().promise {
 @JsName("serverlessSocketDisconnect")
 fun serverlessSocketDisconnect(event: dynamic) = MainScope().promise {
     val connectionId = "${event.requestContext.connectionId}"
-    val socketDispatcher = socketDispatcher()
-
-    socketDispatcher
-        .perform(DisconnectPartyUserCommand(connectionId))
-        ?.broadcast(socketDispatcher)
-        .let { json("statusCode" to 200) }
+    socketDispatcher().disconnectSocket(connectionId)
+    json("statusCode" to 200)
 }
-
-private suspend fun CoroutineScope.socketDispatcher() = commandDispatcher(
-    UserDetails(
-        UserId("websocket".toNotBlankString().getOrThrow()),
-        "websocket".toNotBlankString().getOrThrow(),
-        connectedEmails = emptySet(),
-        emptySet(),
-        null,
-        null,
-    ),
-    this,
-    Uuid.random(),
-)
-
-private suspend fun Pair<List<CouplingConnection>, CouplingSocketMessage>.broadcast(socketDispatcher: CommandDispatcher) = socketDispatcher.perform(BroadcastAction(first, second))
 
 private fun delete(connectionId: String, managementApi: ApiGatewayManagementApiClient) = managementApi.send(
     DeleteConnectionCommand(json("ConnectionId" to connectionId)),

@@ -78,6 +78,7 @@ dependencies {
     jsMainImplementation(npmConstrained("parse5"))
     jsMainImplementation(npmConstrained("parse5-html-rewriting-stream"))
     jsMainImplementation(npmConstrained("stripe"))
+    jsMainImplementation(npmConstrained("ws"))
 
     jsTestImplementation(project(":libraries:stub-model"))
     jsTestImplementation(kotlin("test"))
