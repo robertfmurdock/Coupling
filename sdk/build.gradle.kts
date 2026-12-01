@@ -129,12 +129,14 @@ tasks {
         dependsOn(installCert)
     }
     installCert {
-        dependsOn(localExpress.map { if (it) ":localExpressComposeUp" else ":caddyComposeUp" })
         jdkSelector = "22"
-        certificatePath.set(providers.environmentVariable("HOME").zip(localExpress) { home, selected ->
-            val caddyData = if (selected) "caddy_data_local_express" else "caddy_data"
-            "$home/$caddyData/caddy/pki/authorities/local/root.crt"
-        })
+        if (localExpress.get()) {
+            dependsOn(":localExpressComposeUp")
+            certificatePath = "${System.getenv("HOME")}/caddy_data_local_express/caddy/pki/authorities/local/root.crt"
+        } else {
+            dependsOn(":caddyComposeUp")
+            certificatePath = "${System.getenv("HOME")}/caddy_data/caddy/pki/authorities/local/root.crt"
+        }
     }
 }
 
