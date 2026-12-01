@@ -162,6 +162,7 @@ tasks {
 
     e2eRun {
         useCouplingTestBackend(project.localExpressSelection())
+        val browserDownloadDirectory = rootProject.layout.buildDirectory.dir("test-downloads/e2e")
         val testFilter = providers.environmentVariable("FGREP").orElse("")
         inputs.property("testFilter", testFilter)
         environment("FGREP", testFilter.get())
@@ -180,6 +181,9 @@ tasks {
         )
         doFirst {
             environment("COUPLING_E2E_TEST_PASSWORD", testPassword.get())
+            val downloadDirectory = browserDownloadDirectory.get().asFile
+            downloadDirectory.mkdirs()
+            environment("COUPLING_E2E_DOWNLOAD_DIR", downloadDirectory.absolutePath)
             testLogFile.get().asFile.parentFile.mkdirs()
             environment("COUPLING_TEST_LOG_PATH", testLogFile.get().asFile.absolutePath)
         }
