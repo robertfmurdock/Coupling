@@ -5,14 +5,16 @@ import com.zegreatrob.coupling.server.express.route.jwtMiddleware
 import com.zegreatrob.coupling.server.external.compression.compression
 import com.zegreatrob.coupling.server.external.express.Express
 
-fun Express.middleware() {
+fun Express.middleware(httpResponse: Boolean = true) {
     set("port", Config.port)
     use(tracer())
     use(scope())
-    if (!Config.disableLogging) {
-        use(logRequests())
+    if (httpResponse) {
+        if (!Config.disableLogging) {
+            use(logRequests())
+        }
+        use(staticResourcesPublic())
     }
-    use(staticResourcesPublic())
     use(jwtMiddleware())
-    use(compression())
+    if (httpResponse) use(compression())
 }

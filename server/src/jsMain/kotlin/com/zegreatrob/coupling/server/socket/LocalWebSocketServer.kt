@@ -5,8 +5,6 @@ import com.zegreatrob.coupling.json.toSerializable
 import com.zegreatrob.coupling.model.Message
 import com.zegreatrob.coupling.server.CommandDispatcher
 import com.zegreatrob.coupling.server.action.SocketCommunicator
-import com.zegreatrob.coupling.server.express.middleware.scope
-import com.zegreatrob.coupling.server.express.middleware.tracer
 import com.zegreatrob.coupling.server.external.express.Request
 import com.zegreatrob.coupling.server.external.express.Response
 import com.zegreatrob.coupling.server.external.express.express
@@ -21,11 +19,9 @@ internal class LocalWebSocketServer : SocketCommunicator {
     private val logger = KotlinLogging.logger("LocalWebSocketServer")
     private val connections = mutableMapOf<String, LocalWebSockets.WebSocket>()
     private val webSockets = LocalWebSockets.WebSocketServer(json("noServer" to true))
-    private val authentication = express().apply {
-        use(tracer())
-        use(scope())
-        socketAuthentication()
-    }
+
+    // Node owns the upgrade response. The Express response only lets middleware read the request.
+    private val connectApp = socketConnectApp(httpResponse = false)
 
     fun listen() {
         val listener = express().listen(3001) {}
@@ -41,8 +37,8 @@ internal class LocalWebSocketServer : SocketCommunicator {
             return
         }
         // Express applies the shared authentication middleware without writing an HTTP response.
-        authentication.handle(request, LocalNodeHttp.ServerResponse(request).unsafeCast<Response>()) { error ->
-            if (error != null || request.isAuthenticated != true) {
+        connectApp.handle(request, LocalNodeHttp.ServerResponse(request).unsafeCast<Response>()) { error ->
+            if (error != null) {
                 reject(socket, "401 Unauthorized")
             } else {
                 serverScope.launch { upgrade(request, socket, head) }
@@ -52,25 +48,31 @@ internal class LocalWebSocketServer : SocketCommunicator {
 
     private suspend fun upgrade(request: Request, socket: dynamic, head: dynamic) {
         val connectionId = Uuid.random().toString()
-        val dispatcher = serverScope.socketDispatcher(this)
         var connected = false
         var accepted = false
         try {
             if (socket.destroyed == true) return
-            connected = connectSocket(request, connectionId, this)
-            if (!connected) {
-                reject(socket, "403 Forbidden")
-            } else if (socket.destroyed != true) {
-                webSockets.handleUpgrade(request, socket, head) { webSocket ->
-                    startSession(connectionId, webSocket, dispatcher)
-                    accepted = true
+            when (connectSocket(request, connectionId, this)) {
+                SocketConnectResult.Unauthenticated -> reject(socket, "401 Unauthorized")
+
+                SocketConnectResult.Forbidden -> reject(socket, "403 Forbidden")
+
+                SocketConnectResult.Connected -> {
+                    connected = true
+                    val dispatcher = serverScope.socketDispatcher(this)
+                    if (socket.destroyed != true) {
+                        webSockets.handleUpgrade(request, socket, head) { webSocket ->
+                            startSession(connectionId, webSocket, dispatcher)
+                            accepted = true
+                        }
+                    }
                 }
             }
         } catch (error: Exception) {
             logger.error(error) { "Local WebSocket upgrade failed" }
             reject(socket, "500 Internal Server Error")
         } finally {
-            if (connected && !accepted) dispatcher.disconnectSocket(connectionId)
+            if (connected && !accepted) serverScope.socketDispatcher(this).disconnectSocket(connectionId)
         }
     }
 
