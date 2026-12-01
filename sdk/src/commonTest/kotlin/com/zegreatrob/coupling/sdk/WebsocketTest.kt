@@ -20,6 +20,7 @@ import com.zegreatrob.coupling.model.player.defaultPlayer
 import com.zegreatrob.coupling.stubmodel.stubPairAssignmentDoc
 import com.zegreatrob.coupling.stubmodel.stubPartyDetails
 import com.zegreatrob.minassert.assertIsEqualTo
+import com.zegreatrob.testmints.action.ActionCannon
 import com.zegreatrob.testmints.action.DispatcherPipeCannon
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocketSession
@@ -40,11 +41,11 @@ class WebsocketTest {
         val party = stubPartyDetails()
         val sockets = mutableListOf<DefaultClientWebSocketSession>()
 
-        suspend fun openSocket() = couplingSocketSession(party.id).also(sockets::add)
+        suspend fun openSocket(user: ActionCannon<CouplingSdkDispatcher> = sdk) = couplingSocketSession(user, party.id).also(sockets::add)
 
-        suspend fun cleanUp() {
+        suspend fun cleanUp(owner: ActionCannon<CouplingSdkDispatcher> = sdk) {
             sockets.forEach { it.close() }
-            sdk.fire(DeletePartyCommand(party.id))
+            owner.fire(DeletePartyCommand(party.id))
         }
     }
 
@@ -150,11 +151,20 @@ class WebsocketTest {
     }
 
     @Test
-    fun whenNotAuthorizedForThePartyWillNotTalkToYou() = asyncSetup() exercise {
-        runCatching { couplingSocketSession(stubPartyDetails().id) }
-    } verify { result ->
-        result.getOrNull()
-            .assertIsEqualTo(null)
+    fun whenNotAuthorizedForThePartyWillNotTalkToYou() = asyncSetup.with({
+        object : SocketContext(it) {
+            suspend fun owner() = altAuthorizedSdkDeferred.await()
+        }
+    }) {
+        owner().fire(SavePartyCommand(party))
+    } exercise {
+        runCatching { openSocket() }
+    } verifyAnd { result ->
+        result.isFailure.assertIsEqualTo(true)
+        openSocket(owner()).nextCouplingMessage()
+            .assertIsEqualTo(presence(1, ALT_AUTHORIZED_USER_EMAIL))
+    } teardown {
+        cleanUp(owner())
     }
 
     @Test
@@ -183,8 +193,11 @@ class WebsocketTest {
     }
 }
 
-private suspend fun SdkContext.couplingSocketSession(partyId: PartyId): DefaultClientWebSocketSession {
-    val token = ((sdk as DispatcherPipeCannon).dispatcher as KtorCouplingSdkDispatcher).getIdTokenFunc()
+private suspend fun couplingSocketSession(
+    user: ActionCannon<CouplingSdkDispatcher>,
+    partyId: PartyId,
+): DefaultClientWebSocketSession {
+    val token = ((user as DispatcherPipeCannon).dispatcher as KtorCouplingSdkDispatcher).getIdTokenFunc()
     return generalPurposeClient.webSocketSession {
         url("wss://$SOCKET_HOST/api/websocket?partyId=${partyId.value}&token=$token")
     }

@@ -133,6 +133,38 @@ Compose startup tracks the producer-owned server executable and client browser
 directories as inputs. The existing runners share a lazy backend selection
 and bypass result caching for Express so a comparison exercises the live stack.
 
+## WebSocket test coverage
+
+The SDK `WebsocketTest` suite is the behavior comparison for both backends.
+Each scenario arranges its connections in setup, exercises one transition, and
+releases every socket and party it opened in teardown. Its rejection and
+crash scenarios had passed without demonstrating their claims:
+
+- The unauthenticated scenario still targeted the socket path that was removed
+  in 2021, so the route itself rejected it. It now upgrades on
+  `/api/websocket` without a token, and an authorized client then sees
+  presence of one.
+- The authorization scenario connected to a party that was never saved. Now
+  the alternate SDK user owns the party, the primary user is rejected, and the
+  owner then sees presence of one. If `UserIsAuthorizedWithDataAction` always
+  authorizes, the new scenario fails and the old one passes.
+- The non-existent-route and immediate-close scenarios checked only their own
+  socket. Each now opens a new connection afterward. If the local runner throws
+  from its close handler or its unknown-route branch, Node crashes. The new
+  probes fail with 502 and the old assertions passed.
+- A scenario now covers a client-sent pair assignment update reaching another
+  client.
+
+`BroadcastAction` disconnects any connection whose delivery fails. Presence
+therefore heals on the next broadcast even when socket-close cleanup is
+missing, so the immediate-close probe cannot detect lost cleanup. Removing the
+local runner's disconnect cleanup fails
+`whenConnectionClosesOtherConnectionsGetMessageWithNewCount`, which remains
+the evidence for that behavior.
+
+All `WebsocketTest` cases passed on Node and JVM against both Serverless
+Offline and Express + `ws`, with no behavior differences between backends.
+
 ## Test performance comparison
 
 Compare Serverless Offline and Express + `ws` on the same revision and machine.
