@@ -5,6 +5,7 @@ import com.zegreatrob.coupling.server.apiGatewayManagementApiClient
 import com.zegreatrob.coupling.server.buildApp
 import com.zegreatrob.coupling.server.external.awssdk.clientlambda.InvokeCommand
 import com.zegreatrob.coupling.server.external.awssdk.clientlambda.LambdaClient
+import com.zegreatrob.coupling.server.external.serverless.http.ServerlessResponse
 import com.zegreatrob.coupling.server.external.serverless.http.serverlessHttp
 import com.zegreatrob.coupling.server.socket.LocalSocketContext
 import com.zegreatrob.coupling.server.socket.SocketConnectResult
@@ -112,11 +113,11 @@ private fun notifyLambdaOptions() = if (Process.getEnv("IS_OFFLINE") == "true") 
 
 @JsExport
 @JsName("serverlessSocketMessage")
-fun serverlessSocketMessage(event: Json, context: dynamic = null): Promise<Json> {
+fun serverlessSocketMessage(event: Json, context: dynamic = null): Promise<ServerlessResponse> {
     val connectionId = event.at<String>("/requestContext/connectionId") ?: ""
     return MainScope().promise {
         socketDispatcher((context as? LocalSocketContext)?.communicator).dispatchSocketMessage(connectionId, event.at<String>("body"))
-        json("statusCode" to 200)
+        ServerlessResponse(statusCode = 200)
     }
 }
 
@@ -126,10 +127,10 @@ fun notifyConnect(event: Json, context: dynamic = null) = MainScope().promise {
     val connectionId = event.at<String>("/requestContext/connectionId") ?: ""
     check(socketDispatcher((context as? LocalSocketContext)?.communicator).sendInitialSocketState(connectionId) == null)
 }.then {
-    json("statusCode" to 200)
+    ServerlessResponse(statusCode = 200)
 }.catch {
     console.log("Notify error", it)
-    json("statusCode" to 500)
+    ServerlessResponse(statusCode = 500)
 }
 
 @JsExport
@@ -137,7 +138,7 @@ fun notifyConnect(event: Json, context: dynamic = null) = MainScope().promise {
 fun serverlessSocketDisconnect(event: dynamic, context: dynamic = null) = MainScope().promise {
     val connectionId = "${event.requestContext.connectionId}"
     socketDispatcher((context as? LocalSocketContext)?.communicator).disconnectSocket(connectionId)
-    json("statusCode" to 200)
+    ServerlessResponse(statusCode = 200)
 }
 
 private fun delete(connectionId: String, managementApi: ApiGatewayManagementApiClient) = managementApi.send(

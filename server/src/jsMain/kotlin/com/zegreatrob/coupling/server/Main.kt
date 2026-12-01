@@ -9,6 +9,7 @@ import com.zegreatrob.coupling.server.express.route.routes
 import com.zegreatrob.coupling.server.external.express.Express
 import com.zegreatrob.coupling.server.external.express.express
 import com.zegreatrob.coupling.server.socket.LocalWebSocketServer
+import com.zegreatrob.coupling.server.socket.WebSocketHandlers
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineName
@@ -18,6 +19,10 @@ import kotlinx.coroutines.asPromise
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import notifyConnect
+import serverlessSocketConnect
+import serverlessSocketDisconnect
+import serverlessSocketMessage
 
 val serverScope = MainScope() + CoroutineName("Server")
 
@@ -26,9 +31,27 @@ val serverScope = MainScope() + CoroutineName("Server")
 fun start() = startDeferred.asPromise()
 
 private val startDeferred = serverScope.async(start = CoroutineStart.LAZY) {
-    buildApp()
-        .startListening()
+    buildApp {
+        if (Process.getEnv("COUPLING_LOCAL_EXPRESS") == "true") installLocalWebSockets()
+    }.startListening()
     Process.send("ready")
+}
+
+private fun Express.installLocalWebSockets() {
+    val sockets = LocalWebSocketServer(
+        WebSocketHandlers(
+            connect = ::serverlessSocketConnect,
+            notifyConnect = ::notifyConnect,
+            message = ::serverlessSocketMessage,
+            disconnect = ::serverlessSocketDisconnect,
+        ),
+    )
+    sockets.listen()
+    use { request, response, next ->
+        request.asDynamic().socketCommunicator = sockets
+        response.setHeader("X-Coupling-Runner", "express-local")
+        next()
+    }
 }
 
 fun buildApp(): Express = buildApp { }
@@ -55,20 +78,6 @@ fun main() {
     if (Process.getEnv("IS_OFFLINE") != "true" &&
         Process.getEnv("AWS_LAMBDA_FUNCTION_NAME").unsafeCast<String?>() == null
     ) {
-        serverScope.launch {
-            if (Process.getEnv("COUPLING_LOCAL_EXPRESS") == "true") {
-                val sockets = LocalWebSocketServer()
-                sockets.listen()
-                buildApp {
-                    use { request, response, next ->
-                        request.asDynamic().socketCommunicator = sockets
-                        response.setHeader("X-Coupling-Runner", "express-local")
-                        next()
-                    }
-                }.startListening()
-            } else {
-                startDeferred.await()
-            }
-        }
+        serverScope.launch { startDeferred.await() }
     }
 }

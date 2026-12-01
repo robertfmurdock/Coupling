@@ -1,5 +1,9 @@
 package com.zegreatrob.coupling.server.external.express
 
+import node.http.IncomingMessage
+import node.http.Server
+import node.http.ServerResponse
+
 @JsModule("express")
 @JsNonModule
 external fun express(): Express
@@ -8,8 +12,7 @@ external interface Express {
     fun use(middlewareFunction: Handler)
     fun set(key: String, value: dynamic)
     fun get(key: String): dynamic
-    fun listen(port: Int, function: () -> Unit): dynamic
-    fun handle(request: Request, response: Response, done: (dynamic) -> Unit)
+    fun listen(port: Int, function: () -> Unit): Server<IncomingMessage, ServerResponse<IncomingMessage>>
     fun get(path: String, function: Handler)
     fun all(path: String, function: Handler)
     fun use(path: String, router: Router)

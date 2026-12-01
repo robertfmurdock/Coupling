@@ -6,6 +6,15 @@ The contribution sequence is defined in [AGENTS.md](../../AGENTS.md).
 
 ## Design
 
+- Route callers through the same implementation of a behavior. Make normal
+  traffic, local development, and tests exercise the same entry points and
+  application flow wherever the boundary allows. Keep adapters small by limiting
+  them to translating inputs and outputs and supplying the transport or
+  dependencies the shared flow needs.
+- Minimize branches and evaluate each rule once at the boundary that owns it.
+  Pass the validated value or decision forward so downstream code can use it
+  directly. Check again when a new trust boundary or a change in state requires
+  a fresh decision.
 - Prefer small functions with one clear responsibility; target fewer than ten lines
   when that improves clarity, rather than extracting merely to satisfy a count.
 - Name intent, not implementation. Extract well-named private functions when they
