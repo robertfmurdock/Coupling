@@ -25,8 +25,7 @@ fun Project.localExpressSelection(): Provider<Boolean> {
 }
 
 fun Task.useCouplingTestBackend(localExpress: Provider<Boolean>) {
-    // A task path wrapped in a Provider was dropped from the full `check` graph, so the suites ran before startup.
-    dependsOn(if (localExpress.get()) ":localExpressSmoke" else ":composeUp")
+    dependsOn(":couplingTestBackend")
     inputs.property("localExpress", localExpress)
     // Caching varies by invocation of the same runner; a task-type annotation would also change the default suite.
     outputs.doNotCacheIf("Live local Express comparison") { localExpress.get() }

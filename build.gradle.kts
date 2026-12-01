@@ -117,6 +117,12 @@ tasks.register("localExpressSmoke") {
         logger.lifecycle("Coupling test backend: $observed")
     }
 }
+tasks.register("couplingTestBackend") {
+    group = "verification"
+    description = "Starts the backend selected for server-dependent test suites."
+    // flatMap makes the chosen startup task this provider's producer; a mapped task path would add no dependency.
+    dependsOn(project.localExpressSelection().flatMap { selected -> tasks.named(if (selected) "localExpressSmoke" else "composeUp") })
+}
 tasks.register("localExpressTest") {
     group = "verification"
     description = "Runs all server-dependent test suites with -PcouplingLocalExpress."
