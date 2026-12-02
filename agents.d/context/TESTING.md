@@ -172,7 +172,18 @@ Passwords are fetched when a consuming test task executes and injected through
 its existing environment variable names; inherited password values are overridden.
 Task discovery and unrelated tasks do not fetch these SDK passwords. Run
 `./gradlew check` from an ordinary shell; no fish password exports are required.
-Keep existing Docker, local certificate, and integration-stack prerequisites.
+The endpoint suites start Express, Caddy, and local DynamoDB automatically.
+To start the same stack for development, run `./gradlew :server:start` and
+open `https://localhost`. This builds the server and client and verifies
+HTTPS through Caddy. Start Docker first and keep ports 80, 443, 3000, and
+8000 free. Caddy stores its CA at
+`~/caddy_data/caddy/pki/authorities/local/root.crt`. Trust that CA in your
+browser for manual use. SDK JVM verification installs it in the test JDK.
+`./gradlew :composeDown` stops the stack and resets the ephemeral DynamoDB
+state. The CA persists on the host.
+
+Express startup retrieves `/prerelease/stripe_pk` and `/prerelease/stripe_sk`
+from SSM using the configured AWS identity.
 
 Local and CI identities need `ssm:GetParameters` on the named parameters and
 decryption access to their encryption key. Missing/blank parameters fail with the

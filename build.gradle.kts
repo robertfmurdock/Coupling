@@ -2,12 +2,8 @@
 import com.avast.gradle.dockercompose.tasks.ComposeUp
 import com.zegreatrob.coupling.plugins.testlogging.readAttributionCoverage
 import com.zegreatrob.coupling.plugins.testlogging.registerTestLogCliTask
-import com.zegreatrob.coupling.plugins.util.AwsParameters
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameter
-import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameters
 import com.zegreatrob.coupling.plugins.util.localExpressRuntimeAttribute
-import com.zegreatrob.coupling.plugins.util.localExpressSelection
-import com.zegreatrob.coupling.plugins.util.localExpressSuites
 import com.zegreatrob.tools.dashboard.CollectJUnitCounts
 import com.zegreatrob.tools.dashboard.WriteDashboardTestSummary
 import org.gradle.api.tasks.testing.AbstractTestTask
@@ -46,42 +42,21 @@ allprojects {
     collectDashboardResults.configure { mustRunAfter(verificationTasks) }
 }
 
-val localExpressProject = "coupling-local-express"
-val localExpressComposeFile = "docker-compose.local-express.yml"
 dockerCompose {
     setProjectName("Coupling-root")
-    tcpPortsToIgnoreWhenWaiting.set(listOf(5555))
-    startedServices.set(listOf("serverless", "caddy", "dynamo"))
+    startedServices.set(listOf("express", "caddy", "dynamo"))
+    removeOrphans.set(true) // Retires the old Offline container on the first Express startup.
     containerLogToDir.set(project.file("build/test-output/containers-logs"))
     waitForTcpPorts.set(false)
-    waitAfterHealthyStateProbeFailure.set(Duration.ofMillis(100))
-    nested("localExpress").apply {
-        setProjectName(localExpressProject)
-        useComposeFiles.set(listOf(localExpressComposeFile))
-        startedServices.empty()
-        containerLogToDir.set(project.file("build/test-output/local-express-containers-logs"))
-        waitForHealthyStateTimeout.set(Duration.ofSeconds(90))
-        removeVolumes.set(false)
-        // The plugin shares environment settings between startup and teardown.
-        val requests = gradle.startParameter.taskNames
-        val teardownOnly = requests.isNotEmpty() && requests.all {
-            it.removePrefix(":") in setOf("localExpressComposeDown", "localExpressComposeDownForced")
-        }
-        if (!teardownOnly) {
-            environment.put("STRIPE_PUBLISHABLE_KEY", providers.fetchAwsSsmParameter("/prerelease/stripe_pk"))
-            environment.put("STRIPE_SECRET_KEY", providers.fetchAwsSsmParameter("/prerelease/stripe_sk"))
-        }
+    waitForHealthyStateTimeout.set(Duration.ofSeconds(90))
+    // Compose shares its environment across up, down and log collection.
+    val requests = gradle.startParameter.taskNames
+    val maintenanceOnly = requests.isNotEmpty() && requests.all {
+        it.removePrefix(":") in setOf("composeDown", "composeDownForced", "composeLogs", "collectResults")
     }
-    nested("caddy").apply {
-        setProjectName("Coupling-root")
-        startedServices.set(listOf("caddy"))
-        waitForTcpPorts.set(false)
-    }
-    if (gradle.startParameter.taskNames.any { !it.startsWith(":deploy:dashboard:") }) {
-        val awsParams = providers.fetchAwsSsmParameters()
-        environment.put("SERVERLESS_ACCESS_KEY", awsParams.map(AwsParameters::serverlessAccessKey))
-        environment.put("STRIPE_PUBLISHABLE_KEY", awsParams.map(AwsParameters::stripePublishableKey))
-        environment.put("STRIPE_SECRET_KEY", awsParams.map(AwsParameters::stripeSecretKey))
+    if (!maintenanceOnly) {
+        environment.put("STRIPE_PUBLISHABLE_KEY", providers.fetchAwsSsmParameter("/prerelease/stripe_pk"))
+        environment.put("STRIPE_SECRET_KEY", providers.fetchAwsSsmParameter("/prerelease/stripe_sk"))
     }
 }
 
@@ -96,43 +71,25 @@ dependencies {
     localExpressRuntime(project(":client"))
 }
 
-tasks.named<ComposeUp>("localExpressComposeUp") {
-    inputs.files(localExpressRuntime)
-}
 tasks.register("localExpressSmoke") {
     group = "verification"
-    description = "Verifies the HTTPS health endpoint is served by the local Express experiment."
-    dependsOn("localExpressComposeUp")
-    val localExpressCa = "${System.getenv("HOME")}/caddy_data_local_express/caddy/pki/authorities/local/root.crt"
-    val runner = providers.exec {
+    description = "Verifies the local Express runner through HTTPS using the Caddy CA."
+    dependsOn(tasks.named("composeUp"))
+    val caddyCa = providers.environmentVariable("HOME").map { "$it/caddy_data/caddy/pki/authorities/local/root.crt" }
+    val headers = providers.exec {
         commandLine(
-            "curl", "--cacert", localExpressCa, "--fail", "--silent", "--show-error",
-            "--max-time", "10", "--output", "/dev/null", "--write-out", "%header{x-coupling-runner}",
+            "curl", "--cacert", caddyCa.get(), "--fail", "--silent", "--show-error",
+            "--max-time", "10", "--output", "/dev/null", "--dump-header", "-",
             "https://localhost/api/health",
         )
     }.standardOutput.asText
     doLast {
-        val observed = runner.get().trim()
-        check(observed == "express-local") { "Expected the local Express runner at https://localhost, found '${observed.ifEmpty { "no runner header" }}'." }
-        logger.lifecycle("Coupling test backend: $observed")
+        val expected = "x-coupling-runner: express-local"
+        check(headers.get().lineSequence().any { it.trim().equals(expected, ignoreCase = true) }) {
+            "Expected the local Express runner at https://localhost."
+        }
+        logger.lifecycle("Coupling test backend: express-local")
     }
-}
-tasks.register("couplingTestBackend") {
-    group = "verification"
-    description = "Starts the backend selected for server-dependent test suites."
-    // flatMap makes the chosen startup task this provider's producer; a mapped task path would add no dependency.
-    dependsOn(project.localExpressSelection().flatMap { selected -> tasks.named(if (selected) "localExpressSmoke" else "composeUp") })
-}
-tasks.register("couplingTestCertificateAuthority") {
-    group = "verification"
-    description = "Starts the Caddy instance whose local CA the selected test backend uses."
-    dependsOn(project.localExpressSelection().flatMap { selected -> tasks.named(if (selected) "localExpressComposeUp" else "caddyComposeUp") })
-}
-tasks.register("localExpressTest") {
-    group = "verification"
-    description = "Runs all server-dependent test suites with -PcouplingLocalExpress."
-    // Each suite reads the selection through :couplingTestBackend, which rejects this task without the flag.
-    dependsOn(localExpressSuites)
 }
 
 tagger {
@@ -228,8 +185,8 @@ tasks {
         finalizedBy(validateTestJsonl)
     }
     named<ComposeUp>("composeUp") {
-        mustRunAfter("caddyComposeUp", "libraries:repository:dynamo:composeUp")
-        dependsOn(":server:buildImage")
+        mustRunAfter(":libraries:repository:dynamo:composeUp")
+        inputs.files(localExpressRuntime)
     }
     "versionCatalogUpdate" {
         dependsOn("libraries:js-dependencies:ncuUpgrade")

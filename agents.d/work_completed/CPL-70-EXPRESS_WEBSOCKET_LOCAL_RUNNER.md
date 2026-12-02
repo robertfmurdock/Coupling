@@ -87,30 +87,12 @@ the test suites.
 Follow the shared
 [delivery and closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
 
-## Run locally
+## Local setup
 
-Use the [usual SDK and browser test credentials](../context/TESTING.md#local-integration-environment),
-Docker Compose, and `curl` 7.84 or later. The experimental
-startup reads the same local deployment settings and Stripe SSM parameters.
-
-- `./gradlew :localExpressComposeUp` starts Express, Caddy, and an in-memory DynamoDB.
-- `./gradlew :localExpressSmoke` starts the stack if needed and prints the
-  backend identity for the HTTPS health response.
-- `./gradlew -PcouplingLocalExpress :e2e:e2eRun --tests 'canSaveEditsCorrectly'`
-  runs the focused browser smoke. Each individual suite keeps its usual
-  `--tests` filter. `./gradlew -PcouplingLocalExpress :localExpressTest` runs
-  all three suites with the experimental backend.
-- `./gradlew :localExpressComposeDown` stops the `coupling-local-express` project.
-  DynamoDB state is ephemeral. Caddy stores its experimental CA under
-  `~/caddy_data_local_express`, where the HTTPS preflight and JVM tests read it
-  directly.
-
-The experiment uses the standard `localhost`, `static.localhost`,
-`cli.localhost`, and `socket.localhost` names on host ports 80 and 443. Free
-those ports before starting it. On a port conflict, the Gradle Compose plugin
-cleans up the experimental containers and the existing stack stays running.
-Stop and start the stack after changing server code so Node reloads the
-assembled bundle.
+[CPL-73](CPL-73-EXPRESS_DEFAULT_LOCAL_AND_TEST_RUNNER.md) promoted Express to
+the default and removed the experimental commands. See the
+[local integration environment](../context/TESTING.md#local-integration-environment)
+for current startup and test instructions.
 
 ## HTTP baseline evidence
 

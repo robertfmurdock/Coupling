@@ -1,13 +1,13 @@
 # Welcome lab baseline
 
-Run outside the agent sandbox with a fresh daemon, like the repository's other
-browser tasks:
+Run directly outside the agent sandbox. On this machine, follow the
+[Gradle execution guidance](../../agents.d/context/GRADLE_PLAYBOOK.md#browser-tests-and-sandboxed-daemons).
 
 ```sh
-fish -lc './gradlew :e2e:measureWelcomePerformance --no-daemon'
+./gradlew :e2e:measureWelcomePerformance
 ```
 
-The task builds/starts the normal local app stack and uses the existing
+The task builds and starts the normal local Express stack and uses the existing
 WebdriverIO/Chrome tooling. It performs three fresh-profile navigations to
 `https://localhost/welcome/`, each followed by a warm refresh. No authentication,
 party creation, or saved-data changes are performed. `WDIO_CHROME_BINARY` uses the

@@ -135,8 +135,7 @@ so it can pass in a focused run and fail under the root `check`.
 To choose a task from a setting, `flatMap` the setting onto the chosen
 `TaskProvider`. That task then becomes the producer. When the chosen task lives
 in another project, register a lifecycle task there that performs the
-`flatMap`, and depend on that task by its path. `:couplingTestBackend` and
-`:couplingTestCertificateAuthority` follow this pattern. Plain path strings and
+`flatMap`, and depend on that task by its path. Plain path strings and
 `TaskProvider`s are reliable dependencies. A mapped path string is not.
 Selected values that are not dependencies, such as a file path, can use `map`
 into a `Property`.
@@ -237,12 +236,11 @@ keep measured byte/request changes separate from timing claims.
 
 ### Serverless Credential
 
-Gradle Serverless package, prune, deploy and local-start tasks read the existing
-SSM SecureString `/local/SERVERLESS_ACCESS_KEY` at execution time through
-`fetchAwsSsmParameter`. SSM overrides any inherited `SERVERLESS_ACCESS_KEY`;
-ordinary shells and reused daemons do not need a fish export. Compose uses the
-same parameter through its existing lazy SSM environment providers. Task discovery
-and unrelated tasks must not introduce a Serverless credential lookup.
+Gradle Serverless package, prune, and deploy tasks read the existing SSM
+SecureString `/local/SERVERLESS_ACCESS_KEY` at execution time through
+`fetchAwsSsmParameter`. SSM overrides any inherited `SERVERLESS_ACCESS_KEY`.
+Local Express startup and tests use the Stripe and test-account parameters
+described in [Testing](TESTING.md#local-integration-environment).
 
 Use the configured AWS identity with `ssm:GetParameters` and key decryption access.
 If AWS lookup succeeds but Serverless returns `Forbidden`, check whether the stored
@@ -281,12 +279,14 @@ outside it. Do not spend an initial run rediscovering this restriction.
   outside the sandbox before retrying browser-bearing tasks, then run normally.
   If provenance is unknown, establish it or stop idle daemons once before the
   browser run. Avoid stopping another contributor's active build.
-- Invoke `./gradlew` directly when the required environment is already available.
-  Prefer the execution tool's output/session capture to shell redirection and
-  task-specific log filenames, which can prevent existing command approvals from
-  matching. Use a shell wrapper only when needed for environment setup; reuse an
-  existing matching approval when available. SDK passwords come from execution-time
-  SSM lookup, as described in [Testing](TESTING.md#local-integration-environment).
+- On this machine, pass `./gradlew <tasks and options>` directly to the
+  execution tool, with the repository as its working directory. Shell
+  redirection (`>`, `2>&1`), pipelines (including `tee`), and shell wrappers
+  can prevent the existing `./gradlew` approval from matching and trigger a
+  new approval prompt. For long runs, pass `--console=plain`, use a short
+  initial yield, poll the returned session ID, and inspect Gradle's reports
+  for detailed results.
+  If an environment wrapper is required, reuse a matching existing approval.
 - If outside-sandbox execution is denied, report that blocker. Do not retry the
   same sandboxed browser launch, weaken tests, disable Chrome's own sandbox, or
   change global agent permissions to work around it.

@@ -1,7 +1,6 @@
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
-import com.zegreatrob.coupling.plugins.util.useServerlessAccessKey
 import com.zegreatrob.coupling.plugins.util.localExpressRuntimeAttribute
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 
@@ -37,16 +36,7 @@ val localExpressRuntime = configurations.create("localExpressRuntime") {
     attributes.attribute(localExpressRuntimeAttribute, "directory")
 }
 
-val clientConfiguration: Configuration = configurations.create("clientConfiguration") {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-    attributes {
-        attribute(Attribute.of("com.zegreatrob.executable", String::class.java), "client")
-    }
-}
-
 dependencies {
-    clientConfiguration(project(":client"))
     jsMainImplementation(project("actionz"))
     jsMainImplementation(project("cache-repository"))
     jsMainImplementation(project("discord"))
@@ -77,6 +67,7 @@ dependencies {
     jsMainImplementation(npmConstrained("on-finished"))
     jsMainImplementation(npmConstrained("parse5"))
     jsMainImplementation(npmConstrained("parse5-html-rewriting-stream"))
+    jsMainImplementation(npmConstrained("serverless-http"))
     jsMainImplementation(npmConstrained("stripe"))
     jsMainImplementation(npmConstrained("ws"))
 
@@ -86,9 +77,6 @@ dependencies {
     jsTestImplementation("com.zegreatrob.testmints:minassert")
     jsTestImplementation("com.zegreatrob.testmints:standard")
     jsTestImplementation(npmConstrained("serverless"))
-    jsTestImplementation(npmConstrained("serverless-http"))
-    jsTestImplementation(npmConstrained("serverless-offline"))
-    jsTestImplementation(npmConstrained("serverless-offline-ssm"))
     jsTestImplementation(npmConstrained("webpack-cli"))
 }
 
@@ -179,50 +167,10 @@ tasks {
         dependsOn(serverAssemble)
     }
 
-    register<NodeExec>("start") {
-        dependsOn(assemble, clientConfiguration, compileKotlinJs)
-        arguments.set(listOf(project.relativePath("startup")))
-        environment("NODE_ENV", "production")
-    }
-
-    val prepareDockerData = register<Copy>("prepareDockerData") {
-        dependsOn(assemble, compileKotlinJs)
-        from("build") {
-            include("executable/**")
-        }
-        from(project.projectDir) {
-            include("Dockerfile", "serverless.yml", "deploy/**")
-        }
-        from(project("base").projectDir) {
-            include("package.json", "package-lock.json")
-        }
-
-        destinationDir = file("build/docker-data")
-    }
-
-    register<Exec>("buildImage") {
-        dependsOn(
-            prepareDockerData,
-            ":server:base:pullImage"
-        )
-        commandLine(
-            "docker build --tag ghcr.io/robertfmurdock/coupling-serverless:latest build/docker-data"
-                .split(" ")
-        )
-    }
-    register<NodeExec>("serverlessStart") {
-        useServerlessAccessKey()
-        dependsOn(assemble, clientConfiguration, jsTest, compileKotlinJs)
-        setup(project)
-        val serverlessConfigFile = project.relativePath("serverless.yml")
-        nodeCommand.set("serverless")
-        arguments.set(listOf("offline", "--config", serverlessConfigFile, "start"))
-        environment("NODE_ENV", "production")
-        environment(
-            "LAMBDA_ENDPOINT" to "http://localhost:3002",
-            "WEBSOCKET_HOST" to "localhost:3001",
-            "NODE_TLS_REJECT_UNAUTHORIZED" to 0
-        )
+    register("start") {
+        group = "application"
+        description = "Starts the local Express stack and verifies HTTPS readiness."
+        dependsOn(":localExpressSmoke")
     }
 
     register<NodeExec>("serverlessWarmup") {

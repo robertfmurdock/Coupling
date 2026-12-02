@@ -67,8 +67,6 @@
     "resolve-pkg": "^3.0.1",
     "serverless": "^4.47.0",
     "serverless-http": "^4.0.0",
-    "serverless-offline": "^14.8.5",
-    "serverless-offline-ssm": "^6.2.0",
     "sonda": "^0.14.0",
     "stripe": "^23.2.0",
     "ulid": "3.0.2",

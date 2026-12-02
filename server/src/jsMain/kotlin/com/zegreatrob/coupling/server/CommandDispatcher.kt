@@ -216,18 +216,6 @@ fun apiGatewayManagementApiClient() = ApiGatewayManagementApiClient(
     json(
         "apiVersion" to "2018-11-29",
         "endpoint" to Config.apiGatewayManagementApiHost,
-    ).add(
-        if (Process.getEnv("IS_OFFLINE") == "true") {
-            json(
-                "region" to "us-east-1",
-                "credentials" to json(
-                    "accessKeyId" to "lol",
-                    "secretAccessKey" to "lol",
-                ),
-            )
-        } else {
-            json()
-        },
     ),
 )
 

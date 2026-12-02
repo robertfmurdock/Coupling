@@ -10,15 +10,6 @@ package:
     - 'node_modules/event-target-shim/**'
     - 'node_modules/node-fetch/**'
     - 'build/executable/**'
-plugins:
-  - serverless-offline
-custom:
-  serverless-offline:
-    allowCache: true
-    useInProcess: true
-    localEnvironment: true
-    noPrependStageInUrl: true
-    host: 0.0.0.0
 provider:
   name: aws
   timeout: 25

@@ -1,8 +1,6 @@
 @file:OptIn(ApolloExperimental::class)
 
 import com.apollographql.apollo.annotations.ApolloExperimental
-import com.zegreatrob.coupling.plugins.util.localExpressSelection
-import com.zegreatrob.coupling.plugins.util.useCouplingTestBackend
 import com.zegreatrob.coupling.plugins.util.useSdkTestPasswords
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.gradle.api.tasks.testing.Test
@@ -117,27 +115,23 @@ dependencies {
     "jvmTestImplementation"("io.ktor:ktor-client-java")
 }
 
-val localExpress = providers.gradleProperty("couplingLocalExpress").isPresent
 tasks {
     val jsNodeTest = named<KotlinJsTest>("jsNodeTest") {
-        useCouplingTestBackend(localExpress)
+        dependsOn(":localExpressSmoke")
+        inputs.property("testBackend", "express-local")
         outputs.cacheIf { true }
     }
     "jvmTest" {
         mustRunAfter(jsNodeTest)
-        useCouplingTestBackend(localExpress)
+        dependsOn(":localExpressSmoke")
+        inputs.property("testBackend", "express-local")
         dependsOn(installCert)
     }
     installCert {
         jdkSelector = "22"
-        dependsOn(":couplingTestCertificateAuthority")
+        dependsOn(":localExpressSmoke")
         certificatePath.set(
-            providers.environmentVariable("HOME").zip(
-                providers.gradleProperty("couplingLocalExpress").map { true }.orElse(false),
-            ) { home, selected ->
-                val caddyData = if (selected) "caddy_data_local_express" else "caddy_data"
-                "$home/$caddyData/caddy/pki/authorities/local/root.crt"
-            },
+            providers.environmentVariable("HOME").map { "$it/caddy_data/caddy/pki/authorities/local/root.crt" },
         )
     }
 }

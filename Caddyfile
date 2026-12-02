@@ -1,5 +1,5 @@
 localhost {
-    reverse_proxy serverless:3000
+    reverse_proxy express:3000
     header {
         Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://kit.fontawesome.com https://unpkg.com https://cdn.jsdelivr.net https://zegreatrob.us.auth0.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://zegreatrob.us.auth0.com wss:; frame-src 'self' https://zegreatrob.us.auth0.com"
         Referrer-Policy "strict-origin-when-cross-origin"
@@ -30,5 +30,5 @@ cli.localhost {
 }
 
 socket.localhost {
-    reverse_proxy serverless:3001
+    reverse_proxy express:3001
 }

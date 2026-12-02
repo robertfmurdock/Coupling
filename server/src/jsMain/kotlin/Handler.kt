@@ -86,8 +86,7 @@ fun serverlessSocketConnect(event: dynamic, context: dynamic) = serverlessHttp(
 )(event, context)
 
 private fun notifyConnectLambda(event: dynamic): Promise<Unit> {
-    val options = notifyLambdaOptions()
-    val client = LambdaClient(options)
+    val client = LambdaClient(json())
     val commandOptions = json(
         "FunctionName" to "coupling-server-${Process.getEnv("STAGE")}-notifyConnect",
         "InvocationType" to "Event",
@@ -96,19 +95,6 @@ private fun notifyConnectLambda(event: dynamic): Promise<Unit> {
     return client.send<Unit>(InvokeCommand(commandOptions)).catch {
         console.log("lambda invoke fail", it)
     }
-}
-
-private fun notifyLambdaOptions() = if (Process.getEnv("IS_OFFLINE") == "true") {
-    json(
-        "endpoint" to Process.getEnv("LAMBDA_ENDPOINT"),
-        "region" to "us-east-1",
-        "credentials" to json(
-            "accessKeyId" to "lol",
-            "secretAccessKey" to "lol",
-        ),
-    )
-} else {
-    json()
 }
 
 @JsExport

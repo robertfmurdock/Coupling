@@ -31,9 +31,7 @@ val serverScope = MainScope() + CoroutineName("Server")
 fun start() = startDeferred.asPromise()
 
 private val startDeferred = serverScope.async(start = CoroutineStart.LAZY) {
-    buildApp {
-        if (Process.getEnv("COUPLING_LOCAL_EXPRESS") == "true") installLocalWebSockets()
-    }.startListening()
+    buildApp { installLocalWebSockets() }.startListening()
     Process.send("ready")
 }
 
@@ -75,9 +73,7 @@ private suspend fun Express.startListening() = CompletableDeferred<Unit>()
 fun main() {
     val logging = KotlinLoggingConfiguration.direct
     logging.formatter = JsonFormatter.withStructuredFields(logging.formatter)
-    if (Process.getEnv("IS_OFFLINE") != "true" &&
-        Process.getEnv("AWS_LAMBDA_FUNCTION_NAME").unsafeCast<String?>() == null
-    ) {
+    if (Process.getEnv("AWS_LAMBDA_FUNCTION_NAME").unsafeCast<String?>() == null) {
         serverScope.launch { startDeferred.await() }
     }
 }

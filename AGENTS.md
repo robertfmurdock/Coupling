@@ -56,6 +56,9 @@ refactor pass in the work-card closeout procedure.
   remain appropriate for investigation and editing.
 - Focused validation: `./gradlew :module:task`. Full suite and completion gate:
   `./gradlew check`. Use `./gradlew test` or `./gradlew build` when the task needs them.
+- On this machine, run `./gradlew` directly. Shell redirection, pipes, and
+  wrappers can prevent the existing command approval from matching. Use the
+  execution tool's session output for logs.
 - Run Gradle outside the agent sandbox using existing execution permissions and
   reuse daemons started outside it. Stop accidentally sandboxed daemons before
   browser runs; follow [browser execution guidance](agents.d/context/GRADLE_PLAYBOOK.md#browser-tests-and-sandboxed-daemons).

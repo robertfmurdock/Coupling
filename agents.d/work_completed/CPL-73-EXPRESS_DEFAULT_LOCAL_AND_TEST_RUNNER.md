@@ -5,7 +5,7 @@
 ## Goal and constraints
 
 Make the Express + `ws` runner proven in
-[CPL-70](../work_completed/CPL-70-EXPRESS_WEBSOCKET_LOCAL_RUNNER.md) the
+[CPL-70](./CPL-70-EXPRESS_WEBSOCKET_LOCAL_RUNNER.md) the
 standard Coupling server for local development, CI tests, and the checks
 that precede a release. Preserve the deployed Lambda entry points,
 infrastructure, packaging, and deployment task behavior. This change can
@@ -42,17 +42,12 @@ ship regardless of which tool packages and deploys the AWS stacks.
   and tests never resolve the Framework access key, including through a
   shared SSM parameter batch.
 
-## Plan
+## Outcome
 
-1. **Switch normal entry points and retire Offline.** Promote the Express
-   Compose lifecycle, readiness and certificate handling to the default path.
-   Route direct local startup, SDK, E2E and capture tasks through that path.
-   Remove the experimental selector and duplicate Compose wiring together
-   with the Offline-only dependencies, startup code, image build wiring, and
-   instructions whose last use this slice removes. Check remaining deployment
-   consumers before removing shared config, npm packages, or credentials.
-   Apply the [last-use rule](../../AGENTS.md#contribution-protocol). Use the
-   normal validation and [closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
+Express owns the normal Compose lifecycle, including direct startup, endpoint
+tests, visual evidence and Welcome performance. Serverless Framework owns AWS
+packaging and deploy through the existing stage tasks. CPL-74 owns the separate
+[deployment migration](../work/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
 
 ## Execution log
 
@@ -60,3 +55,24 @@ ship regardless of which tool packages and deploys the AWS stacks.
   readiness with Express. The experiment left the default callers on
   Serverless Offline. This card promotes the proven runner through those
   callers.
+- The former default returned HTTP 200 without the Express identity header.
+  The Express cutover reused the existing Compose project, Caddy CA and
+  published ports. The first startup removed the old Offline container, and
+  HTTPS returned `X-Coupling-Runner: express-local` with the existing CA.
+- The root Compose task was the last consumer of the Offline image and the only
+  consumer of the mixed Stripe/Framework SSM batch. Removed the image build
+  and registry workflow, Offline Gradle startup, npm plugins, and batch helper.
+  Reference scans found no remaining Offline consumers in active build, CI, or
+  runtime paths. The deployment convention is the sole production caller of
+  the Framework key helper.
+- The `check release` dry run selected `:composeUp` and `:localExpressSmoke`
+  for integration tests and the existing Serverless warmup, package, prune,
+  and deploy tasks for the AWS stages.
+- `:composeDown` removed Express, Caddy, and DynamoDB. The full check then
+  recreated the stack and verified HTTPS with the existing CA. Standalone SDK
+  Node and JVM runs covered WebSocket rejection, initial state, broadcast, and
+  disconnect. The standalone browser check saved an authenticated party edit.
+- The normal visual evidence command completed a 1280×900 capture with the
+  default browser selection. The optional installed-Chrome override returned
+  a fixed 756×413 screenshot and completed at that measured viewport. Welcome
+  performance recorded six samples. Both entry points verified Express over HTTPS.

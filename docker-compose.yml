@@ -1,28 +1,33 @@
 services:
-  serverless:
-    image: ghcr.io/robertfmurdock/coupling-serverless:latest
+  express:
+    image: node:26.13.0
+    working_dir: /server
+    command: ["node", "--watch", "local-express/start.cjs"]
     ports:
       - "3000:3000"
     environment:
-      - LOCAL_DYNAMO_URL=http://dynamo:8000
-      - PUBLIC_URL=https://localhost
-      - CLIENT_URL=https://static.localhost
-      - CLI_URL=https://cli.localhost
-      - NODE_TLS_REJECT_UNAUTHORIZED=0
-      - LAMBDA_ENDPOINT=http://127.0.0.1:3002
-      - WEBSOCKET_HOST=socket.localhost
-      - API_GATEWAY_MANAGEMENT_API_HOST=http://127.0.0.1:3001
-      - NODE_ENV=production
-      - ENABLE_PRERELEASE_FEATURES=true
-      - STRIPE_PUBLISHABLE_KEY
-      - STRIPE_SECRET_KEY
-      - SERVERLESS_ACCESS_KEY
+      LOCAL_DYNAMO_URL: http://dynamo:8000
+      STAGE: local
+      PUBLIC_URL: https://localhost
+      CLIENT_URL: https://static.localhost
+      CLI_URL: https://cli.localhost
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+      WEBSOCKET_HOST: socket.localhost
+      NODE_ENV: production
+      STRIPE_PUBLISHABLE_KEY:
+      STRIPE_SECRET_KEY:
+    volumes:
+      - ./server/build/executable:/server/build/executable:ro
+      - ./server/deploy/config.local.json:/server/deploy/config.local.json:ro
+      - ./server/local-express:/server/local-express:ro
+    depends_on:
+      dynamo:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => { if (!r.ok || r.headers.get('x-coupling-runner') !== 'express-local') process.exitCode = 1 })"]
       interval: 2s
       timeout: 1s
       retries: 20
-      start_period: 0s
   caddy:
     image: caddy:2.4.6-alpine
     user: "${UID-}:${GID-}"
@@ -30,27 +35,28 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - $PWD/Caddyfile:/etc/caddy/Caddyfile
-      - $PWD/client:/client
-      - $PWD/cli:/cli
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./client:/client:ro
+      - ./cli:/cli:ro
       - ~/caddy_data:/data
       - caddy_config:/config
     networks:
       default:
         aliases:
           - static.localhost
+    healthcheck:
+      test: ["CMD", "wget", "--no-check-certificate", "-q", "-O", "/dev/null", "https://localhost/api/health"]
+      interval: 2s
+      timeout: 1s
+      retries: 20
   dynamo:
     image: amazon/dynamodb-local
     ports:
       - "8000:8000"
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          'if [ "$(curl -s -o /dev/null -I -w ''%{http_code}'' http://localhost:8000)" == "400" ]; then exit 0; else exit 1; fi',
-        ]
-      interval: 5s
+      test: ["CMD-SHELL", "test \"$$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:8000)\" = 400"]
+      interval: 2s
       timeout: 5s
-      retries: 10
+      retries: 20
 volumes:
   caddy_config:

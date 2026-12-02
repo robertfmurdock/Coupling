@@ -1,8 +1,6 @@
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameter
-import com.zegreatrob.coupling.plugins.util.localExpressSelection
-import com.zegreatrob.coupling.plugins.util.useCouplingTestBackend
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
 import org.jetbrains.kotlin.gradle.targets.js.ir.JsIrBinary
@@ -161,7 +159,8 @@ tasks {
     }
 
     e2eRun {
-        useCouplingTestBackend(providers.gradleProperty("couplingLocalExpress").isPresent)
+        dependsOn(":localExpressSmoke")
+        inputs.property("testBackend", "express-local")
         val browserDownloadDirectory = rootProject.layout.buildDirectory.dir("test-downloads/e2e")
         val testFilter = providers.environmentVariable("FGREP").orElse("")
         inputs.property("testFilter", testFilter)
@@ -219,7 +218,7 @@ tasks.register<WdioTest>("captureVisualEvidence") {
     setupWdio(captureCompilation)
     val runnerProject = kotlin.js().compilations.getByName("e2eTest").npmProject.dir
     val captureProject = captureCompilation.npmProject.dir
-    dependsOn(captureBinary.linkSyncTask, "copyWdio", "installRunner", appConfiguration, clientConfiguration, ":composeUp")
+    dependsOn(captureBinary.linkSyncTask, "copyWdio", "installRunner", appConfiguration, clientConfiguration, ":localExpressSmoke")
     inputs.files(appConfiguration, clientConfiguration)
     inputs.files(captureBinary.linkSyncTask, tasks.named("copyWdio"), tasks.named("copyWdioConfDir"))
     inputs.file(layout.projectDirectory.file("wdio.visual-evidence.conf.mjs"))
@@ -266,7 +265,7 @@ tasks.register<NodeExec>("measureWelcomePerformance") {
     group = "verification"
     setup(project)
     taskWorkingDirectory.set(rootProject.layout.projectDirectory)
-    dependsOn(appConfiguration, clientConfiguration, ":composeUp", ":kotlinNpmInstall")
+    dependsOn(appConfiguration, clientConfiguration, ":localExpressSmoke", ":kotlinNpmInstall")
     val report = layout.buildDirectory.file("reports/web-performance/welcome.json")
     val chromeBinary = providers.environmentVariable("WDIO_CHROME_BINARY").orElse("")
     inputs.dir(performanceSources)
