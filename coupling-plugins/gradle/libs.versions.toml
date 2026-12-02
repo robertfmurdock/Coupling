@@ -1,4 +1,6 @@
 [versions]
+# Seskar 4.66.0 uses Kotlin compiler internals removed in 2.5.
+# @pin
 kotlin = "2.4.21"
 ksp = "2.3.14"
 log4j = "2.26.1"
@@ -7,6 +9,8 @@ log4j = "2.26.1"
 commons-compress = "org.apache.commons:commons-compress:1.28.0"
 jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.23.0"
 jackson-yaml = "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0"
+# JSMints 6.14.42 requires Kotlin 2.5.0.
+# @pin
 jsmints-bom = "com.zegreatrob.jsmints:jsmints-bom:6.14.41"
 # @pin
 kfc-gradle-plugin = "io.github.turansky.kfc:kfc-gradle-plugin:18.8.0"
@@ -19,7 +23,7 @@ log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "lo
 log4j-iostreams = { module = "org.apache.logging.log4j:log4j-iostreams", version.ref = "log4j" }
 slf4j-api = "org.slf4j:slf4j-api:2.0.20"
 testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.11"
-tools-bom = "com.zegreatrob.tools:tools-bom:3.9.8"
+tools-bom = "com.zegreatrob.tools:tools-bom:3.9.9"
 version-catalog-update-plugin = "nl.littlerobots.vcu:plugin:1.1.2"
 
 [plugins]
