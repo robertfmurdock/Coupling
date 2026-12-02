@@ -24,23 +24,33 @@ class LambdaParametersTest {
             "CLIENT_URL" to "https://assets.example/1.2.3",
         )
 
+        val storedParameters = mapOf(
+            "/preview/slack_client_secret" to "stored-slack-secret",
+            "/preview/slack_signing_secret" to "stored-slack-signing-secret",
+            "/preview/discord_client_id" to "stored-discord-id",
+            "/preview/discord_client_secret" to "stored-discord-secret",
+            "/preview/stripe_pk" to "stored-stripe-publishable",
+            "/preview/stripe_sk" to "stored-stripe-secret",
+            "/AZURE_AD_CLIENT_ID" to "stored-azure-id",
+        )
+
         val parameters = lambdaParameters(sources, stage, "preview", environment::get) { name ->
             lookups += name
-            if (name.startsWith("/preview/")) "ssm" else null
+            storedParameters[name]
         }
 
         assertEquals("override.example", parameters["WEBSOCKET_HOST"])
         assertEquals("https://preview.example", parameters["PUBLIC_URL"])
         assertEquals("stage-secret", parameters["SECRET_SIGNING_SECRET"])
         assertEquals("environment", parameters["SLACK_CLIENT_ID"])
-        assertEquals("ssm", parameters["SLACK_CLIENT_SECRET"])
+        assertEquals(storedParameters.getValue("/preview/slack_client_secret"), parameters["SLACK_CLIENT_SECRET"])
+        assertEquals(storedParameters.getValue("/AZURE_AD_CLIENT_ID"), parameters["AZURE_AD_CLIENT_ID"])
         assertEquals("", parameters["CLIENT_BASENAME"])
         assertEquals("", parameters["AUTH0_CLIENT_ID"])
         assertEquals("live", parameters["DISCORD_MODE"])
         assertEquals("https://assets.example/1.2.3", parameters["CLIENT_URL"])
         assertEquals("preview", parameters["STAGE"])
-        assertEquals(false, "/preview/secret_signing_secret" in lookups)
-        assertEquals(false, "/preview/slack_client_id" in lookups)
+        assertEquals(storedParameters.keys + setOf("/AUTH0_CLIENT_ID", "/AZURE_AD_CLIENT_SECRET"), lookups.toSet())
     }
 
     @Test

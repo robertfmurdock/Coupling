@@ -7,7 +7,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class CloudFormationTemplateTest {
@@ -57,17 +56,24 @@ class CloudFormationTemplateTest {
     }
 
     @Test
-    fun `retries reproduce the template and a new release rotates only release resources`() {
+    fun `rendering the same release reproduces the template`() {
         val first = render("prod")
+
         val retry = render("prod")
-        val next = render("prod", version = "1.2.4")
 
         assertEquals(first, retry)
-        val previousResources = json.readTree(first)["Resources"]
-        val nextResources = json.readTree(next)["Resources"]
+    }
+
+    @Test
+    fun `a new release rotates only the Lambda versions and REST deployment`() {
+        val previousResources = json.readTree(render("prod"))["Resources"]
+        val expectedTypes = mapOf("AWS::Lambda::Version" to 5, "AWS::ApiGateway::Deployment" to 1)
+
+        val next = json.readTree(render("prod", version = "1.2.4"))
+
+        val nextResources = next["Resources"]
         val removed = previousResources.properties().filter { (id, _) -> !nextResources.has(id) }
         val added = nextResources.properties().filter { (id, _) -> !previousResources.has(id) }
-        val expectedTypes = mapOf("AWS::Lambda::Version" to 5, "AWS::ApiGateway::Deployment" to 1)
         assertEquals(expectedTypes, removed.groupingBy { it.value["Type"].asText() }.eachCount())
         assertEquals(expectedTypes, added.groupingBy { it.value["Type"].asText() }.eachCount())
         previousResources.properties().filter { (id, _) -> nextResources.has(id) }.forEach { (id, resource) ->
@@ -78,9 +84,21 @@ class CloudFormationTemplateTest {
             assertEquals("Retain", version["DeletionPolicy"].asText())
             assertEquals("ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=", version["Properties"]["CodeSha256"].asText())
             val functionId = version.at("/Properties/FunctionName/Ref").asText()
-            assertEquals(id, json.readTree(next).at("/Outputs/${functionId}QualifiedArn/Value/Ref").asText())
+            assertEquals(id, next.at("/Outputs/${functionId}QualifiedArn/Value/Ref").asText())
         }
-        assertNotEquals(first, render("prod", bytes = "different archive".toByteArray()))
+    }
+
+    @Test
+    fun `published version hashes follow the input archive bytes`() {
+        val replacementArchive = "hello".toByteArray()
+
+        val template = json.readTree(render("prod", bytes = replacementArchive))
+
+        val versions = template["Resources"].filter { it["Type"].asText() == "AWS::Lambda::Version" }
+        assertEquals(5, versions.size)
+        versions.forEach { version ->
+            assertEquals("LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=", version.at("/Properties/CodeSha256").asText())
+        }
     }
 
     @Test
@@ -100,8 +118,11 @@ class CloudFormationTemplateTest {
         functions.forEach { function ->
             val variables = function.at("/Properties/Environment/Variables")
             assertEquals(expectedKeys, variables.properties().map { it.key }.toSet())
-            variables.forEach { reference ->
-                val parameter = template["Parameters"][reference["Ref"].asText()]
+            variables.properties().forEach { (key, reference) ->
+                val parameterName = "Environment${key.replace("_", "")}"
+                assertEquals(parameterName, reference["Ref"].asText())
+                val parameter = template["Parameters"][parameterName]
+                assertEquals("String", parameter["Type"].asText())
                 assertTrue(parameter["NoEcho"].asBoolean())
                 assertFalse(parameter.has("Default"))
             }

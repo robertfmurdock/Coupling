@@ -112,3 +112,7 @@ test runner selection are outside this scope.
   for unexpected resource changes, and executes the reviewed change set.
   Local tests use simulated AWS responses. The active release still uses
   Serverless pending GitHub Actions cutover and AWS review.
+- The Testmints review moved change-set rejection tests to the update
+  operation. Bypassing the review guard made those scenarios fail. The
+  parameter tests now use exact SSM paths, and the template tests check
+  archive hashes and the parameter names consumed by the update request.
