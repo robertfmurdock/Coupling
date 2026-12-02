@@ -55,7 +55,7 @@ class CloudFormationUpdateTest {
         )
         val secret = "synthetic-secret"
 
-        val updated = updateCloudFormation(stack, archive, template, mapOf("SECRET_SIGNING_SECRET" to secret), aws::invoke)
+        val updated = updateCloudFormation(stack, archive, template, mapOf("SECRET_SIGNING_SECRET" to secret), aws = aws::invoke)
 
         assertTrue(updated)
         assertEquals(
@@ -112,11 +112,49 @@ class CloudFormationUpdateTest {
         )
     }
 
+    @Test
+    fun `verifies the Framework rollback artifacts before the first update and keeps versions`() {
+        val aws = RecordingAws(releaseChange)
+        val environment = mapOf("SECRET_SIGNING_SECRET" to "synthetic-secret")
+
+        val updated = updateCloudFormation(stack, archive, functionTemplate, environment, aws = aws::invoke)
+
+        assertTrue(updated)
+        val commandsBeforeUpload = aws.calls.takeWhile { it.operation != "cp" }
+        val checkedKeys = commandsBeforeUpload.filter { it.operation == "head-object" }.map { it.arguments.last() }
+        assertEquals(
+            listOf("serverless/service/stage/previous/app.zip", "serverless/service/stage/previous/compiled-cloudformation-template.json"),
+            checkedKeys,
+        )
+        assertFalse(aws.calls.any { it.operation == "delete-function" })
+    }
+
+    @Test
+    fun `prunes only qualified unprotected versions after the stack updates`() {
+        val aws = RecordingAws(releaseChange)
+        val environment = mapOf("SECRET_SIGNING_SECRET" to "synthetic-secret")
+
+        updateCloudFormation(stack, archive, functionTemplate, environment, pruneVersions = true, aws = aws::invoke)
+
+        val deletes = aws.calls.filter { it.operation == "delete-function" }
+        assertEquals(listOf(listOf("lambda", "delete-function", "--function-name", "coupling-server-preview-api", "--qualifier", "2")), deletes.map { it.arguments })
+        assertTrue(aws.calls.indexOfFirst { it.operation == "stack-update-complete" } < aws.calls.indexOf(deletes.single()))
+    }
+
+    private val functionTemplate = """
+        {"Resources":{"ApiLambdaFunction":{"Type":"AWS::Lambda::Function",
+        "Properties":{"FunctionName":"coupling-server-preview-api"}}}}
+    """.trimIndent()
+    private val releaseChange = """
+        {"Action":"Modify","ResourceType":"AWS::Lambda::Function","LogicalResourceId":"ApiLambdaFunction",
+         "Replacement":"False","Scope":["Properties"],"Details":[{"Target":{"Name":"Code"}}]}
+    """.trimIndent()
+
     private fun assertRejectedUpdate(change: String, finding: String) {
         val aws = RecordingAws(change)
 
         val failure = assertFailsWith<IllegalStateException> {
-            updateCloudFormation(stack, archive, template, emptyMap(), aws::invoke)
+            updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke)
         }
 
         assertEquals("Unexpected CloudFormation change: $finding.", failure.message)
@@ -133,6 +171,28 @@ class CloudFormationUpdateTest {
             return when (call.operation) {
                 "describe-stack-resource" -> AwsDeploymentResult(0, """{"StackResourceDetail":{"PhysicalResourceId":"current-bucket"}}""")
 
+                "get-template" -> AwsDeploymentResult(
+                    0,
+                    """{"TemplateBody":{"Resources":{"ApiLambdaFunction":{"Type":"AWS::Lambda::Function",
+                      "Properties":{"Code":{"S3Key":"serverless/service/stage/previous/app.zip"}}}}}}""",
+                )
+
+                "list-stack-resources" -> AwsDeploymentResult(
+                    0,
+                    """{"StackResourceSummaries":[{"ResourceType":"AWS::Lambda::Version",
+                      "PhysicalResourceId":"arn:aws:lambda:us-east-1:123:function:coupling-server-preview-api:4"}]}""",
+                )
+
+                "list-versions-by-function" -> AwsDeploymentResult(
+                    0,
+                    (1..15).joinToString(",", prefix = "{\"Versions\":[", postfix = "]}") { """{"Version":"$it"}""" },
+                )
+
+                "list-aliases" -> AwsDeploymentResult(
+                    0,
+                    """{"Aliases":[{"FunctionVersion":"1","RoutingConfig":{"AdditionalVersionWeights":{"3":0.1}}}]}""",
+                )
+
                 "create-change-set" -> AwsDeploymentResult(0, """{"Id":"reviewed-change-set"}""")
 
                 "describe-change-set" -> AwsDeploymentResult(
@@ -140,7 +200,7 @@ class CloudFormationUpdateTest {
                     """{"Status":"CREATE_COMPLETE","ExecutionStatus":"AVAILABLE","Changes":[{"Type":"Resource","ResourceChange":$change}]}""",
                 )
 
-                "cp", "change-set-create-complete", "execute-change-set", "stack-update-complete" -> AwsDeploymentResult(0, "")
+                "cp", "head-object", "change-set-create-complete", "execute-change-set", "stack-update-complete", "delete-function" -> AwsDeploymentResult(0, "")
 
                 else -> error("Unexpected operation: ${call.operation}")
             }

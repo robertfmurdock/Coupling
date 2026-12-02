@@ -50,6 +50,9 @@ abstract class CloudFormationUpdateTask : DefaultTask() {
     @get:Input
     abstract val stackName: Property<String>
 
+    @get:Input
+    abstract val pruneVersions: Property<Boolean>
+
     @TaskAction
     fun update() {
         check(System.getenv("GITHUB_ACTIONS") == "true" && System.getenv("GITHUB_REF") == "refs/heads/master") {
@@ -72,6 +75,8 @@ abstract class CloudFormationUpdateTask : DefaultTask() {
             archive.get().asFile,
             template.get().asFile.readText(),
             parameters,
+            pruneVersions.get(),
+            logger::lifecycle,
             ::aws,
         )
         logger.lifecycle(if (updated) "Updated ${stackName.get()}" else "No changes for ${stackName.get()}")
@@ -123,6 +128,8 @@ internal fun updateCloudFormation(
     archive: File,
     template: String,
     environment: Map<String, String>,
+    pruneVersions: Boolean = false,
+    report: (String) -> Unit = {},
     aws: (List<String>, String?) -> AwsDeploymentResult,
 ): Boolean {
     fun command(vararg arguments: String, input: String? = null): String {
@@ -130,6 +137,16 @@ internal fun updateCloudFormation(
         check(result.exitCode == 0) { "AWS ${arguments.take(3).joinToString(" ")} failed for $stack." }
         return result.output
     }
+
+    val releaseTemplate = withLambdaConfigurationIdentity(template, environment)
+    val functions = readAwsJson(releaseTemplate)["Resources"].filter {
+        it.path("Type").asText() == "AWS::Lambda::Function"
+    }.map { it.at("/Properties/FunctionName").asText() }
+    fun stackVersions() = readAwsJson(command("cloudformation", "list-stack-resources", "--stack-name", stack))
+        .required("StackResourceSummaries")
+        .filter { it.path("ResourceType").asText() == "AWS::Lambda::Version" }
+        .map { it.required("PhysicalResourceId").asText() }
+    val previousVersions = if (pruneVersions) stackVersions() else emptyList()
 
     val bucketResponse = command(
         "cloudformation",
@@ -141,6 +158,20 @@ internal fun updateCloudFormation(
     )
     val bucket = readAwsJson(bucketResponse).at("/StackResourceDetail/PhysicalResourceId").asText()
     check(bucket.isNotBlank()) { "Missing deployment bucket for $stack." }
+    if (functions.isNotEmpty()) {
+        val current = readAwsJson(command("cloudformation", "get-template", "--stack-name", stack)).required("TemplateBody")
+        val currentTemplate = if (current.isTextual) readAwsJson(current.textValue()) else current
+        val legacyArchives = currentTemplate.required("Resources")
+            .filter { it.path("Type").asText() == "AWS::Lambda::Function" }
+            .map { it.at("/Properties/Code/S3Key").asText() }
+            .filter { it.startsWith("serverless/") }
+            .toSet()
+        legacyArchives.forEach { key ->
+            val previousTemplate = key.substringBeforeLast("/") + "/compiled-cloudformation-template.json"
+            command("s3api", "head-object", "--bucket", bucket, "--key", key)
+            command("s3api", "head-object", "--bucket", bucket, "--key", previousTemplate)
+        }
+    }
     val sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(archive.readBytes()))
     val artifactKey = "cloudformation/$stack/$sha/coupling-server.zip"
     command("s3", "cp", archive.absolutePath, "s3://$bucket/$artifactKey")
@@ -148,7 +179,7 @@ internal fun updateCloudFormation(
         .put("StackName", stack)
         .put("ChangeSetName", "coupling-${UUID.randomUUID()}")
         .put("ChangeSetType", "UPDATE")
-        .put("TemplateBody", template)
+        .put("TemplateBody", releaseTemplate)
     request.putArray("Capabilities").add("CAPABILITY_NAMED_IAM")
     val parameters = request.putArray("Parameters")
     parameters.addObject().put("ParameterKey", "LambdaArtifactKey").put("ParameterValue", artifactKey)
@@ -170,13 +201,29 @@ internal fun updateCloudFormation(
     check(wait.exitCode == 0 && description.path("ExecutionStatus").asText() == "AVAILABLE") {
         "Change set for $stack did not become available."
     }
-    verifyCloudFormationChanges(review)
+    verifyCloudFormationChanges(review, report)
     command("cloudformation", "execute-change-set", *changeSetArgs.toTypedArray())
     command("cloudformation", "wait", "stack-update-complete", "--stack-name", stack)
+    if (pruneVersions) {
+        val stackOwnedVersions = previousVersions + stackVersions()
+        functions.forEach { function ->
+            val versions = readAwsJson(command("lambda", "list-versions-by-function", "--function-name", function)).required("Versions")
+            val aliases = readAwsJson(command("lambda", "list-aliases", "--function-name", function)).required("Aliases")
+            val protected = stackOwnedVersions.filter { it.substringBeforeLast(":").substringAfterLast(":") == function }
+                .map { it.substringAfterLast(":") }
+                .toSet() + aliases.flatMap { alias ->
+                listOf(alias.required("FunctionVersion").asText()) +
+                    alias.at("/RoutingConfig/AdditionalVersionWeights").properties().map { it.key }
+            }
+            prunableLambdaVersions(versions.map { it.required("Version").asText() }, protected).forEach { version ->
+                command("lambda", "delete-function", "--function-name", function, "--qualifier", version)
+            }
+        }
+    }
     return true
 }
 
-internal fun verifyCloudFormationChanges(review: String) {
+private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit) {
     val changes = readAwsJson(review).required("Changes")
     check(changes.isArray && !changes.isEmpty) { "CloudFormation did not return resource changes to review." }
     changes.forEach { change ->
@@ -198,6 +245,7 @@ internal fun verifyCloudFormationChanges(review: String) {
             else -> false
         }
         check(expected) { "Unexpected CloudFormation change: $action $type $id." }
+        report("CloudFormation change: $action $type $id.")
     }
 }
 

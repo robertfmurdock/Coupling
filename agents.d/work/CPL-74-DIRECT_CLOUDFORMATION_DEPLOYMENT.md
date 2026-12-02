@@ -58,14 +58,16 @@ test runner selection are outside this scope.
 
 ## Plan
 
-1. **Switch the release path.** Include configuration changes in the release
-   identity. Wire the existing
-   deployment tasks to the CloudFormation update operation. Preserve the
-   prior template and referenced ZIP for recovery. Validate the proposed
-   wiring locally. Use the existing GitHub Actions release workflow for the
-   authorized cutover, including change-set review and deployment. Preserve the
-   existing Lambda version retention behavior and define artifact cleanup
-   with rollback protection.
+1. **Cut over in GitHub Actions.** Set the repository variable
+   `COUPLING_SERVER_DEPLOYMENT` to `cloudformation` for the authorized
+   release. Check the reviewed changes, recovery artifacts, and deployed
+   behavior against the acceptance evidence. Keep the compiled Framework
+   template and its ZIP in the existing deployment bucket. If an executed
+   update rolls back, verify the prior stack and routes. After a successful
+   update, verify recovery by releasing known-good code and configuration
+   through Actions. Clearing the variable selects the Framework path.
+   After recovery verification, `cloudformation-prune` restores the normal
+   Lambda version window. Preserve the S3 artifacts needed for rollback.
 2. **Retire superseded deployment wiring.** Remove the old path in the slice
    where its last supported use ends. Check for remaining non-deployment
    consumers before removing any shared tooling or credential reference.
@@ -116,3 +118,13 @@ test runner selection are outside this scope.
   operation. Bypassing the review guard made those scenarios fail. The
   parameter tests now use exact SSM paths, and the template tests check
   archive hashes and the parameter names consumed by the update request.
+- The same Actions release command can select direct CloudFormation for all
+  three stacks. Before the initial update the task checks that the active
+  Framework ZIP and compiled template are still in the existing bucket.
+  Resolved configuration contributes a keyed fingerprint to Lambda version
+  identities. The first direct release retains all versions. After recovery
+  verification, cleanup keeps eleven published versions, current and prior
+  stack versions, and both kinds of Lambda alias targets. S3 cleanup is
+  deferred so recovery artifacts remain available. Compared release graphs
+  preserve checks and client → stack updates → CLI asset order. The direct
+  graph drops Framework packaging, warmup, and prune dependencies.
