@@ -24,10 +24,13 @@ test runner selection are outside this scope.
   WebSocket deployment logical ID and DynamoDB prefix. At release, resolve the
   Lambda parameters with the current precedence and keep secret values out of
   comparison artifacts and logs.
-- **Package → existing bucket → existing CloudFormation stack.** Upload the
-  versioned artifact, review an update change set, and update the current
-  stack. Preserve the stable logical and physical IDs, including the two
-  gateways, WebSocket stage, Lambda names, execution role, policies, and
+- **Package → existing bucket → existing CloudFormation stack.** The
+  `:deploy:<stage>:cloudFormationUpdate` task resolves release inputs, uploads
+  the archive by content hash, reviews an update change set, and waits for the
+  existing stack update. It is ready for local simulation and will be called by
+  the GitHub Actions release at cutover. Preserve the stable logical and
+  physical IDs, including the two gateways, WebSocket stage, Lambda names,
+  execution role, policies, and
   deployment bucket. Rotate release-scoped REST deployment and Lambda
   version IDs as needed. Use the published ZIP bytes for `CodeSha256`.
 - **Existing endpoints → existing handlers.** HTTP and socket domains keep
@@ -55,11 +58,9 @@ test runner selection are outside this scope.
 
 ## Plan
 
-1. **Switch the release path.** Connect the Lambda parameter resolver to
-   CI environment inputs and SSM. Supply the versioned asset URLs and
-   include configuration changes in the release identity. Wire the existing
-   deployment tasks to the new package, existing artifact bucket, and
-   CloudFormation update. Preserve the
+1. **Switch the release path.** Include configuration changes in the release
+   identity. Wire the existing
+   deployment tasks to the CloudFormation update operation. Preserve the
    prior template and referenced ZIP for recovery. Validate the proposed
    wiring locally. Use the existing GitHub Actions release workflow for the
    authorized cutover, including change-set review and deployment. Preserve the
@@ -105,3 +106,9 @@ test runner selection are outside this scope.
   reported Serverless deploy durations of 41 seconds for sandbox and prod and
   51 seconds for prerelease. Service availability and WebSocket reconnects
   were unmeasured during that run.
+- The direct update task now consumes the package, the GitHub Actions release
+  inputs, and SSM. It looks up the current bucket on the existing stack and
+  retains previous artifacts. The task creates an update change set, checks
+  for unexpected resource changes, and executes the reviewed change set.
+  Local tests use simulated AWS responses. The active release still uses
+  Serverless pending GitHub Actions cutover and AWS review.

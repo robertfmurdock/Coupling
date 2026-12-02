@@ -1,7 +1,9 @@
 package com.zegreatrob.coupling.plugins
 
 import com.zegreatrob.coupling.plugins.deploy.CloudFormationTemplateTask
+import com.zegreatrob.coupling.plugins.deploy.CloudFormationUpdateTask
 import com.zegreatrob.coupling.plugins.deploy.ServerlessConfigTask
+import com.zegreatrob.coupling.plugins.deploy.releaseAssetUrls
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.util.useServerlessAccessKey
@@ -36,7 +38,7 @@ tasks {
         destinationDirectory.set(deployDir.map { it.dir("cloudformation") })
         archiveFileName.set("coupling-server.zip")
     }
-    register<CloudFormationTemplateTask>("cloudFormationPackage") {
+    val cloudFormationPackage = register<CloudFormationTemplateTask>("cloudFormationPackage") {
         group = "deployment"
         description = "Creates a local Lambda ZIP and CloudFormation template for the existing stack."
         val deployConfiguration = serverProject.layout.projectDirectory.dir("deploy")
@@ -48,6 +50,18 @@ tasks {
         stage.set(project.name)
         releaseVersion.set(rootProject.version.toString())
         outputFile.set(deployDir.map { it.file("cloudformation/template.json") })
+    }
+
+    register<CloudFormationUpdateTask>("cloudFormationUpdate") {
+        group = "deployment"
+        description = "Updates the existing CloudFormation stack from GitHub Actions."
+        template.set(cloudFormationPackage.flatMap { it.outputFile })
+        archive.set(cloudFormationArchive.flatMap { it.archiveFile })
+        stageConfiguration.set(cloudFormationPackage.flatMap { it.stageConfiguration })
+        lambdaEnvironment.set(cloudFormationPackage.flatMap { it.lambdaEnvironment })
+        stage.set(cloudFormationPackage.flatMap { it.stage })
+        releaseVersion.set(cloudFormationPackage.flatMap { it.releaseVersion })
+        stackName.set(stage.map { "coupling-server-$it" })
     }
 
     val copyServerYml = register<ServerlessConfigTask>("copyServerYml") {
@@ -80,10 +94,7 @@ tasks {
         configureServerless()
         val releaseVersion = rootProject.version
         val serverlessBuildDir = serverProject.layout.buildDirectory.dir("${project.name}/lambda-dist")
-        environment(
-            "CLIENT_URL" to "https://assets.zegreatrob.com/coupling/$releaseVersion",
-            "CLI_URL" to "https://assets.zegreatrob.com/coupling-cli/$releaseVersion",
-        )
+        environment(*releaseAssetUrls(releaseVersion.toString()).toList().toTypedArray())
         arguments.set(
             deployDir.zip(serverlessBuildDir) { directory, packageDirectory ->
                 listOf(
