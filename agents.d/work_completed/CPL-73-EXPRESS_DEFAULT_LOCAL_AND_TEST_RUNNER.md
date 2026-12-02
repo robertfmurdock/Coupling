@@ -76,3 +76,6 @@ packaging and deploy through the existing stage tasks. CPL-74 owns the separate
   default browser selection. The optional installed-Chrome override returned
   a fixed 756×413 screenshot and completed at that measured viewport. Welcome
   performance recorded six samples. Both entry points verified Express over HTTPS.
+- [CPL-75](../work/CPL-75-SEPARATE_LOCAL_SERVER_ARTIFACT.md) tracks separating
+  the standalone adapter from the Lambda artifact while sharing application
+  behavior.
