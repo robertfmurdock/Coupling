@@ -1,0 +1,1183 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "The AWS CloudFormation template for this Serverless application",
+  "Resources": {
+    "ServerlessDeploymentBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ServerlessDeploymentBucketPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {
+          "Ref": "ServerlessDeploymentBucket"
+        },
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "s3:*",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Resource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":s3:::",
+                      {
+                        "Ref": "ServerlessDeploymentBucket"
+                      },
+                      "/*"
+                    ]
+                  ]
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":s3:::",
+                      {
+                        "Ref": "ServerlessDeploymentBucket"
+                      }
+                    ]
+                  ]
+                }
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": false
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ApiLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/coupling-server-@STAGE@-api"
+      }
+    },
+    "ConnectHandlerLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/coupling-server-@STAGE@-connectHandler"
+      }
+    },
+    "NotifyConnectLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/coupling-server-@STAGE@-notifyConnect"
+      }
+    },
+    "DisconnectHandlerLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/coupling-server-@STAGE@-disconnectHandler"
+      }
+    },
+    "MessageHandlerLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/coupling-server-@STAGE@-messageHandler"
+      }
+    },
+    "IamRoleLambdaExecution": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "lambda.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "coupling-server",
+                  "@STAGE@",
+                  "lambda"
+                ]
+              ]
+            },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:CreateLogGroup",
+                    "logs:TagResource"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/coupling-server-@STAGE@*:*"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/coupling-server-@STAGE@*:*:*"
+                    }
+                  ]
+                },
+                "@PERSISTENCE_POLICY@",
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "execute-api:ManageConnections"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:execute-api:*:*:*/@connections/*"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "Path": "/",
+        "RoleName": {
+          "Fn::Join": [
+            "-",
+            [
+              "coupling-server",
+              "@STAGE@",
+              {
+                "Ref": "AWS::Region"
+              },
+              "lambdaRole"
+            ]
+          ]
+        }
+      }
+    },
+    "ApiLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ServerlessDeploymentBucket"
+          },
+          "S3Key": {
+            "Ref": "LambdaArtifactKey"
+          }
+        },
+        "Handler": "./build/executable/app.serverless",
+        "Runtime": "nodejs22.x",
+        "FunctionName": "coupling-server-@STAGE@-api",
+        "MemorySize": 1024,
+        "Timeout": 25,
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "COUPLING_IN_MEMORY": { "Ref": "EnvironmentCOUPLINGINMEMORY" },
+            "APP_TITLE": { "Ref": "EnvironmentAPPTITLE" },
+            "CLIENT_BASENAME": { "Ref": "EnvironmentCLIENTBASENAME" },
+            "WEBSOCKET_HOST": { "Ref": "EnvironmentWEBSOCKETHOST" },
+            "PUBLIC_URL": { "Ref": "EnvironmentPUBLICURL" },
+            "SECRET_SIGNING_SECRET": { "Ref": "EnvironmentSECRETSIGNINGSECRET" },
+            "SLACK_CLIENT_ID": { "Ref": "EnvironmentSLACKCLIENTID" },
+            "SLACK_CLIENT_SECRET": { "Ref": "EnvironmentSLACKCLIENTSECRET" },
+            "SLACK_SIGNING_SECRET": { "Ref": "EnvironmentSLACKSIGNINGSECRET" },
+            "DISCORD_CLIENT_ID": { "Ref": "EnvironmentDISCORDCLIENTID" },
+            "DISCORD_CLIENT_SECRET": { "Ref": "EnvironmentDISCORDCLIENTSECRET" },
+            "DISCORD_MODE": { "Ref": "EnvironmentDISCORDMODE" },
+            "STRIPE_PUBLISHABLE_KEY": { "Ref": "EnvironmentSTRIPEPUBLISHABLEKEY" },
+            "STRIPE_SECRET_KEY": { "Ref": "EnvironmentSTRIPESECRETKEY" },
+            "DYNAMO_PREFIX": { "Ref": "EnvironmentDYNAMOPREFIX" },
+            "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
+            "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
+            "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLI_URL": { "Ref": "EnvironmentCLIURL" },
+            "AUTH0_CLIENT_ID": {
+              "Ref": "EnvironmentAUTH0CLIENTID"
+            },
+            "AZURE_AD_CLIENT_ID": { "Ref": "EnvironmentAZUREADCLIENTID" },
+            "AZURE_AD_CLIENT_SECRET": { "Ref": "EnvironmentAZUREADCLIENTSECRET" },
+            "STAGE": { "Ref": "EnvironmentSTAGE" }
+          }
+        }
+      },
+      "DependsOn": [
+        "ApiLogGroup"
+      ]
+    },
+    "ConnectHandlerLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ServerlessDeploymentBucket"
+          },
+          "S3Key": {
+            "Ref": "LambdaArtifactKey"
+          }
+        },
+        "Handler": "./build/executable/app.serverlessSocketConnect",
+        "Runtime": "nodejs22.x",
+        "FunctionName": "coupling-server-@STAGE@-connectHandler",
+        "MemorySize": 1024,
+        "Timeout": 25,
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "COUPLING_IN_MEMORY": { "Ref": "EnvironmentCOUPLINGINMEMORY" },
+            "APP_TITLE": { "Ref": "EnvironmentAPPTITLE" },
+            "CLIENT_BASENAME": { "Ref": "EnvironmentCLIENTBASENAME" },
+            "WEBSOCKET_HOST": { "Ref": "EnvironmentWEBSOCKETHOST" },
+            "PUBLIC_URL": { "Ref": "EnvironmentPUBLICURL" },
+            "SECRET_SIGNING_SECRET": { "Ref": "EnvironmentSECRETSIGNINGSECRET" },
+            "SLACK_CLIENT_ID": { "Ref": "EnvironmentSLACKCLIENTID" },
+            "SLACK_CLIENT_SECRET": { "Ref": "EnvironmentSLACKCLIENTSECRET" },
+            "SLACK_SIGNING_SECRET": { "Ref": "EnvironmentSLACKSIGNINGSECRET" },
+            "DISCORD_CLIENT_ID": { "Ref": "EnvironmentDISCORDCLIENTID" },
+            "DISCORD_CLIENT_SECRET": { "Ref": "EnvironmentDISCORDCLIENTSECRET" },
+            "DISCORD_MODE": { "Ref": "EnvironmentDISCORDMODE" },
+            "STRIPE_PUBLISHABLE_KEY": { "Ref": "EnvironmentSTRIPEPUBLISHABLEKEY" },
+            "STRIPE_SECRET_KEY": { "Ref": "EnvironmentSTRIPESECRETKEY" },
+            "DYNAMO_PREFIX": { "Ref": "EnvironmentDYNAMOPREFIX" },
+            "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
+            "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
+            "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLI_URL": { "Ref": "EnvironmentCLIURL" },
+            "AUTH0_CLIENT_ID": {
+              "Ref": "EnvironmentAUTH0CLIENTID"
+            },
+            "AZURE_AD_CLIENT_ID": { "Ref": "EnvironmentAZUREADCLIENTID" },
+            "AZURE_AD_CLIENT_SECRET": { "Ref": "EnvironmentAZUREADCLIENTSECRET" },
+            "STAGE": { "Ref": "EnvironmentSTAGE" }
+          }
+        }
+      },
+      "DependsOn": [
+        "ConnectHandlerLogGroup"
+      ]
+    },
+    "NotifyConnectLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ServerlessDeploymentBucket"
+          },
+          "S3Key": {
+            "Ref": "LambdaArtifactKey"
+          }
+        },
+        "Handler": "./build/executable/app.notifyConnect",
+        "Runtime": "nodejs22.x",
+        "FunctionName": "coupling-server-@STAGE@-notifyConnect",
+        "MemorySize": 1024,
+        "Timeout": 25,
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "COUPLING_IN_MEMORY": { "Ref": "EnvironmentCOUPLINGINMEMORY" },
+            "APP_TITLE": { "Ref": "EnvironmentAPPTITLE" },
+            "CLIENT_BASENAME": { "Ref": "EnvironmentCLIENTBASENAME" },
+            "WEBSOCKET_HOST": { "Ref": "EnvironmentWEBSOCKETHOST" },
+            "PUBLIC_URL": { "Ref": "EnvironmentPUBLICURL" },
+            "SECRET_SIGNING_SECRET": { "Ref": "EnvironmentSECRETSIGNINGSECRET" },
+            "SLACK_CLIENT_ID": { "Ref": "EnvironmentSLACKCLIENTID" },
+            "SLACK_CLIENT_SECRET": { "Ref": "EnvironmentSLACKCLIENTSECRET" },
+            "SLACK_SIGNING_SECRET": { "Ref": "EnvironmentSLACKSIGNINGSECRET" },
+            "DISCORD_CLIENT_ID": { "Ref": "EnvironmentDISCORDCLIENTID" },
+            "DISCORD_CLIENT_SECRET": { "Ref": "EnvironmentDISCORDCLIENTSECRET" },
+            "DISCORD_MODE": { "Ref": "EnvironmentDISCORDMODE" },
+            "STRIPE_PUBLISHABLE_KEY": { "Ref": "EnvironmentSTRIPEPUBLISHABLEKEY" },
+            "STRIPE_SECRET_KEY": { "Ref": "EnvironmentSTRIPESECRETKEY" },
+            "DYNAMO_PREFIX": { "Ref": "EnvironmentDYNAMOPREFIX" },
+            "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
+            "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
+            "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLI_URL": { "Ref": "EnvironmentCLIURL" },
+            "AUTH0_CLIENT_ID": {
+              "Ref": "EnvironmentAUTH0CLIENTID"
+            },
+            "AZURE_AD_CLIENT_ID": { "Ref": "EnvironmentAZUREADCLIENTID" },
+            "AZURE_AD_CLIENT_SECRET": { "Ref": "EnvironmentAZUREADCLIENTSECRET" },
+            "STAGE": { "Ref": "EnvironmentSTAGE" }
+          }
+        }
+      },
+      "DependsOn": [
+        "NotifyConnectLogGroup"
+      ]
+    },
+    "DisconnectHandlerLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ServerlessDeploymentBucket"
+          },
+          "S3Key": {
+            "Ref": "LambdaArtifactKey"
+          }
+        },
+        "Handler": "./build/executable/app.serverlessSocketDisconnect",
+        "Runtime": "nodejs22.x",
+        "FunctionName": "coupling-server-@STAGE@-disconnectHandler",
+        "MemorySize": 1024,
+        "Timeout": 25,
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "COUPLING_IN_MEMORY": { "Ref": "EnvironmentCOUPLINGINMEMORY" },
+            "APP_TITLE": { "Ref": "EnvironmentAPPTITLE" },
+            "CLIENT_BASENAME": { "Ref": "EnvironmentCLIENTBASENAME" },
+            "WEBSOCKET_HOST": { "Ref": "EnvironmentWEBSOCKETHOST" },
+            "PUBLIC_URL": { "Ref": "EnvironmentPUBLICURL" },
+            "SECRET_SIGNING_SECRET": { "Ref": "EnvironmentSECRETSIGNINGSECRET" },
+            "SLACK_CLIENT_ID": { "Ref": "EnvironmentSLACKCLIENTID" },
+            "SLACK_CLIENT_SECRET": { "Ref": "EnvironmentSLACKCLIENTSECRET" },
+            "SLACK_SIGNING_SECRET": { "Ref": "EnvironmentSLACKSIGNINGSECRET" },
+            "DISCORD_CLIENT_ID": { "Ref": "EnvironmentDISCORDCLIENTID" },
+            "DISCORD_CLIENT_SECRET": { "Ref": "EnvironmentDISCORDCLIENTSECRET" },
+            "DISCORD_MODE": { "Ref": "EnvironmentDISCORDMODE" },
+            "STRIPE_PUBLISHABLE_KEY": { "Ref": "EnvironmentSTRIPEPUBLISHABLEKEY" },
+            "STRIPE_SECRET_KEY": { "Ref": "EnvironmentSTRIPESECRETKEY" },
+            "DYNAMO_PREFIX": { "Ref": "EnvironmentDYNAMOPREFIX" },
+            "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
+            "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
+            "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLI_URL": { "Ref": "EnvironmentCLIURL" },
+            "AUTH0_CLIENT_ID": {
+              "Ref": "EnvironmentAUTH0CLIENTID"
+            },
+            "AZURE_AD_CLIENT_ID": { "Ref": "EnvironmentAZUREADCLIENTID" },
+            "AZURE_AD_CLIENT_SECRET": { "Ref": "EnvironmentAZUREADCLIENTSECRET" },
+            "STAGE": { "Ref": "EnvironmentSTAGE" }
+          }
+        }
+      },
+      "DependsOn": [
+        "DisconnectHandlerLogGroup"
+      ]
+    },
+    "MessageHandlerLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ServerlessDeploymentBucket"
+          },
+          "S3Key": {
+            "Ref": "LambdaArtifactKey"
+          }
+        },
+        "Handler": "./build/executable/app.serverlessSocketMessage",
+        "Runtime": "nodejs22.x",
+        "FunctionName": "coupling-server-@STAGE@-messageHandler",
+        "MemorySize": 1024,
+        "Timeout": 25,
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "COUPLING_IN_MEMORY": { "Ref": "EnvironmentCOUPLINGINMEMORY" },
+            "APP_TITLE": { "Ref": "EnvironmentAPPTITLE" },
+            "CLIENT_BASENAME": { "Ref": "EnvironmentCLIENTBASENAME" },
+            "WEBSOCKET_HOST": { "Ref": "EnvironmentWEBSOCKETHOST" },
+            "PUBLIC_URL": { "Ref": "EnvironmentPUBLICURL" },
+            "SECRET_SIGNING_SECRET": { "Ref": "EnvironmentSECRETSIGNINGSECRET" },
+            "SLACK_CLIENT_ID": { "Ref": "EnvironmentSLACKCLIENTID" },
+            "SLACK_CLIENT_SECRET": { "Ref": "EnvironmentSLACKCLIENTSECRET" },
+            "SLACK_SIGNING_SECRET": { "Ref": "EnvironmentSLACKSIGNINGSECRET" },
+            "DISCORD_CLIENT_ID": { "Ref": "EnvironmentDISCORDCLIENTID" },
+            "DISCORD_CLIENT_SECRET": { "Ref": "EnvironmentDISCORDCLIENTSECRET" },
+            "DISCORD_MODE": { "Ref": "EnvironmentDISCORDMODE" },
+            "STRIPE_PUBLISHABLE_KEY": { "Ref": "EnvironmentSTRIPEPUBLISHABLEKEY" },
+            "STRIPE_SECRET_KEY": { "Ref": "EnvironmentSTRIPESECRETKEY" },
+            "DYNAMO_PREFIX": { "Ref": "EnvironmentDYNAMOPREFIX" },
+            "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
+            "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
+            "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLI_URL": { "Ref": "EnvironmentCLIURL" },
+            "AUTH0_CLIENT_ID": {
+              "Ref": "EnvironmentAUTH0CLIENTID"
+            },
+            "AZURE_AD_CLIENT_ID": { "Ref": "EnvironmentAZUREADCLIENTID" },
+            "AZURE_AD_CLIENT_SECRET": { "Ref": "EnvironmentAZUREADCLIENTSECRET" },
+            "STAGE": { "Ref": "EnvironmentSTAGE" }
+          }
+        }
+      },
+      "DependsOn": [
+        "MessageHandlerLogGroup"
+      ]
+    },
+    "ApiLambdaVersion@RELEASE@": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "ApiLambdaFunction"
+        },
+        "CodeSha256": "@CODE_SHA@"
+      }
+    },
+    "ConnectHandlerLambdaVersion@RELEASE@": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "ConnectHandlerLambdaFunction"
+        },
+        "CodeSha256": "@CODE_SHA@"
+      }
+    },
+    "DisconnectHandlerLambdaVersion@RELEASE@": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "DisconnectHandlerLambdaFunction"
+        },
+        "CodeSha256": "@CODE_SHA@"
+      }
+    },
+    "MessageHandlerLambdaVersion@RELEASE@": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "MessageHandlerLambdaFunction"
+        },
+        "CodeSha256": "@CODE_SHA@"
+      }
+    },
+    "NotifyConnectLambdaVersion@RELEASE@": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "NotifyConnectLambdaFunction"
+        },
+        "CodeSha256": "@CODE_SHA@"
+      }
+    },
+    "ApiGatewayRestApi": {
+      "Type": "AWS::ApiGateway::RestApi",
+      "Properties": {
+        "Name": "@STAGE@-coupling-server",
+        "EndpointConfiguration": {
+          "Types": [
+            "EDGE"
+          ]
+        },
+        "Policy": ""
+      }
+    },
+    "ApiGatewayResourceProxyVar": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "ApiGatewayRestApi",
+            "RootResourceId"
+          ]
+        },
+        "PathPart": "{proxy+}",
+        "RestApiId": {
+          "Ref": "ApiGatewayRestApi"
+        }
+      }
+    },
+    "ApiGatewayMethodAny": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "HttpMethod": "ANY",
+        "RequestParameters": {},
+        "ResourceId": {
+          "Fn::GetAtt": [
+            "ApiGatewayRestApi",
+            "RootResourceId"
+          ]
+        },
+        "RestApiId": {
+          "Ref": "ApiGatewayRestApi"
+        },
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition"
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "ApiLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "/invocations"
+              ]
+            ]
+          }
+        },
+        "MethodResponses": []
+      },
+      "DependsOn": [
+        "ApiLambdaPermissionApiGateway"
+      ]
+    },
+    "ApiGatewayMethodProxyVarAny": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "HttpMethod": "ANY",
+        "RequestParameters": {},
+        "ResourceId": {
+          "Ref": "ApiGatewayResourceProxyVar"
+        },
+        "RestApiId": {
+          "Ref": "ApiGatewayRestApi"
+        },
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition"
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "ApiLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "/invocations"
+              ]
+            ]
+          }
+        },
+        "MethodResponses": []
+      },
+      "DependsOn": [
+        "ApiLambdaPermissionApiGateway"
+      ]
+    },
+    "ApiGatewayDeployment@RELEASE@": {
+      "Type": "AWS::ApiGateway::Deployment",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "ApiGatewayRestApi"
+        },
+        "StageName": "@STAGE@"
+      },
+      "DependsOn": [
+        "ApiGatewayMethodAny",
+        "ApiGatewayMethodProxyVarAny"
+      ]
+    },
+    "ApiLambdaPermissionApiGateway": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "ApiLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId"
+              },
+              ":",
+              {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "/*/*"
+            ]
+          ]
+        }
+      }
+    },
+    "WebsocketsApi": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {
+        "Name": "@STAGE@-coupling-server-websockets",
+        "RouteSelectionExpression": "$request.body.action",
+        "Description": "Serverless Websockets",
+        "ProtocolType": "WEBSOCKET"
+      }
+    },
+    "ConnectHandlerWebsocketsIntegration": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WebsocketsApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": [
+                  "ConnectHandlerLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "/invocations"
+            ]
+          ]
+        }
+      }
+    },
+    "DisconnectHandlerWebsocketsIntegration": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WebsocketsApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": [
+                  "DisconnectHandlerLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "/invocations"
+            ]
+          ]
+        }
+      }
+    },
+    "MessageHandlerWebsocketsIntegration": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WebsocketsApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": [
+                  "MessageHandlerLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "/invocations"
+            ]
+          ]
+        }
+      }
+    },
+    "ConnectHandlerLambdaPermissionWebsockets": {
+      "Type": "AWS::Lambda::Permission",
+      "DependsOn": [
+        "WebsocketsApi",
+        "ConnectHandlerLambdaFunction"
+      ],
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "ConnectHandlerLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com"
+      }
+    },
+    "DisconnectHandlerLambdaPermissionWebsockets": {
+      "Type": "AWS::Lambda::Permission",
+      "DependsOn": [
+        "WebsocketsApi",
+        "DisconnectHandlerLambdaFunction"
+      ],
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "DisconnectHandlerLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com"
+      }
+    },
+    "MessageHandlerLambdaPermissionWebsockets": {
+      "Type": "AWS::Lambda::Permission",
+      "DependsOn": [
+        "WebsocketsApi",
+        "MessageHandlerLambdaFunction"
+      ],
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "MessageHandlerLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com"
+      }
+    },
+    "SconnectWebsocketsRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WebsocketsApi"
+        },
+        "RouteKey": "$connect",
+        "AuthorizationType": "NONE",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "ConnectHandlerWebsocketsIntegration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "SdisconnectWebsocketsRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WebsocketsApi"
+        },
+        "RouteKey": "$disconnect",
+        "AuthorizationType": "NONE",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "DisconnectHandlerWebsocketsIntegration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "SdefaultWebsocketsRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WebsocketsApi"
+        },
+        "RouteKey": "$default",
+        "AuthorizationType": "NONE",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "MessageHandlerWebsocketsIntegration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "WebsocketsDeploymentStage": {
+      "Type": "AWS::ApiGatewayV2::Stage",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WebsocketsApi"
+        },
+        "StageName": "@STAGE@",
+        "Description": "Serverless Websockets",
+        "DeploymentId": {
+          "Ref": "@SOCKET_DEPLOYMENT_LOGICAL_ID@"
+        }
+      }
+    },
+    "@SOCKET_DEPLOYMENT_LOGICAL_ID@": {
+      "Type": "AWS::ApiGatewayV2::Deployment",
+      "DependsOn": [
+        "SconnectWebsocketsRoute",
+        "SdisconnectWebsocketsRoute",
+        "SdefaultWebsocketsRoute"
+      ],
+      "Properties": {
+        "ApiId": {
+          "Ref": "WebsocketsApi"
+        },
+        "Description": "Serverless Websockets"
+      }
+    },
+    "NotifyConnectInvocationPolicy": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "coupling-server-@STAGE@-notify-connect-invocation",
+        "Roles": [
+          {
+            "Ref": "IamRoleLambdaExecution"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "lambda:InvokeFunction"
+              ],
+              "Resource": {
+                "Fn::GetAtt": [
+                  "NotifyConnectLambdaFunction",
+                  "Arn"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ServerlessDeploymentBucketName": {
+      "Value": {
+        "Ref": "ServerlessDeploymentBucket"
+      },
+      "Export": {
+        "Name": "sls-coupling-server-@STAGE@-ServerlessDeploymentBucketName"
+      }
+    },
+    "ApiLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "ApiLambdaVersion@RELEASE@"
+      },
+      "Export": {
+        "Name": "sls-coupling-server-@STAGE@-ApiLambdaFunctionQualifiedArn"
+      }
+    },
+    "ConnectHandlerLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "ConnectHandlerLambdaVersion@RELEASE@"
+      },
+      "Export": {
+        "Name": "sls-coupling-server-@STAGE@-ConnectHandlerLambdaFunctionQualifiedArn"
+      }
+    },
+    "DisconnectHandlerLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "DisconnectHandlerLambdaVersion@RELEASE@"
+      },
+      "Export": {
+        "Name": "sls-coupling-server-@STAGE@-DisconnectHandlerLambdaFunctionQualifiedArn"
+      }
+    },
+    "MessageHandlerLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "MessageHandlerLambdaVersion@RELEASE@"
+      },
+      "Export": {
+        "Name": "sls-coupling-server-@STAGE@-MessageHandlerLambdaFunctionQualifiedArn"
+      }
+    },
+    "NotifyConnectLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "NotifyConnectLambdaVersion@RELEASE@"
+      },
+      "Export": {
+        "Name": "sls-coupling-server-@STAGE@-NotifyConnectLambdaFunctionQualifiedArn"
+      }
+    },
+    "ServiceEndpoint": {
+      "Description": "URL of the service endpoint",
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "ApiGatewayRestApi"
+            },
+            ".execute-api.",
+            {
+              "Ref": "AWS::Region"
+            },
+            ".",
+            {
+              "Ref": "AWS::URLSuffix"
+            },
+            "/@STAGE@"
+          ]
+        ]
+      },
+      "Export": {
+        "Name": "sls-coupling-server-@STAGE@-ServiceEndpoint"
+      }
+    },
+    "ServiceEndpointWebsocket": {
+      "Description": "URL of the service endpoint",
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "wss://",
+            {
+              "Ref": "WebsocketsApi"
+            },
+            ".execute-api.",
+            {
+              "Ref": "AWS::Region"
+            },
+            ".",
+            {
+              "Ref": "AWS::URLSuffix"
+            },
+            "/@STAGE@"
+          ]
+        ]
+      },
+      "Export": {
+        "Name": "sls-coupling-server-@STAGE@-ServiceEndpointWebsocket"
+      }
+    }
+  },
+  "Conditions": {
+    "UnprefixedTargetTables": {
+      "Fn::Equals": [
+        "@STAGE@",
+        "prod"
+      ]
+    }
+  },
+  "Parameters": {
+    "EnvironmentCOUPLINGINMEMORY": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentAPPTITLE": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentCLIENTBASENAME": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentWEBSOCKETHOST": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentPUBLICURL": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentSECRETSIGNINGSECRET": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentSLACKCLIENTID": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentSLACKCLIENTSECRET": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentSLACKSIGNINGSECRET": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentDISCORDCLIENTID": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentDISCORDCLIENTSECRET": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentDISCORDMODE": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentSTRIPEPUBLISHABLEKEY": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentSTRIPESECRETKEY": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentDYNAMOPREFIX": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentENABLEPRERELEASEFEATURES": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentCLIENTURL": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentCLIURL": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentAUTH0CLIENTID": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentAZUREADCLIENTID": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentAZUREADCLIENTSECRET": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentSTAGE": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "LambdaArtifactKey": {
+      "Type": "String"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.plugins
 
+import com.zegreatrob.coupling.plugins.deploy.CloudFormationTemplateTask
 import com.zegreatrob.coupling.plugins.deploy.ServerlessConfigTask
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
@@ -23,6 +24,31 @@ val deployDir: Provider<Directory> = layout.buildDirectory.dir("deploy")
 val serverlessPackageJson = rootProject.layout.projectDirectory.file("libraries/js-dependencies/package.json")
 
 tasks {
+    val cloudFormationArchive = register<Zip>("cloudFormationArchive") {
+        group = "deployment"
+        description = "Packages the assembled server executable for Lambda."
+        val executable = files(serverProject.layout.buildDirectory.dir("executable")).builtBy(":server:serverAssemble")
+        from(executable) {
+            into("build/executable")
+        }
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+        destinationDirectory.set(deployDir.map { it.dir("cloudformation") })
+        archiveFileName.set("coupling-server.zip")
+    }
+    register<CloudFormationTemplateTask>("cloudFormationPackage") {
+        group = "deployment"
+        description = "Creates a local Lambda ZIP and CloudFormation template for the existing stack."
+        val deployConfiguration = serverProject.layout.projectDirectory.dir("deploy")
+        archive.set(cloudFormationArchive.flatMap { it.archiveFile })
+        template.set(deployConfiguration.file("cloudformation.json"))
+        stageConfiguration.set(deployConfiguration.file("config.${project.name}.json"))
+        persistencePolicy.set(deployConfiguration.file("dynamodb-iam.json"))
+        stage.set(project.name)
+        releaseVersion.set(rootProject.version.toString())
+        outputFile.set(deployDir.map { it.file("cloudformation/template.json") })
+    }
+
     val copyServerYml = register<ServerlessConfigTask>("copyServerYml") {
         group = "deployment"
         description = "Copies the Serverless configuration with the pinned framework version."
@@ -32,7 +58,9 @@ tasks {
     }
     val copyDeployConfigs = register<Copy>("copyDeployConfigs") {
         into(deployDir.map { it.dir("deploy") })
-        from(serverProject.projectDir.resolve("deploy"))
+        from(serverProject.projectDir.resolve("deploy")) {
+            exclude("cloudformation.json")
+        }
     }
     val copyDeployResources = register<Copy>("copyDeployResources") {
         dependsOn(copyServerYml, copyDeployConfigs, ":server:assemble")

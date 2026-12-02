@@ -35,6 +35,16 @@ The contribution sequence is defined in [AGENTS.md](../../AGENTS.md).
 - Prefer code that expresses its intent. Retain comments explaining reasons and
   constraints that the code cannot express.
 
+## Deployment Configuration
+
+Externalize deployment configuration. Supply values that vary by deployment
+through configuration inputs, including resource IDs, endpoints, data
+namespaces, and secret references. Keep application code and shared deployment
+tasks reusable across environments. A new deployment using the same topology
+should be expressible by copying an existing configuration and changing the
+relevant values. See [The Twelve-Factor App, Config](https://12factor.net/config)
+and the [Coupling deployment contract](ARCHITECTURE_CANONICAL.md#build-and-deployment).
+
 ## Visual Character
 
 Coupling aims for a playful game-show feel with an eclectic, Price Is Right-inspired

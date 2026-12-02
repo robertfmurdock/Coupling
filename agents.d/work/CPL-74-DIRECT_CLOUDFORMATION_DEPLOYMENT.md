@@ -10,16 +10,20 @@ CloudFormation update of the existing stacks, following
 the same Gradle release command, CI trigger, checks, versioned asset
 publication, deployment targets, endpoints, data namespaces, and operating
 workflow. Use an ordinary current deploy as the baseline for disruption.
+Run real deployments through the existing GitHub Actions release workflow.
 Prefer the current AWS role and buckets. Bring any required permission
 expansion or greater disruption back for a decision. Local development and
 test runner selection are outside this scope.
 
 ## Feature flow
 
-- **CI → Gradle release → package.** The deployment convention assembles the
-  Kotlin/JS executable and creates the Lambda ZIP and a template for each
-  existing stack. Resolve deployment configuration with the current precedence
-  and keep secret values out of comparison artifacts and logs.
+- **Gradle package → ZIP and template.** The deployment convention assembles
+  the Kotlin/JS executable. The local `:deploy:<stage>:cloudFormationPackage`
+  task produces the Lambda ZIP and a template from the shared resource
+  declaration and stage JSON. The stage configuration supplies the existing
+  WebSocket deployment logical ID and DynamoDB prefix. At release, resolve the
+  Lambda parameters with the current precedence and keep secret values out of
+  comparison artifacts and logs.
 - **Package → existing bucket → existing CloudFormation stack.** Upload the
   versioned artifact, review an update change set, and update the current
   stack. Preserve the stable logical and physical IDs, including the two
@@ -51,18 +55,16 @@ test runner selection are outside this scope.
 
 ## Plan
 
-1. **Deliver package-only parity.** Add an explicit Gradle task that produces
-   a deterministic archive and native CloudFormation template without
-   changing the release graph or writing to AWS. Use the current Framework
-   output as the comparison baseline. Validate template shape, artifact
-   contents, and configuration resolution.
-2. **Switch the release path.** Wire the existing deployment tasks to the new
+1. **Switch the release path.** Implement and verify Lambda parameter
+   resolution against the Framework precedence, including empty values and
+   optional SSM fallbacks. Wire the existing deployment tasks to the new
    package, existing artifact bucket, and CloudFormation update. Preserve the
-   prior template and referenced ZIP for recovery. Obtain authorization for
-   any AWS writes and release. Review the change set and verify release and
-   recovery behavior. Preserve the existing Lambda version retention
-   behavior and define artifact cleanup with rollback protection.
-3. **Retire superseded deployment wiring.** Remove the old path in the slice
+   prior template and referenced ZIP for recovery. Validate the proposed
+   wiring locally. Use the existing GitHub Actions release workflow for the
+   authorized cutover, including change-set review and deployment. Preserve the
+   existing Lambda version retention behavior and define artifact cleanup
+   with rollback protection.
+2. **Retire superseded deployment wiring.** Remove the old path in the slice
    where its last supported use ends. Check for remaining non-deployment
    consumers before removing any shared tooling or credential reference.
    Apply the [last-use rule](../../AGENTS.md#contribution-protocol) and the
@@ -75,3 +77,19 @@ test runner selection are outside this scope.
   stable resource IDs and reproduced ordinary production release churn.
   Effective permissions, change-set behavior, and live continuity remain
   implementation checks.
+- The package-only task renders all three stacks from one shared template
+  and the existing stage configurations. The WebSocket deployment logical
+  IDs live in stage JSON, so a new target can reuse the renderer with its
+  own configuration. Gradle release targets remain explicitly registered.
+  All three templates match the CPL-72 deployed baselines after normalizing
+  the five Lambda version IDs, REST deployment ID, and ZIP hash.
+  CloudFormation template validation reports `CAPABILITY_NAMED_IAM`.
+  A fresh Framework package for each stage matched all 18 executable paths
+  and their bytes. Each ZIP and template reproduced byte-for-byte from the
+  same assembled executable. Separate upstream compiles produced a difference
+  in the generated `app.js`.
+  Lambda values are represented as `NoEcho` parameters. Resolving those
+  values and including configuration changes in release identity belong to
+  the release wiring. The release dry run still schedules Framework deployment
+  after client assets and before CLI assets across the three targets. The
+  owner confirmed that the real cutover must run through GitHub Actions.
