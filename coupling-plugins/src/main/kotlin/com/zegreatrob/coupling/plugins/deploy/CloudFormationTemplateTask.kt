@@ -33,6 +33,10 @@ abstract class CloudFormationTemplateTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val persistencePolicy: RegularFileProperty
 
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val lambdaEnvironment: RegularFileProperty
+
     @get:Input
     abstract val stage: Property<String>
 
@@ -44,18 +48,22 @@ abstract class CloudFormationTemplateTask : DefaultTask() {
 
     @TaskAction
     fun render() {
+        val configuration = stageConfiguration.get().asFile.readText()
+        val stageName = stage.get()
+        val rendered = renderCloudFormation(
+            template.get().asFile.readText(),
+            archive.get().asFile.readBytes(),
+            configuration,
+            persistencePolicy.get().asFile.readText(),
+            stageName,
+            releaseVersion.get(),
+        )
+        // External inputs are resolved by release, so local packaging exercises only the declared sources.
+        val keys = lambdaParameters(lambdaEnvironment.get().asFile.readText(), configuration, stageName, { "" }, { "" }).keys
+        verifyLambdaEnvironment(rendered, keys)
         val output = outputFile.get().asFile
         output.parentFile.mkdirs()
-        output.writeText(
-            renderCloudFormation(
-                template.get().asFile.readText(),
-                archive.get().asFile.readBytes(),
-                stageConfiguration.get().asFile.readText(),
-                persistencePolicy.get().asFile.readText(),
-                stage.get(),
-                releaseVersion.get(),
-            ),
-        )
+        output.writeText(rendered)
     }
 }
 
@@ -95,3 +103,14 @@ internal fun renderCloudFormation(
 }
 
 private fun sha256(bytes: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").digest(bytes)
+
+private fun verifyLambdaEnvironment(template: String, declaredKeys: Set<String>) {
+    val resources = ObjectMapper().readTree(template).required("Resources")
+    resources.properties().filter { (_, resource) -> resource["Type"].asText() == "AWS::Lambda::Function" }
+        .forEach { (function, resource) ->
+            val keys = resource.at("/Properties/Environment/Variables").properties().map { it.key }.toSet()
+            check(keys == declaredKeys) {
+                "Lambda environment source mismatch for $function. Missing: ${keys - declaredKeys}. Extra: ${declaredKeys - keys}."
+            }
+        }
+}

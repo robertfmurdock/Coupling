@@ -55,10 +55,11 @@ test runner selection are outside this scope.
 
 ## Plan
 
-1. **Switch the release path.** Implement and verify Lambda parameter
-   resolution against the Framework precedence, including empty values and
-   optional SSM fallbacks. Wire the existing deployment tasks to the new
-   package, existing artifact bucket, and CloudFormation update. Preserve the
+1. **Switch the release path.** Connect the Lambda parameter resolver to
+   CI environment inputs and SSM. Supply the versioned asset URLs and
+   include configuration changes in the release identity. Wire the existing
+   deployment tasks to the new package, existing artifact bucket, and
+   CloudFormation update. Preserve the
    prior template and referenced ZIP for recovery. Validate the proposed
    wiring locally. Use the existing GitHub Actions release workflow for the
    authorized cutover, including change-set review and deployment. Preserve the
@@ -93,3 +94,14 @@ test runner selection are outside this scope.
   the release wiring. The release dry run still schedules Framework deployment
   after client assets and before CLI assets across the three targets. The
   owner confirmed that the real cutover must run through GitHub Actions.
+- Package preflight now checks the shared Lambda source declaration against
+  each function's template environment. The declaration carries the existing
+  precedence, including stage-scoped credential paths, unscoped optional SSM
+  paths, and empty defaults. Packaging uses placeholders for external inputs
+  and produces no resolved parameter values. The release still needs the
+  CI input and SSM adapters, including a distinct result for an absent SSM
+  parameter versus a failed lookup.
+- The [ordinary GitHub Actions release](https://github.com/robertfmurdock/Coupling/actions/runs/46914733933)
+  reported Serverless deploy durations of 41 seconds for sandbox and prod and
+  51 seconds for prerelease. Service availability and WebSocket reconnects
+  were unmeasured during that run.

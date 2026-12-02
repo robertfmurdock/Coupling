@@ -44,6 +44,7 @@ tasks {
         template.set(deployConfiguration.file("cloudformation.json"))
         stageConfiguration.set(deployConfiguration.file("config.${project.name}.json"))
         persistencePolicy.set(deployConfiguration.file("dynamodb-iam.json"))
+        lambdaEnvironment.set(deployConfiguration.file("lambda-environment.json"))
         stage.set(project.name)
         releaseVersion.set(rootProject.version.toString())
         outputFile.set(deployDir.map { it.file("cloudformation/template.json") })
@@ -59,7 +60,7 @@ tasks {
     val copyDeployConfigs = register<Copy>("copyDeployConfigs") {
         into(deployDir.map { it.dir("deploy") })
         from(serverProject.projectDir.resolve("deploy")) {
-            exclude("cloudformation.json")
+            exclude("cloudformation.json", "lambda-environment.json")
         }
     }
     val copyDeployResources = register<Copy>("copyDeployResources") {
