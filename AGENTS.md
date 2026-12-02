@@ -17,6 +17,12 @@ layers, abstractions, configuration, and generalized machinery when a real use
 case requires them, unless waiting would materially increase the cost or risk of
 addressing that need.
 
+Remove a library, tool, or system in the same slice that removes its last
+supported use. Check remaining consumers across development, tests, CI, and
+release, and remove obsolete declarations, wiring, and documentation with it.
+Record on the owning work card what changed, which use was the last, and how
+you verified it was gone.
+
 Before tests, call the shot: state the behavior, affected boundary, proposed
 contract/design, scenarios, and expected failure. After confirming a meaningful
 failure and before production edits, state the smallest implementation, ownership,

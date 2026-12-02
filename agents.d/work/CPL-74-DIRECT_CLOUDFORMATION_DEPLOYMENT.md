@@ -1,0 +1,77 @@
+# CPL-74 — Deploy Coupling with direct CloudFormation
+
+**Work card protocol: 2**
+
+## Goal and constraints
+
+Replace Serverless Framework in the AWS release path with an in-place
+CloudFormation update of the existing stacks, following
+[CPL-72](../work_completed/CPL-72-SERVERLESS_IAC_REPLACEMENT_PLAN.md). Keep
+the same Gradle release command, CI trigger, checks, versioned asset
+publication, deployment targets, endpoints, data namespaces, and operating
+workflow. Use an ordinary current deploy as the baseline for disruption.
+Prefer the current AWS role and buckets. Bring any required permission
+expansion or greater disruption back for a decision. Local development and
+test runner selection are outside this scope.
+
+## Feature flow
+
+- **CI → Gradle release → package.** The deployment convention assembles the
+  Kotlin/JS executable and creates the Lambda ZIP and a template for each
+  existing stack. Resolve deployment configuration with the current precedence
+  and keep secret values out of comparison artifacts and logs.
+- **Package → existing bucket → existing CloudFormation stack.** Upload the
+  versioned artifact, review an update change set, and update the current
+  stack. Preserve the stable logical and physical IDs, including the two
+  gateways, WebSocket stage, Lambda names, execution role, policies, and
+  deployment bucket. Rotate release-scoped REST deployment and Lambda
+  version IDs as needed. Use the published ZIP bytes for `CodeSha256`.
+- **Existing endpoints → existing handlers.** HTTP and socket domains keep
+  their existing mappings. The same functions handle HTTP, WebSocket
+  lifecycle and asynchronous `notifyConnect`. The release remains compatible
+  with existing data, integrations, and the current recovery baseline.
+
+## Acceptance evidence
+
+- The package-only path reproduces the current executable manifest and
+  accounts for template differences across all three stacks. Evidence covers
+  stable IDs, release-scoped resources, artifact hashes, configuration
+  precedence, and secret handling. Rendering the same release twice gives
+  identical inputs.
+- The current and proposed release dry runs agree on entry points, checks,
+  deployment targets and versioned asset ordering. Authorized change-set
+  review confirms expected release churn and no unexpected deletion,
+  replacement, or permission expansion.
+- A successful authorized release verifies HTTP health, an authenticated read
+  and write in the intended data namespace, and socket authorization,
+  initial state, broadcast, and disconnect. Compare HTTP availability and
+  socket reconnects with an ordinary deployment and record evidence gaps.
+  Confirm the recovery procedure and artifact retention before retiring the
+  prior deployment path.
+
+## Plan
+
+1. **Deliver package-only parity.** Add an explicit Gradle task that produces
+   a deterministic archive and native CloudFormation template without
+   changing the release graph or writing to AWS. Use the current Framework
+   output as the comparison baseline. Validate template shape, artifact
+   contents, and configuration resolution.
+2. **Switch the release path.** Wire the existing deployment tasks to the new
+   package, existing artifact bucket, and CloudFormation update. Preserve the
+   prior template and referenced ZIP for recovery. Obtain authorization for
+   any AWS writes and release. Review the change set and verify release and
+   recovery behavior. Preserve the existing Lambda version retention
+   behavior and define artifact cleanup with rollback protection.
+3. **Retire superseded deployment wiring.** Remove the old path in the slice
+   where its last supported use ends. Check for remaining non-deployment
+   consumers before removing any shared tooling or credential reference.
+   Apply the [last-use rule](../../AGENTS.md#contribution-protocol) and the
+   [closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
+
+## Execution log
+
+- CPL-72 compared the deployed stacks and local Framework package with a
+  direct CloudFormation candidate. The rendered updates preserved the
+  stable resource IDs and reproduced ordinary production release churn.
+  Effective permissions, change-set behavior, and live continuity remain
+  implementation checks.
