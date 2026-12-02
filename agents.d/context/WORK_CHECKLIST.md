@@ -22,12 +22,26 @@ with other contributors. Keep the ID and filename when moving the card.
 - **Acceptance evidence:** observable proof of completion, favoring objective
   checks already produced by normal delivery. State which outcome each check
   covers and any essential behavior it cannot establish.
-- **Safe slice sequence:** delivery order and each slice’s behavior, owner, design,
-  and independent release value. For behavior changes, name test scenarios and
-  expected failure. Include required cross-layer changes in the same slice.
+- **Plan:** keep a brief, ordered list of remaining independently releasable
+  slices and decisions. Each slice must be useful and safe to merge into
+  `master` and deploy even if work stops there. Put the next action first and
+  note any blocker that affects it. Name the
+  observable outcome of each slice and use the same terms as the feature flow
+  for operations, owners and boundaries. Include required cross-layer changes
+  in the same slice.
+- **Execution Log:** append brief entries in the order events happen. Record
+  slices that land, findings that change the next action, and decisions that
+  change scope, design or validation. For a change of direction, capture what
+  prompted it, what was decided and what that means for the work. Link to the
+  earlier entry if the decision supersedes it, and link to evidence where useful.
 
-Use the application's architectural vocabulary and choose illustrations that
-answer the slice's design questions. Bring them to the pre-test design discussion.
+Keep Feature Flow, Plan and Execution Log in that reading order. Use the flow
+to show how the feature works across boundaries and the plan to show the order
+in which those paths will be delivered and verified. When the design changes,
+refresh the flow and plan as affected and log the reason as it happens. Use the
+application's architectural vocabulary and bring the relevant part of the flow to
+the pre-test design discussion. Before tests, state the current slice's behavior,
+owner, design, independent release value, test scenarios and expected failure.
 
 Plan around the existing operation when it can own the behavior. For each API
 addition, name its caller and the contract that caller needs. See
@@ -43,9 +57,6 @@ Evidence requirements do not authorize new maintained tooling. Apply
 [tooling purpose and lifetime](GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime)
 when a slice proposes investigation scripts, harnesses or automation; state the
 recurring need and owner, or keep the experiment temporary and retain findings.
-
-Choose useful headings. Link shared procedures; record decisions affecting scope,
-design, or validation.
 
 Describe feature incubation in terms of the shared flag being on or off, then
 unconditional behavior where relevant. Follow the [application configuration
@@ -71,8 +82,9 @@ evidence or explains a decision that depends on that revision. Use the evidence
 issue or run when it already holds that information. Skip follow-up commits
 whose sole purpose is to add the SHA of a commit that already contains the work.
 Keep each contract or evidence requirement in one place; avoid repeating it in
-the goal, slice plan and acceptance list. Retain concise status and handoff facts
-that change the next action, without a running diary of routine activity.
+the goal, plan and acceptance list. Keep execution log entries focused on
+outcomes, decisions and evidence that matter to the story. Omit routine activity,
+test-pass counts and details already available in linked evidence.
 
 ## Keep Cards Independently Deliverable
 
@@ -161,12 +173,15 @@ fixtures, labeled PNGs and manifests with measured viewport/image dimensions.
    Reuse applicable red/green evidence under [Testing](TESTING.md#resuming-an-inherited-implementation);
    record gaps rather than replaying completed work.
 2. State the slice plan before tests and the implementation approach after the
-   expected failure, before production edits. Revise materially changed plans.
+   expected failure, before production edits. When direction changes, revise the
+   Plan, update the Feature Flow if affected and append the decision to the
+   Execution Log.
 3. Review tests and production design separately, resolve findings, pass
-   `./gradlew check`, and commit before starting another slice. Record
-   consequential evidence and any remaining gaps.
-4. If paused or blocked, leave the card active with the blocker, uncommitted work,
-   and next action.
+   `./gradlew check`, and commit before starting another slice. Record the landed
+   slice, consequential evidence and any remaining gaps in the Execution Log.
+   Refresh the Plan so it shows what remains.
+4. If paused or blocked, leave the card active with the blocker and next action
+   in the Plan and enough context to resume any uncommitted work.
 5. Once acceptance evidence is complete, review and refactor the whole change
    before archiving, including earlier slices and their integration points.
    Apply the relevant repository guidance and skills for the affected areas.
@@ -179,10 +194,15 @@ fixtures, labeled PNGs and manifests with measured viewport/image dimensions.
 6. Make warranted simplifications and fix in-scope gaps during closeout. Keep
    small fixes with the current card and use the normal slice and validation
    procedure for changes. Open a follow-up card for a distinct outcome that
-   warrants separate delivery. Keep only consequential decisions and remaining
-   limitations in the card.
+   warrants separate delivery. At closeout, replace the remaining-work plan with
+   a brief outcome and any remaining scope or linked follow-ups. Preserve the
+   Execution Log so the archived card still explains how the work unfolded.
 7. Once the review and any resulting fixes are complete, move the card to `agents.d/work_completed/`
    and update inbound links. Verify visual uploads, update the issue’s card link,
    and close the issue. For consolidation, move the
    superseded card there as a redirect to its active owner. Push or release only
    with user authorization.
+
+When a later change materially revises an archived card's outcome or design,
+refresh the affected summary or flow and append the change and its reason to
+the Execution Log. Link the follow-up card if it owns the change.

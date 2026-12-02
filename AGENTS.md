@@ -33,7 +33,9 @@ Report validation results and gaps; do not call an unverified slice release-safe
 Pushing and releasing require the user's authorization.
 
 Use a [work card](agents.d/context/WORK_CHECKLIST.md) for multi-commit features or
-handoffs; a single slice can declare its design in the conversation. Default to
+handoffs. Keep the feature flow and brief plan aligned as the design evolves.
+Append shipped slices and consequential decisions to the execution log as they
+happen. A single slice can declare its design in the conversation. Default to
 one contributor for dependent TDD steps. Delegate focused investigations or reviews
 when a separate context has a clear purpose and session permissions allow it.
 Hand off a compact brief, relevant paths, constraints, and expected results;
