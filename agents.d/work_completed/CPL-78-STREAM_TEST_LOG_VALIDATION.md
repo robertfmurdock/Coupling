@@ -49,14 +49,13 @@ shared code must change to preserve their existing contracts.
 
 ## Plan
 
-1. Read the validation/parity tests and trace retained state in ordinary and
-   history modes. Define the streaming contract and reproduce the memory problem
-   with a bounded test at the validator/CLI boundary using Testmints guidance.
-2. Stream ordinary validation, remove unnecessary violation accumulation, and
-   retain bounded diagnostic output. Preserve shared callers' behavior and
-   verify the actual Gradle task still invokes the same validation contract.
-3. Review counters, resource lifetime and malformed-input behavior; collect the
-   bounded memory/time evidence and complete the normal full-check/closeout gate.
+Complete. `validate` and `validate-history` now read the log one line at a time
+and keep only counters and up to `maxOffenders` offenders. History mode still
+keeps each violation, because reconciliation groups violations by run. Memory
+limits that remain: one record, and the requested offenders, must fit in memory.
+Remaining scope, not addressed here: `analyze` and `reconcile` still load the
+whole file with `File.readText()`. `reconcile` also runs validation with an
+unlimited offender count.
 
 ## Execution Log
 
@@ -72,3 +71,25 @@ shared code must change to preserve their existing contracts.
   Relevant owners: `libraries/test-log-analysis/.../TestLogTools.kt` and
   `cli/test-log-tools/.../ValidateCommand.kt`; existing evidence includes
   `ValidateCommandParityTest` and `TestLogReconciliationTest`.
+- Shipped in one slice. A single streaming JSONL reader replaces `readText` for
+  validation, and `splitJsonlLikeNode` delegates to it, so all commands share
+  one set of line-splitting rules (LF only, a CR before an LF is dropped, the
+  text after the last LF is always a line). Ordinary validation records
+  offenders without keeping violations. Counters and line numbers are now
+  `Long`; `Int` would overflow past about 2.1 billion lines, which a large log
+  of short lines can reach. The JSON report fields are unchanged.
+- Coverage: a parity scenario fixes how blank lines, CRLF endings and a
+  trailing newline are counted. `ValidateLargeLogTest` validates generated
+  logs of about 64 MB in a child JVM limited to `-Xmx32m`, one valid log with a
+  late invalid record and one where every record is invalid. Both take about
+  1 s each. Before the change, both failed with `OutOfMemoryError` in
+  `readText`. A temporary fault that kept every violation in ordinary mode made
+  the invalid-heavy scenario fail with `OutOfMemoryError`.
+- Local comparison (OpenJDK 22, strict mode, `/usr/bin/time -l`). Real
+  accumulated log, 166 MB with 197,046 lines: the old code took 1.3 s with
+  1.6 GB peak RSS; the new code took 0.9 s with 0.41 GB at the default heap.
+  The reports were identical apart from the file path. Seven concatenated
+  copies, 1.16 GB with 1,379,323 lines: the old code failed with
+  `OutOfMemoryError: Required array length 2147483638 + 10 is too large`, the
+  same failure as in CPL-77. The new code completed in 5.5 s with 0.42 GB RSS
+  at the default heap, and in 3.9 s with 0.11 GB RSS at `-Xmx32m`.

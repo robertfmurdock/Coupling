@@ -3,6 +3,7 @@ package com.zegreatrob.coupling.testlog.analysis
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import java.io.File
+import java.io.Reader
 import java.security.MessageDigest
 import java.time.Instant
 
@@ -130,88 +131,22 @@ object TestLogTools {
             )
         }
 
-        val lines = splitJsonlLikeNode(file.readText())
-        val counts = ValidateCounts(file = options.filePath, totalLines = lines.size)
+        val counts = ValidateCounts(file = options.filePath)
         val offenders = mutableListOf<Offender>()
-        val violations = mutableListOf<RunViolation>()
-        val closureKeys = if (historyMode) closureKeys(lines) else emptySet()
+        val historyViolations = mutableListOf<RunViolation>()
+        val closureKeys = if (historyMode) file.useJsonlLines(::closureKeys) else emptySet()
 
-        lines.forEachIndexed { index, line ->
-            if (line.isBlank()) {
-                return@forEachIndexed
+        fun recordViolation(violation: RunViolation) {
+            addOffender(offenders, options.maxOffenders, violation.line, violation.reason, violation.sample)
+            if (historyMode) {
+                historyViolations += violation
             }
+        }
 
-            val parsed = try {
-                mapper.readTree(line)
-            } catch (_: Exception) {
-                if (options.runId != null) {
-                    counts.skippedEvents += 1
-                    return@forEachIndexed
-                }
-                counts.nonEmptyLines += 1
-                counts.nonJsonLines += 1
-                addOffender(offenders, options.maxOffenders, index + 1, "non-json", line)
-                violations += RunViolation(null, index + 1, "non-json", line)
-                return@forEachIndexed
-            }
-
-            if (options.runId != null && parsed.get("run_id")?.asText() != options.runId) {
-                counts.skippedEvents += 1
-                return@forEachIndexed
-            }
-
-            counts.nonEmptyLines += 1
-            counts.parsedJsonLines += 1
-
-            addCount(counts.typeCounts, parsed.get("type"))
-            addCount(counts.platformCounts, parsed.get("platform"))
-
-            val missingCore = missingKeys(parsed, requiredByAny)
-            if (missingCore.isNotEmpty()) {
-                counts.missingCoreFields += 1
-                addOffender(offenders, options.maxOffenders, index + 1, "missing core: ${missingCore.joinToString(",")}", line)
-                violations += RunViolation(parsed.runId(), index + 1, "missing core: ${missingCore.joinToString(",")}", line)
-            }
-
-            val type = parsed.get("type")?.takeUnless { it.isNull }?.asText()
-            if (type in endEventTypes) {
-                val missingEnd = missingKeys(parsed, requiredByEnd)
-                if (missingEnd.isNotEmpty()) {
-                    counts.missingEndFields += 1
-                    addOffender(offenders, options.maxOffenders, index + 1, "missing end: ${missingEnd.joinToString(",")}", line)
-                    violations += RunViolation(parsed.runId(), index + 1, "missing end: ${missingEnd.joinToString(",")}", line)
-                }
-                if (parsed.has("duration_ms") && !parsed.get("duration_ms").isNumber) {
-                    counts.badDurationMs += 1
-                    addOffender(offenders, options.maxOffenders, index + 1, "duration_ms not numeric", line)
-                    violations += RunViolation(parsed.runId(), index + 1, "duration_ms not numeric", line)
-                }
-            }
-
-            if (type == "Log") {
-                val contractViolations = canonicalCommandContractViolations(parsed)
-                if (contractViolations.missingFields > 0) {
-                    counts.commandMissingCanonicalFields += 1
-                }
-                if (contractViolations.badPhase > 0) {
-                    counts.commandBadPhase += 1
-                }
-                if (contractViolations.badDurationMs > 0) {
-                    counts.commandBadDurationMs += 1
-                }
-                contractViolations.reasons.forEach { reason ->
-                    addOffender(offenders, options.maxOffenders, index + 1, "command contract: $reason", line)
-                    violations += RunViolation(parsed.runId(), index + 1, "command contract: $reason", line)
-                }
-
-                val commandAttributionViolations = commandTestAttributionViolations(parsed)
-                if (commandAttributionViolations.isNotEmpty()) {
-                    counts.commandMissingTestAttributionFields += 1
-                    commandAttributionViolations.forEach { reason ->
-                        addOffender(offenders, options.maxOffenders, index + 1, "command attribution: $reason", line)
-                        violations += RunViolation(parsed.runId(), index + 1, "command attribution: $reason", line)
-                    }
-                }
+        file.useJsonlLines { lines ->
+            lines.forEach { line ->
+                counts.totalLines += 1
+                validateLine(line, counts.totalLines, options, counts, ::recordViolation)
             }
         }
 
@@ -226,7 +161,7 @@ object TestLogTools {
                 counts.commandMissingTestAttributionFields
 
         val reconciledViolations = if (historyMode) {
-            violations
+            historyViolations
                 .filter { it.runId != null }
                 .groupBy { requireNotNull(it.runId) }
                 .filter { (runId, runViolations) -> reconciliationKey(runId, runViolations) in closureKeys }
@@ -235,15 +170,15 @@ object TestLogTools {
         } else {
             emptyList()
         }
-        val reportedTotalViolations = if (historyMode) violations.size else totalViolations
+        val reportedTotalViolations = if (historyMode) historyViolations.size.toLong() else totalViolations
         val unreconciledViolations = reportedTotalViolations - reconciledViolations.size
         val failingViolations = if (options.strictMode) {
             if (historyMode) unreconciledViolations else totalViolations
         } else {
-            (if (options.failOnNonJson) counts.nonJsonLines else 0) +
-                (if (options.failOnMissingCore) counts.missingCoreFields else 0) +
-                (if (options.failOnMissingEnd) counts.missingEndFields else 0) +
-                (if (options.failOnBadDuration) counts.badDurationMs else 0)
+            (if (options.failOnNonJson) counts.nonJsonLines else 0L) +
+                (if (options.failOnMissingCore) counts.missingCoreFields else 0L) +
+                (if (options.failOnMissingEnd) counts.missingEndFields else 0L) +
+                (if (options.failOnBadDuration) counts.badDurationMs else 0L)
         }
 
         val mode = if (options.strictMode) {
@@ -306,6 +241,85 @@ object TestLogTools {
         )
     }
 
+    private fun validateLine(
+        line: String,
+        lineNumber: Long,
+        options: ValidateOptions,
+        counts: ValidateCounts,
+        recordViolation: (RunViolation) -> Unit,
+    ) {
+        if (line.isBlank()) {
+            return
+        }
+
+        val parsed = try {
+            mapper.readTree(line)
+        } catch (_: Exception) {
+            if (options.runId != null) {
+                counts.skippedEvents += 1
+                return
+            }
+            counts.nonEmptyLines += 1
+            counts.nonJsonLines += 1
+            recordViolation(RunViolation(null, lineNumber, "non-json", line))
+            return
+        }
+
+        if (options.runId != null && parsed.get("run_id")?.asText() != options.runId) {
+            counts.skippedEvents += 1
+            return
+        }
+
+        counts.nonEmptyLines += 1
+        counts.parsedJsonLines += 1
+
+        addCount(counts.typeCounts, parsed.get("type"))
+        addCount(counts.platformCounts, parsed.get("platform"))
+
+        val missingCore = missingKeys(parsed, requiredByAny)
+        if (missingCore.isNotEmpty()) {
+            counts.missingCoreFields += 1
+            recordViolation(RunViolation(parsed.runId(), lineNumber, "missing core: ${missingCore.joinToString(",")}", line))
+        }
+
+        val type = parsed.get("type")?.takeUnless { it.isNull }?.asText()
+        if (type in endEventTypes) {
+            val missingEnd = missingKeys(parsed, requiredByEnd)
+            if (missingEnd.isNotEmpty()) {
+                counts.missingEndFields += 1
+                recordViolation(RunViolation(parsed.runId(), lineNumber, "missing end: ${missingEnd.joinToString(",")}", line))
+            }
+            if (parsed.has("duration_ms") && !parsed.get("duration_ms").isNumber) {
+                counts.badDurationMs += 1
+                recordViolation(RunViolation(parsed.runId(), lineNumber, "duration_ms not numeric", line))
+            }
+        }
+
+        if (type == "Log") {
+            val contractViolations = canonicalCommandContractViolations(parsed)
+            if (contractViolations.missingFields > 0) {
+                counts.commandMissingCanonicalFields += 1
+            }
+            if (contractViolations.badPhase > 0) {
+                counts.commandBadPhase += 1
+            }
+            if (contractViolations.badDurationMs > 0) {
+                counts.commandBadDurationMs += 1
+            }
+            contractViolations.reasons.forEach { reason ->
+                recordViolation(RunViolation(parsed.runId(), lineNumber, "command contract: $reason", line))
+            }
+
+            val commandAttributionViolations = commandTestAttributionViolations(parsed)
+            if (commandAttributionViolations.isNotEmpty()) {
+                counts.commandMissingTestAttributionFields += 1
+                commandAttributionViolations.forEach { reason ->
+                    recordViolation(RunViolation(parsed.runId(), lineNumber, "command attribution: $reason", line))
+                }
+            }
+        }
+    }
+
     private fun runReconcile(args: List<String>): TestLogRunResult {
         val options = parseValidateOptions(args)
         val file = File(options.filePath)
@@ -318,13 +332,14 @@ object TestLogTools {
         val report = mapper.readTree(requireNotNull(validation.outputJson))
         val violations = report.get("offenders")
             .mapNotNull { offender ->
-                val line = offender.get("line")?.asInt() ?: return@mapNotNull null
-                val event = lines.getOrNull(line - 1)?.let { raw -> runCatching { mapper.readTree(raw) }.getOrNull() }
+                val line = offender.get("line")?.asLong() ?: return@mapNotNull null
+                val raw = lines.getOrNull((line - 1).toInt()) ?: return@mapNotNull null
+                val event = runCatching { mapper.readTree(raw) }.getOrNull()
                 event?.runId()?.let { runId ->
-                    RunViolation(runId, line, offender.get("reason").asText(), lines[line - 1])
+                    RunViolation(runId, line, offender.get("reason").asText(), raw)
                 }
             }
-        val existingKeys = closureKeys(lines)
+        val existingKeys = closureKeys(lines.asSequence())
         val appendable = violations
             .groupBy { requireNotNull(it.runId) }
             .map { (runId, runViolations) -> runId to runViolations.sortedBy(RunViolation::line) }
@@ -360,7 +375,7 @@ object TestLogTools {
         return TestLogRunResult(0, outputJson = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(reportOutput))
     }
 
-    private fun closureKeys(lines: List<String>): Set<String> = lines.mapNotNull { line ->
+    private fun closureKeys(lines: Sequence<String>): Set<String> = lines.mapNotNull { line ->
         runCatching { mapper.readTree(line) }.getOrNull()
             ?.takeIf { it.get("type")?.asText() == "RunClosure" && it.get("status")?.asText() == "INCOMPLETE" }
             ?.get("reconciliation_key")
@@ -705,26 +720,37 @@ object TestLogTools {
         )
     }
 
-    private fun splitJsonlLikeNode(content: String): List<String> {
-        val lines = mutableListOf<String>()
-        var index = 0
-        while (index <= content.length) {
-            val nextLf = content.indexOf('\n', index)
-            if (nextLf < 0) {
-                lines.add(content.substring(index))
+    private fun splitJsonlLikeNode(content: String): List<String> = content.reader().jsonlLines().toList()
+
+    private fun <T> File.useJsonlLines(block: (Sequence<String>) -> T): T = bufferedReader().use { reader -> block(reader.jsonlLines()) }
+
+    /**
+     * Splits on LF only, dropping a CR that precedes it. The text after the final LF is always a line,
+     * so a trailing newline yields a final empty line. Retains only the current line.
+     */
+    private fun Reader.jsonlLines(): Sequence<String> = sequence {
+        val buffer = CharArray(8192)
+        val line = StringBuilder()
+        while (true) {
+            val count = read(buffer)
+            if (count < 0) {
                 break
             }
-
-            val endIndex = if (nextLf > index && content[nextLf - 1] == '\r') nextLf - 1 else nextLf
-            lines.add(content.substring(index, endIndex))
-            index = nextLf + 1
-
-            if (index == content.length) {
-                lines.add("")
-                break
+            var start = 0
+            for (index in 0 until count) {
+                if (buffer[index] == '\n') {
+                    line.appendRange(buffer, start, index)
+                    if (line.isNotEmpty() && line.last() == '\r') {
+                        line.setLength(line.length - 1)
+                    }
+                    yield(line.toString())
+                    line.setLength(0)
+                    start = index + 1
+                }
             }
+            line.appendRange(buffer, start, count)
         }
-        return lines
+        yield(line.toString())
     }
 
     private fun parseAnalyzeOptions(args: List<String>): AnalyzeOptions = AnalyzeOptions(
@@ -1105,14 +1131,14 @@ object TestLogTools {
         value == null || value.isNull || (value.isTextual && value.asText().isEmpty())
     }
 
-    private fun addCount(bucket: MutableMap<String, Int>, value: JsonNode?) {
+    private fun addCount(bucket: MutableMap<String, Long>, value: JsonNode?) {
         val label = when {
             value == null || value.isNull -> "undefined"
             value.isTextual && value.asText().isEmpty() -> "undefined"
             value.isTextual -> value.asText()
             else -> value.toString()
         }
-        bucket[label] = (bucket[label] ?: 0) + 1
+        bucket[label] = (bucket[label] ?: 0L) + 1
     }
 
     private fun normalizeForParity(value: JsonNode?): String = when {
@@ -1126,7 +1152,7 @@ object TestLogTools {
     private fun addOffender(
         offenders: MutableList<Offender>,
         maxOffenders: Int,
-        lineNumber: Int,
+        lineNumber: Long,
         reason: String,
         sample: String,
     ) {
@@ -1175,31 +1201,31 @@ object TestLogTools {
 
     private data class ValidateCounts(
         val file: String,
-        val totalLines: Int,
-        var nonEmptyLines: Int = 0,
-        var skippedEvents: Int = 0,
-        var parsedJsonLines: Int = 0,
-        var nonJsonLines: Int = 0,
-        var missingCoreFields: Int = 0,
-        var missingEndFields: Int = 0,
-        var badDurationMs: Int = 0,
-        var commandMissingCanonicalFields: Int = 0,
-        var commandBadPhase: Int = 0,
-        var commandBadDurationMs: Int = 0,
-        var commandMissingTestAttributionFields: Int = 0,
-        val typeCounts: MutableMap<String, Int> = linkedMapOf(),
-        val platformCounts: MutableMap<String, Int> = linkedMapOf(),
+        var totalLines: Long = 0,
+        var nonEmptyLines: Long = 0,
+        var skippedEvents: Long = 0,
+        var parsedJsonLines: Long = 0,
+        var nonJsonLines: Long = 0,
+        var missingCoreFields: Long = 0,
+        var missingEndFields: Long = 0,
+        var badDurationMs: Long = 0,
+        var commandMissingCanonicalFields: Long = 0,
+        var commandBadPhase: Long = 0,
+        var commandBadDurationMs: Long = 0,
+        var commandMissingTestAttributionFields: Long = 0,
+        val typeCounts: MutableMap<String, Long> = linkedMapOf(),
+        val platformCounts: MutableMap<String, Long> = linkedMapOf(),
     )
 
     private data class Offender(
-        val line: Int,
+        val line: Long,
         val reason: String,
         val sample: String,
     )
 
     private data class RunViolation(
         val runId: String?,
-        val line: Int,
+        val line: Long,
         val reason: String,
         val sample: String,
     )

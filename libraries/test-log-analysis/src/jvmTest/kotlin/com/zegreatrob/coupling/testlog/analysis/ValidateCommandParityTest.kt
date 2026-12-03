@@ -190,6 +190,25 @@ class ValidateCommandParityTest {
     }
 
     @Test
+    fun `line accounting preserves blank lines, CRLF endings and the trailing newline`() = setup(object {
+        val valid = """{"type":"TestStart","timestamp":"2026-04-23T01:02:03Z","run_id":"r1","platform":"jvm"}"""
+        val file = createTempFile(prefix = "validate-parity-", suffix = ".jsonl")
+            .also { it.writeText("$valid\r\n\r\n$valid\nnot-json\r\n") }
+    }) exercise {
+        TestLogTools.run(TestLogRequest(TestLogCommand.VALIDATE, listOf("--strict", file.toString())))
+    } verify { result ->
+        val json = parseOutput(result)
+
+        result.exitCode.assertIsEqualTo(1)
+        json.get("total_lines").asInt().assertIsEqualTo(5)
+        json.get("non_empty_lines").asInt().assertIsEqualTo(3)
+        json.get("parsed_json_lines").asInt().assertIsEqualTo(2)
+        json.get("non_json_lines").asInt().assertIsEqualTo(1)
+        json.get("offenders").map { it.get("line").asInt() to it.get("sample").asText() }
+            .assertIsEqualTo(listOf(4 to "not-json"))
+    }
+
+    @Test
     fun `missing file returns exit 2 and expected error message`() = setup(object {
         val missingPath = "/tmp/does-not-exist-${System.nanoTime()}.jsonl"
     }) exercise {
