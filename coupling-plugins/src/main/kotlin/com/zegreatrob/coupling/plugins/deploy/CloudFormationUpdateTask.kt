@@ -239,7 +239,7 @@ internal fun updateCloudFormation(
 private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit, currentTemplate: JsonNode?, proposedTemplate: JsonNode) {
     val changes = readAwsJson(review).required("Changes")
     check(changes.isArray && !changes.isEmpty) { "CloudFormation did not return resource changes to review." }
-    changes.forEach { change ->
+    val rejected = changes.mapNotNull { change ->
         val resource = change.required("ResourceChange")
         val type = resource.required("ResourceType").asText()
         val action = resource.required("Action").asText()
@@ -262,8 +262,30 @@ private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit
 
             else -> false
         }
-        check(expected) { "Unexpected CloudFormation change: $action $type $id." }
-        report("CloudFormation change: $action $type $id.")
+        if (expected) {
+            report("CloudFormation change: $action $type $id.")
+            null
+        } else {
+            reportRejectedChange(resource, "$action $type $id", report)
+            "Unexpected CloudFormation change: $action $type $id."
+        }
+    }
+    check(rejected.isEmpty()) { rejected.joinToString(" ") }
+}
+
+private fun reportRejectedChange(resource: JsonNode, change: String, report: (String) -> Unit) {
+    report("Rejected CloudFormation change: $change. Replacement=${resource.path("Replacement").asText("unspecified")}.")
+    resource.path("Details").forEach { detail ->
+        val target = detail.path("Target")
+        val property = listOf("Attribute", "Name").mapNotNull { target.path(it).textValue() }.joinToString(".")
+        val metadata = listOf(
+            "path" to target.path("Path"),
+            "recreation" to target.path("RequiresRecreation"),
+            "evaluation" to detail.path("Evaluation"),
+            "source" to detail.path("ChangeSource"),
+            "cause" to detail.path("CausingEntity"),
+        ).mapNotNull { (name, value) -> value.textValue()?.let { "$name=$it" } }
+        report("CloudFormation detail: ${(listOf(property.ifEmpty { "unspecified property" }) + metadata).joinToString("; ")}.")
     }
 }
 

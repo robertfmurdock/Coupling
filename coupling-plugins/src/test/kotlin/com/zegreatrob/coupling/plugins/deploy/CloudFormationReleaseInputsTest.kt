@@ -73,20 +73,39 @@ class CloudFormationUpdateTest {
     }
 
     @Test
-    fun `blocks an API Gateway integration change caused by a different resource`() = setup(object {
+    fun `reports every rejected change before deleting the change set`() = setup(object {
         val aws = RecordingAws(
-            """{"Action":"Modify","ResourceType":"AWS::ApiGateway::Method","LogicalResourceId":"ApiGatewayMethodAny",
+            changes = listOf(
+                """{"Action":"Modify","ResourceType":"AWS::ApiGateway::Method","LogicalResourceId":"ApiGatewayMethodAny",
                "PhysicalResourceId":"existing-method","Replacement":"False","Scope":["Properties"],
-               "Details":[{"Target":{"Attribute":"Properties","Name":"Integration","RequiresRecreation":"Never"},
+               "Details":[{"Target":{"Attribute":"Properties","Name":"Integration","RequiresRecreation":"Never","AfterValue":"synthetic-sensitive-value"},
                "Evaluation":"Dynamic","ChangeSource":"ResourceAttribute","CausingEntity":"OtherLambdaFunction.Arn"}]}""",
+                """{"Action":"Remove","ResourceType":"AWS::ApiGateway::RestApi","LogicalResourceId":"ApiGatewayRestApi"}""",
+            ),
             currentTemplate = lambdaReferenceTemplate(),
         )
         val template = lambdaReferenceTemplate()
+        val reports = mutableListOf<Pair<String, String>>()
     }) exercise {
-        assertFailsWith<IllegalStateException> { updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke) }
+        assertFailsWith<IllegalStateException> {
+            updateCloudFormation(stack, archive, template, emptyMap(), report = { reports.add(aws.calls.last().operation to it) }, aws = aws::invoke)
+        }
     } verify { failure ->
-        assertEquals("Unexpected CloudFormation change: Modify AWS::ApiGateway::Method ApiGatewayMethodAny.", failure.message)
+        assertEquals(
+            "Unexpected CloudFormation change: Modify AWS::ApiGateway::Method ApiGatewayMethodAny. " +
+                "Unexpected CloudFormation change: Remove AWS::ApiGateway::RestApi ApiGatewayRestApi.",
+            failure.message,
+        )
+        assertEquals("delete-change-set", aws.calls.last().operation)
         assertFalse(aws.calls.any { it.operation == "execute-change-set" })
+        assertEquals(
+            listOf(
+                "describe-change-set" to "Rejected CloudFormation change: Modify AWS::ApiGateway::Method ApiGatewayMethodAny. Replacement=False.",
+                "describe-change-set" to "CloudFormation detail: Properties.Integration; recreation=Never; evaluation=Dynamic; source=ResourceAttribute; cause=OtherLambdaFunction.Arn.",
+                "describe-change-set" to "Rejected CloudFormation change: Remove AWS::ApiGateway::RestApi ApiGatewayRestApi. Replacement=unspecified.",
+            ),
+            reports,
+        )
     }
 
     @Test

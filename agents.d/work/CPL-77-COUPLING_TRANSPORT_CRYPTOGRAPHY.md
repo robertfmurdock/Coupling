@@ -59,7 +59,9 @@ provider responses, feature delivery or follow-up tickets.
 
 1. Release the REST endpoint configuration when authorized. Verify HTTP 403
    from each default REST hostname alongside authenticated custom-domain
-   traffic and integration callbacks.
+   traffic and integration callbacks. Use the existing release review to
+   identify the REST method change reported by CloudFormation before
+   adjusting the guard.
 2. Verify Lambda-to-DynamoDB negotiation and browser WebSocket upgrades and
    live delivery through CloudFront.
 
@@ -121,3 +123,14 @@ provider responses, feature delivery or follow-up tickets.
   domain as its value. The WebSocket API uses its existing endpoint routing.
   The direct renderer rotates the REST deployment so the flag takes effect,
   and the change-set guard requires the REST API change to be in place.
+- 2026-12-03. The [endpoint release attempt](https://github.com/robertfmurdock/Coupling/actions/runs/47132154981)
+  rejected `Modify AWS::ApiGateway::Method ApiGatewayMethodAny` in all three
+  stacks. The release guard deleted the rejected change sets. CloudTrail
+  retained their identifiers but no review details, and the local read-only
+  role received `AccessDenied` when creating a sandbox preview. All three
+  default endpoints remained enabled and all three custom health routes
+  returned HTTP 200.
+- 2026-12-03. The release guard now reports all rejected resource changes
+  before deleting the change set. It reports the replacement status and
+  property and dependency metadata without logging property values. The
+  next release attempt can capture the actual AWS review details.
