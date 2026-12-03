@@ -47,6 +47,11 @@ Keep the build-tool Node pin in `.node-version` independent of the server runtim
 
 ## External dependencies
 
+Current research inventory and ownership live in
+[Post-quantum transport findings](../context/POST_QUANTUM_TRANSPORT.md).
+[CPL-79](../work/CPL-79-JVM_CLI_HYBRID_TLS.md) owns the actionable JVM CLI
+runtime follow-up; it does not reopen this card's delivered scope.
+
 These are inventory notes for future work. CPL-77 can close independently of
 provider responses, feature delivery or follow-up tickets.
 

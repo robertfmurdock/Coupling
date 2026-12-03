@@ -18,6 +18,7 @@ available before any build runs; edit Markdown directly without regeneration.
 | [Work cards](WORK_CHECKLIST.md) | Multi-commit work or handoffs | Safe slice planning and durable progress |
 | [Owner values and domain philosophy](PERSONA.md) | Product language, collaboration metrics, visualizations, recommendations, or competing design choices | Product philosophy, team agency, collaboration, and decision preferences |
 | [Contribution visualizations](CONTRIBUTION_VISUALIZATIONS.md) | Contribution visualization work | Feature-specific design context |
+| [Post-quantum transport](POST_QUANTUM_TRANSPORT.md) | TLS/runtime or cryptographic migration work | Observed capabilities, limitations, provider ownership and feasible follow-up |
 
 Cleanup strategies (`agent-strategy-*.md`) are loaded by the weekly-cleanup prompt
 for the selected strategy; they are not general startup instructions. Utilities and
