@@ -12,12 +12,22 @@ const val CAPTURE_FIXTURE = "contribution-overview"
 const val CAPTURE_SEED = "contribution-overview-v1"
 const val DEVELOPER_SETTINGS_FIXTURE = "developer-settings"
 const val DEVELOPER_SETTINGS_SEED = "developer-settings-v1"
+const val DEMO_PARTY_CALLOUT_FIXTURE = "demo-party-callout"
+const val DEMO_PLAYER_CALLOUT_FIXTURE = "demo-player-callout"
 const val CAPTURE_SAVE_TIMESTAMP = "12:00:00, 2026-11-19"
+
+data class DemoCallout(val frame: Int, val heading: String)
+
+// Frames of the public /demo sequence; the heading check fails the capture if the sequence shifts.
+val demoCallouts = mapOf(
+    DEMO_PARTY_CALLOUT_FIXTURE to DemoCallout(14, "First, we configure a new party."),
+    DEMO_PLAYER_CALLOUT_FIXTURE to DemoCallout(63, "Now we'll add a few players."),
+)
 
 private val fixtureSeeds = mapOf(
     CAPTURE_FIXTURE to CAPTURE_SEED,
     DEVELOPER_SETTINGS_FIXTURE to DEVELOPER_SETTINGS_SEED,
-)
+) + demoCallouts.keys.associateWith { "$it-v1" }
 
 @Serializable
 data class Dimensions(val width: Int, val height: Int)
@@ -168,6 +178,13 @@ private fun fixtureConditions(fixture: String) = when (fixture) {
         "Developer settings heading framed with client log history controls; animations and external avatars disabled",
         "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
     )
+
+    in demoCallouts -> demoCallouts.getValue(fixture).let { (frame, heading) ->
+        listOf(
+            "Public demo route at frame $frame showing the \"$heading\" callout; no account; animations and external avatars disabled",
+            "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
+        )
+    }
 
     else -> emptyList()
 }

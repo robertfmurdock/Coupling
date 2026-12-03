@@ -56,6 +56,23 @@ class CaptureEvidenceTest {
     } teardown { close() }
 
     @Test
+    fun demoCalloutsAreRepeatableVisualEvidenceFixtures() = asyncSetup(World()) {
+        request = request.copy(fixture = DEMO_PLAYER_CALLOUT_FIXTURE)
+        open()
+    } exercise {
+        captureEvidence(browser, request, initial) {}
+    } verifyAnd { report ->
+        report.fixture.assertIsEqualTo(FixtureIdentity(DEMO_PLAYER_CALLOUT_FIXTURE, "demo-player-callout-v1"))
+        report.status.assertIsEqualTo("captured")
+        report.fixtureConditions.assertIsEqualTo(
+            listOf(
+                "Public demo route at frame 63 showing the \"Now we'll add a few players.\" callout; no account; animations and external avatars disabled",
+                "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
+            ),
+        )
+    } teardown { close() }
+
+    @Test
     fun unknownFixtureFailsBeforePreparingData() = asyncSetup(World()) {
         request = request.copy(fixture = "unknown")
         open()

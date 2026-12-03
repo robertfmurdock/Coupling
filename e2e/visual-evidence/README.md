@@ -9,10 +9,15 @@ available for local SSM secrets:
   -PcaptureViewport=1280x900 --no-daemon
 ```
 
-Supported fixtures are `contribution-overview` and `developer-settings`. The
+Supported fixtures are `contribution-overview`, `developer-settings`,
+`demo-party-callout` and `demo-player-callout`. The
 Developer settings fixture authenticates with the E2E test account, clears only
 the app-owned client-log namespace for a stable status count, and frames the
-Developer settings heading with the recovery controls.
+Developer settings heading with the recovery controls. The demo callout fixtures
+open a fixed frame of the public `/demo` sequence without an account: the
+party-name callout and the player callout. Each waits for its callout heading,
+so a changed demo sequence fails the capture instead of photographing another
+frame. Add a fixture beside these when new work needs repeatable evidence.
 For example:
 
 ```sh

@@ -41,6 +41,8 @@ class CaptureFixture {
                         fixtureStarted = true
                         prepareContributionOverview()
                     }
+
+                    in demoCallouts -> prepareDemoCallout(demoCallouts.getValue(request.fixture))
                 }
             }
         } finally {
@@ -71,6 +73,19 @@ private suspend fun prepareDeveloperSettings() {
             .forEach(key => localStorage.removeItem(key));
         """.trimIndent(),
     ).await()
+    awaitVisualReadiness()
+}
+
+private suspend fun prepareDemoCallout(callout: DemoCallout) {
+    WebdriverBrowser.setUrl("https://localhost/")
+    CaptureWdio.execute(
+        """
+        sessionStorage.setItem('animationDisabled', 'true');
+        sessionStorage.setItem('thirdPartyAvatarsDisabled', 'true');
+        """.trimIndent(),
+    ).await()
+    WebdriverBrowser.setUrl("https://localhost/demo?frame=${callout.frame}")
+    WebdriverBrowser.waitUntil({ TestingLibraryBrowser.getByText(callout.heading).isDisplayed() }, timeout = 30000, timeoutMessage = "Demo callout \"${callout.heading}\" did not appear")
     awaitVisualReadiness()
 }
 
