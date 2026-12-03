@@ -46,6 +46,12 @@ kotlin {
     }
 }
 
+val cdnBuildOutput: Provider<RegularFile> = layout.buildDirectory.file("cdn/cdn.json")
+
+bundlerEnvironment {
+    set("CDN_JSON_PATH", cdnBuildOutput.get().asFile.absolutePath)
+}
+
 apollo {
     service("service") {
         packageName.set("com.zegreatrob.coupling.client.gql")
@@ -133,20 +139,12 @@ tasks.withType<NodeExec>().configureEach {
 
 tasks {
     val npmProjectDir = kotlin.js().compilations.named("main").flatMap { it.npmProject.dir }
-    val cdnBuildOutput = npmProjectDir.map { it.file("cdn.json") }
-    val settingsFile = layout.projectDirectory.file("cdn.settings.json")
-    val copyCdnSettings = register<Copy>("copyCdnSettings") {
-        description = "Moves CDN settings to npm project directory"
-        dependsOn(":kotlinNpmInstall")
-        from(settingsFile)
-        into(npmProjectDir)
-    }
+    val settingsFile = layout.projectDirectory.file("vite/cdn.settings.json")
     val lookupCdnUrls = register<CacheableNodeExec>("lookupCdnUrls") {
         description = "Captures CDN Urls for external dependencies"
         setup(project)
         this.npmProjectDir.set(npmProjectDir)
         dependsOn(cdnLookupConfiguration, "jsPublicPackageJson", ":kotlinNpmInstall", jsProcessResources)
-        mustRunAfter(jsBrowserProductionVitePrepare)
         inputs.files(cdnLookupConfiguration)
         inputs.files(jsRuntimeClasspath)
         inputs.file(settingsFile)
@@ -192,12 +190,11 @@ tasks {
     compileProductionExecutableKotlinJs {}
 
     jsBrowserProductionVite {
-        dependsOn(lookupCdnUrls, copyCdnSettings, jsProcessResources)
         mustRunAfter("components:jsNodeTest")
-        inputs.file(cdnBuildOutput)
-        inputs.file(project.layout.projectDirectory.file("vite.config.mjs"))
+        inputs.file(lookupCdnUrls.flatMap { it.outputFile })
+        inputs.file(project.layout.projectDirectory.file("vite/vite.config.mjs"))
         inputs.dir(jsProcessResources.map { it.destinationDir })
-        inputs.file(File(project.projectDir, "cdn.settings.json"))
+        inputs.file(settingsFile)
         outputs.file(outputDirectory.file("client-vendor.js"))
         outputs.file(outputDirectory.file("client-kotlin.js"))
         outputs.file(outputDirectory.file("client-coupling-core.js"))
@@ -205,8 +202,9 @@ tasks {
         outputs.file(outputDirectory.file("client-ktor.js"))
         outputs.cacheIf { true }
     }
-    named("jsBrowserDevelopmentRun") {
-        dependsOn(lookupCdnUrls, jsProcessResources)
+    jsViteDev {
+        inputs.file(lookupCdnUrls.flatMap { it.outputFile })
+        inputs.dir(jsProcessResources.map { it.destinationDir })
     }
 
     val uploadToS3 = register<S3SyncTask>("uploadToS3") {

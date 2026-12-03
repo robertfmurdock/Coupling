@@ -5,7 +5,7 @@
 Multi-module Gradle: Kotlin/JVM and Kotlin/JS, web client and backend services.
 See `settings.gradle.kts` for the module include map.
 
-- `client/`: frontend; Vite config at `client/vite.config.mjs`. No server policy in
+- `client/`: frontend; Vite config at `client/vite/vite.config.mjs`. No server policy in
   the client; treat the server as external and consume its contracts.
 - `server/`: backend and GraphQL schema/resolvers.
 - `libraries/`: shared code and infrastructure. No app policy in shared code; add

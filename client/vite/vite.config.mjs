@@ -2,7 +2,7 @@ import fs from 'fs'
 import fsp from 'fs/promises'
 import path from 'path'
 import {createHtmlPlugin} from 'vite-plugin-html'
-import {defineConfig} from 'vite'
+import {defineConfig, loadEnv} from 'vite'
 import Sonda from 'sonda/vite';
 import favicons from "favicons";
 
@@ -28,8 +28,8 @@ async function generateFavicons() {
     return response;
 }
 
-function generateCdnInformation(isServing) {
-    let cdnFile = fs.readFileSync('cdn.json', {encoding: "UTF-8"});
+function generateCdnInformation(isServing, cdnJsonPath) {
+    let cdnFile = fs.readFileSync(cdnJsonPath, {encoding: "UTF-8"});
     if (isServing) {
         cdnFile = cdnFile.replaceAll('production', 'development')
     }
@@ -49,10 +49,11 @@ function generateCdnInformation(isServing) {
     return {isServing, cdnSettings, cdnImportMap};
 }
 
-export default defineConfig(async ({command}) => {
+export default defineConfig(async ({command, mode}) => {
     const isServing = command === 'serve';
+    const env = loadEnv(mode, process.cwd(), '');
     const response = await generateFavicons();
-    const {cdnSettings, cdnImportMap} = generateCdnInformation(isServing);
+    const {cdnSettings, cdnImportMap} = generateCdnInformation(isServing, env.VITE_CDN_JSON_PATH);
     return ({
         root: "kotlin",
         server: {
