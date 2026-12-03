@@ -57,10 +57,7 @@ provider responses, feature delivery or follow-up tickets.
 
 ## Plan
 
-1. Release the server runtime update when authorized. Check the CloudFormation
-   change set for Lambda runtime updates in place and verify the deployed
-   functions report Node.js 24.
-2. Verify configured external callback URLs and establish whether deployed
+1. Verify configured external callback URLs and establish whether deployed
    callers use the default REST hostname. After releasing the hostname field,
    confirm known requests to each hostname appear in the Lambda request logs
    and use those logs to identify direct callers that reach Coupling. Migrate
@@ -68,8 +65,8 @@ provider responses, feature delivery or follow-up tickets.
    consumers. Disable the default endpoint through both deployment paths and
    verify direct rejection alongside authenticated custom-domain traffic and
    integration callbacks.
-3. Verify the TLS negotiation and WebSocket behavior at the Coupling-owned
-   boundaries in the acceptance evidence.
+2. Verify Lambda-to-DynamoDB negotiation and browser WebSocket upgrades and
+   live delivery through CloudFront.
 
 ## Execution log
 
@@ -110,3 +107,13 @@ provider responses, feature delivery or follow-up tickets.
   recorded the gateway domain even with a conflicting HTTP Host header.
   The logs cover requests that reach the REST Lambda. Gateway-side rejections
   and externally registered callback URLs require separate evidence.
+- 2026-12-03. The [runtime release](https://github.com/robertfmurdock/Coupling/actions/runs/47123985692)
+  updated all 15 Lambda functions to `nodejs24.x` across the three stacks.
+  The sandbox REST Lambda emitted a Node 24 startup record. All three
+  custom-domain health routes returned HTTP 200 after deployment, and REST
+  API IDs were preserved. The default REST hostnames remain enabled.
+- 2026-12-03. A certificate-validated local connection from Node v24.23.0
+  to the regional DynamoDB endpoint negotiated TLS 1.3 with
+  `X25519MLKEM768`. This exercised a local TLS socket. No CloudTrail trail
+  or event data store was configured to supply evidence for the deployed
+  Lambda SDK connection.
