@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.client.components.pairassignments
 
-import com.zegreatrob.coupling.client.components.styleFor
+import com.zegreatrob.coupling.client.components.external.floatingui.flip
+import com.zegreatrob.coupling.client.components.external.floatingui.shift
 import com.zegreatrob.coupling.model.map
 import com.zegreatrob.coupling.model.pairassignmentdocument.PairingSet
 import com.zegreatrob.coupling.model.pairassignmentdocument.PinnedCouplingPair
@@ -13,14 +14,15 @@ import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.model.player.PlayerId
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
+import floating.ui.dom.autoUpdate
+import floating.ui.react.dom.UseFloatingOptions
+import floating.ui.react.dom.useFloating
+import floating.ui.utils.Placement
+import floating.ui.utils.Strategy
 import kotlinx.browser.document
 import kotlinx.coroutines.delay
 import kotools.types.collection.NotEmptyList
 import org.w3c.dom.HTMLElement
-import popper.core.Placement
-import popper.core.Popper
-import popper.core.PositioningStrategy
-import popper.core.ReferenceElement
 import react.ChildrenBuilder
 import react.Fragment
 import react.Key
@@ -30,8 +32,6 @@ import react.create
 import react.dom.createPortal
 import react.dom.html.ReactHTML.button
 import react.dom.html.ReactHTML.div
-import react.popper.UsePopperOptions
-import react.popper.usePopper
 import react.unaryPlus
 import react.useEffect
 import react.useId
@@ -49,6 +49,7 @@ import web.cssom.integer
 import web.cssom.invoke
 import web.cssom.pct
 import web.cssom.px
+import web.dom.Element
 import web.dom.ElementId
 import web.html.ButtonType
 import web.html.button
@@ -296,19 +297,15 @@ external interface AssignmentActionPopoverProps : Props {
 private val AssignmentActionPopover by nfc<AssignmentActionPopoverProps> { props ->
     val (action, setAction) = useState<WebHTMLElement?>(null)
     val actionRef = useRefCallback<WebHTMLElement> { setAction(it) }
-    val trigger = webDocument.getElementById(ElementId(props.triggerId))?.let { ReferenceElement(it) }
-    val popper = usePopper(trigger, action, assignmentPopoverPlacement)
+    val trigger = webDocument.getElementById(ElementId(props.triggerId))
+    val floating = useFloating(assignmentActionPositioning(trigger, action))
     +createPortal(
         button.create {
             id = ElementId("${props.triggerId}-action")
             type = ButtonType.button
             ref = actionRef
-            style = popper.styleFor(Popper)
-            +popper.attributes[Popper]
-            css {
-                position = Position.fixed
-                zIndex = integer(200)
-            }
+            style = floating.floatingStyles
+            css { zIndex = integer(200) }
             onClick = { props.onChoose() }
             +props.label
         },
@@ -316,10 +313,12 @@ private val AssignmentActionPopover by nfc<AssignmentActionPopoverProps> { props
     )
 }
 
-private val assignmentPopoverPlacement = UsePopperOptions(
+private fun assignmentActionPositioning(trigger: Element?, action: WebHTMLElement?) = UseFloatingOptions(
     placement = Placement.bottomStart,
-    strategy = PositioningStrategy.fixed,
-    modifiers = emptyArray(),
+    strategy = Strategy.fixed,
+    middleware = arrayOf(flip(), shift()),
+    whileElementsMounted = { reference, floating, update -> autoUpdate(reference, floating, update) },
+    elements = UseFloatingOptions.Elements(reference = trigger, floating = action),
 )
 
 private fun assignmentCardButton(

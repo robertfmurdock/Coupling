@@ -20,12 +20,14 @@ import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.async.asyncSetup
 import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
 import emotion.react.css
+import emotion.serialize.CSSObject
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.await
 import kotools.types.collection.notEmptyListOf
 import react.dom.html.ReactHTML.div
 import react.dom.html.ReactHTML.p
+import web.cssom.Auto
 import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.integer
@@ -114,15 +116,63 @@ class PageLayoutTest {
         aligned.assertIsEqualTo(true)
     }
 
-    private fun renderEditablePairs() = renderNavigation {
+    @Test
+    fun pairingActionStaysBelowItsCardWhenTheBoardScrolls() = asyncSetup(object {
+        val actor = userEvent.setup()
+    }) {
+        renderEditablePairs {
+            height = 150.px
+            overflowY = Auto.auto
+        }
+        actor.click(screen.getByRole("button", RoleOptions(name = "Alex"))).await()
+    } exercise {
+        document.getElementById("editable-pairs-host")!!.scrollTop = 100.0
+    } verify {
+        document.getElementById("editable-pairs-host")!!.scrollTop.assertIsEqualTo(100.0)
+        waitFor {
+            val card = screen.getByRole("button", RoleOptions(name = "Alex")).getBoundingClientRect()
+            val action = screen.getByRole("button", RoleOptions(name = "Swap with…")).getBoundingClientRect()
+            (abs(action.left - card.left) < 1 && abs(action.top - card.bottom) < 1)
+                .assertIsEqualTo(true, "Action at ${action.describe()} follows card corner ${card.describe()}")
+        }.await()
+    }
+
+    @Test
+    fun pairingActionFlipsAndShiftsIntoTheViewportFromACardAtItsCorner() = asyncSetup(object {
+        val actor = userEvent.setup()
+    }) {
+        renderEditablePairs {
+            position = Position.fixed
+            top = 0.px
+            left = (window.innerWidth - 40).px
+        }
+        val host = document.getElementById("editable-pairs-host") as org.w3c.dom.HTMLElement
+        val card = screen.getByRole("button", RoleOptions(name = "Alex")).getBoundingClientRect()
+        host.style.top = "${window.innerHeight - 10 - card.bottom}px"
+    } exercise {
+        actor.click(screen.getByRole("button", RoleOptions(name = "Alex"))).await()
+    } verify {
+        waitFor {
+            val card = screen.getByRole("button", RoleOptions(name = "Alex")).getBoundingClientRect()
+            val action = screen.getByRole("button", RoleOptions(name = "Swap with…")).getBoundingClientRect()
+            (action.left >= 0 && action.right <= window.innerWidth + 1 && action.top >= 0 && action.bottom <= window.innerHeight + 1)
+                .assertIsEqualTo(true, "Action ${action.describe()} fits the ${window.innerWidth}x${window.innerHeight} viewport")
+            (abs(action.bottom - card.top) < 1)
+                .assertIsEqualTo(true, "Action ${action.describe()} ends at the card's top edge ${card.describe()}")
+        }.await()
+    }
+
+    private fun renderEditablePairs(hostCss: CSSObject.() -> Unit = {}) = renderNavigation {
         val alex = stubPlayer().copy(name = "Alex")
         val sam = stubPlayer().copy(name = "Sam")
         dndProvider {
             backend = html5Backend
             div {
+                id = ElementId("editable-pairs-host")
                 css {
                     position = Position.relative
                     zIndex = integer(1)
+                    hostCss()
                 }
                 CurrentPairAssignmentsPanel(
                     party = PartyDetails(PartyId("editable-layout-party")),
@@ -260,6 +310,8 @@ class PageLayoutTest {
         (copy.left >= spin.right).assertIsEqualTo(true)
     }
 }
+
+private fun org.w3c.dom.DOMRect.describe() = "(left=$left, top=$top, right=$right, bottom=$bottom)"
 
 private val capturesDragImageWithinCard: (org.w3c.dom.Element) -> Boolean = js(
     """(card => {
