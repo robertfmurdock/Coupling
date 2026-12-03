@@ -22,11 +22,11 @@ React Popper supplies behavior through default modifiers. Check the existing edg
 
 [Kotlin wrapper](https://github.com/JetBrains/kotlin-wrappers/tree/2026.11.5/kotlin-floating-ui-react-dom) · [Popper migration guide](https://floating-ui.com/docs/migration) · [Arrow middleware](https://floating-ui.com/docs/arrow)
 
-## Delivery slices
+## Outcome
 
-1. **Assignment action popover.** Shipped; see the execution log.
-2. **Contribution menu and demo callouts.** Shipped; see the execution log.
-3. **Next: visual evidence, then closeout.** The demo callout now appears beside its highlighted element instead of at the page origin. Open the card's visual-evidence issue (maintainer approval pending) with before/after captures of the party-name and player callouts. Then complete the closeout review and archive the card.
+The assignment action popover, the contribution menu and the demo callouts are positioned with Floating UI and keep their triggers, dismissal, focus behavior, preferred placements and edge handling. The demo callouts now appear beside their highlighted elements instead of at the page origin. React Popper and its style adapter are removed. No scope remains. Remove the local `components/external/floatingui` bindings for `flip`, the no-option `shift` and the ref-based `arrow` once the Kotlin wrapper covers them.
+
+**Visual evidence:** [#3498](https://github.com/robertfmurdock/Coupling/issues/3498)
 
 ## Acceptance evidence
 
@@ -44,3 +44,5 @@ React Popper supplies behavior through default modifiers. Check the existing edg
 - **Demo callout was mispositioned on React Popper.** The demo scenario failed before the migration: the party-name callout rendered at `(0, 0)` with its arrow away from the field. `DemoPageFrame` passed `popperRef.current` during render, but the popup mounted only after the reference arrived, so Popper never received the popup element. Its `forceUpdate` calls ran against that stale instance. Floating UI's reactive `elements` and floating ref fix it. In the 741×413 test viewport the `bottom-start` callout correctly flips above the field, so the demo scenario asserts that the arrow faces each highlighted element rather than naming a fixed side.
 - **Popper removed.** This slice removed the last uses: the contribution menu, the demo frame and `DemoAnimationState`. It also removed `kotlin-react-popper` from `client`, `client:components`, the dependency BOM and the version catalog, the `react-popper` CDN import, and `PopperInstance.styleFor`. `client` now declares `kotlin-floating-ui-react-dom` for `Placement`. `kotlinUpgradeYarnLock` dropped `react-popper` and `@popperjs/core`. Verified that neither module's `jsRuntimeClasspath` resolves Popper, that `cdn.json` has no `react-popper` entry, and that the production bundle contains no Popper code. Floating UI is now a shared `floating-ui.react-dom` chunk. The historical `agents.d/research` bundle comparison still lists `@popperjs/core` as a past measurement.
 - **Unchanged overflow limit.** Like Popper's default `preventOverflow`, `shift` corrects only the main axis. In the narrow test viewport the 400px demo player callout extends past the right edge when neither `right` nor `left` fits.
+- **Visual evidence.** Added the `demo-party-callout` and `demo-player-callout` fixtures to the `captureVisualEvidence` library (`0be896913`) as durable entries, not one-off captures. Each fixture fails if its callout heading is missing, so a changed demo sequence cannot photograph the wrong frame. Captured Before at `1abe9381b` with the fixture cherry-picked, and After at `e1cddb403`. The captures are posted on [#3498](https://github.com/robertfmurdock/Coupling/issues/3498).
+- **Closeout review.** `Placement.side` now returns the wrapper's typed `Side` rather than a string, so `CouplingPopUp` matches on `Side` values. No inbound links referenced the card.

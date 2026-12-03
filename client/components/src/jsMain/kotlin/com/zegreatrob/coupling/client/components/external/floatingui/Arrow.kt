@@ -2,6 +2,7 @@ package com.zegreatrob.coupling.client.components.external.floatingui
 
 import floating.ui.core.MiddlewareData
 import floating.ui.utils.Placement
+import floating.ui.utils.Side
 import kotlinx.js.JsPlainObject
 import react.RefObject
 import web.dom.Element
@@ -19,4 +20,4 @@ external interface ArrowData {
 
 val MiddlewareData.arrow: ArrowData? get() = this["arrow"].unsafeCast<ArrowData?>()
 
-val Placement.side: String get() = unsafeCast<String>().substringBefore('-')
+val Placement.side: Side get() = unsafeCast<String>().substringBefore('-').unsafeCast<Side>()

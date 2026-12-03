@@ -14,6 +14,7 @@ import floating.ui.react.dom.UseFloatingReturn
 import floating.ui.react.dom.offset
 import floating.ui.react.dom.useFloating
 import floating.ui.utils.Placement
+import floating.ui.utils.Side
 import floating.ui.utils.Strategy
 import react.PropsWithChildren
 import react.RefObject
@@ -93,10 +94,10 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                     height = 8.px
                     background = Globals.inherit
                     when (floating.placement.side) {
-                        "top" -> bottom = (-4).px
-                        "bottom" -> top = (-4).px
-                        "left" -> right = (-4).px
-                        "right" -> left = (-4).px
+                        Side.top -> bottom = (-4).px
+                        Side.bottom -> top = (-4).px
+                        Side.left -> right = (-4).px
+                        Side.right -> left = (-4).px
                     }
                     arrowData?.x?.let { left = it.px }
                     arrowData?.y?.let { top = it.px }
