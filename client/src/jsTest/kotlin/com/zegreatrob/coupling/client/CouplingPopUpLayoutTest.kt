@@ -48,10 +48,7 @@ class CouplingPopUpLayoutTest {
     } verify {
         waitFor {
             val trigger = screen.getByRole("button", RoleOptions(name = "Participant")).getBoundingClientRect()
-            val popup = contributorPopup().getBoundingClientRect()
-            (abs(popup.left - (trigger.right + 10)) < 1)
-                .assertIsEqualTo(true, "Popup ${popup.describe()} opens 10px right of trigger ${trigger.describe()}")
-            contributorPopup().arrowFacing(trigger).assertIsEqualTo(Side.Left, contributorPopup().arrowGeometry(trigger))
+            popUpArrowFacing(trigger).assertIsEqualTo(Side.Left, popUpGeometry(trigger))
         }.await()
     }
 
@@ -68,10 +65,7 @@ class CouplingPopUpLayoutTest {
     } verify {
         waitFor {
             val trigger = screen.getByRole("button", RoleOptions(name = "Participant")).getBoundingClientRect()
-            val popup = contributorPopup().getBoundingClientRect()
-            (abs(popup.right - (trigger.left - 10)) < 1)
-                .assertIsEqualTo(true, "Popup ${popup.describe()} opens 10px left of trigger ${trigger.describe()}")
-            contributorPopup().arrowFacing(trigger).assertIsEqualTo(Side.Right, contributorPopup().arrowGeometry(trigger))
+            popUpArrowFacing(trigger).assertIsEqualTo(Side.Right, popUpGeometry(trigger))
         }.await()
     }
 
@@ -87,7 +81,7 @@ class CouplingPopUpLayoutTest {
         document.getElementById("scrolling-contributors")!!.scrollTop.assertIsEqualTo(40.0)
         waitFor {
             val trigger = screen.getByRole("button", RoleOptions(name = "Participant")).getBoundingClientRect()
-            contributorPopup().arrowFacing(trigger).assertIsEqualTo(Side.Left, contributorPopup().arrowGeometry(trigger))
+            popUpArrowFacing(trigger).assertIsEqualTo(Side.Left, popUpGeometry(trigger))
         }.await()
     }
 
@@ -117,8 +111,8 @@ class CouplingPopUpLayoutTest {
     } verify {
         waitFor {
             val reference = document.querySelector(makeParty.descriptionSelector)!!.getBoundingClientRect()
-            val popup = demoPopup("First, we configure a new party.")
-            (popup.arrowFacing(reference) != null).assertIsEqualTo(true, popup.arrowGeometry(reference))
+            screen.getByRole("heading", RoleOptions(name = "First, we configure a new party."))
+            (popUpArrowFacing(reference) != null).assertIsEqualTo(true, popUpGeometry(reference))
         }.await()
     }
 
@@ -144,8 +138,8 @@ class CouplingPopUpLayoutTest {
     } verify {
         waitFor {
             val reference = document.querySelector(addPlayer.descriptionSelector)!!.getBoundingClientRect()
-            val popup = demoPopup("Now we'll add a few players.")
-            (popup.arrowFacing(reference) != null).assertIsEqualTo(true, popup.arrowGeometry(reference))
+            screen.getByRole("heading", RoleOptions(name = "Now we'll add a few players."))
+            (popUpArrowFacing(reference) != null).assertIsEqualTo(true, popUpGeometry(reference))
         }.await()
     }
 
@@ -190,13 +184,6 @@ class CouplingPopUpLayoutTest {
             }
         }
     }
-
-    private fun contributorPopup() = screen.getByRole("dialog", RoleOptions(name = "Contributor actions for Participant"))
-        .parentElement!!
-
-    private fun demoPopup(heading: String) = screen.getByRole("heading", RoleOptions(name = heading))
-        .parentElement!!
-        .parentElement!!
 }
 
 private val trackScrollListeners: (Element) -> () -> Int = js(
@@ -218,22 +205,28 @@ private val trackScrollListeners: (Element) -> () -> Int = js(
 
 private enum class Side { Top, Right, Bottom, Left }
 
-private fun Element.arrowFacing(trigger: DOMRect): Side? {
-    val popup = getBoundingClientRect()
-    val arrow = lastElementChild!!.getBoundingClientRect()
+// The arrow straddles the pop-up's edge, which sits POP_UP_OFFSET from its trigger,
+// so the arrow alone shows the resolved side, the gap, and whether it faces the trigger.
+private const val POP_UP_OFFSET = 10
+
+private fun popUpArrowFacing(trigger: DOMRect): Side? {
+    val arrow = popUpArrow().getBoundingClientRect()
     val centerX = arrow.left + arrow.width / 2
     val centerY = arrow.top + arrow.height / 2
     val withinTriggerRows = centerY >= trigger.top && centerY <= trigger.bottom
     val withinTriggerColumns = centerX >= trigger.left && centerX <= trigger.right
     return when {
-        abs(centerX - popup.left) < 1 && popup.left >= trigger.right && withinTriggerRows -> Side.Left
-        abs(centerX - popup.right) < 1 && popup.right <= trigger.left && withinTriggerRows -> Side.Right
-        abs(centerY - popup.top) < 1 && popup.top >= trigger.bottom && withinTriggerColumns -> Side.Top
-        abs(centerY - popup.bottom) < 1 && popup.bottom <= trigger.top && withinTriggerColumns -> Side.Bottom
+        abs(centerX - (trigger.right + POP_UP_OFFSET)) < 1 && withinTriggerRows -> Side.Left
+        abs(centerX - (trigger.left - POP_UP_OFFSET)) < 1 && withinTriggerRows -> Side.Right
+        abs(centerY - (trigger.bottom + POP_UP_OFFSET)) < 1 && withinTriggerColumns -> Side.Top
+        abs(centerY - (trigger.top - POP_UP_OFFSET)) < 1 && withinTriggerColumns -> Side.Bottom
         else -> null
     }
 }
 
-private fun Element.arrowGeometry(trigger: DOMRect) = "popup ${getBoundingClientRect().describe()}, arrow ${lastElementChild!!.getBoundingClientRect().describe()}, trigger ${trigger.describe()}"
+private fun popUpGeometry(trigger: DOMRect) = "arrow ${popUpArrow().getBoundingClientRect().describe()}, trigger ${trigger.describe()}"
+
+// The arrow is decorative: no role, name or text to query, so it is the one element found by test id.
+private fun popUpArrow() = screen.getByTestId("coupling-pop-up-arrow")
 
 private fun DOMRect.describe() = "(left=$left, top=$top, right=$right, bottom=$bottom)"

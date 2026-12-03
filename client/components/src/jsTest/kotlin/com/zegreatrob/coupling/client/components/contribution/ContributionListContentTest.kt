@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.client.components.contribution
 
+import com.zegreatrob.coupling.client.components.MemoryRouter
 import com.zegreatrob.coupling.client.components.StubDispatcher
 import com.zegreatrob.coupling.client.components.graphing.ContributionWindow
 import com.zegreatrob.coupling.stubmodel.stubContribution
@@ -10,7 +11,9 @@ import com.zegreatrob.testmints.async.asyncSetup
 import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.render
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.screen
+import com.zegreatrob.wrapper.testinglibrary.react.external.RenderOptions
 import com.zegreatrob.wrapper.testinglibrary.userevent.UserEvent
+import kotlinx.browser.document
 import kotlin.test.Test
 
 class ContributionListContentTest {
@@ -77,5 +80,29 @@ class ContributionListContentTest {
             .assertIsEqualTo(null)
         screen.queryByText(excludedContribution2.id.value.asShortId())
             .assertIsEqualTo(null)
+    }
+
+    @Test
+    fun choosingAParticipantOnAContributionOpensTheirActions() = asyncSetup(object {
+        val contribution = stubContribution().copy(participantEmails = setOf("alex@example.invalid"), link = null)
+        val actor = UserEvent.setup()
+    }) {
+        render(
+            ContributionListContent.create(
+                stubPartyDetails(),
+                listOf(contribution),
+                ContributionWindow.All,
+                {},
+                emptyList(),
+                StubDispatcher().func(),
+            ),
+            RenderOptions(wrapper = MemoryRouter),
+        )
+    } exercise {
+        actor.click(screen.getByRole("button", RoleOptions(name = "alex")))
+    } verify {
+        screen.getByRole("dialog", RoleOptions(name = "Contributor actions for alex"))
+            .contains(document.activeElement)
+            .assertIsEqualTo(true)
     }
 }

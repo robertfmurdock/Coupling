@@ -15,4 +15,5 @@ external val screen: NavigationScreen
 external interface NavigationScreen {
     fun getByText(text: String): HTMLElement
     fun getByRole(role: String, options: RoleOptions): HTMLElement
+    fun getByTestId(testId: String): HTMLElement
 }

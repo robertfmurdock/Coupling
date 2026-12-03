@@ -114,6 +114,7 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                     }
                 }
                 ref = props.popUpPosition.arrowRef
+                asDynamic()["data-testid"] = "coupling-pop-up-arrow"
             }
         }
     }
