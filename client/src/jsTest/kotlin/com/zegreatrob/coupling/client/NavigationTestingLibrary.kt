@@ -2,6 +2,10 @@
 
 package com.zegreatrob.coupling.client
 
+// Local @testing-library/react bindings: in this module's Karma browser bundle, jsmints 6.14.41's
+// TestingLibraryReact.screen is undefined (robertfmurdock/jsmints#1403).
+// When changing tests in this area, check whether the current jsmints version covers this and switch to it.
+
 import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
 import org.w3c.dom.HTMLElement
 import react.ReactNode

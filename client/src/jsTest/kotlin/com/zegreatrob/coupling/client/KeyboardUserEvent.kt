@@ -2,6 +2,10 @@
 
 package com.zegreatrob.coupling.client
 
+// Local user-event bindings: jsmints 6.14.41's UserEvent lacks tab, keyboard, hover and unhover
+// (robertfmurdock/jsmints#1403).
+// When changing tests in this area, check whether the current jsmints version covers this and switch to it.
+
 import org.w3c.dom.HTMLElement
 import kotlin.js.Promise
 

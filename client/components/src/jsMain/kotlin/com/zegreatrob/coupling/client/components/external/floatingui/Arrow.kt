@@ -1,5 +1,9 @@
 package com.zegreatrob.coupling.client.components.external.floatingui
 
+// Typed access the Floating UI wrappers (BOM 2026.11.5) lack: a ref-based arrow element,
+// typed arrow MiddlewareData (an untyped record there), and a Placement side.
+// When changing code in this area, check whether the current wrapper version covers this and switch to it.
+
 import floating.ui.core.MiddlewareData
 import floating.ui.utils.Placement
 import floating.ui.utils.Side
