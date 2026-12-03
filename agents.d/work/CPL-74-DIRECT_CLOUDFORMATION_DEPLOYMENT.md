@@ -130,3 +130,23 @@ test runner selection are outside this scope.
 - The cutover is selected in the release code so the revision being deployed
   determines the deployment path. Removed the GitHub repository variable
   wiring. The first direct release still retains all Lambda versions.
+- The first direct-cutover run
+  ([Actions run 47006808523](https://github.com/robertfmurdock/Coupling/actions/runs/47006808523),
+  commit `9c7a07de2`) stopped at change-set review because CloudFormation
+  reported unchanged API Gateway integrations, Lambda permissions, and the
+  notify-connect IAM policy as modified through dynamic Lambda ARN references.
+  The guard rejected the first API Gateway method change before executing any
+  stack update. The workflow had already published versioned release assets
+  and created three available, unexecuted stack change sets. They remain in
+  AWS for review; no stack change was executed.
+- Tightened the review to accept only the observed Lambda-dependent resources
+  when their dependent properties and backing Lambda function names are equal
+  in the current and proposed templates, and when the exact change detail,
+  cause, replacement, and recreation values match the known resource. Any
+  dependent property drift or other CloudFormation change remains rejected.
+  Rejected change sets are deleted by the task while preserving the review
+  failure if cleanup itself fails. Testmints scenarios cover all ten observed
+  references, a mismatched cause, and actual dependent-property drift. The
+  full `./gradlew check` gate passes locally. A new Actions run must verify the
+  guard against the real change set before the release path can be considered
+  deployment-verified.

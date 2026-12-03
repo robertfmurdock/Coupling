@@ -53,6 +53,7 @@ dependencies {
 
     testImplementation(libs.jackson.yaml)
     testImplementation(kotlin("test"))
+    testImplementation("com.zegreatrob.testmints:standard")
     testImplementation(gradleTestKit())
 
     constraints {

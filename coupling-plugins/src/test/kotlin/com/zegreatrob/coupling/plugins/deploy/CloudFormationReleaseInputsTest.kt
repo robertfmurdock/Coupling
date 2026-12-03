@@ -1,6 +1,8 @@
 package com.zegreatrob.coupling.plugins.deploy
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.node.ObjectNode
+import com.zegreatrob.testmints.setup
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,35 +13,33 @@ import kotlin.test.assertTrue
 
 class CloudFormationReleaseInputsTest {
     @Test
-    fun `accepts an absent parameter reported by SSM`() {
-        val value = optionalDeploymentParameter(
-            AwsDeploymentResult(254, "", "An error occurred (ParameterNotFound) when calling the GetParameter operation"),
+    fun `accepts an absent parameter reported by SSM`() = setup(object {
+        val response = AwsDeploymentResult(254, "", "An error occurred (ParameterNotFound) when calling the GetParameter operation")
+    }) exercise {
+        optionalDeploymentParameter(
+            response,
             "/optional",
         )
-
-        assertNull(value)
-    }
+    } verify { value -> assertNull(value) }
 
     @Test
-    fun `preserves the returned string`() {
-        val value = optionalDeploymentParameter(
-            AwsDeploymentResult(0, """{"Parameter":{"Name":"/example","Value":"a,b = c"}}"""),
+    fun `preserves the returned string`() = setup(object {
+        val response = AwsDeploymentResult(0, """{"Parameter":{"Name":"/example","Value":"a,b = c"}}""")
+    }) exercise {
+        optionalDeploymentParameter(
+            response,
             "/example",
         )
-
-        assertEquals("a,b = c", value)
-    }
+    } verify { value -> assertEquals("a,b = c", value) }
 
     @Test
-    fun `rejects an access failure instead of falling back`() {
+    fun `rejects an access failure instead of falling back`() = setup(object {
         val response = AwsDeploymentResult(254, "", "AccessDeniedException")
-
-        val failure = assertFailsWith<IllegalStateException> {
+    }) exercise {
+        assertFailsWith<IllegalStateException> {
             optionalDeploymentParameter(response, "/example")
         }
-
-        assertEquals("Unable to read AWS SSM parameter /example.", failure.message)
-    }
+    } verify { failure -> assertEquals("Unable to read AWS SSM parameter /example.", failure.message) }
 }
 
 class CloudFormationUpdateTest {
@@ -48,19 +48,80 @@ class CloudFormationUpdateTest {
     private val template = """{"Resources":{}}"""
 
     @Test
-    fun `executes the reviewed update on the existing stack`() {
+    fun `executes updates for unchanged resources that reference changing Lambda code`() = setup(object {
+        val template = lambdaReferenceTemplate()
+        val aws = RecordingAws(
+            changes = listOf(
+                lambdaReferenceChange("AWS::ApiGateway::Method", "ApiGatewayMethodAny", "Integration", "ApiLambdaFunction", "False", "Never"),
+                lambdaReferenceChange("AWS::ApiGateway::Method", "ApiGatewayMethodProxyVarAny", "Integration", "ApiLambdaFunction", "False", "Never"),
+                lambdaReferenceChange("AWS::Lambda::Permission", "ApiLambdaPermissionApiGateway", "FunctionName", "ApiLambdaFunction", "Conditional", "Always"),
+                lambdaReferenceChange("AWS::Lambda::Permission", "ConnectHandlerLambdaPermissionWebsockets", "FunctionName", "ConnectHandlerLambdaFunction", "Conditional", "Always"),
+                lambdaReferenceChange("AWS::ApiGatewayV2::Integration", "ConnectHandlerWebsocketsIntegration", "IntegrationUri", "ConnectHandlerLambdaFunction", "False", "Never"),
+                lambdaReferenceChange("AWS::Lambda::Permission", "DisconnectHandlerLambdaPermissionWebsockets", "FunctionName", "DisconnectHandlerLambdaFunction", "Conditional", "Always"),
+                lambdaReferenceChange("AWS::ApiGatewayV2::Integration", "DisconnectHandlerWebsocketsIntegration", "IntegrationUri", "DisconnectHandlerLambdaFunction", "False", "Never"),
+                lambdaReferenceChange("AWS::Lambda::Permission", "MessageHandlerLambdaPermissionWebsockets", "FunctionName", "MessageHandlerLambdaFunction", "Conditional", "Always"),
+                lambdaReferenceChange("AWS::ApiGatewayV2::Integration", "MessageHandlerWebsocketsIntegration", "IntegrationUri", "MessageHandlerLambdaFunction", "False", "Never"),
+                lambdaReferenceChange("AWS::IAM::Policy", "NotifyConnectInvocationPolicy", "PolicyDocument", "NotifyConnectLambdaFunction", "False", "Never"),
+            ),
+            currentTemplate = template,
+        )
+    }) exercise {
+        updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke)
+    } verify { updated ->
+        assertTrue(updated)
+        assertTrue(aws.calls.any { it.operation == "execute-change-set" })
+    }
+
+    @Test
+    fun `blocks an API Gateway integration change caused by a different resource`() = setup(object {
+        val aws = RecordingAws(
+            """{"Action":"Modify","ResourceType":"AWS::ApiGateway::Method","LogicalResourceId":"ApiGatewayMethodAny",
+               "PhysicalResourceId":"existing-method","Replacement":"False","Scope":["Properties"],
+               "Details":[{"Target":{"Attribute":"Properties","Name":"Integration","RequiresRecreation":"Never"},
+               "Evaluation":"Dynamic","ChangeSource":"ResourceAttribute","CausingEntity":"OtherLambdaFunction.Arn"}]}""",
+            currentTemplate = lambdaReferenceTemplate(),
+        )
+        val template = lambdaReferenceTemplate()
+    }) exercise {
+        assertFailsWith<IllegalStateException> { updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke) }
+    } verify { failure ->
+        assertEquals("Unexpected CloudFormation change: Modify AWS::ApiGateway::Method ApiGatewayMethodAny.", failure.message)
+        assertFalse(aws.calls.any { it.operation == "execute-change-set" })
+    }
+
+    @Test
+    fun `blocks a dependent property change even when CloudFormation reports a Lambda reference`() = setup(object {
+        val currentTemplate = lambdaReferenceTemplate()
+        val template = (ObjectMapper().readTree(currentTemplate) as ObjectNode).also { proposed ->
+            (proposed.at("/Resources/ApiGatewayMethodAny/Properties/Integration") as ObjectNode).put("TimeoutInMillis", 29000)
+        }.let(ObjectMapper()::writeValueAsString)
+        val aws = RecordingAws(
+            lambdaReferenceChange("AWS::ApiGateway::Method", "ApiGatewayMethodAny", "Integration", "ApiLambdaFunction", "False", "Never"),
+            currentTemplate = currentTemplate,
+        )
+    }) exercise {
+        assertFailsWith<IllegalStateException> { updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke) }
+    } verify { failure ->
+        verifyRejected(failure, aws, "Modify AWS::ApiGateway::Method ApiGatewayMethodAny")
+    }
+
+    @Test
+    fun `executes the reviewed update on the existing stack`() = setup(object {
         val aws = RecordingAws(
             """{"Action":"Modify","ResourceType":"AWS::Lambda::Function","LogicalResourceId":"ApiLambdaFunction",
                "Replacement":"False","Scope":["Properties"],"Details":[{"Target":{"Name":"Code"}}]}""",
         )
         val secret = "synthetic-secret"
-
-        val updated = updateCloudFormation(stack, archive, template, mapOf("SECRET_SIGNING_SECRET" to secret), aws = aws::invoke)
-
+    }) exercise {
+        updateCloudFormation(stack, archive, functionTemplate, mapOf("SECRET_SIGNING_SECRET" to secret), aws = aws::invoke)
+    } verify { updated ->
         assertTrue(updated)
         assertEquals(
             listOf(
                 "describe-stack-resource",
+                "get-template",
+                "head-object",
+                "head-object",
                 "cp",
                 "create-change-set",
                 "change-set-create-complete",
@@ -78,7 +139,7 @@ class CloudFormationUpdateTest {
         val request = ObjectMapper().readTree(creation.body)
         assertEquals("UPDATE", request["ChangeSetType"].asText())
         assertEquals(stack, request["StackName"].asText())
-        assertEquals(template, request["TemplateBody"].asText())
+        assertEquals(functionTemplate, request["TemplateBody"].asText())
         val parameters = request["Parameters"].associate { it["ParameterKey"].asText() to it["ParameterValue"].asText() }
         assertEquals(secret, parameters["EnvironmentSECRETSIGNINGSECRET"])
         assertEquals(destination.removePrefix("s3://current-bucket/"), parameters["LambdaArtifactKey"])
@@ -88,37 +149,42 @@ class CloudFormationUpdateTest {
     }
 
     @Test
-    fun `blocks an update that removes the existing REST API`() {
-        assertRejectedUpdate(
-            """{"Action":"Remove","ResourceType":"AWS::ApiGateway::RestApi","LogicalResourceId":"ApiGatewayRestApi"}""",
-            "Remove AWS::ApiGateway::RestApi ApiGatewayRestApi",
-        )
-    }
+    fun `blocks an update that removes the existing REST API`() = setup(object {
+        val aws = RecordingAws("""{"Action":"Remove","ResourceType":"AWS::ApiGateway::RestApi","LogicalResourceId":"ApiGatewayRestApi"}""")
+    }) exercise {
+        assertFailsWith<IllegalStateException> {
+            updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke)
+        }
+    } verify { failure -> verifyRejected(failure, aws, "Remove AWS::ApiGateway::RestApi ApiGatewayRestApi") }
 
     @Test
-    fun `blocks an update that could replace a Lambda function`() {
-        assertRejectedUpdate(
-            """{"Action":"Modify","ResourceType":"AWS::Lambda::Function","LogicalResourceId":"ApiLambdaFunction","Replacement":"Conditional"}""",
-            "Modify AWS::Lambda::Function ApiLambdaFunction",
-        )
-    }
+    fun `blocks an update that could replace a Lambda function`() = setup(object {
+        val aws = RecordingAws("""{"Action":"Modify","ResourceType":"AWS::Lambda::Function","LogicalResourceId":"ApiLambdaFunction","Replacement":"Conditional"}""")
+    }) exercise {
+        assertFailsWith<IllegalStateException> {
+            updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke)
+        }
+    } verify { failure -> verifyRejected(failure, aws, "Modify AWS::Lambda::Function ApiLambdaFunction") }
 
     @Test
-    fun `blocks an update that changes a Lambda execution role`() {
-        assertRejectedUpdate(
+    fun `blocks an update that changes a Lambda execution role`() = setup(object {
+        val aws = RecordingAws(
             """{"Action":"Modify","ResourceType":"AWS::Lambda::Function","LogicalResourceId":"ApiLambdaFunction",
                "Replacement":"False","Scope":["Properties"],"Details":[{"Target":{"Name":"Role"}}]}""",
-            "Modify AWS::Lambda::Function ApiLambdaFunction",
         )
-    }
+    }) exercise {
+        assertFailsWith<IllegalStateException> {
+            updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke)
+        }
+    } verify { failure -> verifyRejected(failure, aws, "Modify AWS::Lambda::Function ApiLambdaFunction") }
 
     @Test
-    fun `verifies the Framework rollback artifacts before the first update and keeps versions`() {
+    fun `verifies the Framework rollback artifacts before the first update and keeps versions`() = setup(object {
         val aws = RecordingAws(releaseChange)
         val environment = mapOf("SECRET_SIGNING_SECRET" to "synthetic-secret")
-
-        val updated = updateCloudFormation(stack, archive, functionTemplate, environment, aws = aws::invoke)
-
+    }) exercise {
+        updateCloudFormation(stack, archive, functionTemplate, environment, aws = aws::invoke)
+    } verify { updated ->
         assertTrue(updated)
         val commandsBeforeUpload = aws.calls.takeWhile { it.operation != "cp" }
         val checkedKeys = commandsBeforeUpload.filter { it.operation == "head-object" }.map { it.arguments.last() }
@@ -130,12 +196,13 @@ class CloudFormationUpdateTest {
     }
 
     @Test
-    fun `prunes only qualified unprotected versions after the stack updates`() {
+    fun `prunes only qualified unprotected versions after the stack updates`() = setup(object {
         val aws = RecordingAws(releaseChange)
         val environment = mapOf("SECRET_SIGNING_SECRET" to "synthetic-secret")
-
+    }) exercise {
         updateCloudFormation(stack, archive, functionTemplate, environment, pruneVersions = true, aws = aws::invoke)
-
+    } verify { updated ->
+        assertTrue(updated)
         val deletes = aws.calls.filter { it.operation == "delete-function" }
         assertEquals(listOf(listOf("lambda", "delete-function", "--function-name", "coupling-server-preview-api", "--qualifier", "2")), deletes.map { it.arguments })
         assertTrue(aws.calls.indexOfFirst { it.operation == "stack-update-complete" } < aws.calls.indexOf(deletes.single()))
@@ -150,19 +217,77 @@ class CloudFormationUpdateTest {
          "Replacement":"False","Scope":["Properties"],"Details":[{"Target":{"Name":"Code"}}]}
     """.trimIndent()
 
-    private fun assertRejectedUpdate(change: String, finding: String) {
-        val aws = RecordingAws(change)
-
-        val failure = assertFailsWith<IllegalStateException> {
-            updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke)
+    private fun lambdaReferenceTemplate(): String {
+        val json = ObjectMapper()
+        val template = json.createObjectNode()
+        val resources = template.putObject("Resources")
+        val functionNames = mapOf(
+            "ApiLambdaFunction" to "coupling-server-preview-api",
+            "ConnectHandlerLambdaFunction" to "coupling-server-preview-connectHandler",
+            "DisconnectHandlerLambdaFunction" to "coupling-server-preview-disconnectHandler",
+            "MessageHandlerLambdaFunction" to "coupling-server-preview-messageHandler",
+            "NotifyConnectLambdaFunction" to "coupling-server-preview-notifyConnect",
+        )
+        functionNames.forEach { (id, name) ->
+            resources.putObject(id).put("Type", "AWS::Lambda::Function").putObject("Properties").put("FunctionName", name)
         }
+        fun arn(function: String) = json.createObjectNode().putArray("Fn::GetAtt").add(function).add("Arn")
 
+        listOf("ApiGatewayMethodAny", "ApiGatewayMethodProxyVarAny").forEach { id ->
+            resources.putObject(id).put("Type", "AWS::ApiGateway::Method").putObject("Properties")
+                .putObject("Integration").set<com.fasterxml.jackson.databind.JsonNode>("Uri", arn("ApiLambdaFunction"))
+        }
+        val permissions = mapOf(
+            "ApiLambdaPermissionApiGateway" to "ApiLambdaFunction",
+            "ConnectHandlerLambdaPermissionWebsockets" to "ConnectHandlerLambdaFunction",
+            "DisconnectHandlerLambdaPermissionWebsockets" to "DisconnectHandlerLambdaFunction",
+            "MessageHandlerLambdaPermissionWebsockets" to "MessageHandlerLambdaFunction",
+        )
+        permissions.forEach { (id, function) ->
+            resources.putObject(id).put("Type", "AWS::Lambda::Permission").putObject("Properties")
+                .set<com.fasterxml.jackson.databind.JsonNode>("FunctionName", arn(function))
+        }
+        val integrations = mapOf(
+            "ConnectHandlerWebsocketsIntegration" to "ConnectHandlerLambdaFunction",
+            "DisconnectHandlerWebsocketsIntegration" to "DisconnectHandlerLambdaFunction",
+            "MessageHandlerWebsocketsIntegration" to "MessageHandlerLambdaFunction",
+        )
+        integrations.forEach { (id, function) ->
+            resources.putObject(id).put("Type", "AWS::ApiGatewayV2::Integration").putObject("Properties")
+                .set<com.fasterxml.jackson.databind.JsonNode>("IntegrationUri", arn(function))
+        }
+        resources.putObject("NotifyConnectInvocationPolicy").put("Type", "AWS::IAM::Policy").putObject("Properties")
+            .putObject("PolicyDocument").putArray("Statement").addObject()
+            .set<com.fasterxml.jackson.databind.JsonNode>("Resource", arn("NotifyConnectLambdaFunction"))
+        return json.writeValueAsString(template)
+    }
+
+    private fun lambdaReferenceChange(
+        type: String,
+        id: String,
+        property: String,
+        function: String,
+        replacement: String,
+        recreation: String,
+    ) = """{"Action":"Modify","ResourceType":"$type","LogicalResourceId":"$id","Replacement":"$replacement",
+       "Scope":["Properties"],"Details":[{"Target":{"Attribute":"Properties","Name":"$property","RequiresRecreation":"$recreation"},
+       "Evaluation":"Dynamic","ChangeSource":"ResourceAttribute","CausingEntity":"$function.Arn"}]}"""
+
+    private fun verifyRejected(failure: IllegalStateException, aws: RecordingAws, finding: String) {
         assertEquals("Unexpected CloudFormation change: $finding.", failure.message)
-        assertEquals("describe-change-set", aws.calls.last().operation)
+        assertEquals("delete-change-set", aws.calls.last().operation)
         assertFalse(aws.calls.any { it.operation == "execute-change-set" })
     }
 
-    private class RecordingAws(private val change: String) {
+    private class RecordingAws(
+        private val changes: List<String>,
+        private val currentTemplate: String = """
+            {"Resources":{"ApiLambdaFunction":{"Type":"AWS::Lambda::Function","Properties":{"FunctionName":"coupling-server-preview-api",
+            "Code":{"S3Key":"serverless/service/stage/previous/app.zip"}}}}}
+        """.trimIndent(),
+    ) {
+        constructor(change: String, currentTemplate: String = defaultCurrentTemplate) : this(listOf(change), currentTemplate)
+
         val calls = mutableListOf<Call>()
 
         fun invoke(arguments: List<String>, body: String?): AwsDeploymentResult {
@@ -173,8 +298,7 @@ class CloudFormationUpdateTest {
 
                 "get-template" -> AwsDeploymentResult(
                     0,
-                    """{"TemplateBody":{"Resources":{"ApiLambdaFunction":{"Type":"AWS::Lambda::Function",
-                      "Properties":{"Code":{"S3Key":"serverless/service/stage/previous/app.zip"}}}}}}""",
+                    """{"TemplateBody":$currentTemplate}""",
                 )
 
                 "list-stack-resources" -> AwsDeploymentResult(
@@ -197,13 +321,20 @@ class CloudFormationUpdateTest {
 
                 "describe-change-set" -> AwsDeploymentResult(
                     0,
-                    """{"Status":"CREATE_COMPLETE","ExecutionStatus":"AVAILABLE","Changes":[{"Type":"Resource","ResourceChange":$change}]}""",
+                    """{"Status":"CREATE_COMPLETE","ExecutionStatus":"AVAILABLE","Changes":[${changes.joinToString(",") { """{"Type":"Resource","ResourceChange":$it}""" }}]}""",
                 )
 
                 "cp", "head-object", "change-set-create-complete", "execute-change-set", "stack-update-complete", "delete-function" -> AwsDeploymentResult(0, "")
 
                 else -> error("Unexpected operation: ${call.operation}")
             }
+        }
+
+        companion object {
+            private val defaultCurrentTemplate = """
+                {"Resources":{"ApiLambdaFunction":{"Type":"AWS::Lambda::Function","Properties":{"FunctionName":"coupling-server-preview-api",
+                "Code":{"S3Key":"serverless/service/stage/previous/app.zip"}}}}}
+            """.trimIndent()
         }
     }
 

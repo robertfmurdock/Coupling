@@ -3,6 +3,7 @@ package com.zegreatrob.coupling.plugins.deploy
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ObjectNode
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
+import com.zegreatrob.testmints.setup
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,15 +16,15 @@ class CloudFormationTemplateTest {
     private val archive = "abc".toByteArray()
 
     @Test
-    fun `preserves the socket deployment identity for each existing stack`() {
+    fun `preserves the socket deployment identity for each existing stack`() = setup(object {
         val expectedDeployments = mapOf(
             "prod" to "WebsocketsDeploymentkb3wsTJNqRBS7VomzuSV6xaLoQsUeF1GpNiZzemZQs",
             "sandbox" to "WebsocketsDeploymentpahvOFukiCtOYbQuH3Y3LRR0MbBSavynq9wtNMFeog",
             "prerelease" to "WebsocketsDeploymentqpdUYBkc0A0ncUgZ87JcONMEWRYh2FaXz7e8C4ocV8",
         )
-
-        val stacks = expectedDeployments.keys.associateWith { stage -> json.readTree(render(stage)) }
-
+    }) exercise {
+        expectedDeployments.keys.associateWith { stage -> json.readTree(render(stage)) }
+    } verify { stacks ->
         stacks.forEach { (stage, template) ->
             val resources = template["Resources"]
             val deploymentId = resources.at("/WebsocketsDeploymentStage/Properties/DeploymentId/Ref").asText()
@@ -38,13 +39,14 @@ class CloudFormationTemplateTest {
     }
 
     @Test
-    fun `renders a new stack from copied stage configuration`() {
-        val configuration = json.readTree(File(deployment, "config.sandbox.json")) as ObjectNode
-        configuration.put("WEBSOCKET_DEPLOYMENT_LOGICAL_ID", "PreviewSocketDeployment")
-        configuration.put("DYNAMO_PREFIX", "preview-")
-
-        val template = json.readTree(render("preview", configuration = configuration.toString()))
-
+    fun `renders a new stack from copied stage configuration`() = setup(object {
+        val configuration = (json.readTree(File(deployment, "config.sandbox.json")) as ObjectNode).apply {
+            put("WEBSOCKET_DEPLOYMENT_LOGICAL_ID", "PreviewSocketDeployment")
+            put("DYNAMO_PREFIX", "preview-")
+        }
+    }) exercise {
+        json.readTree(render("preview", configuration = configuration.toString()))
+    } verify { template ->
         val resources = template["Resources"]
         assertEquals(
             "PreviewSocketDeployment",
@@ -56,21 +58,19 @@ class CloudFormationTemplateTest {
     }
 
     @Test
-    fun `rendering the same release reproduces the template`() {
+    fun `rendering the same release reproduces the template`() = setup(object {
         val first = render("prod")
-
-        val retry = render("prod")
-
-        assertEquals(first, retry)
-    }
+    }) exercise {
+        render("prod")
+    } verify { retry -> assertEquals(first, retry) }
 
     @Test
-    fun `a new release rotates only the Lambda versions and REST deployment`() {
+    fun `a new release rotates only the Lambda versions and REST deployment`() = setup(object {
         val previousResources = json.readTree(render("prod"))["Resources"]
         val expectedTypes = mapOf("AWS::Lambda::Version" to 5, "AWS::ApiGateway::Deployment" to 1)
-
-        val next = json.readTree(render("prod", version = "1.2.4"))
-
+    }) exercise {
+        json.readTree(render("prod", version = "1.2.4"))
+    } verify { next ->
         val nextResources = next["Resources"]
         val removed = previousResources.properties().filter { (id, _) -> !nextResources.has(id) }
         val added = nextResources.properties().filter { (id, _) -> !previousResources.has(id) }
@@ -89,11 +89,11 @@ class CloudFormationTemplateTest {
     }
 
     @Test
-    fun `published version hashes follow the input archive bytes`() {
+    fun `published version hashes follow the input archive bytes`() = setup(object {
         val replacementArchive = "hello".toByteArray()
-
-        val template = json.readTree(render("prod", bytes = replacementArchive))
-
+    }) exercise {
+        json.readTree(render("prod", bytes = replacementArchive))
+    } verify { template ->
         val versions = template["Resources"].filter { it["Type"].asText() == "AWS::Lambda::Version" }
         assertEquals(5, versions.size)
         versions.forEach { version ->
@@ -102,14 +102,15 @@ class CloudFormationTemplateTest {
     }
 
     @Test
-    fun `exposes the Framework environment contract through secret-safe parameters`() {
+    fun `exposes the Framework environment contract through secret-safe parameters`() = setup(object {
         val service = ObjectMapper(YAMLFactory()).readTree(File("../server/serverless.yml"))
         val secret = "test-secret-that-must-stay-out-of-the-template"
-        val configuration = json.readTree(File(deployment, "config.prod.json")) as ObjectNode
-        configuration.put("SECRET_SIGNING_SECRET", secret)
-
-        val output = render("prod", configuration = configuration.toString())
-
+        val configuration = (json.readTree(File(deployment, "config.prod.json")) as ObjectNode).apply {
+            put("SECRET_SIGNING_SECRET", secret)
+        }
+    }) exercise {
+        render("prod", configuration = configuration.toString())
+    } verify { output ->
         assertFalse(output.contains(secret))
         val template = json.readTree(output)
         val expectedKeys = service.at("/provider/environment").properties().map { it.key }.toSet()

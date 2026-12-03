@@ -1,13 +1,14 @@
 package com.zegreatrob.coupling.plugins.deploy
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.zegreatrob.testmints.setup
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
 class CloudFormationReleasePolicyTest {
     @Test
-    fun `changes only Lambda version identities when a resolved value changes`() {
+    fun `changes only Lambda version identities when a resolved value changes`() = setup(object {
         val template = """
             {"Resources":{"ApiLambdaFunction":{"Type":"AWS::Lambda::Function"},
             "ApiLambdaVersionAbc":{"Type":"AWS::Lambda::Version"}},
@@ -16,9 +17,9 @@ class CloudFormationReleasePolicyTest {
         val inputs = mapOf("SECRET_SIGNING_SECRET" to "synthetic-signing-key", "CLIENT_URL" to "original")
         val json = ObjectMapper()
         val original = json.readTree(withLambdaConfigurationIdentity(template, inputs))
-
-        val updated = json.readTree(withLambdaConfigurationIdentity(template, inputs + ("CLIENT_URL" to "changed")))
-
+    }) exercise {
+        json.readTree(withLambdaConfigurationIdentity(template, inputs + ("CLIENT_URL" to "changed")))
+    } verify { updated ->
         val oldId = original.at("/Outputs/Version/Value/Ref").asText()
         val newId = updated.at("/Outputs/Version/Value/Ref").asText()
         assertNotEquals(oldId, newId)
@@ -28,12 +29,12 @@ class CloudFormationReleasePolicyTest {
     }
 
     @Test
-    fun `prunes only published versions outside the rollback window and alias targets`() {
+    fun `prunes only published versions outside the rollback window and alias targets`() = setup(object {
         val published = listOf("\$LATEST") + (1..16).map(Int::toString)
         val aliasTargets = setOf("1", "3")
-
-        val prunable = prunableLambdaVersions(published, aliasTargets)
-
+    }) exercise {
+        prunableLambdaVersions(published, aliasTargets)
+    } verify { prunable ->
         assertEquals(listOf("5", "4", "2"), prunable)
     }
 }

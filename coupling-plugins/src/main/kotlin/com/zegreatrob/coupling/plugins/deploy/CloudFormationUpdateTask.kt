@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.plugins.deploy
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.RegularFileProperty
@@ -158,10 +159,10 @@ internal fun updateCloudFormation(
     )
     val bucket = readAwsJson(bucketResponse).at("/StackResourceDetail/PhysicalResourceId").asText()
     check(bucket.isNotBlank()) { "Missing deployment bucket for $stack." }
-    if (functions.isNotEmpty()) {
+    val currentTemplate = if (functions.isNotEmpty()) {
         val current = readAwsJson(command("cloudformation", "get-template", "--stack-name", stack)).required("TemplateBody")
-        val currentTemplate = if (current.isTextual) readAwsJson(current.textValue()) else current
-        val legacyArchives = currentTemplate.required("Resources")
+        val parsed = if (current.isTextual) readAwsJson(current.textValue()) else current
+        val legacyArchives = parsed.required("Resources")
             .filter { it.path("Type").asText() == "AWS::Lambda::Function" }
             .map { it.at("/Properties/Code/S3Key").asText() }
             .filter { it.startsWith("serverless/") }
@@ -171,6 +172,9 @@ internal fun updateCloudFormation(
             command("s3api", "head-object", "--bucket", bucket, "--key", key)
             command("s3api", "head-object", "--bucket", bucket, "--key", previousTemplate)
         }
+        parsed
+    } else {
+        null
     }
     val sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(archive.readBytes()))
     val artifactKey = "cloudformation/$stack/$sha/coupling-server.zip"
@@ -201,7 +205,16 @@ internal fun updateCloudFormation(
     check(wait.exitCode == 0 && description.path("ExecutionStatus").asText() == "AVAILABLE") {
         "Change set for $stack did not become available."
     }
-    verifyCloudFormationChanges(review, report)
+    try {
+        verifyCloudFormationChanges(review, report, currentTemplate, readAwsJson(releaseTemplate))
+    } catch (rejection: IllegalStateException) {
+        try {
+            command("cloudformation", "delete-change-set", *changeSetArgs.toTypedArray())
+        } catch (cleanupFailure: IllegalStateException) {
+            rejection.addSuppressed(cleanupFailure)
+        }
+        throw rejection
+    }
     command("cloudformation", "execute-change-set", *changeSetArgs.toTypedArray())
     command("cloudformation", "wait", "stack-update-complete", "--stack-name", stack)
     if (pruneVersions) {
@@ -223,7 +236,7 @@ internal fun updateCloudFormation(
     return true
 }
 
-private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit) {
+private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit, currentTemplate: JsonNode?, proposedTemplate: JsonNode) {
     val changes = readAwsJson(review).required("Changes")
     check(changes.isArray && !changes.isEmpty) { "CloudFormation did not return resource changes to review." }
     changes.forEach { change ->
@@ -231,22 +244,68 @@ private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit
         val type = resource.required("ResourceType").asText()
         val action = resource.required("Action").asText()
         val id = resource.required("LogicalResourceId").asText()
-        val expected = when (type) {
-            "AWS::Lambda::Version" -> "LambdaVersion" in id && action in setOf("Add", "Remove")
+        val referenceChange = expectedLambdaReferenceChange(type, id)
+        val expected = when {
+            referenceChange != null -> isExpectedLambdaReferenceChange(resource, action, referenceChange, currentTemplate, proposedTemplate)
 
-            "AWS::ApiGateway::Deployment" -> id.startsWith("ApiGatewayDeployment") && action in setOf("Add", "Remove")
+            type == "AWS::Lambda::Version" -> "LambdaVersion" in id && action in setOf("Add", "Remove")
 
-            "AWS::Lambda::Function" -> action == "Modify" && resource.path("Replacement").asText() == "False" &&
-                resource.path("Scope").all { it.asText() == "Properties" } &&
-                resource.path("Details").all { detail ->
-                    detail.at("/Target/Name").asText() in setOf("Code", "Environment")
-                }
+            type == "AWS::ApiGateway::Deployment" -> id.startsWith("ApiGatewayDeployment") && action in setOf("Add", "Remove")
+
+            type == "AWS::Lambda::Function" -> action == "Modify" && resource.path("Replacement").asText() == "False" &&
+                resource.path("Scope").map { it.asText() } == listOf("Properties") &&
+                resource.path("Details").all { detail -> detail.at("/Target/Name").asText() in setOf("Code", "Environment") } &&
+                currentTemplate?.at("/Resources/$id/Properties/FunctionName") == proposedTemplate.at("/Resources/$id/Properties/FunctionName")
 
             else -> false
         }
         check(expected) { "Unexpected CloudFormation change: $action $type $id." }
         report("CloudFormation change: $action $type $id.")
     }
+}
+
+private data class ExpectedLambdaReferenceChange(val property: String, val function: String, val replacement: String, val recreation: String)
+
+private fun expectedLambdaReferenceChange(type: String, id: String): ExpectedLambdaReferenceChange? = when (type to id) {
+    "AWS::ApiGateway::Method" to "ApiGatewayMethodAny",
+    "AWS::ApiGateway::Method" to "ApiGatewayMethodProxyVarAny",
+    -> ExpectedLambdaReferenceChange("Integration", "ApiLambdaFunction", "False", "Never")
+
+    "AWS::Lambda::Permission" to "ApiLambdaPermissionApiGateway" -> ExpectedLambdaReferenceChange("FunctionName", "ApiLambdaFunction", "Conditional", "Always")
+
+    "AWS::Lambda::Permission" to "ConnectHandlerLambdaPermissionWebsockets" -> ExpectedLambdaReferenceChange("FunctionName", "ConnectHandlerLambdaFunction", "Conditional", "Always")
+
+    "AWS::Lambda::Permission" to "DisconnectHandlerLambdaPermissionWebsockets" -> ExpectedLambdaReferenceChange("FunctionName", "DisconnectHandlerLambdaFunction", "Conditional", "Always")
+
+    "AWS::Lambda::Permission" to "MessageHandlerLambdaPermissionWebsockets" -> ExpectedLambdaReferenceChange("FunctionName", "MessageHandlerLambdaFunction", "Conditional", "Always")
+
+    "AWS::ApiGatewayV2::Integration" to "ConnectHandlerWebsocketsIntegration" -> ExpectedLambdaReferenceChange("IntegrationUri", "ConnectHandlerLambdaFunction", "False", "Never")
+
+    "AWS::ApiGatewayV2::Integration" to "DisconnectHandlerWebsocketsIntegration" -> ExpectedLambdaReferenceChange("IntegrationUri", "DisconnectHandlerLambdaFunction", "False", "Never")
+
+    "AWS::ApiGatewayV2::Integration" to "MessageHandlerWebsocketsIntegration" -> ExpectedLambdaReferenceChange("IntegrationUri", "MessageHandlerLambdaFunction", "False", "Never")
+
+    "AWS::IAM::Policy" to "NotifyConnectInvocationPolicy" -> ExpectedLambdaReferenceChange("PolicyDocument", "NotifyConnectLambdaFunction", "False", "Never")
+
+    else -> null
+}
+
+private fun isExpectedLambdaReferenceChange(resource: JsonNode, action: String, expected: ExpectedLambdaReferenceChange, currentTemplate: JsonNode?, proposedTemplate: JsonNode): Boolean {
+    if (action != "Modify" || resource.path("Replacement").asText() != expected.replacement || resource.path("Scope").map { it.asText() } != listOf("Properties")) return false
+    val details = resource.path("Details")
+    if (!details.isArray || details.size() != 1) return false
+    val detail = details.single()
+    val id = resource.path("LogicalResourceId").asText()
+    return currentTemplate != null &&
+        currentTemplate.at("/Resources/$id/Type").asText() == resource.path("ResourceType").asText() &&
+        currentTemplate.at("/Resources/$id/Properties") == proposedTemplate.at("/Resources/$id/Properties") &&
+        currentTemplate.at("/Resources/${expected.function}/Properties/FunctionName") == proposedTemplate.at("/Resources/${expected.function}/Properties/FunctionName") &&
+        detail.at("/Target/Attribute").asText() == "Properties" &&
+        detail.at("/Target/Name").asText() == expected.property &&
+        detail.at("/Target/RequiresRecreation").asText() == expected.recreation &&
+        detail.path("Evaluation").asText() == "Dynamic" &&
+        detail.path("ChangeSource").asText() == "ResourceAttribute" &&
+        detail.path("CausingEntity").asText() == "${expected.function}.Arn"
 }
 
 private fun readAwsJson(output: String) = try {

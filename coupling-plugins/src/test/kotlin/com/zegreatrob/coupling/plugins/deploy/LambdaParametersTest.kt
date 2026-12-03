@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.plugins.deploy
 
+import com.zegreatrob.testmints.setup
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +15,7 @@ class LambdaParametersTest {
     """.trimIndent()
 
     @Test
-    fun `resolves configuration in Framework order and preserves empty strings`() {
+    fun `resolves configuration in Framework order and preserves empty strings`() = setup(object {
         val lookups = mutableListOf<String>()
         val environment = mapOf(
             "WEBSOCKET_HOST" to "override.example",
@@ -33,12 +34,12 @@ class LambdaParametersTest {
             "/preview/stripe_sk" to "stored-stripe-secret",
             "/AZURE_AD_CLIENT_ID" to "stored-azure-id",
         )
-
-        val parameters = lambdaParameters(sources, stage, "preview", environment::get) { name ->
+    }) exercise {
+        lambdaParameters(sources, stage, "preview", environment::get) { name ->
             lookups += name
             storedParameters[name]
         }
-
+    } verify { parameters ->
         assertEquals("override.example", parameters["WEBSOCKET_HOST"])
         assertEquals("https://preview.example", parameters["PUBLIC_URL"])
         assertEquals("stage-secret", parameters["SECRET_SIGNING_SECRET"])
@@ -54,34 +55,32 @@ class LambdaParametersTest {
     }
 
     @Test
-    fun `requires the stage title even when external sources are available`() {
-        val failure = assertFailsWith<IllegalStateException> {
-            lambdaParameters(sources, "{}", "preview", { "environment" }, { "ssm" })
+    fun `requires the stage title even when external sources are available`() = setup(object {
+        val emptyStage = "{}"
+    }) exercise {
+        assertFailsWith<IllegalStateException> {
+            lambdaParameters(sources, emptyStage, "preview", { "environment" }, { "ssm" })
         }
-
-        assertEquals("No value configured for APP_TITLE", failure.message)
-    }
+    } verify { failure -> assertEquals("No value configured for APP_TITLE", failure.message) }
 
     @Test
-    fun `fails with the missing key when a required parameter has no value`() {
-        val failure = assertFailsWith<IllegalStateException> {
-            lambdaParameters(sources, stage, "preview", { null }, { null })
+    fun `fails with the missing key when a required parameter has no value`() = setup(object {
+        val requiredStage = stage
+    }) exercise {
+        assertFailsWith<IllegalStateException> {
+            lambdaParameters(sources, requiredStage, "preview", { null }, { null })
         }
-
-        assertEquals("No value configured for SLACK_CLIENT_ID", failure.message)
-    }
+    } verify { failure -> assertEquals("No value configured for SLACK_CLIENT_ID", failure.message) }
 
     @Test
-    fun `propagates an SSM access failure instead of applying the optional fallback`() {
+    fun `propagates an SSM access failure instead of applying the optional fallback`() = setup(object {
         val denied = IllegalStateException("access denied")
-
-        val failure = assertFailsWith<IllegalStateException> {
+    }) exercise {
+        assertFailsWith<IllegalStateException> {
             lambdaParameters(sources, stage, "preview", { null }) { name ->
                 if (name == "/AUTH0_CLIENT_ID") throw denied
                 "ssm"
             }
         }
-
-        assertEquals(denied, failure)
-    }
+    } verify { failure -> assertEquals(denied, failure) }
 }
