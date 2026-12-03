@@ -11,9 +11,10 @@ the same Gradle release command, CI trigger, checks, versioned asset
 publication, deployment targets, endpoints, data namespaces, and operating
 workflow. Use an ordinary current deploy as the baseline for disruption.
 Run real deployments through the existing GitHub Actions release workflow.
-Prefer the current AWS role and buckets. Bring any required permission
-expansion or greater disruption back for a decision. Local development and
-test runner selection are outside this scope.
+Use the current AWS role and buckets. Let AWS permissions determine which
+resource operations can run; do not duplicate that policy with a hand-written
+resource-change allowlist. Local development and test runner selection are
+outside this scope.
 
 ## Feature flow
 
@@ -45,10 +46,10 @@ test runner selection are outside this scope.
   stable IDs, release-scoped resources, artifact hashes, configuration
   precedence, and secret handling. Rendering the same release twice gives
   identical inputs.
-- The current and proposed release dry runs agree on entry points, checks,
-  deployment targets and versioned asset ordering. Authorized change-set
-  review confirms expected release churn and no unexpected deletion,
-  replacement, or permission expansion.
+- The release reports the AWS change set, then submits it to CloudFormation.
+  CloudFormation and the deploy role determine whether AWS can apply the
+  proposed state. AWS errors fail the release and CloudFormation handles stack
+  rollback. Review output does not include property values.
 - A successful authorized release verifies HTTP health, an authenticated read
   and write in the intended data namespace, and socket authorization,
   initial state, broadcast, and disconnect. Compare HTTP availability and
@@ -176,3 +177,10 @@ test runner selection are outside this scope.
   a cleaner check. During browser recovery, a second empty test party was also
   saved. Both test parties remain in sandbox because no recoverable deletion
   flow was established. No release action was taken.
+- The maintainer clarified that deployment should stay simple and rely on AWS
+  permissions, without a second allowlist for CloudFormation resource changes.
+  The current `CouplingDeploy` role has CloudFormation full access, API Gateway
+  administrator, Lambda full access, and IAM policy management. The sandbox
+  stack has no separate CloudFormation execution role. The release continues
+  to create and report an AWS change set, then execute it and wait for AWS to
+  complete or fail the stack update.

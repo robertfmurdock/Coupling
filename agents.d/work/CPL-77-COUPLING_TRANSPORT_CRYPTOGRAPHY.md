@@ -57,11 +57,9 @@ provider responses, feature delivery or follow-up tickets.
 
 ## Plan
 
-1. Release the REST endpoint configuration when authorized. Verify HTTP 403
-   from each default REST hostname alongside authenticated custom-domain
-   traffic and integration callbacks. Use the existing release review to
-   identify the REST method change reported by CloudFormation before
-   adjusting the guard.
+1. Release the REST endpoint configuration through the existing CloudFormation
+   change-set update. Verify HTTP 403 from each default REST hostname alongside
+   authenticated custom-domain traffic and integration callbacks.
 2. Verify Lambda-to-DynamoDB negotiation and browser WebSocket upgrades and
    live delivery through CloudFront.
 
@@ -150,3 +148,9 @@ provider responses, feature delivery or follow-up tickets.
   review. Updated the guard and fixture to require both exact details on
   methods. Focused tests and `./gradlew check` passed; the change sets were
   deleted without execution pending another release attempt.
+- The maintainer clarified that resource-change categories should not be
+  separately allowlisted in deployment code. Keep AWS change-set reporting,
+  then let CloudFormation apply the proposed template under the existing
+  deploy role's permissions. An AWS failure ends the release and is handled by
+  CloudFormation's stack update behavior. The REST endpoint release and
+  deployed behavior still need verification.
