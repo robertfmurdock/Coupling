@@ -29,7 +29,7 @@
     "@stripe/react-stripe-js": "^7.1.0",
     "@stripe/stripe-js": "^10.5.0",
     "react-router": "^8.5.3",
-    "chromedriver": "158.0.1",
+    "chromedriver": "158.0.2",
     "compression": "^1.8.2",
     "d3": "^7.9.2",
     "d3-array": "^3.2.5",
