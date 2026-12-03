@@ -19,6 +19,10 @@ The contribution sequence is defined in [AGENTS.md](../../AGENTS.md).
   when that improves clarity, rather than extracting merely to satisfy a count.
 - Name intent, not implementation. Extract well-named private functions when they
   make the flow easier to follow.
+- Give one concept the same name wherever it appears, and rename every occurrence
+  together when its meaning changes. Don't make correctness depend on names
+  matching when a typed link, such as a shared constant or a Gradle attribute,
+  can connect the pieces instead.
 - Prefer immutable data and functional/composable transforms (`map`, `filter`,
   `fold`) over inheritance-heavy designs and mutable accumulators.
 - Reuse established capabilities. Introduce abstractions when demonstrated demand
