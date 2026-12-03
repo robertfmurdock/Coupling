@@ -58,16 +58,15 @@ test runner selection are outside this scope.
 
 ## Plan
 
-1. **Cut over in GitHub Actions.** Set the repository variable
-   `COUPLING_SERVER_DEPLOYMENT` to `cloudformation` for the authorized
-   release. Check the reviewed changes, recovery artifacts, and deployed
-   behavior against the acceptance evidence. Keep the compiled Framework
-   template and its ZIP in the existing deployment bucket. If an executed
-   update rolls back, verify the prior stack and routes. After a successful
-   update, verify recovery by releasing known-good code and configuration
-   through Actions. Clearing the variable selects the Framework path.
-   After recovery verification, `cloudformation-prune` restores the normal
-   Lambda version window. Preserve the S3 artifacts needed for rollback.
+1. **Verify the cutover in GitHub Actions.** The next authorized master
+   release uses CloudFormation. Check the reviewed changes, recovery artifacts,
+   and deployed behavior against the acceptance evidence. Keep the compiled
+   Framework template and its ZIP in the existing deployment bucket. If an
+   executed update rolls back, verify the prior stack and routes. After a
+   successful update, verify recovery by releasing known-good code and
+   configuration through Actions. Reverting the cutover commit restores the
+   Framework release path. Enable the normal Lambda version window in code
+   after recovery verification. Preserve the S3 artifacts needed for rollback.
 2. **Retire superseded deployment wiring.** Remove the old path in the slice
    where its last supported use ends. Check for remaining non-deployment
    consumers before removing any shared tooling or credential reference.
@@ -128,3 +127,6 @@ test runner selection are outside this scope.
   deferred so recovery artifacts remain available. Compared release graphs
   preserve checks and client → stack updates → CLI asset order. The direct
   graph drops Framework packaging, warmup, and prune dependencies.
+- The cutover is selected in the release code so the revision being deployed
+  determines the deployment path. Removed the GitHub repository variable
+  wiring. The first direct release still retains all Lambda versions.

@@ -79,7 +79,6 @@ jobs:
         run: ./gradlew calculateVersion -PexportToGithub=true --scan
       - name: Build + Release Coupling
         env:
-          COUPLING_SERVER_DEPLOYMENT: ${{ github.ref == 'refs/heads/master' && vars.COUPLING_SERVER_DEPLOYMENT || '' }}
           DASHBOARD_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: ./gradlew check release -Pversion=${{ env.TAGGER_VERSION }} --scan --stacktrace
       - name: Update Contributions

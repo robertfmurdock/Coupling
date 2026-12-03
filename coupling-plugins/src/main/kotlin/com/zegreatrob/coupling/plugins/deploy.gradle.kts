@@ -23,11 +23,6 @@ kotlin {
 val serverProject: Project = project.project(":server")
 
 val deployDir: Provider<Directory> = layout.buildDirectory.dir("deploy")
-val deploymentMode = providers.environmentVariable("COUPLING_SERVER_DEPLOYMENT").orElse("").get()
-require(deploymentMode in setOf("", "cloudformation", "cloudformation-prune")) {
-    "COUPLING_SERVER_DEPLOYMENT must be empty, cloudformation, or cloudformation-prune."
-}
-val directRelease = deploymentMode.isNotEmpty()
 val snapshot = rootProject.version.toString().let { it.isBlank() || "SNAPSHOT" in it }
 val serverlessPackageJson = rootProject.layout.projectDirectory.file("libraries/js-dependencies/package.json")
 
@@ -68,11 +63,10 @@ tasks {
         stage.set(cloudFormationPackage.flatMap { it.stage })
         releaseVersion.set(cloudFormationPackage.flatMap { it.releaseVersion })
         stackName.set(stage.map { "coupling-server-$it" })
-        pruneVersions.set(deploymentMode == "cloudformation-prune")
+        // Keep earlier releases available until recovery is verified.
+        pruneVersions.set(false)
         enabled = !snapshot
-        if (directRelease) {
-            dependsOn(":release", ":client:uploadToS3")
-        }
+        dependsOn(":release", ":client:uploadToS3")
     }
 
     val copyServerYml = register<ServerlessConfigTask>("copyServerYml") {
@@ -174,12 +168,10 @@ tasks {
     val deploy = register("deploy") {
         group = "deployment"
         description = "Deploys the configured release to the existing stack."
-        dependsOn(if (directRelease) cloudFormationUpdate else serverlessDeploy)
+        dependsOn(cloudFormationUpdate)
     }
-    if (directRelease) {
-        project(":cli").tasks.matching { it.name == "uploadToS3" }.configureEach {
-            mustRunAfter(deploy)
-        }
+    project(":cli").tasks.matching { it.name == "uploadToS3" }.configureEach {
+        mustRunAfter(deploy)
     }
     prune { mustRunAfter(serverlessPackage) }
     if (snapshot) {
