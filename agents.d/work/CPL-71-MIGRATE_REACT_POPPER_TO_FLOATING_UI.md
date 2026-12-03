@@ -26,6 +26,7 @@ React Popper supplies behavior through default modifiers. Check the existing edg
 
 1. **Assignment action popover.** Shipped; see the execution log.
 2. **Contribution menu and demo callouts.** Shipped; see the execution log.
+3. **Next: visual evidence, then closeout.** The demo callout now appears beside its highlighted element instead of at the page origin. Open the card's visual-evidence issue (maintainer approval pending) with before/after captures of the party-name and player callouts. Then complete the closeout review and archive the card.
 
 ## Acceptance evidence
 
