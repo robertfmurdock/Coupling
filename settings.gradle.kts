@@ -52,6 +52,7 @@ include("server")
 include("server:actionz")
 include("server:cache-repository")
 include("server:discord")
+include("server:local-express")
 include("server:secret")
 include("server:slack")
 

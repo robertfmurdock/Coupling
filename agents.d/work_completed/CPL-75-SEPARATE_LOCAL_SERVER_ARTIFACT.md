@@ -66,3 +66,8 @@ through the HTTPS identity check.
 - An existing healthy container can briefly lose its connection when Node's
   watcher reloads a rebuilt bundle. The HTTPS identity probe retries receive
   errors during that window.
+- The local adapter now compiles from Kotlin/JS as its own Gradle artifact.
+  Its `ws` dependency is declared in the workspace manifest and resolved
+  through the Yarn lockfile. Compose runs the public Node image and mounts
+  the adapter alongside the application bundle. The Lambda ZIP and the
+  running Compose container still use the same `app.js` bytes.

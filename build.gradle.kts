@@ -68,6 +68,7 @@ val localExpressRuntime = configurations.create("localExpressRuntime") {
 }
 dependencies {
     localExpressRuntime(project(":server"))
+    localExpressRuntime(project(":server:local-express"))
     localExpressRuntime(project(":client"))
 }
 

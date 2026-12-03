@@ -1,9 +1,6 @@
 services:
   express:
-    build:
-      context: ./server/local-express
-      args:
-        NODE_MAJOR: ${COUPLING_SERVER_NODE_MAJOR:?Set the server Node major}
+    image: node:${COUPLING_SERVER_NODE_MAJOR:?Set the server Node major}
     working_dir: /server
     command: ["node", "--watch", "local-express/start.cjs"]
     ports:
@@ -22,7 +19,8 @@ services:
     volumes:
       - ./server/build/executable:/server/build/executable:ro
       - ./server/deploy/config.local.json:/server/deploy/config.local.json:ro
-      - ./server/local-express:/server/local-express:ro
+      - ./server/local-express/start.cjs:/server/local-express/start.cjs:ro
+      - ./server/local-express/build/adapter:/server/local-express/build/adapter:ro
     depends_on:
       dynamo:
         condition: service_healthy
