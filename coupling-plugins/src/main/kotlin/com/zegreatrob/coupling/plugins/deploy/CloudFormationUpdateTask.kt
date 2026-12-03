@@ -254,7 +254,7 @@ private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit
 
             type == "AWS::Lambda::Function" -> action == "Modify" && resource.path("Replacement").asText() == "False" &&
                 resource.path("Scope").map { it.asText() } == listOf("Properties") &&
-                resource.path("Details").all { detail -> detail.at("/Target/Name").asText() in setOf("Code", "Environment") } &&
+                resource.path("Details").all { detail -> detail.at("/Target/Name").asText() in setOf("Code", "Environment", "Runtime") } &&
                 currentTemplate?.at("/Resources/$id/Properties/FunctionName") == proposedTemplate.at("/Resources/$id/Properties/FunctionName")
 
             else -> false

@@ -1,6 +1,6 @@
 services:
   express:
-    image: node:26.13.0
+    image: node:${COUPLING_SERVER_NODE_MAJOR:?Set the server Node major}
     working_dir: /server
     command: ["node", "--watch", "local-express/start.cjs"]
     ports:

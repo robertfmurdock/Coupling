@@ -39,6 +39,7 @@ class DynamoIamPolicyTest {
             serverlessConfigContents(
                 server.resolve("serverless.yml").readText(),
                 File("../libraries/js-dependencies/package.json").readText(),
+                "24",
             ),
         )
 

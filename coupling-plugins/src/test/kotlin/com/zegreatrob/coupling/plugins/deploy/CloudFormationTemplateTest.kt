@@ -16,6 +16,16 @@ class CloudFormationTemplateTest {
     private val archive = "abc".toByteArray()
 
     @Test
+    fun `all Lambda functions use the selected server Node major`() = setup(object {
+        val major = "26"
+    }) exercise {
+        json.readTree(render("prod", major = major))["Resources"].filter { it["Type"].asText() == "AWS::Lambda::Function" }
+    } verify { functions ->
+        assertEquals(5, functions.size)
+        functions.forEach { assertEquals("nodejs$major.x", it.at("/Properties/Runtime").asText()) }
+    }
+
+    @Test
     fun `preserves the socket deployment identity for each existing stack`() = setup(object {
         val expectedDeployments = mapOf(
             "prod" to "WebsocketsDeploymentkb3wsTJNqRBS7VomzuSV6xaLoQsUeF1GpNiZzemZQs",
@@ -134,6 +144,7 @@ class CloudFormationTemplateTest {
         stage: String,
         version: String = "1.2.3",
         bytes: ByteArray = archive,
+        major: String = "24",
         configuration: String = File(deployment, "config.$stage.json").readText(),
     ): String = renderCloudFormation(
         File(deployment, "cloudformation.json").readText(),
@@ -142,5 +153,6 @@ class CloudFormationTemplateTest {
         File(deployment, "dynamodb-iam.json").readText(),
         stage,
         version,
+        major,
     )
 }

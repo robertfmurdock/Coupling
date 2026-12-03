@@ -43,6 +43,9 @@ abstract class CloudFormationTemplateTask : DefaultTask() {
     @get:Input
     abstract val releaseVersion: Property<String>
 
+    @get:Input
+    abstract val serverNodeMajor: Property<String>
+
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
@@ -57,6 +60,7 @@ abstract class CloudFormationTemplateTask : DefaultTask() {
             persistencePolicy.get().asFile.readText(),
             stageName,
             releaseVersion.get(),
+            serverNodeMajor.get(),
         )
         // External inputs are resolved by release, so local packaging exercises only the declared sources.
         val keys = lambdaParameters(lambdaEnvironment.get().asFile.readText(), configuration, stageName, { "" }, { "" }).keys
@@ -74,6 +78,7 @@ internal fun renderCloudFormation(
     persistencePolicy: String,
     stage: String,
     releaseVersion: String,
+    serverNodeMajor: String,
 ): String {
     val json = ObjectMapper()
     val configuration = json.readTree(stageConfiguration)
@@ -90,10 +95,11 @@ internal fun renderCloudFormation(
             .replace("\${self:provider.environment.DYNAMO_PREFIX}", prefix)
             .replace("\${sls:stage}", stage),
     ).at("/role/statements")
+    val runtimeTemplate = template.replace("@SERVER_NODE_MAJOR@", serverNodeMajor)
     val releaseId = HexFormat.of().formatHex(
-        sha256(listOf(releaseVersion, stage, codeSha, template, policy.toString()).joinToString("\u0000").toByteArray()),
+        sha256(listOf(releaseVersion, stage, codeSha, runtimeTemplate, policy.toString()).joinToString("\u0000").toByteArray()),
     )
-    val rendered = template
+    val rendered = runtimeTemplate
         .replace("@STAGE@", stage)
         .replace("@SOCKET_DEPLOYMENT_LOGICAL_ID@", socketDeploymentId)
         .replace("@RELEASE@", releaseId)

@@ -7,22 +7,23 @@ import kotlin.test.assertFailsWith
 
 class DeploymentTaskCommandsTest {
     @Test
-    fun `renders the Serverless framework version without changing other YAML`() {
+    fun `renders the Serverless framework and runtime versions`() {
         assertEquals(
             """
             service: coupling-server
             frameworkVersion: '4.12.3'
             provider:
-              runtime: nodejs22.x
+              runtime: nodejs24.x
             """.trimIndent(),
             serverlessConfigContents(
                 """
                 service: coupling-server
                 frameworkVersion: '4'
                 provider:
-                  runtime: nodejs22.x
+                  runtime: nodejs@SERVER_NODE_MAJOR@.x
                 """.trimIndent(),
                 """{"devDependencies":{"serverless":"4.12.3"}}""",
+                "24",
             ),
         )
     }
@@ -30,7 +31,7 @@ class DeploymentTaskCommandsTest {
     @Test
     fun `rejects a package manifest without a Serverless version`() {
         val failure = assertFailsWith<IllegalArgumentException> {
-            serverlessConfigContents("frameworkVersion: '4'", "{}")
+            serverlessConfigContents("frameworkVersion: '4'", "{}", "24")
         }
 
         assertEquals("Unable to find the Serverless version in package manifest", failure.message)
@@ -39,7 +40,7 @@ class DeploymentTaskCommandsTest {
     @Test
     fun `rejects a Serverless template without a framework version declaration`() {
         val failure = assertFailsWith<IllegalArgumentException> {
-            serverlessConfigContents("service: coupling-server", """{"serverless":"4.12.3"}""")
+            serverlessConfigContents("service: coupling-server", """{"serverless":"4.12.3"}""", "24")
         }
 
         assertEquals("Unable to find the frameworkVersion declaration in Serverless template", failure.message)

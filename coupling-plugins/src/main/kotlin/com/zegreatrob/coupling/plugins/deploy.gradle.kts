@@ -26,6 +26,11 @@ val deployDir: Provider<Directory> = layout.buildDirectory.dir("deploy")
 val snapshot = rootProject.version.toString().let { it.isBlank() || "SNAPSHOT" in it }
 val serverlessPackageJson = rootProject.layout.projectDirectory.file("libraries/js-dependencies/package.json")
 
+val defaultServerNodeMajor = providers.fileContents(rootProject.layout.projectDirectory.file(".env")).asText.map { contents ->
+    Regex("(?m)^COUPLING_SERVER_NODE_MAJOR=([1-9][0-9]*)$").find(contents)?.groupValues?.get(1)
+        ?: error("Set COUPLING_SERVER_NODE_MAJOR to a Node major in the root .env file")
+}
+
 tasks {
     val cloudFormationArchive = register<Zip>("cloudFormationArchive") {
         group = "deployment"
@@ -43,6 +48,7 @@ tasks {
         group = "deployment"
         description = "Creates a local Lambda ZIP and CloudFormation template for the existing stack."
         val deployConfiguration = serverProject.layout.projectDirectory.dir("deploy")
+        serverNodeMajor.set(defaultServerNodeMajor)
         archive.set(cloudFormationArchive.flatMap { it.archiveFile })
         template.set(deployConfiguration.file("cloudformation.json"))
         stageConfiguration.set(deployConfiguration.file("config.${project.name}.json"))
@@ -72,6 +78,7 @@ tasks {
     val copyServerYml = register<ServerlessConfigTask>("copyServerYml") {
         group = "deployment"
         description = "Copies the Serverless configuration with the pinned framework version."
+        serverNodeMajor.set(defaultServerNodeMajor)
         templateFile.set(serverProject.layout.projectDirectory.file("serverless.yml"))
         packageJsonFile.set(serverlessPackageJson)
         outputFile.set(deployDir.map { it.file("serverless.yml") })

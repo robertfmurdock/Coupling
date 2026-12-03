@@ -57,20 +57,15 @@ provider responses, feature delivery or follow-up tickets.
 
 ## Plan
 
-1. Check API Gateway access evidence and known SDK, CLI, webhook and deployment
-   consumers for direct REST URL use. Migrate any supported callers and reconcile
-   the REST stack output and its consumers before disabling the default REST
-   endpoint. Apply the setting through the supported deployment paths and
-   verify direct rejection and custom-domain continuity together.
-2. Add one checked-in server Node major near the deployment inputs and set it
-   to 24. Wire it into the direct CloudFormation renderer, the Serverless
-   renderer while supported, and the existing Compose startup path. Preserve
-   any documented direct Compose invocation. Review the CloudFormation
-   change-set guard for intentional runtime changes and confirm the runtime
-   update can ship without replacing the API or its stages. Coordinate
-   overlapping deployment and local launcher edits with
-   [CPL-74](CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md) and
-   [CPL-75](CPL-75-SEPARATE_LOCAL_SERVER_ARTIFACT.md).
+1. Release the server runtime update when authorized. Check the CloudFormation
+   change set for Lambda runtime updates in place and verify the deployed
+   functions report Node.js 24.
+2. Verify configured external callback URLs and establish whether deployed
+   callers use the default REST hostname. The stages currently lack access
+   logging that could answer the caller question. Migrate supported direct
+   callers and reconcile the REST stack output with its consumers. Disable the
+   default endpoint through both deployment paths and verify direct rejection
+   alongside authenticated custom-domain traffic and integration callbacks.
 3. Verify the TLS negotiation and WebSocket behavior at the Coupling-owned
    boundaries in the acceptance evidence.
 
@@ -91,3 +86,19 @@ provider responses, feature delivery or follow-up tickets.
   `node:26.13.0`. Use the Node.js 24 upgrade to give both server entry points
   one version source. AWS lists May 30, 2027 as the Lambda Node.js 22
   deprecation date. [Lambda runtime schedule](https://docs.aws.amazon.com/lambda/latest/dg/lambda-nodejs.html)
+- 2026-12-03. The REST APIs still expose their default endpoints and all
+  three stages lack access-log settings. The repository scan found no caller
+  using the REST export or a literal default REST URL. The CLI audiences and
+  configured stage public URLs point to the custom domains. Slack's generated
+  OAuth redirect uses the stage public URL. Provider-side callback
+  registrations and external traffic still need verification.
+- 2026-12-03. The root `.env` supplies the server major to direct Compose
+  and both release renderers. The sandbox renders and Compose config followed
+  a temporary change from 24 to 22. The normal Gradle launcher started
+  Express on Node v24.23.0 and served the HTTPS health route through Caddy.
+  The CloudFormation guard accepts an in-place Lambda runtime change.
+  Deployed runtime verification awaits release.
+- 2026-12-03. The JVM CLI's `party list` request to the sandbox REST
+  custom domain negotiated TLS 1.3 with classical `x25519` on Corretto 22.
+  The request used a synthetic invalid credential to exercise the TLS path.
+  The key share was read from the CLI's JSSE ServerHello trace.

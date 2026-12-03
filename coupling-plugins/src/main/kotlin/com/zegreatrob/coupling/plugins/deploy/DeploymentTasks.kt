@@ -24,6 +24,9 @@ abstract class ServerlessConfigTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val packageJsonFile: RegularFileProperty
 
+    @get:Input
+    abstract val serverNodeMajor: Property<String>
+
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
@@ -35,6 +38,7 @@ abstract class ServerlessConfigTask : DefaultTask() {
             serverlessConfigContents(
                 templateFile.get().asFile.readText(),
                 packageJsonFile.get().asFile.readText(),
+                serverNodeMajor.get(),
             ),
         )
     }
@@ -59,7 +63,7 @@ abstract class S3SyncTask : DefaultTask() {
     }
 }
 
-internal fun serverlessConfigContents(templateContents: String, packageJsonContents: String): String {
+internal fun serverlessConfigContents(templateContents: String, packageJsonContents: String, serverNodeMajor: String): String {
     val version = Regex("\\\"serverless\\\"\\s*:\\s*\\\"[^0-9]*(\\d+\\.\\d+\\.\\d+)\\\"")
         .find(packageJsonContents)
         ?.groupValues
@@ -70,7 +74,9 @@ internal fun serverlessConfigContents(templateContents: String, packageJsonConte
     require(frameworkVersion.containsMatchIn(templateContents)) {
         "Unable to find the frameworkVersion declaration in Serverless template"
     }
-    return templateContents.replace(frameworkVersion, "frameworkVersion: '$version'")
+    return templateContents
+        .replace(frameworkVersion, "frameworkVersion: '$version'")
+        .replace("@SERVER_NODE_MAJOR@", serverNodeMajor)
 }
 
 internal fun s3SyncCommand(sourceDirectory: File, destination: String): List<String> = listOf(

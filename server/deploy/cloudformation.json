@@ -203,7 +203,7 @@
           }
         },
         "Handler": "./build/executable/app.serverless",
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs@SERVER_NODE_MAJOR@.x",
         "FunctionName": "coupling-server-@STAGE@-api",
         "MemorySize": 1024,
         "Timeout": 25,
@@ -259,7 +259,7 @@
           }
         },
         "Handler": "./build/executable/app.serverlessSocketConnect",
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs@SERVER_NODE_MAJOR@.x",
         "FunctionName": "coupling-server-@STAGE@-connectHandler",
         "MemorySize": 1024,
         "Timeout": 25,
@@ -315,7 +315,7 @@
           }
         },
         "Handler": "./build/executable/app.notifyConnect",
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs@SERVER_NODE_MAJOR@.x",
         "FunctionName": "coupling-server-@STAGE@-notifyConnect",
         "MemorySize": 1024,
         "Timeout": 25,
@@ -371,7 +371,7 @@
           }
         },
         "Handler": "./build/executable/app.serverlessSocketDisconnect",
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs@SERVER_NODE_MAJOR@.x",
         "FunctionName": "coupling-server-@STAGE@-disconnectHandler",
         "MemorySize": 1024,
         "Timeout": 25,
@@ -427,7 +427,7 @@
           }
         },
         "Handler": "./build/executable/app.serverlessSocketMessage",
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs@SERVER_NODE_MAJOR@.x",
         "FunctionName": "coupling-server-@STAGE@-messageHandler",
         "MemorySize": 1024,
         "Timeout": 25,

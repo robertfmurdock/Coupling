@@ -106,10 +106,10 @@ class CloudFormationUpdateTest {
     }
 
     @Test
-    fun `executes the reviewed update on the existing stack`() = setup(object {
+    fun `executes reviewed code and runtime updates on the existing stack`() = setup(object {
         val aws = RecordingAws(
             """{"Action":"Modify","ResourceType":"AWS::Lambda::Function","LogicalResourceId":"ApiLambdaFunction",
-               "Replacement":"False","Scope":["Properties"],"Details":[{"Target":{"Name":"Code"}}]}""",
+               "Replacement":"False","Scope":["Properties"],"Details":[{"Target":{"Name":"Code"}},{"Target":{"Name":"Runtime"}}]}""",
         )
         val secret = "synthetic-secret"
     }) exercise {
