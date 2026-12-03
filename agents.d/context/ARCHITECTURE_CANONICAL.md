@@ -57,9 +57,10 @@ hand-maintained committed documentation.
 
 Serverless packaging belongs to each `:deploy:<stage>` module. Its service root is
 `build/deploy`; the final artifact remains `server/build/<stage>/lambda-dist`.
-The runtime version derives from `libraries/js-dependencies/package.json` when
-stage service config is copied. Package tasks share `:server:serverlessWarmup`
-before running in parallel.
+The server Node major comes from `COUPLING_SERVER_NODE_MAJOR` in the root `.env`
+for both deployment renderers and the local Express Compose image. The build-tool
+Node pin in `.node-version` is independent. Serverless package tasks share
+`:server:serverlessWarmup` before running in parallel.
 
 ## GraphQL Locations
 

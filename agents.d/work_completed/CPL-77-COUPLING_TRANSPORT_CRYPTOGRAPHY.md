@@ -60,13 +60,23 @@ provider responses, feature delivery or follow-up tickets.
 
 ## Plan
 
-1. Review the complete change and existing tests against the acceptance evidence,
-   then close out the card. Endpoint rejection, authenticated custom-domain
-   access, runtime alignment, and browser presence delivery are verified.
-   Retain the exact deployed DynamoDB TLS group and signed callback replay as
-   unmeasured observations, not remaining implementation or closure gates.
+Complete. All default REST endpoints reject requests; custom-domain authenticated
+access and live browser presence delivery work. Local Express and Lambda use
+Node 24 from one checked-in source. Representative probes establish the observed
+TLS capabilities and limitations recorded below. The exact deployed DynamoDB
+TLS group and signed callback replay remain unmeasured optional observations.
+Deployment simplification and its release verification remain with
+[CPL-74](../work/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
 
 ## Execution log
+
+- Closeout review checked runtime ownership and propagation, both template
+  renderers, REST output compatibility, WebSocket routing preservation, and
+  tests at the rendering and release boundaries. The tests assert observable
+  endpoint/runtime values and exercise AWS execution failures; no additional
+  implementation change was needed. Corrected the stale architecture runtime
+  source note. Existing full-check and successful deployment evidence applies;
+  optional direct probes do not hold the card open.
 
 - The maintainer clarified that acceptance should use proportionate, feasible
   evidence and surface maintainer-dependent checks during drafting or as soon
