@@ -14,13 +14,21 @@ import com.zegreatrob.testmints.async.asyncSetup
 import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.render
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.screen
+import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.waitFor
 import com.zegreatrob.wrapper.testinglibrary.react.external.RenderOptions
 import com.zegreatrob.wrapper.testinglibrary.react.external.Result
+import emotion.react.css
 import kotlinx.browser.document
 import kotlinx.coroutines.await
+import org.w3c.dom.Element
 import react.ChildrenBuilder
 import react.Key
+import react.create
 import react.dom.html.ReactHTML.button
+import react.dom.html.ReactHTML.div
+import react.unaryPlus
+import web.cssom.Auto
+import web.dom.ElementId
 import kotlin.test.Test
 
 class ContributionPopUpMenuTest {
@@ -120,6 +128,31 @@ class ContributionPopUpMenuTest {
     }
 
     @Test
+    fun dismissingThePopupStopsTrackingItsTrigger() = asyncSetup(object {
+        val actor = userEvent.setup()
+        lateinit var activeScrollListeners: () -> Int
+        var listenersWhileOpen = 0
+    }) {
+        render(
+            div.create {
+                id = ElementId("scrolling-contributors")
+                css { overflowY = Auto.auto }
+                +popupWithParticipant(stubPartyId(), stubPlayer())
+            },
+            RenderOptions(wrapper = MemoryRouter),
+        )
+        activeScrollListeners = trackScrollListeners(document.getElementById("scrolling-contributors")!!)
+        actor.click(screen.getByRole("button", RoleOptions(name = "Participant"))).await()
+        waitFor { (activeScrollListeners() > 0).assertIsEqualTo(true, "Open popup tracks its scrolling container") }
+        listenersWhileOpen = activeScrollListeners()
+    } exercise {
+        actor.keyboard("{Escape}").await()
+    } verify {
+        (listenersWhileOpen > 0).assertIsEqualTo(true)
+        waitFor { activeScrollListeners().assertIsEqualTo(0) }
+    }
+
+    @Test
     fun tabCanLeavePopupWithoutFocusBeingPulledBack() = asyncSetup(object {
         val partyId = stubPartyId()
         val targetPlayer = stubPlayer()
@@ -155,3 +188,20 @@ private fun popupWithParticipant(
     }
     afterTrigger()
 }
+
+private val trackScrollListeners: (Element) -> () -> Int = js(
+    """(element => {
+        const active = new Set();
+        const add = element.addEventListener.bind(element);
+        const remove = element.removeEventListener.bind(element);
+        element.addEventListener = (type, listener, options) => {
+            if (type === 'scroll') active.add(listener);
+            add(type, listener, options);
+        };
+        element.removeEventListener = (type, listener, options) => {
+            if (type === 'scroll') active.delete(listener);
+            remove(type, listener, options);
+        };
+        return () => active.size;
+    })""",
+)

@@ -86,24 +86,6 @@ class CouplingPopUpLayoutTest {
     }
 
     @Test
-    fun dismissingTheContributorMenuStopsTrackingItsTrigger() = asyncSetup(object {
-        val actor = userEvent.setup()
-        lateinit var activeScrollListeners: () -> Int
-        var listenersWhileOpen = 0
-    }) {
-        renderScrollingContributorMenu()
-        activeScrollListeners = trackScrollListeners(document.getElementById("scrolling-contributors")!!)
-        actor.click(screen.getByRole("button", RoleOptions(name = "Participant"))).await()
-        waitFor { (activeScrollListeners() > 0).assertIsEqualTo(true, "Open menu tracks its scrolling container") }.await()
-        listenersWhileOpen = activeScrollListeners()
-    } exercise {
-        actor.keyboard("{Escape}").await()
-    } verify {
-        (listenersWhileOpen > 0).assertIsEqualTo(true)
-        waitFor { activeScrollListeners().assertIsEqualTo(0) }.await()
-    }
-
-    @Test
     fun demoPartyCalloutPointsAtTheNameField() = asyncSetup(object {
         val makeParty = DemoAnimationState.generateSequence().map { it.data }.filterIsInstance<MakeParty>().first()
     }) exercise {
@@ -185,23 +167,6 @@ class CouplingPopUpLayoutTest {
         }
     }
 }
-
-private val trackScrollListeners: (Element) -> () -> Int = js(
-    """(element => {
-        const active = new Set();
-        const add = element.addEventListener.bind(element);
-        const remove = element.removeEventListener.bind(element);
-        element.addEventListener = (type, listener, options) => {
-            if (type === 'scroll') active.add(listener);
-            add(type, listener, options);
-        };
-        element.removeEventListener = (type, listener, options) => {
-            if (type === 'scroll') active.delete(listener);
-            remove(type, listener, options);
-        };
-        return () => active.size;
-    })""",
-)
 
 private enum class Side { Top, Right, Bottom, Left }
 
