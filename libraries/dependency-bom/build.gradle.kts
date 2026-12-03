@@ -39,7 +39,6 @@ dependencies {
         api(libs.kotlin.test)
         api(libs.ksafe)
         api(libs.kotlin.logging)
-        api(libs.kotlin.react.popper)
         api(libs.kotlinx.datetime)
         api(libs.kotools.types)
         api(libs.kotools.types.kotlinx.serialization)

@@ -12,7 +12,6 @@ jsmints-bom = "com.zegreatrob.jsmints:jsmints-bom:6.14.41"
 junit-bom = "org.junit:junit-bom:6.1.3"
 konsist = "com.lemonappdev:konsist:0.18.1"
 kotlin-logging = "io.github.oshai:kotlin-logging:8.0.7"
-kotlin-react-popper = "org.jetbrains.kotlin-wrappers:kotlin-react-popper:2026.3.1-2.3.0"
 # Keep in sync with Kotlin in the coupling-plugins catalog.
 # @pin
 kotlin-test = "org.jetbrains.kotlin:kotlin-test:2.4.21"

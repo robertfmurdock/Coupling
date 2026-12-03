@@ -18,7 +18,6 @@ import com.zegreatrob.wrapper.testinglibrary.react.external.RenderOptions
 import com.zegreatrob.wrapper.testinglibrary.react.external.Result
 import kotlinx.browser.document
 import kotlinx.coroutines.await
-import popper.core.ReferenceElement
 import react.ChildrenBuilder
 import react.Key
 import react.dom.html.ReactHTML.button
@@ -151,7 +150,7 @@ private fun popupWithParticipant(
 ) { selectPlayer ->
     button {
         key = Key("participant-trigger")
-        onClick = { event -> selectPlayer(ReferenceElement(event.currentTarget)!!, participant) }
+        onClick = { event -> selectPlayer(event.currentTarget, participant) }
         +"Participant"
     }
     afterTrigger()

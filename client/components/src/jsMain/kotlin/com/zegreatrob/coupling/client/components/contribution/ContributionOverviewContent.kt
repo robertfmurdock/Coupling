@@ -9,7 +9,6 @@ import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
-import popper.core.ReferenceElement
 import react.Key
 import react.Props
 import react.dom.html.ReactHTML.div
@@ -39,7 +38,7 @@ val ContributionOverviewContent by nfc<ContributionOverviewContentProps> { props
             h2 { +"Most Recent ${contributions.size} Contributions:" }
             ContributionPopUpMenu(party.id, players, props.dispatchFunc) { setSelectedPlayerCard ->
                 val onPlayerClick = { player: Player, element: HTMLElement ->
-                    setSelectedPlayerCard(ReferenceElement(element)!!, player)
+                    setSelectedPlayerCard(element, player)
                 }
                 contributions.forEach { contribution ->
                     ContributionCard(

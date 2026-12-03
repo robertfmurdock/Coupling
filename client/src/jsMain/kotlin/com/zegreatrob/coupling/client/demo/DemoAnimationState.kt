@@ -20,9 +20,9 @@ import com.zegreatrob.coupling.model.pin.PinId
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.model.player.PlayerId
 import com.zegreatrob.coupling.model.player.defaultPlayer
+import floating.ui.utils.Placement
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotools.types.collection.notEmptyListOf
-import popper.core.Placement
 import web.cssom.ClassName
 import kotlin.time.Clock
 import kotlin.uuid.Uuid

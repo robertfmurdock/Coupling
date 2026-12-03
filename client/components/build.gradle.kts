@@ -66,7 +66,6 @@ dependencies {
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-floating-ui-react-dom")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
-    jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react-popper")
     jsMainImplementation("org.kotlincrypto.hash:md")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-datetime")
     jsMainImplementation(npmConstrained("@stripe/react-stripe-js"))

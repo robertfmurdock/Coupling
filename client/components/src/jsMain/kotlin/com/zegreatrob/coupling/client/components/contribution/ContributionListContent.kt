@@ -14,7 +14,6 @@ import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
-import popper.core.ReferenceElement
 import react.Key
 import react.Props
 import react.ReactNode
@@ -114,7 +113,7 @@ val ContributionListContent by nfc<ContributionListContentProps> { props ->
                 css { fontSize = 0.75.em }
                 ContributionPopUpMenu(party.id, players, props.dispatchFunc) { setSelectedPlayerCard ->
                     val onPlayerClick = { player: Player, element: HTMLElement ->
-                        setSelectedPlayerCard(ReferenceElement(element)!!, player)
+                        setSelectedPlayerCard(element, player)
                     }
                     filteredContributions.forEach { contribution ->
                         ContributionCard(

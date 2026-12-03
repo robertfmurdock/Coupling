@@ -1,17 +1,24 @@
 package com.zegreatrob.coupling.client.components
 
+import com.zegreatrob.coupling.client.components.external.floatingui.ArrowRefOptions
+import com.zegreatrob.coupling.client.components.external.floatingui.arrow
+import com.zegreatrob.coupling.client.components.external.floatingui.flip
+import com.zegreatrob.coupling.client.components.external.floatingui.shift
+import com.zegreatrob.coupling.client.components.external.floatingui.side
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
-import js.objects.ReadonlyRecord
-import popper.core.Name
-import popper.core.Popper
-import popper.core.modifiers.Arrow
+import floating.ui.dom.autoUpdate
+import floating.ui.react.dom.UseFloatingOptions
+import floating.ui.react.dom.UseFloatingReturn
+import floating.ui.react.dom.offset
+import floating.ui.react.dom.useFloating
+import floating.ui.utils.Placement
+import floating.ui.utils.Strategy
 import react.PropsWithChildren
 import react.RefObject
 import react.dom.html.ReactHTML.div
-import react.popper.PopperInstance
-import react.unaryPlus
+import react.useRef
 import web.cssom.`&::before`
 import web.cssom.Color
 import web.cssom.Display
@@ -21,7 +28,6 @@ import web.cssom.NamedColor
 import web.cssom.None
 import web.cssom.Padding
 import web.cssom.Position
-import web.cssom.StandardProperties
 import web.cssom.Visibility
 import web.cssom.deg
 import web.cssom.integer
@@ -29,19 +35,37 @@ import web.cssom.invoke
 import web.cssom.px
 import web.cssom.rotate
 import web.cssom.string
+import web.dom.Element
 import web.html.HTMLElement
-import kotlin.js.Json
+
+class CouplingPopUpPosition(
+    val floating: UseFloatingReturn<Element>,
+    val arrowRef: RefObject<HTMLElement>,
+)
+
+fun useCouplingPopUpPosition(reference: Element?, placement: Placement): CouplingPopUpPosition {
+    val arrowRef = useRef<HTMLElement>()
+    val floating = useFloating(
+        UseFloatingOptions(
+            placement = placement,
+            strategy = Strategy.absolute,
+            middleware = arrayOf(offset(10.0), flip(), shift(), arrow(ArrowRefOptions(element = arrowRef))),
+            whileElementsMounted = { reference, floating, update -> autoUpdate(reference, floating, update) },
+            elements = UseFloatingOptions.Elements(reference = reference),
+        ),
+    )
+    return CouplingPopUpPosition(floating, arrowRef)
+}
 
 external interface CouplingPopUpProps : PropsWithChildren {
     var hide: Boolean
-    var popperRef: RefObject<HTMLElement>
-    var arrowRef: RefObject<HTMLElement>
-    var popperInstance: PopperInstance
+    var popUpPosition: CouplingPopUpPosition
 }
 
 @ReactFunc
 val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
-    val (_, popperRef, arrowRef, popperInstance) = props
+    val floating = props.popUpPosition.floating
+    val arrowData = floating.middlewareData.arrow
     div {
         css {
             if (props.hide) display = None.none
@@ -56,10 +80,8 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                 zIndex = integer(200)
                 display = Display.inlineBlock
             }
-            ref = popperRef
-            style = popperInstance.styleFor(Popper)
-
-            +popperInstance.attributes[Popper]
+            ref = floating.refs.setFloating
+            style = floating.floatingStyles
 
             +props.children
 
@@ -70,16 +92,14 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                     width = 8.px
                     height = 8.px
                     background = Globals.inherit
-                    when (
-                        popperInstance.attributes[Popper]
-                            ?.unsafeCast<Json>()
-                            ?.get("data-popper-placement")
-                    ) {
+                    when (floating.placement.side) {
                         "top" -> bottom = (-4).px
-                        "bottom", "bottom-start" -> top = (-4).px
+                        "bottom" -> top = (-4).px
                         "left" -> right = (-4).px
                         "right" -> left = (-4).px
                     }
+                    arrowData?.x?.let { left = it.px }
+                    arrowData?.y?.let { top = it.px }
                     `&::before` {
                         position = Position.absolute
                         width = 8.px
@@ -92,17 +112,8 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                         left = 0.px
                     }
                 }
-                ref = arrowRef
-                style = popperInstance.styleFor(Arrow)
-                +popperInstance.attributes[Arrow]
+                ref = props.popUpPosition.arrowRef
             }
         }
     }
-}
-
-internal fun PopperInstance.styleFor(name: Name): StandardProperties? = unsafeCast<PopperStyles>().styles[name]
-
-private external interface PopperStyles {
-    // react-popper still types these JS objects with the removed csstype API.
-    val styles: ReadonlyRecord<Name, StandardProperties>
 }

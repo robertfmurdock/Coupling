@@ -5,6 +5,7 @@ import com.zegreatrob.coupling.action.pairassignmentdocument.DeletePairAssignmen
 import com.zegreatrob.coupling.client.aboutPageContent
 import com.zegreatrob.coupling.client.components.Controls
 import com.zegreatrob.coupling.client.components.CouplingPopUp
+import com.zegreatrob.coupling.client.components.CouplingPopUpPosition
 import com.zegreatrob.coupling.client.components.DispatchFunc
 import com.zegreatrob.coupling.client.components.external.marked.parse
 import com.zegreatrob.coupling.client.components.pairassignments.PairAssignments
@@ -12,31 +13,18 @@ import com.zegreatrob.coupling.client.components.party.PartyConfigContent
 import com.zegreatrob.coupling.client.components.pin.PinConfigContent
 import com.zegreatrob.coupling.client.components.player.PlayerConfigContent
 import com.zegreatrob.coupling.client.components.spin.PrepareSpinContent
+import com.zegreatrob.coupling.client.components.useCouplingPopUpPosition
 import com.zegreatrob.coupling.model.CouplingSocketMessage
 import com.zegreatrob.coupling.model.pin.Pin
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import com.zegreatrob.testmints.action.ActionCannon
 import emotion.react.css
-import popper.core.Modifier
-import popper.core.ModifierPhases
-import popper.core.PositioningStrategy
-import popper.core.ReferenceElement
-import popper.core.modifiers.Arrow
-import popper.core.modifiers.ArrowOptions
-import popper.core.modifiers.Offset
-import popper.core.modifiers.OffsetOptions
-import popper.core.modifiers.Padding
 import react.ChildrenBuilder
 import react.Props
-import react.RefObject
 import react.dom.DangerouslySetInnerHTML
 import react.dom.html.ReactHTML.div
-import react.popper.PopperInstance
-import react.popper.UsePopperOptions
-import react.popper.usePopper
 import react.useEffect
-import react.useRef
 import react.useState
 import web.cssom.Auto
 import web.cssom.Color
@@ -44,8 +32,8 @@ import web.cssom.Position
 import web.cssom.invoke
 import web.cssom.px
 import web.cssom.vw
+import web.dom.Element
 import web.dom.document
-import web.html.HTMLElement
 import web.html.HtmlSource
 import web.timers.setTimeout
 import kotlin.time.Duration.Companion.milliseconds
@@ -56,27 +44,19 @@ external interface DemoPageFrameProps : Props {
 
 @ReactFunc
 val DemoPageFrame by nfc<DemoPageFrameProps> { (state) ->
-    val popperRef = useRef<HTMLElement>()
-    val arrowRef = useRef<HTMLElement>()
-    val (referenceElement, setReferenceElement) = useState<ReferenceElement?>(null)
-    val popperInstance = usePopper(referenceElement, popperRef.current, popperOptions(arrowRef, state))
+    val (referenceElement, setReferenceElement) = useState<Element?>(null)
+    val popUpPosition = useCouplingPopUpPosition(referenceElement, state.placement)
 
     useEffect(state) {
         setTimeout(20.milliseconds) {
             val selector = state.descriptionSelector
-            val element: ReferenceElement? = if (selector.isNotBlank()) {
-                document.querySelector(selector).unsafeCast<ReferenceElement>()
-            } else {
-                null
-            }
-            setReferenceElement(element)
-            popperInstance.forceUpdate?.invoke()
+            setReferenceElement(selector.takeIf(String::isNotBlank)?.let(document::querySelector))
         }
     }
 
     div {
         if (referenceElement != null) {
-            popperDiv(popperRef, arrowRef, state, popperInstance)
+            popUpDiv(popUpPosition, state)
         }
         div {
             css {
@@ -114,12 +94,7 @@ val DemoPageFrame by nfc<DemoPageFrameProps> { (state) ->
     }
 }
 
-fun ChildrenBuilder.popperDiv(
-    popperRef: RefObject<HTMLElement>,
-    arrowRef: RefObject<HTMLElement>,
-    state: DemoAnimationState,
-    popperInstance: PopperInstance,
-) = div {
+fun ChildrenBuilder.popUpDiv(popUpPosition: CouplingPopUpPosition, state: DemoAnimationState) = div {
     css {
         "h2" {
             fontSize = 30.px
@@ -129,9 +104,7 @@ fun ChildrenBuilder.popperDiv(
     }
     CouplingPopUp(
         hide = state.description.isBlank(),
-        popperRef = popperRef,
-        arrowRef = arrowRef,
-        popperInstance = popperInstance,
+        popUpPosition = popUpPosition,
     ) {
         div { dangerouslySetInnerHTML = DangerouslySetInnerHTML(HtmlSource(parse(state.description))) }
         if (state.showReturnButton) {
@@ -139,28 +112,6 @@ fun ChildrenBuilder.popperDiv(
         }
     }
 }
-
-private fun popperOptions(arrowRef: RefObject<HTMLElement>, state: DemoAnimationState): UsePopperOptions = UsePopperOptions(
-    placement = state.placement,
-    strategy = PositioningStrategy.absolute,
-    modifiers = arrayOf(
-        Modifier(
-            name = Arrow,
-            options = ArrowOptions(
-                element = arrowRef.current,
-                padding = Padding(0.0),
-            ),
-            phase = ModifierPhases.main,
-            enabled = true,
-        ),
-        Modifier(
-            name = Offset,
-            options = OffsetOptions.invoke(Offset(0, 10)),
-            phase = ModifierPhases.main,
-            enabled = true,
-        ),
-    ),
-)
 
 private fun ChildrenBuilder.partyConfigFrame(state: MakeParty) {
     PartyConfigContent(party = state.party, boost = null, isNew = true, onChange = {}, onSave = {}, onDelete = {})

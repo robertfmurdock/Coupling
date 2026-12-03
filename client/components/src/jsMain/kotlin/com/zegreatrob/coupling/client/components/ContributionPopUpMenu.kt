@@ -7,22 +7,10 @@ import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
-import popper.core.Modifier
-import popper.core.ModifierPhases
-import popper.core.Placement
-import popper.core.PositioningStrategy
-import popper.core.ReferenceElement
-import popper.core.modifiers.Arrow
-import popper.core.modifiers.ArrowOptions
-import popper.core.modifiers.Offset
-import popper.core.modifiers.OffsetOptions
-import popper.core.modifiers.Padding
+import floating.ui.utils.Placement
 import react.Props
 import react.ReactNode
-import react.RefObject
 import react.dom.html.ReactHTML.div
-import react.popper.UsePopperOptions
-import react.popper.usePopper
 import react.useEffect
 import react.useRef
 import react.useState
@@ -38,21 +26,19 @@ external interface ContributionPopUpMenuProps : Props {
     var partyId: PartyId
     var players: List<Player>
     var dispatchFunc: DispatchFunc<SavePlayerCommand.Dispatcher>
-    var children: ((ReferenceElement, Player) -> Unit) -> ReactNode
+    var children: ((HTMLElement, Player) -> Unit) -> ReactNode
 }
 
 @ReactFunc
 val ContributionPopUpMenu by nfc<ContributionPopUpMenuProps> { props ->
     val (partyId, players, dispatchFunc, child) = props
-    val (menuTarget, setMenuTarget) = useState<Pair<ReferenceElement, Player>?>(null)
-    val popperRef = useRef<HTMLElement>()
-    val arrowRef = useRef<HTMLElement>()
+    val (menuTarget, setMenuTarget) = useState<Pair<HTMLElement, Player>?>(null)
     val contentRef = useRef<HTMLElement>()
-    val popperInstance = usePopper(menuTarget?.first, popperRef.current, popperOptions(arrowRef))
+    val popUpPosition = useCouplingPopUpPosition(menuTarget?.first, Placement.right)
 
     fun dismiss(restoreFocus: Boolean) {
         if (restoreFocus) {
-            menuTarget?.first?.unsafeCast<HTMLElement>()?.takeIf { it.isConnected }?.focus()
+            menuTarget?.first?.takeIf { it.isConnected }?.focus()
         }
         setMenuTarget(null)
     }
@@ -67,9 +53,7 @@ val ContributionPopUpMenu by nfc<ContributionPopUpMenuProps> { props ->
 
     CouplingPopUp(
         hide = menuTarget == null,
-        popperRef = popperRef,
-        arrowRef = arrowRef,
-        popperInstance = popperInstance,
+        popUpPosition = popUpPosition,
     ) {
         if (menuTarget != null) {
             div {
@@ -102,28 +86,5 @@ val ContributionPopUpMenu by nfc<ContributionPopUpMenuProps> { props ->
     }
     +child { element, player ->
         setMenuTarget(element to player)
-        popperInstance.forceUpdate?.invoke()
     }
 }
-
-private fun popperOptions(arrowRef: RefObject<HTMLElement>): UsePopperOptions = UsePopperOptions(
-    placement = Placement.right,
-    strategy = PositioningStrategy.absolute,
-    modifiers = arrayOf(
-        Modifier(
-            name = Arrow,
-            options = ArrowOptions(
-                element = arrowRef.current,
-                padding = Padding(0.0),
-            ),
-            phase = ModifierPhases.main,
-            enabled = true,
-        ),
-        Modifier(
-            name = Offset,
-            options = OffsetOptions.invoke(Offset(0, 10)),
-            phase = ModifierPhases.main,
-            enabled = true,
-        ),
-    ),
-)

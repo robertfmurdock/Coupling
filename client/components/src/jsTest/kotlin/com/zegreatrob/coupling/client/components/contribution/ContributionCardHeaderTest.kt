@@ -18,7 +18,6 @@ import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.screen
 import com.zegreatrob.wrapper.testinglibrary.react.external.RenderOptions
 import kotlinx.browser.document
 import kotlinx.coroutines.await
-import popper.core.ReferenceElement
 import web.html.HTMLElement
 import kotlin.test.Test
 
@@ -44,7 +43,7 @@ class ContributionCardHeaderTest {
                     partyId = expectedPartyId
                     contribution = expectedContribution
                     players = emptyList()
-                    onPlayerClick = { player, element -> selectPlayer(ReferenceElement(element)!!, player) }
+                    onPlayerClick = { player, element -> selectPlayer(element, player) }
                 }
             },
             RenderOptions(wrapper = MemoryRouter),

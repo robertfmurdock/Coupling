@@ -100,7 +100,7 @@ dependencies {
     jsMainImplementation("io.ktor:ktor-client-core")
     jsMainImplementation("io.ktor:ktor-serialization-kotlinx-json")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-emotion-styled")
-    jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react-popper")
+    jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-floating-ui-react-dom")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-datetime")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-serialization-core")

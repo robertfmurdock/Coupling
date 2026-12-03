@@ -75,9 +75,6 @@
     "react-dnd-html5-backend": {
       "global": "ReactDndHtml5Backend"
     },
-    "react-popper": {
-      "global": "ReactPopper"
-    },
     "marked": {
       "global": "Marked"
     },

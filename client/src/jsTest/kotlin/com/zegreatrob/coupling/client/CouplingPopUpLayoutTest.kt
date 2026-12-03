@@ -1,0 +1,151 @@
+package com.zegreatrob.coupling.client
+
+import com.zegreatrob.coupling.client.components.ContributionPopUpMenu
+import com.zegreatrob.coupling.client.demo.AddPlayer
+import com.zegreatrob.coupling.client.demo.DemoAnimationState
+import com.zegreatrob.coupling.client.demo.DemoPageFrame
+import com.zegreatrob.coupling.client.demo.MakeParty
+import com.zegreatrob.coupling.model.party.PartyId
+import com.zegreatrob.coupling.stubmodel.stubPlayer
+import com.zegreatrob.minassert.assertIsEqualTo
+import com.zegreatrob.minreact.nfc
+import com.zegreatrob.testmints.async.asyncSetup
+import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
+import emotion.react.css
+import emotion.serialize.CSSObject
+import kotlinx.browser.document
+import kotlinx.browser.window
+import kotlinx.coroutines.await
+import org.w3c.dom.DOMRect
+import org.w3c.dom.Element
+import org.w3c.dom.HTMLElement
+import react.Props
+import react.dom.html.ReactHTML.button
+import react.dom.html.ReactHTML.div
+import react.useState
+import web.cssom.Position
+import web.cssom.px
+import kotlin.math.abs
+import kotlin.test.AfterTest
+import kotlin.test.Test
+
+class CouplingPopUpLayoutTest {
+    @AfterTest
+    fun cleanUp() = cleanup()
+
+    @Test
+    fun contributorMenuOpensBesideItsTriggerWithTheArrowFacingIt() = asyncSetup(object {
+        val actor = userEvent.setup()
+    }) {
+        renderContributorMenu {
+            left = 20.px
+            top = 100.px
+        }
+    } exercise {
+        actor.click(screen.getByRole("button", RoleOptions(name = "Participant"))).await()
+    } verify {
+        waitFor {
+            val trigger = screen.getByRole("button", RoleOptions(name = "Participant")).getBoundingClientRect()
+            val popup = contributorPopup().getBoundingClientRect()
+            (abs(popup.left - (trigger.right + 10)) < 1)
+                .assertIsEqualTo(true, "Popup ${popup.describe()} opens 10px right of trigger ${trigger.describe()}")
+            contributorPopup().arrowFacing(trigger).assertIsEqualTo(Side.Left, contributorPopup().arrowGeometry(trigger))
+        }.await()
+    }
+
+    @Test
+    fun contributorMenuFlipsFromATriggerAtTheRightEdgeAndMovesItsArrow() = asyncSetup(object {
+        val actor = userEvent.setup()
+    }) {
+        renderContributorMenu {
+            right = 0.px
+            top = 100.px
+        }
+    } exercise {
+        actor.click(screen.getByRole("button", RoleOptions(name = "Participant"))).await()
+    } verify {
+        waitFor {
+            val trigger = screen.getByRole("button", RoleOptions(name = "Participant")).getBoundingClientRect()
+            val popup = contributorPopup().getBoundingClientRect()
+            (abs(popup.right - (trigger.left - 10)) < 1)
+                .assertIsEqualTo(true, "Popup ${popup.describe()} opens 10px left of trigger ${trigger.describe()}")
+            contributorPopup().arrowFacing(trigger).assertIsEqualTo(Side.Right, contributorPopup().arrowGeometry(trigger))
+        }.await()
+    }
+
+    @Test
+    fun demoCalloutKeepsItsArrowFacingEachHighlightedElement() = asyncSetup(object {
+        val actor = userEvent.setup()
+        val frames = DemoAnimationState.generateSequence().map { it.data }.toList()
+        val makeParty = frames.filterIsInstance<MakeParty>().first()
+        val addPlayer = frames.filterIsInstance<AddPlayer>().last()
+        val demoFrames by nfc<Props> {
+            val (state, setState) = useState<DemoAnimationState>(makeParty)
+            button {
+                onClick = { setState(addPlayer) }
+                +"Next frame"
+            }
+            DemoPageFrame(state)
+        }
+    }) {
+        renderNavigation { demoFrames {} }
+        waitFor {
+            val reference = document.querySelector(makeParty.descriptionSelector)!!.getBoundingClientRect()
+            val popup = demoPopup("First, we configure a new party.")
+            (popup.arrowFacing(reference) != null).assertIsEqualTo(true, popup.arrowGeometry(reference))
+        }.await()
+    } exercise {
+        actor.click(screen.getByRole("button", RoleOptions(name = "Next frame"))).await()
+    } verify {
+        waitFor {
+            val reference = document.querySelector(addPlayer.descriptionSelector)!!.getBoundingClientRect()
+            val popup = demoPopup("Now we'll add a few players.")
+            (popup.arrowFacing(reference) != null).assertIsEqualTo(true, popup.arrowGeometry(reference))
+        }.await()
+    }
+
+    private fun renderContributorMenu(hostCss: CSSObject.() -> Unit) = renderNavigation {
+        val participant = stubPlayer().copy(name = "Participant")
+        div {
+            css {
+                position = Position.fixed
+                hostCss()
+            }
+            ContributionPopUpMenu(PartyId("popup-layout-party"), listOf(participant), { {} }) { selectPlayer ->
+                button {
+                    onClick = { event -> selectPlayer(event.currentTarget, participant) }
+                    +"Participant"
+                }
+            }
+        }
+    }
+
+    private fun contributorPopup() = screen.getByRole("dialog", RoleOptions(name = "Contributor actions for Participant"))
+        .parentElement!!
+
+    private fun demoPopup(heading: String) = screen.getByRole("heading", RoleOptions(name = heading))
+        .parentElement!!
+        .parentElement!!
+}
+
+private enum class Side { Top, Right, Bottom, Left }
+
+private fun Element.arrowFacing(trigger: DOMRect): Side? {
+    val popup = getBoundingClientRect()
+    val arrow = lastElementChild!!.getBoundingClientRect()
+    val centerX = arrow.left + arrow.width / 2
+    val centerY = arrow.top + arrow.height / 2
+    val withinTriggerRows = centerY >= trigger.top && centerY <= trigger.bottom
+    val withinTriggerColumns = centerX >= trigger.left && centerX <= trigger.right
+    return when {
+        abs(centerX - popup.left) < 1 && popup.left >= trigger.right && withinTriggerRows -> Side.Left
+        abs(centerX - popup.right) < 1 && popup.right <= trigger.left && withinTriggerRows -> Side.Right
+        abs(centerY - popup.top) < 1 && popup.top >= trigger.bottom && withinTriggerColumns -> Side.Top
+        abs(centerY - popup.bottom) < 1 && popup.bottom <= trigger.top && withinTriggerColumns -> Side.Bottom
+        else -> null
+    }
+}
+
+private fun Element.arrowGeometry(trigger: DOMRect) = "popup ${getBoundingClientRect().describe()}, arrow ${lastElementChild!!.getBoundingClientRect().describe()}, trigger ${trigger.describe()}"
+
+private fun DOMRect.describe() = "(left=$left, top=$top, right=$right, bottom=$bottom)"
