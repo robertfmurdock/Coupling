@@ -61,11 +61,13 @@ provider responses, feature delivery or follow-up tickets.
    change set for Lambda runtime updates in place and verify the deployed
    functions report Node.js 24.
 2. Verify configured external callback URLs and establish whether deployed
-   callers use the default REST hostname. The stages currently lack access
-   logging that could answer the caller question. Migrate supported direct
-   callers and reconcile the REST stack output with its consumers. Disable the
-   default endpoint through both deployment paths and verify direct rejection
-   alongside authenticated custom-domain traffic and integration callbacks.
+   callers use the default REST hostname. After releasing the hostname field,
+   confirm known requests to each hostname appear in the Lambda request logs
+   and use those logs to identify direct callers that reach Coupling. Migrate
+   supported direct callers and reconcile the REST stack output with its
+   consumers. Disable the default endpoint through both deployment paths and
+   verify direct rejection alongside authenticated custom-domain traffic and
+   integration callbacks.
 3. Verify the TLS negotiation and WebSocket behavior at the Coupling-owned
    boundaries in the acceptance evidence.
 
@@ -102,3 +104,9 @@ provider responses, feature delivery or follow-up tickets.
   custom domain negotiated TLS 1.3 with classical `x25519` on Corretto 22.
   The request used a synthetic invalid credential to exercise the TLS path.
   The key share was read from the CLI's JSSE ServerHello trace.
+- 2026-12-03. REST request completion logs now include the API Gateway
+  request-context domain and response status. Bundled Lambda health requests
+  using simulated custom and default domains both returned HTTP 200 and
+  recorded the gateway domain even with a conflicting HTTP Host header.
+  The logs cover requests that reach the REST Lambda. Gateway-side rejections
+  and externally registered callback URLs require separate evidence.

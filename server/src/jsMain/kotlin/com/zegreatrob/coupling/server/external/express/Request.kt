@@ -14,6 +14,7 @@ external interface Request {
     val method: String
     val path: String
     val originalUrl: String?
+    val requestContext: Json?
     val url: String
     val connectionId: String
     val event: Json?
