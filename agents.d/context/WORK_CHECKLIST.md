@@ -21,7 +21,10 @@ with other contributors. Keep the ID and filename when moving the card.
   the flow changes.
 - **Acceptance evidence:** observable proof of completion, favoring objective
   checks already produced by normal delivery. State which outcome each check
-  covers and any essential behavior it cannot establish.
+  covers and any essential behavior it cannot establish. Choose evidence
+  proportionate to the requested change and its risks; direct production proof
+  is not automatically required when existing tests, configuration, provider
+  guarantees and delivery results sufficiently establish the outcome.
 - **Plan:** keep a brief, ordered list of remaining independently releasable
   slices and decisions. Each slice must be useful and safe to merge into
   `master` and deploy even if work stops there. Put the next action first and
@@ -120,6 +123,20 @@ unblocks the card. A preferred sequence or shared topic alone is insufficient.
 On resume, remove satisfied prerequisites rather than preserving obsolete gates.
 
 ## Prefer Existing Delivery Evidence
+
+Assess feasibility when drafting acceptance evidence. Surface any check that
+needs maintainer access or action, provider cooperation, new instrumentation,
+special infrastructure, or elapsed observation time in the initial card and
+planning discussion. State what decision the check supports, why existing
+evidence is insufficient, and who can perform it. If a dependency becomes
+apparent later, surface it immediately rather than leaving it for closeout.
+
+Do not promote an investigation idea or stronger possible proof into a closure
+requirement without a concrete requirement or risk that warrants it. Prefer
+existing evidence and clearly labeled inference where adequate. Keep optional
+verification separate from required acceptance; difficulty obtaining direct
+proof alone is not a reason to extend scope or hold a card open. Resolve
+material uncertainty about a necessary maintainer check during planning.
 
 Treat adding or changing production logs and then waiting for real traffic as
 a last resort. Use existing evidence, targeted checks, or a maintainer decision

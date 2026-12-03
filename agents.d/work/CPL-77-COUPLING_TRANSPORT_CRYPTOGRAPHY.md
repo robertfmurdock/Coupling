@@ -30,17 +30,20 @@ Keep the build-tool Node pin in `.node-version` independent of the server runtim
 
 - API Gateway reports the default REST endpoint disabled for each Coupling
   REST API. The default hostname rejects requests and the corresponding
-  custom domain still serves authenticated API calls and integration callbacks.
-  Existing health checks alone cannot establish rejection or client compatibility.
+  custom domain still serves authenticated API calls. Existing route tests and
+  unchanged custom-domain callback configuration cover integration compatibility;
+  signed provider callback replay is optional, not a closure requirement.
 - Render both supported release paths while they coexist and resolve Compose
   through the normal local launcher. Changing the source major in verification
   changes every rendered Lambda runtime and the Express image. The running
   Express container and deployed Lambda report the selected major. Exercise
   existing HTTP, authentication and live-update checks against the local server.
-- Check negotiation on a representative deployed Lambda-to-DynamoDB request
-  and a JVM CLI request to the REST custom domain. Record what the deployed
-  clients negotiate. Confirm browser WebSocket upgrades and live delivery
-  through the existing CloudFront route.
+- Record representative TLS probes and the runtime/SDK configuration, clearly
+  distinguishing observed negotiation from inference. A local Node 24 DynamoDB
+  probe and a JVM CLI request cover the available client evidence; capturing
+  the deployed Lambda connection's TLS group is optional. Confirm authenticated
+  browser connection and live presence delivery through the CloudFront route.
+  Pair-assignment replay is not required for this transport/runtime change.
 
 ## External dependencies
 
@@ -57,13 +60,21 @@ provider responses, feature delivery or follow-up tickets.
 
 ## Plan
 
-1. Release the REST endpoint configuration through the existing CloudFormation
-   change-set update. Verify HTTP 403 from each default REST hostname alongside
-   authenticated custom-domain traffic and integration callbacks.
-2. Verify Lambda-to-DynamoDB negotiation and browser WebSocket upgrades and
-   live delivery through CloudFront.
+1. Review the complete change and existing tests against the acceptance evidence,
+   then close out the card. Endpoint rejection, authenticated custom-domain
+   access, runtime alignment, and browser presence delivery are verified.
+   Retain the exact deployed DynamoDB TLS group and signed callback replay as
+   unmeasured observations, not remaining implementation or closure gates.
 
 ## Execution log
+
+- The maintainer clarified that acceptance should use proportionate, feasible
+  evidence and surface maintainer-dependent checks during drafting or as soon
+  as discovered. Direct deployed DynamoDB handshake capture and signed provider
+  replay were investigation ideas rather than necessary proof of this change.
+  Existing runtime/configuration evidence, representative probes, route tests,
+  release results and authenticated browser checks support closeout review.
+  No claim is made that the deployed DynamoDB TLS group was directly observed.
 
 - 2026-12-03. An authenticated sandbox browser opened the existing CPL-74
   smoke party in two tabs. Both displayed two viewers; after closing one tab,
