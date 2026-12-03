@@ -3,7 +3,7 @@ import com.avast.gradle.dockercompose.tasks.ComposeUp
 import com.zegreatrob.coupling.plugins.testlogging.readAttributionCoverage
 import com.zegreatrob.coupling.plugins.testlogging.registerTestLogCliTask
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameter
-import com.zegreatrob.coupling.plugins.util.localExpressRuntimeAttribute
+import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import com.zegreatrob.tools.dashboard.CollectJUnitCounts
 import com.zegreatrob.tools.dashboard.WriteDashboardTestSummary
 import org.gradle.api.tasks.testing.AbstractTestTask
@@ -60,16 +60,16 @@ dockerCompose {
     }
 }
 
-val localExpressRuntime = configurations.create("localExpressRuntime") {
+val localStackRuntime = configurations.create("localStackRuntime") {
     isCanBeConsumed = false
     isCanBeResolved = true
     isTransitive = false
-    attributes.attribute(localExpressRuntimeAttribute, "directory")
+    attributes.attribute(localStackRuntimeAttribute, "directory")
 }
 dependencies {
-    localExpressRuntime(project(":server"))
-    localExpressRuntime(project(":server:local-express"))
-    localExpressRuntime(project(":client"))
+    localStackRuntime(project(":server"))
+    localStackRuntime(project(":server:local-express"))
+    localStackRuntime(project(":client"))
 }
 
 tasks.register("localExpressSmoke") {
@@ -188,7 +188,7 @@ tasks {
     }
     named<ComposeUp>("composeUp") {
         mustRunAfter(":libraries:repository:dynamo:composeUp")
-        inputs.files(localExpressRuntime)
+        inputs.files(localStackRuntime)
     }
     "versionCatalogUpdate" {
         dependsOn("libraries:js-dependencies:ncuUpgrade")

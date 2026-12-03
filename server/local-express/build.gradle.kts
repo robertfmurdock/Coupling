@@ -1,6 +1,6 @@
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
-import com.zegreatrob.coupling.plugins.util.localExpressRuntimeAttribute
+import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 
 plugins {
@@ -23,10 +23,10 @@ dependencies {
     jsMainImplementation(npmConstrained("ws"))
 }
 
-val localExpressRuntime = configurations.create("localExpressRuntime") {
+val localStackRuntime = configurations.create("localStackRuntime") {
     isCanBeConsumed = true
     isCanBeResolved = false
-    attributes.attribute(localExpressRuntimeAttribute, "directory")
+    attributes.attribute(localStackRuntimeAttribute, "directory")
 }
 
 val bundleDirectory = layout.buildDirectory.dir("adapter")
@@ -53,7 +53,7 @@ val bundleAdapter = tasks.register<CacheableNodeExec>("bundleAdapter") {
 }
 
 artifacts {
-    add(localExpressRuntime.name, bundleDirectory) {
+    add(localStackRuntime.name, bundleDirectory) {
         builtBy(bundleAdapter)
     }
 }

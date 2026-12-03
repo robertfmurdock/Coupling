@@ -1,7 +1,7 @@
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
-import com.zegreatrob.coupling.plugins.util.localExpressRuntimeAttribute
+import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 
 plugins {
@@ -30,10 +30,10 @@ val appConfiguration: Configuration = configurations.create("appConfiguration") 
         attribute(Attribute.of("com.zegreatrob.executable", String::class.java), "server")
     }
 }
-val localExpressRuntime = configurations.create("localExpressRuntime") {
+val localStackRuntime = configurations.create("localStackRuntime") {
     isCanBeConsumed = true
     isCanBeResolved = false
-    attributes.attribute(localExpressRuntimeAttribute, "directory")
+    attributes.attribute(localStackRuntimeAttribute, "directory")
 }
 
 dependencies {
@@ -184,7 +184,7 @@ tasks {
 }
 
 artifacts {
-    add(localExpressRuntime.name, layout.buildDirectory.dir("executable")) {
+    add(localStackRuntime.name, layout.buildDirectory.dir("executable")) {
         builtBy(tasks.named("serverAssemble"))
     }
     add(appConfiguration.name, tasks.compileKotlinJs.map { compileTask ->
