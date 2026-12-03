@@ -121,6 +121,13 @@ On resume, remove satisfied prerequisites rather than preserving obsolete gates.
 
 ## Prefer Existing Delivery Evidence
 
+Treat adding or changing production logs and then waiting for real traffic as
+a last resort. Use existing evidence, targeted checks, or a maintainer decision
+on the support contract first. Before implementing any approach that requires
+a meaningful real-time observation window after a logging change, agree with
+the maintainer on the decision it will inform, the observation window, and
+whether expected traffic can supply enough evidence.
+
 For changes whose failures would be detected by normal delivery, pushed
 implementation commits, a passing build for those commits, and a successful
 deployment with the site still live are strong completion evidence. Prefer

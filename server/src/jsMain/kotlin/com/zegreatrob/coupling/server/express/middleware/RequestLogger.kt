@@ -1,6 +1,5 @@
 package com.zegreatrob.coupling.server.express.middleware
 
-import com.zegreatrob.coupling.logging.StructuredLogFields
 import com.zegreatrob.coupling.server.external.express.Request
 import com.zegreatrob.coupling.server.external.express.Response
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -25,16 +24,13 @@ fun logRequestAsync(request: Request, response: Response, block: (() -> Unit) ->
         deferred.await()
     }
 
-    logger.atInfo {
-        message = mapOf(
+    logger.info {
+        mapOf(
             "method" to request.method,
             "url" to url,
             "statusCode" to "${response.statusCode}",
             "duration" to "$duration",
             "traceId" to "${request.traceId}",
-        ).toString()
-        payload = (request.requestContext?.get("domainName") as? String)?.let { domain ->
-            StructuredLogFields(mapOf("apiGatewayDomain" to domain, "statusCode" to response.statusCode))
-        }
+        )
     }
 }

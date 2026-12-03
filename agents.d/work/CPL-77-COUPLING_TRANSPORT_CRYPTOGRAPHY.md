@@ -14,8 +14,8 @@ Keep the build-tool Node pin in `.node-version` independent of the server runtim
 
 - **Browser, SDK, CLI and integration callbacks → REST custom domain →
   API Gateway → Lambda.** The custom domain offers hybrid TLS key exchange.
-  Once direct callers have migrated, API Gateway rejects REST requests to
-  the default `execute-api` hostname.
+  API Gateway rejects REST requests to the unsupported default
+  `execute-api` hostname.
 - **Checked-in server Node major → deployment and local startup.** Deployment
   renders `nodejs<major>.x` for every Lambda function. Compose resolves the
   Express image from the same value. Both run the existing server entry points.
@@ -57,14 +57,9 @@ provider responses, feature delivery or follow-up tickets.
 
 ## Plan
 
-1. Verify configured external callback URLs and establish whether deployed
-   callers use the default REST hostname. After releasing the hostname field,
-   confirm known requests to each hostname appear in the Lambda request logs
-   and use those logs to identify direct callers that reach Coupling. Migrate
-   supported direct callers and reconcile the REST stack output with its
-   consumers. Disable the default endpoint through both deployment paths and
-   verify direct rejection alongside authenticated custom-domain traffic and
-   integration callbacks.
+1. Disable the unsupported default REST endpoint through both deployment
+   paths and reconcile the REST stack output. Verify direct rejection
+   alongside authenticated custom-domain traffic and integration callbacks.
 2. Verify Lambda-to-DynamoDB negotiation and browser WebSocket upgrades and
    live delivery through CloudFront.
 
@@ -117,3 +112,7 @@ provider responses, feature delivery or follow-up tickets.
   `X25519MLKEM768`. This exercised a local TLS socket. No CloudTrail trail
   or event data store was configured to supply evidence for the deployed
   Lambda SDK connection.
+- 2026-12-03. The maintainer confirmed the default REST hostnames are
+  unsupported. Expected traffic is too low to establish caller usage by
+  observation. Remove the unreleased hostname logging and proceed with
+  endpoint closure based on the support decision.
