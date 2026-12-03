@@ -245,8 +245,11 @@ private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit
         val action = resource.required("Action").asText()
         val id = resource.required("LogicalResourceId").asText()
         val referenceChange = expectedLambdaReferenceChange(type, id)
+        val endpointDependency = expectedRestEndpointDependency(type, id)
         val expected = when {
-            referenceChange != null -> isExpectedLambdaReferenceChange(resource, action, referenceChange, currentTemplate, proposedTemplate)
+            endpointDependency != null && isExpectedRestEndpointDependencyChange(resource, action, endpointDependency, currentTemplate, proposedTemplate) -> true
+
+            referenceChange != null && isExpectedLambdaReferenceChange(resource, action, referenceChange, currentTemplate, proposedTemplate) -> true
 
             type == "AWS::ApiGateway::RestApi" && id == "ApiGatewayRestApi" ->
                 isExpectedRestEndpointChange(resource, action, currentTemplate, proposedTemplate)
@@ -271,6 +274,45 @@ private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit
         }
     }
     check(rejected.isEmpty()) { rejected.joinToString(" ") }
+}
+
+private data class ExpectedRestEndpointDependency(val property: String, val source: String, val cause: String)
+
+private fun expectedRestEndpointDependency(type: String, id: String): ExpectedRestEndpointDependency? = when (type to id) {
+    "AWS::ApiGateway::Method" to "ApiGatewayMethodAny" ->
+        ExpectedRestEndpointDependency("ResourceId", "ResourceAttribute", "ApiGatewayRestApi.RootResourceId")
+
+    "AWS::ApiGateway::Resource" to "ApiGatewayResourceProxyVar" ->
+        ExpectedRestEndpointDependency("ParentId", "ResourceAttribute", "ApiGatewayRestApi.RootResourceId")
+
+    "AWS::ApiGateway::Method" to "ApiGatewayMethodProxyVarAny" ->
+        ExpectedRestEndpointDependency("ResourceId", "ResourceReference", "ApiGatewayResourceProxyVar")
+
+    else -> null
+}
+
+private fun isExpectedRestEndpointDependencyChange(
+    resource: JsonNode,
+    action: String,
+    expected: ExpectedRestEndpointDependency,
+    currentTemplate: JsonNode?,
+    proposedTemplate: JsonNode,
+): Boolean {
+    if (action != "Modify" || resource.path("Replacement").asText() != "Conditional" || resource.path("Scope").map { it.asText() } != listOf("Properties")) return false
+    val id = resource.path("LogicalResourceId").asText()
+    val details = resource.path("Details")
+    if (!details.isArray || details.size() != 1 || currentTemplate == null) return false
+    val currentProperties = currentTemplate.at("/Resources/$id/Properties")
+    val proposedProperties = proposedTemplate.at("/Resources/$id/Properties")
+    val detail = details.single()
+    return currentTemplate.at("/Resources/$id/Type").asText() == resource.path("ResourceType").asText() &&
+        currentProperties.isObject && currentProperties == proposedProperties &&
+        detail.at("/Target/Attribute").asText() == "Properties" &&
+        detail.at("/Target/Name").asText() == expected.property &&
+        detail.at("/Target/RequiresRecreation").asText() == "Always" &&
+        detail.path("Evaluation").asText() == "Dynamic" &&
+        detail.path("ChangeSource").asText() == expected.source &&
+        detail.path("CausingEntity").asText() == expected.cause
 }
 
 private fun reportRejectedChange(resource: JsonNode, change: String, report: (String) -> Unit) {

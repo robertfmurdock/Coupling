@@ -132,5 +132,14 @@ provider responses, feature delivery or follow-up tickets.
   returned HTTP 200.
 - 2026-12-03. The release guard now reports all rejected resource changes
   before deleting the change set. It reports the replacement status and
-  property and dependency metadata without logging property values. The
-  next release attempt can capture the actual AWS review details.
+  property and dependency metadata without logging property values. The next
+  attempt reported that the root method and proxy resource depend on
+  `ApiGatewayRestApi.RootResourceId`, and the proxy method references the
+  proxy resource. No change set executed.
+- 2026-12-03. The release guard now accepts those three API Gateway changes
+  only when CloudFormation reports the expected property, dependency source,
+  cause and recreation metadata, and resource properties are identical in
+  the current and proposed templates. The original `Integration` reference
+  checks still apply to method changes; other property changes remain blocked.
+  The focused guard tests and full `./gradlew check` passed. The endpoint
+  release and deployed endpoint behavior remain to be verified.

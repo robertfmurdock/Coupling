@@ -73,6 +73,43 @@ class CloudFormationUpdateTest {
     }
 
     @Test
+    fun `accepts only unchanged API Gateway references affected by disabling the default endpoint`() = setup(object {
+        val currentTemplate = restEndpointDependencyTemplate(disabled = false)
+        val template = restEndpointDependencyTemplate(disabled = true)
+        val aws = RecordingAws(
+            changes = listOf(
+                restEndpointChange("AWS::ApiGateway::RestApi", "ApiGatewayRestApi", "DisableExecuteApiEndpoint", "ResourceAttribute", "ApiGatewayRestApi.DisableExecuteApiEndpoint", "Never", "False"),
+                restEndpointChange("AWS::ApiGateway::Method", "ApiGatewayMethodAny", "ResourceId", "ResourceAttribute", "ApiGatewayRestApi.RootResourceId", "Always", "Conditional"),
+                restEndpointChange("AWS::ApiGateway::Resource", "ApiGatewayResourceProxyVar", "ParentId", "ResourceAttribute", "ApiGatewayRestApi.RootResourceId", "Always", "Conditional"),
+                restEndpointChange("AWS::ApiGateway::Method", "ApiGatewayMethodProxyVarAny", "ResourceId", "ResourceReference", "ApiGatewayResourceProxyVar", "Always", "Conditional"),
+            ),
+            currentTemplate = currentTemplate,
+        )
+    }) exercise {
+        updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke)
+    } verify { updated ->
+        assertTrue(updated)
+        assertTrue(aws.calls.any { it.operation == "execute-change-set" })
+    }
+
+    @Test
+    fun `blocks an API Gateway reference change that also changes a method property`() = setup(object {
+        val currentTemplate = restEndpointDependencyTemplate(disabled = false)
+        val template = ObjectMapper().readTree(currentTemplate).let { proposed ->
+            (proposed.at("/Resources/ApiGatewayMethodAny/Properties") as ObjectNode).put("HttpMethod", "GET")
+            ObjectMapper().writeValueAsString(proposed)
+        }
+        val aws = RecordingAws(
+            restEndpointChange("AWS::ApiGateway::Method", "ApiGatewayMethodAny", "ResourceId", "ResourceAttribute", "ApiGatewayRestApi.RootResourceId", "Always", "Conditional"),
+            currentTemplate = currentTemplate,
+        )
+    }) exercise {
+        assertFailsWith<IllegalStateException> { updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke) }
+    } verify { failure ->
+        verifyRejected(failure, aws, "Modify AWS::ApiGateway::Method ApiGatewayMethodAny")
+    }
+
+    @Test
     fun `reports every rejected change before deleting the change set`() = setup(object {
         val aws = RecordingAws(
             changes = listOf(
@@ -297,6 +334,35 @@ class CloudFormationUpdateTest {
             .set<com.fasterxml.jackson.databind.JsonNode>("Resource", arn("NotifyConnectLambdaFunction"))
         return json.writeValueAsString(template)
     }
+
+    private fun restEndpointDependencyTemplate(disabled: Boolean): String {
+        val json = ObjectMapper()
+        val template = json.createObjectNode()
+        val resources = template.putObject("Resources")
+        resources.putObject("ApiLambdaFunction").put("Type", "AWS::Lambda::Function").putObject("Properties")
+            .put("FunctionName", "coupling-server-preview-api")
+        resources.putObject("ApiGatewayRestApi").put("Type", "AWS::ApiGateway::RestApi").putObject("Properties")
+            .put("DisableExecuteApiEndpoint", disabled)
+        resources.putObject("ApiGatewayResourceProxyVar").put("Type", "AWS::ApiGateway::Resource").putObject("Properties")
+            .put("ParentId", "${'$'}{ApiGatewayRestApi.RootResourceId}").put("PathPart", "{proxy+}").put("RestApiId", "${'$'}{ApiGatewayRestApi}")
+        resources.putObject("ApiGatewayMethodAny").put("Type", "AWS::ApiGateway::Method").putObject("Properties")
+            .put("ResourceId", "${'$'}{ApiGatewayRestApi.RootResourceId}").put("HttpMethod", "ANY")
+        resources.putObject("ApiGatewayMethodProxyVarAny").put("Type", "AWS::ApiGateway::Method").putObject("Properties")
+            .put("ResourceId", "${'$'}{ApiGatewayResourceProxyVar}").put("HttpMethod", "ANY")
+        return json.writeValueAsString(template)
+    }
+
+    private fun restEndpointChange(
+        type: String,
+        id: String,
+        property: String,
+        source: String,
+        cause: String,
+        recreation: String,
+        replacement: String,
+    ) = """{"Action":"Modify","ResourceType":"$type","LogicalResourceId":"$id","Replacement":"$replacement",
+       "Scope":["Properties"],"Details":[{"Target":{"Attribute":"Properties","Name":"$property","RequiresRecreation":"$recreation"},
+       "Evaluation":"Dynamic","ChangeSource":"$source","CausingEntity":"$cause"}]}"""
 
     private fun lambdaReferenceChange(
         type: String,
