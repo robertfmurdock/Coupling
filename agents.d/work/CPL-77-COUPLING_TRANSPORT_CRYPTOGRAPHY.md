@@ -143,3 +143,10 @@ provider responses, feature delivery or follow-up tickets.
   checks still apply to method changes; other property changes remain blocked.
   The focused guard tests and full `./gradlew check` passed. The endpoint
   release and deployed endpoint behavior remain to be verified.
+- 2026-12-03. The next [release attempt](https://github.com/robertfmurdock/Coupling/actions/runs/47151945164)
+  reported both the expected API Gateway dependency and the unchanged Lambda
+  `Integration` detail on each method. The initial regression fixture modeled
+  only the dependency detail, so the guard correctly rejected the real AWS
+  review. Updated the guard and fixture to require both exact details on
+  methods. Focused tests and `./gradlew check` passed; the change sets were
+  deleted without execution pending another release attempt.

@@ -301,18 +301,33 @@ private fun isExpectedRestEndpointDependencyChange(
     if (action != "Modify" || resource.path("Replacement").asText() != "Conditional" || resource.path("Scope").map { it.asText() } != listOf("Properties")) return false
     val id = resource.path("LogicalResourceId").asText()
     val details = resource.path("Details")
-    if (!details.isArray || details.size() != 1 || currentTemplate == null) return false
+    val hasLambdaIntegration = resource.path("ResourceType").asText() == "AWS::ApiGateway::Method"
+    if (!details.isArray || currentTemplate == null) return false
+    if (details.size() != (if (hasLambdaIntegration) 2 else 1)) return false
     val currentProperties = currentTemplate.at("/Resources/$id/Properties")
     val proposedProperties = proposedTemplate.at("/Resources/$id/Properties")
-    val detail = details.single()
+    val dependencyDetail = details.singleOrNull { detail ->
+        detail.at("/Target/Attribute").asText() == "Properties" &&
+            detail.at("/Target/Name").asText() == expected.property &&
+            detail.at("/Target/RequiresRecreation").asText() == "Always" &&
+            detail.path("Evaluation").asText() == "Dynamic" &&
+            detail.path("ChangeSource").asText() == expected.source &&
+            detail.path("CausingEntity").asText() == expected.cause
+    } ?: return false
+    val integrationDetail = if (hasLambdaIntegration) {
+        details.singleOrNull { detail ->
+            detail != dependencyDetail &&
+                detail.at("/Target/Attribute").asText() == "Properties" &&
+                detail.at("/Target/Name").asText() == "Integration" &&
+                detail.at("/Target/RequiresRecreation").asText() == "Never" &&
+                detail.path("Evaluation").asText() == "Dynamic" &&
+                detail.path("ChangeSource").asText() == "ResourceAttribute" &&
+                detail.path("CausingEntity").asText() == "ApiLambdaFunction.Arn"
+        } ?: return false
+    } else null
     return currentTemplate.at("/Resources/$id/Type").asText() == resource.path("ResourceType").asText() &&
         currentProperties.isObject && currentProperties == proposedProperties &&
-        detail.at("/Target/Attribute").asText() == "Properties" &&
-        detail.at("/Target/Name").asText() == expected.property &&
-        detail.at("/Target/RequiresRecreation").asText() == "Always" &&
-        detail.path("Evaluation").asText() == "Dynamic" &&
-        detail.path("ChangeSource").asText() == expected.source &&
-        detail.path("CausingEntity").asText() == expected.cause
+        dependencyDetail.isObject && (integrationDetail == null || integrationDetail.isObject)
 }
 
 private fun reportRejectedChange(resource: JsonNode, change: String, report: (String) -> Unit) {
