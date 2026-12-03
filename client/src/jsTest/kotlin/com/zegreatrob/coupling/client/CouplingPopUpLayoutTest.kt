@@ -23,8 +23,10 @@ import react.Props
 import react.dom.html.ReactHTML.button
 import react.dom.html.ReactHTML.div
 import react.useState
+import web.cssom.Auto
 import web.cssom.Position
 import web.cssom.px
+import web.dom.ElementId
 import kotlin.math.abs
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -74,7 +76,54 @@ class CouplingPopUpLayoutTest {
     }
 
     @Test
-    fun demoCalloutKeepsItsArrowFacingEachHighlightedElement() = asyncSetup(object {
+    fun contributorMenuStaysBesideItsTriggerWhenItsContainerScrolls() = asyncSetup(object {
+        val actor = userEvent.setup()
+    }) {
+        renderScrollingContributorMenu()
+        actor.click(screen.getByRole("button", RoleOptions(name = "Participant"))).await()
+    } exercise {
+        document.getElementById("scrolling-contributors")!!.scrollTop = 40.0
+    } verify {
+        document.getElementById("scrolling-contributors")!!.scrollTop.assertIsEqualTo(40.0)
+        waitFor {
+            val trigger = screen.getByRole("button", RoleOptions(name = "Participant")).getBoundingClientRect()
+            contributorPopup().arrowFacing(trigger).assertIsEqualTo(Side.Left, contributorPopup().arrowGeometry(trigger))
+        }.await()
+    }
+
+    @Test
+    fun dismissingTheContributorMenuStopsTrackingItsTrigger() = asyncSetup(object {
+        val actor = userEvent.setup()
+        lateinit var activeScrollListeners: () -> Int
+        var listenersWhileOpen = 0
+    }) {
+        renderScrollingContributorMenu()
+        activeScrollListeners = trackScrollListeners(document.getElementById("scrolling-contributors")!!)
+        actor.click(screen.getByRole("button", RoleOptions(name = "Participant"))).await()
+        waitFor { (activeScrollListeners() > 0).assertIsEqualTo(true, "Open menu tracks its scrolling container") }.await()
+        listenersWhileOpen = activeScrollListeners()
+    } exercise {
+        actor.keyboard("{Escape}").await()
+    } verify {
+        (listenersWhileOpen > 0).assertIsEqualTo(true)
+        waitFor { activeScrollListeners().assertIsEqualTo(0) }.await()
+    }
+
+    @Test
+    fun demoPartyCalloutPointsAtTheNameField() = asyncSetup(object {
+        val makeParty = DemoAnimationState.generateSequence().map { it.data }.filterIsInstance<MakeParty>().first()
+    }) exercise {
+        renderNavigation { DemoPageFrame(makeParty) }
+    } verify {
+        waitFor {
+            val reference = document.querySelector(makeParty.descriptionSelector)!!.getBoundingClientRect()
+            val popup = demoPopup("First, we configure a new party.")
+            (popup.arrowFacing(reference) != null).assertIsEqualTo(true, popup.arrowGeometry(reference))
+        }.await()
+    }
+
+    @Test
+    fun demoCalloutMovesToTheNextHighlightedElement() = asyncSetup(object {
         val actor = userEvent.setup()
         val frames = DemoAnimationState.generateSequence().map { it.data }.toList()
         val makeParty = frames.filterIsInstance<MakeParty>().first()
@@ -89,11 +138,7 @@ class CouplingPopUpLayoutTest {
         }
     }) {
         renderNavigation { demoFrames {} }
-        waitFor {
-            val reference = document.querySelector(makeParty.descriptionSelector)!!.getBoundingClientRect()
-            val popup = demoPopup("First, we configure a new party.")
-            (popup.arrowFacing(reference) != null).assertIsEqualTo(true, popup.arrowGeometry(reference))
-        }.await()
+        waitFor { screen.getByRole("heading", RoleOptions(name = "First, we configure a new party.")) }.await()
     } exercise {
         actor.click(screen.getByRole("button", RoleOptions(name = "Next frame"))).await()
     } verify {
@@ -102,6 +147,32 @@ class CouplingPopUpLayoutTest {
             val popup = demoPopup("Now we'll add a few players.")
             (popup.arrowFacing(reference) != null).assertIsEqualTo(true, popup.arrowGeometry(reference))
         }.await()
+    }
+
+    private fun renderScrollingContributorMenu() = renderNavigation {
+        val participant = stubPlayer().copy(name = "Participant")
+        div {
+            css {
+                position = Position.fixed
+                left = 20.px
+                top = 100.px
+            }
+            div {
+                id = ElementId("scrolling-contributors")
+                css {
+                    height = 120.px
+                    overflowY = Auto.auto
+                }
+                ContributionPopUpMenu(PartyId("popup-layout-party"), listOf(participant), { {} }) { selectPlayer ->
+                    div { css { height = 60.px } }
+                    button {
+                        onClick = { event -> selectPlayer(event.currentTarget, participant) }
+                        +"Participant"
+                    }
+                    div { css { height = 400.px } }
+                }
+            }
+        }
     }
 
     private fun renderContributorMenu(hostCss: CSSObject.() -> Unit) = renderNavigation {
@@ -127,6 +198,23 @@ class CouplingPopUpLayoutTest {
         .parentElement!!
         .parentElement!!
 }
+
+private val trackScrollListeners: (Element) -> () -> Int = js(
+    """(element => {
+        const active = new Set();
+        const add = element.addEventListener.bind(element);
+        const remove = element.removeEventListener.bind(element);
+        element.addEventListener = (type, listener, options) => {
+            if (type === 'scroll') active.add(listener);
+            add(type, listener, options);
+        };
+        element.removeEventListener = (type, listener, options) => {
+            if (type === 'scroll') active.delete(listener);
+            remove(type, listener, options);
+        };
+        return () => active.size;
+    })""",
+)
 
 private enum class Side { Top, Right, Bottom, Left }
 
