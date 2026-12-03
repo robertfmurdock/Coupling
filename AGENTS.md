@@ -12,6 +12,12 @@ Treat successful validation as a commit gate; do not repeat routine test-pass
 results or counts in work cards or tracked logs. Record durable findings, actual
 behavior/performance evidence, and unmet acceptance gaps when they matter.
 
+Prefer additions we can build on. When adding content, logging, tooling, or
+systems, start with a small change that serves a real need and fits an established
+pattern or one we intend to maintain. Give it a clear home and make the next
+likely extension straightforward. Keep one-off diagnostics, scripts, and
+workarounds temporary, and record any durable findings in the appropriate place.
+
 Defer speculative complexity until a concrete need appears. Add compatibility
 layers, abstractions, configuration, and generalized machinery when a real use
 case requires them, unless waiting would materially increase the cost or risk of
