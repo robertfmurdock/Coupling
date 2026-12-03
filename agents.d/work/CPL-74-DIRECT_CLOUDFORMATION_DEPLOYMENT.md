@@ -150,3 +150,18 @@ test runner selection are outside this scope.
   full `./gradlew check` gate passes locally. A new Actions run must verify the
   guard against the real change set before the release path can be considered
   deployment-verified.
+- The follow-up release
+  ([Actions run 47013270993](https://github.com/robertfmurdock/Coupling/actions/runs/47013270993),
+  commit `c676def1c`) passed. CloudFormation reviewed the expected method,
+  permission, WebSocket integration, and notify-connect policy references,
+  then updated `coupling-server-prod`, `coupling-server-sandbox`, and
+  `coupling-server-prerelease`. The workflow's separate dashboard deployment
+  and verification job also passed. Direct GETs to each stage's
+  `/api/health` endpoint returned HTTP 200 after deployment.
+- This verifies release execution and basic HTTP health. Authenticated data
+  read/write, socket authorization and lifecycle, and recovery by releasing
+  known-good code through Actions were not exercised. Keep the first-release
+  Lambda version retention and S3 rollback artifacts until those checks pass;
+  do not retire the Serverless path yet. The three change sets left by the
+  earlier rejected run were available at that time; their status after this
+  successful update has not been rechecked.
