@@ -165,3 +165,14 @@ test runner selection are outside this scope.
   do not retire the Serverless path yet. The three change sets left by the
   earlier rejected run were available at that time; their status after this
   successful update has not been rechecked.
+- Signed-in sandbox browser verification confirmed that a newly saved party
+  appeared in the party list and that a newly saved player remained visible
+  after returning to the party's current-pairs view. The current-pairs view
+  initially displayed `Not connected`, then showed two viewers and the signed-
+  in viewer after a short delay. Future agents checking the socket should wait
+  briefly for it to engage before treating the initial status as a failure.
+  A second player was then saved in one tab, but the other tab did not show the
+  new player and later showed one viewer; broadcast and reconnect behavior need
+  a cleaner check. During browser recovery, a second empty test party was also
+  saved. Both test parties remain in sandbox because no recoverable deletion
+  flow was established. No release action was taken.
