@@ -20,14 +20,40 @@ import com.zegreatrob.coupling.server.express.route.jwtMiddleware
 import com.zegreatrob.coupling.server.express.route.userLoadingMiddleware
 import com.zegreatrob.coupling.server.external.express.Request
 import com.zegreatrob.coupling.server.external.express.express
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.promise
 import kotools.types.text.toNotBlankString
 import kotlin.uuid.Uuid
 
-internal fun socketConnectApp() = express().apply {
+private val logger = KotlinLogging.logger("SocketFlow")
+
+internal fun socketConnectApp(
+    communicator: SocketCommunicator? = null,
+    onResult: suspend (Request, SocketConnectResult) -> Unit = { _, _ -> },
+) = express().apply {
     middleware()
     use(jwtMiddleware { request -> request.query["token"] })
     use(userLoadingMiddleware())
+    all("*path") { request, response, _ ->
+        request.scope.launch {
+            val status = try {
+                val result = connectSocket(request, request.connectionId, communicator)
+                onResult(request, result)
+                when (result) {
+                    SocketConnectResult.Unauthenticated -> 401
+                    SocketConnectResult.Forbidden -> 403
+                    SocketConnectResult.Connected -> 200
+                }
+            } catch (error: Exception) {
+                logger.error(error) { "Socket connect failed" }
+                403
+            }
+            response.sendStatus(status)
+        }
+    }
 }
 
 internal enum class SocketConnectResult {
@@ -74,3 +100,17 @@ suspend fun CoroutineScope.socketDispatcher(communicator: SocketCommunicator? = 
     Uuid.random(),
     communicator,
 )
+
+internal class SocketApplication(private val communicator: SocketCommunicator? = null) {
+    fun message(connectionId: String, body: String?) = MainScope().promise {
+        socketDispatcher(communicator).dispatchSocketMessage(connectionId, body)
+    }
+
+    fun notifyConnect(connectionId: String) = MainScope().promise {
+        check(socketDispatcher(communicator).sendInitialSocketState(connectionId) == null)
+    }
+
+    fun disconnect(connectionId: String) = MainScope().promise {
+        socketDispatcher(communicator).disconnectSocket(connectionId)
+    }
+}

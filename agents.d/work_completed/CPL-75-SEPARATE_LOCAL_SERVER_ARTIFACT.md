@@ -9,9 +9,9 @@ same bundle from a local-only wrapper. Keep local startup, readiness signaling,
 the WebSocket listener, the in-process socket registry and their exclusive
 dependencies in the wrapper. Preserve the local Gradle entry points, deployed
 handler exports, routes and configuration. This work follows
-[CPL-73](../work_completed/CPL-73-EXPRESS_DEFAULT_LOCAL_AND_TEST_RUNNER.md)
+[CPL-73](CPL-73-EXPRESS_DEFAULT_LOCAL_AND_TEST_RUNNER.md)
 and can ship independently of
-[CPL-74](CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
+[CPL-74](../work/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
 
 ## Feature flow
 
@@ -38,16 +38,12 @@ and can ship independently of
 - Compare the release task graph and generated handler mappings before and
   after the change. Run the full check before committing.
 
-## Plan
+## Outcome
 
-1. Trace the existing build output and the HTTP and socket operations shared
-   by both entry points. Expose the smallest application interface that lets
-   the wrapper supply a transport without passing local context through
-   Lambda handlers.
-2. Move local startup and transport into the wrapper. Wire Compose to load
-   the production bundle from the same task output used by Lambda packaging.
-   Prove the ZIP boundary and remove the superseded local wiring in the same
-   slice.
+Compose and the Lambda ZIP consume the same server build. Compose supplies the
+local WebSocket adapter and Lambda translates API Gateway events and supplies
+AWS delivery. The SDK and browser suites exercised the Compose entry point
+through the HTTPS identity check.
 
 ## Execution log
 
@@ -56,3 +52,17 @@ and can ship independently of
   recognize `LocalSocketContext` to route socket delivery. A local wrapper
   around the deployed bundle and an explicit application interface address both
   couplings.
+- Compose now loads the assembled application through a Node wrapper. The
+  wrapper owns HTTP readiness, the socket listener, socket delivery and the
+  pinned `ws` dependency. Both adapters use the shared Express routes and
+  socket operations. Lambda selects AWS delivery and owns Gateway event
+  translation and connect notification.
+- The sandbox-stage ZIP contained the same `app.js` bytes that Compose mounts.
+  Its module inventory excluded the local adapter and `ws`, including the
+  Ktor JS engine's unused outbound WebSocket import. The five generated
+  handler mappings and the release dry-run task selection matched the
+  baseline. An extracted-package probe checked connection ID translation
+  against a loopback API Gateway stub and verified query-token rejection.
+- An existing healthy container can briefly lose its connection when Node's
+  watcher reloads a rebuilt bundle. The HTTPS identity probe retries receive
+  errors during that window.

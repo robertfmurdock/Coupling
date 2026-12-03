@@ -79,6 +79,7 @@ tasks.register("localExpressSmoke") {
     val headers = providers.exec {
         commandLine(
             "curl", "--cacert", caddyCa.get(), "--fail", "--silent", "--show-error",
+            "--retry", "3", "--retry-all-errors", "--retry-delay", "1", "--retry-max-time", "10",
             "--max-time", "10", "--output", "/dev/null", "--dump-header", "-",
             "https://localhost/api/health",
         )

@@ -7,6 +7,7 @@ const config = {
     output: {
         path: path.resolve(__dirname, 'build/webpack-output'),
         filename: 'app.js',
+        clean: true,
         libraryTarget: 'commonjs'
     },
     node: {
@@ -20,6 +21,8 @@ const config = {
     },
     resolve: {
         extensions: ['.js'],
+        // Ktor's shared JS engine also supports outbound WebSockets. This server uses its HTTP client only.
+        alias: { 'ws$': false },
         modules: [
             ...(`${process.env.NODE_PATH}`.split(":")),
             resourcesPath,

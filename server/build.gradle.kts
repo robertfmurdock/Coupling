@@ -69,7 +69,6 @@ dependencies {
     jsMainImplementation(npmConstrained("parse5-html-rewriting-stream"))
     jsMainImplementation(npmConstrained("serverless-http"))
     jsMainImplementation(npmConstrained("stripe"))
-    jsMainImplementation(npmConstrained("ws"))
 
     jsTestImplementation(project(":libraries:stub-model"))
     jsTestImplementation(kotlin("test"))
@@ -149,9 +148,11 @@ tasks {
         into("build/executable/views")
     }
 
-    val copyServerExecutable = register<Copy>("copyServerExecutable") {
-        dependsOn(serverCompile)
-        from("build/webpack-output")
+    val copyServerExecutable = register<Sync>("copyServerExecutable") {
+        from(serverCompile.map { it.outputs.files })
+        preserve {
+            include("public/**", "views/**")
+        }
         into("build/executable")
     }
 

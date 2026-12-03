@@ -6,7 +6,6 @@ import com.zegreatrob.coupling.server.external.compression.compression
 import com.zegreatrob.coupling.server.external.express.Express
 
 fun Express.middleware() {
-    set("port", Config.port)
     use(tracer())
     use(scope())
     if (!Config.disableLogging) {
