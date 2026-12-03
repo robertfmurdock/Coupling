@@ -65,6 +65,29 @@ provider responses, feature delivery or follow-up tickets.
 
 ## Execution log
 
+- 2026-12-03. An authenticated sandbox browser opened the existing CPL-74
+  smoke party in two tabs. Both displayed two viewers; after closing one tab,
+  the remaining tab changed to one viewer without reload. This verifies
+  authenticated connection, presence broadcast and disconnect delivery.
+  The served page config names `socket.sandbox.coupling.zegreatrob.com`, and
+  AWS maps that hostname through CloudFront distribution E155H72X8X1574 to
+  the sandbox WebSocket API. Pair-assignment message delivery was not exercised.
+- 2026-12-03. All three custom-domain Slack command routes returned HTTP 400
+  for an unsigned empty POST, matching the earlier baseline. This proves route
+  reachability and rejection behavior, not a signed provider callback. The
+  sandbox Lambda still reports `nodejs24.x` with no NODE_OPTIONS override.
+  DynamoDbProvider uses the standard SDK configuration without a custom TLS
+  handler. These facts do not establish the deployed connection's TLS group;
+  that acceptance gap remains explicit.
+
+- 2026-12-03. Release run 47167774540 completed successfully. AWS now reports
+  `disableExecuteApiEndpoint=true` for all three REST APIs, with their original
+  IDs preserved. Requests to each default stage health URL returned HTTP 403;
+  each corresponding custom-domain health URL returned HTTP 200. The release's
+  production CLI `party list` and `contribution save` steps both completed
+  successfully after the update. Provider callbacks, deployed DynamoDB TLS
+  negotiation, and browser delivery through CloudFront remain unverified.
+
 - 2026-12-03. Read-only AWS CLI and handshake checks found hybrid
   `X25519MLKEM768` on the three REST custom domains, three CloudFront WebSocket
   viewer hostnames, the assets hostname and the Auth0 tenant. The default REST
