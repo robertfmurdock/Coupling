@@ -149,6 +149,23 @@ class CloudFormationUpdateTest {
     }
 
     @Test
+    fun `executes an in-place update that disables the default REST endpoint`() = setup(object {
+        val restApi = """{"Type":"AWS::ApiGateway::RestApi","Properties":{"Name":"preview-coupling-server"}}"""
+        val current = """{"Resources":{"ApiGatewayRestApi":$restApi,"ApiLambdaFunction":{"Type":"AWS::Lambda::Function"}}}"""
+        val proposed = current.replace(""""Properties":{""", """"Properties":{"DisableExecuteApiEndpoint":true,""")
+        val aws = RecordingAws(
+            """{"Action":"Modify","ResourceType":"AWS::ApiGateway::RestApi","LogicalResourceId":"ApiGatewayRestApi",
+               "Replacement":"False","Scope":["Properties"],"Details":[{"Target":{"Attribute":"Properties","Name":"DisableExecuteApiEndpoint"}}]}""",
+            currentTemplate = current,
+        )
+    }) exercise {
+        updateCloudFormation(stack, archive, proposed, emptyMap(), aws = aws::invoke)
+    } verify { updated ->
+        assertTrue(updated)
+        assertTrue(aws.calls.any { it.operation == "execute-change-set" })
+    }
+
+    @Test
     fun `blocks an update that removes the existing REST API`() = setup(object {
         val aws = RecordingAws("""{"Action":"Remove","ResourceType":"AWS::ApiGateway::RestApi","LogicalResourceId":"ApiGatewayRestApi"}""")
     }) exercise {

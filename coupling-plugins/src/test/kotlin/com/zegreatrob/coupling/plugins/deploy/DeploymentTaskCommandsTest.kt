@@ -1,11 +1,26 @@
 package com.zegreatrob.coupling.plugins.deploy
 
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class DeploymentTaskCommandsTest {
+    @Test
+    fun `configures the Serverless REST endpoint to use the custom domain`() {
+        val service = ObjectMapper(YAMLFactory()).readTree(
+            serverlessConfigContents(
+                File("../server/serverless.yml").readText(),
+                File("../libraries/js-dependencies/package.json").readText(),
+                "24",
+            ),
+        )
+        assertEquals(true, service.at("/provider/apiGateway/disableDefaultEndpoint").booleanValue())
+        assertEquals("${'$'}{self:provider.environment.PUBLIC_URL}", service.at("/resources/Outputs/ServiceEndpoint/Value").asText())
+    }
+
     @Test
     fun `renders the Serverless framework and runtime versions`() {
         assertEquals(

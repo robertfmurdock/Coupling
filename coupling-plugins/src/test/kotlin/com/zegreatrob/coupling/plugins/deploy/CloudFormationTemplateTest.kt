@@ -16,6 +16,17 @@ class CloudFormationTemplateTest {
     private val archive = "abc".toByteArray()
 
     @Test
+    fun `exposes the REST custom domain and disables the default endpoint`() = setup(object {
+        val stage = "sandbox"
+    }) exercise {
+        json.readTree(render(stage))
+    } verify { template ->
+        assertEquals(true, template.at("/Resources/ApiGatewayRestApi/Properties/DisableExecuteApiEndpoint").booleanValue())
+        assertEquals("EnvironmentPUBLICURL", template.at("/Outputs/ServiceEndpoint/Value/Ref").asText())
+        assertFalse(template.at("/Resources/WebsocketsApi/Properties").has("DisableExecuteApiEndpoint"))
+    }
+
+    @Test
     fun `all Lambda functions use the selected server Node major`() = setup(object {
         val major = "26"
     }) exercise {

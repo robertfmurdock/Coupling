@@ -248,6 +248,9 @@ private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit
         val expected = when {
             referenceChange != null -> isExpectedLambdaReferenceChange(resource, action, referenceChange, currentTemplate, proposedTemplate)
 
+            type == "AWS::ApiGateway::RestApi" && id == "ApiGatewayRestApi" ->
+                isExpectedRestEndpointChange(resource, action, currentTemplate, proposedTemplate)
+
             type == "AWS::Lambda::Version" -> "LambdaVersion" in id && action in setOf("Add", "Remove")
 
             type == "AWS::ApiGateway::Deployment" -> id.startsWith("ApiGatewayDeployment") && action in setOf("Add", "Remove")
@@ -262,6 +265,23 @@ private fun verifyCloudFormationChanges(review: String, report: (String) -> Unit
         check(expected) { "Unexpected CloudFormation change: $action $type $id." }
         report("CloudFormation change: $action $type $id.")
     }
+}
+
+private fun isExpectedRestEndpointChange(resource: JsonNode, action: String, currentTemplate: JsonNode?, proposedTemplate: JsonNode): Boolean {
+    if (action != "Modify" || resource.path("Replacement").asText() != "False" || resource.path("Scope").map { it.asText() } != listOf("Properties")) return false
+    val endpointProperty = "DisableExecuteApiEndpoint"
+    val details = resource.path("Details")
+    val detail = details.singleOrNull() ?: return false
+    val path = "/Resources/ApiGatewayRestApi/Properties"
+    val current = currentTemplate?.at(path) ?: return false
+    val proposed = proposedTemplate.at(path)
+    return detail.at("/Target/Attribute").asText() == "Properties" &&
+        detail.at("/Target/Name").asText() == endpointProperty &&
+        current.isObject &&
+        !current.path(endpointProperty).asBoolean() &&
+        proposed.path(endpointProperty).booleanValue() &&
+        current.properties().filterNot { it.key == endpointProperty }.toSet() ==
+        proposed.properties().filterNot { it.key == endpointProperty }.toSet()
 }
 
 private data class ExpectedLambdaReferenceChange(val property: String, val function: String, val replacement: String, val recreation: String)

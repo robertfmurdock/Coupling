@@ -15,6 +15,8 @@ provider:
   timeout: 25
   stage: ${opt:stage, 'local'}
   runtime: nodejs@SERVER_NODE_MAJOR@.x
+  apiGateway:
+    disableDefaultEndpoint: true
   iam: ${file(${env:SERVER_DIR, '.'}/deploy/dynamodb-iam.json)}
   environment:
     COUPLING_IN_MEMORY: false
@@ -65,6 +67,12 @@ functions:
     events:
       - websocket: $default
 resources:
+  Outputs:
+    ServiceEndpoint:
+      Description: URL of the REST custom domain
+      Value: ${self:provider.environment.PUBLIC_URL}
+      Export:
+        Name: sls-${self:service}-${sls:stage}-ServiceEndpoint
   Conditions:
     UnprefixedTargetTables:
       Fn::Equals: ['${sls:stage}', 'prod']

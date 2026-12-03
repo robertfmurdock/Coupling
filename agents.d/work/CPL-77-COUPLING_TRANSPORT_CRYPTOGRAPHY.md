@@ -57,9 +57,9 @@ provider responses, feature delivery or follow-up tickets.
 
 ## Plan
 
-1. Disable the unsupported default REST endpoint through both deployment
-   paths and reconcile the REST stack output. Verify direct rejection
-   alongside authenticated custom-domain traffic and integration callbacks.
+1. Release the REST endpoint configuration when authorized. Verify HTTP 403
+   from each default REST hostname alongside authenticated custom-domain
+   traffic and integration callbacks.
 2. Verify Lambda-to-DynamoDB negotiation and browser WebSocket upgrades and
    live delivery through CloudFront.
 
@@ -116,3 +116,8 @@ provider responses, feature delivery or follow-up tickets.
   unsupported. Expected traffic is too low to establish caller usage by
   observation. Remove the unreleased hostname logging and proceed with
   endpoint closure based on the support decision.
+- 2026-12-03. Direct CloudFormation and Serverless packages both disable the
+  default REST endpoint and retain the REST export name with the custom
+  domain as its value. The WebSocket API uses its existing endpoint routing.
+  The direct renderer rotates the REST deployment so the flag takes effect,
+  and the change-set guard requires the REST API change to be in place.

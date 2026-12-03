@@ -525,6 +525,7 @@
       "Type": "AWS::ApiGateway::RestApi",
       "Properties": {
         "Name": "@STAGE@-coupling-server",
+        "DisableExecuteApiEndpoint": true,
         "EndpointConfiguration": {
           "Types": [
             "EDGE"
@@ -1023,26 +1024,9 @@
       }
     },
     "ServiceEndpoint": {
-      "Description": "URL of the service endpoint",
+      "Description": "URL of the REST custom domain",
       "Value": {
-        "Fn::Join": [
-          "",
-          [
-            "https://",
-            {
-              "Ref": "ApiGatewayRestApi"
-            },
-            ".execute-api.",
-            {
-              "Ref": "AWS::Region"
-            },
-            ".",
-            {
-              "Ref": "AWS::URLSuffix"
-            },
-            "/@STAGE@"
-          ]
-        ]
+        "Ref": "EnvironmentPUBLICURL"
       },
       "Export": {
         "Name": "sls-coupling-server-@STAGE@-ServiceEndpoint"
