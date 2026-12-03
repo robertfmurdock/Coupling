@@ -64,11 +64,16 @@ Accessibility or React Router involvement alone does not require Chrome or E2E.
   memory-router navigation can be observed here without running the application
   or services. Reuse its router/provider setup; keep application-owned contracts
   with their owner rather than moving production code merely to fit this suite.
-- Use real-browser component tests (`:client:jsBrowserTest`) when the assertion
-  needs browser behavior that jsdom cannot faithfully provide: geometry/reflow,
-  computed visual styles, native dialog modality, or inert/focus enforcement.
-  Identify that dependency explicitly; a DOM query or simulated user-event Tab
-  sequence alone is not a reason to require a real browser.
+- Reserve real-browser tests (`:client:jsBrowserTest`) for assertions that need
+  browser behavior jsdom cannot faithfully provide: geometry/reflow, computed
+  visual styles, native dialog modality, or inert/focus enforcement. Identify
+  that dependency explicitly; a DOM query or simulated user-event Tab sequence
+  alone is not a reason to require a real browser. When a browser scenario also
+  covers behavior jsdom can observe, test that behavior in
+  `:client:components:jsTest` and keep only the browser-dependent assertions in
+  the client suite. If a `client/components` component has tests only in the
+  client suite and only client code uses it, consider moving it into `client`
+  beside its tests.
 - Use E2E for assembled route/auth/service contracts, such as saving a selection
   and loading it again. Keep rendering and input variations at the component
   level instead of repeating full authenticated flows for each variation.
