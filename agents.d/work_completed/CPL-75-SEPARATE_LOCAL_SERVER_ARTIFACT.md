@@ -71,3 +71,7 @@ through the HTTPS identity check.
   through the Yarn lockfile. Compose runs the public Node image and mounts
   the adapter alongside the application bundle. The Lambda ZIP and the
   running Compose container still use the same `app.js` bytes.
+- The local adapter binds Node through `kotlin-node` and `ws` through typed
+  externals, as the removed in-server listener did. The application contract
+  is typed at the `start` export. The adapter bundle waits for npm install and
+  is ordered after the lockfile task rather than depending on it.

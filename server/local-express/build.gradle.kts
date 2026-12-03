@@ -13,9 +13,13 @@ kotlin {
         outputModuleName = bundleName
         nodejs()
     }
+    sourceSets {
+        all { languageSettings.optIn("kotlin.js.ExperimentalWasmJsInterop") }
+    }
 }
 
 dependencies {
+    jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-node")
     jsMainImplementation(npmConstrained("ws"))
 }
 
@@ -30,7 +34,8 @@ val npmProject = kotlin.js().compilations.named("main").map { it.npmProject }
 val bundleAdapter = tasks.register<CacheableNodeExec>("bundleAdapter") {
     val executable = tasks.named("jsProductionExecutableCompileSync")
     val config = layout.projectDirectory.file("webpack.config.cjs")
-    dependsOn(":kotlinStoreYarnLock")
+    dependsOn(":kotlinNpmInstall")
+    mustRunAfter(":kotlinStoreYarnLock")
     inputs.files(executable.map { it.outputs.files })
     inputs.file(config)
     inputs.file(npmProject.map { it.packageJsonFile })

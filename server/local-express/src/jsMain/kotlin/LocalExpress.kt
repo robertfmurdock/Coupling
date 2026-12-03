@@ -1,67 +1,74 @@
+import js.array.component1
+import js.array.component2
+import js.array.component3
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.await
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.js.JsPlainObject
+import node.buffer.BufferEncoding
+import node.buffer.NonSharedBuffer
+import node.buffer.utf8
+import node.events.EventListener
+import node.events.EventType
+import node.http.IncomingMessage
+import node.http.STATUS_CODES
+import node.http.ServerResponse
+import node.http.createServer
+import node.process.process
+import node.stream.Duplex
 import kotlin.js.Promise
-import kotlin.js.json
 import kotlin.uuid.Uuid
 
-@JsModule("node:http")
-private external object Http {
-    val STATUS_CODES: dynamic
-    fun createServer(handler: ((dynamic, dynamic) -> Unit) = definedExternally): dynamic
-    class ServerResponse(request: dynamic)
+private const val UPGRADE_PORT = 3001
+
+@JsPlainObject
+internal external interface WebSocketServerOptions {
+    val noServer: Boolean
 }
 
-@JsModule("ws")
-private external object Ws {
-    class WebSocket {
-        val readyState: Int
-        fun send(message: String)
-        fun close()
-        fun on(event: String, listener: (dynamic) -> Unit)
-        fun once(event: String, listener: () -> Unit)
-
-        companion object {
-            val OPEN: Int
-        }
-    }
-
-    class WebSocketServer(options: dynamic) {
-        fun handleUpgrade(request: dynamic, socket: dynamic, head: dynamic, callback: (WebSocket) -> Unit)
-    }
+@JsPlainObject
+internal external interface ListeningLog {
+    val message: String
+    val port: Int
+    val env: String?
 }
 
-private external interface Application {
-    fun http(request: dynamic, response: dynamic)
-    fun connect(request: dynamic, response: dynamic)
-    fun message(connectionId: String, message: String): Promise<Unit>
-    fun notifyConnect(connectionId: String): Promise<Unit>
-    fun disconnect(connectionId: String): Promise<Unit>
+external interface Application {
+    val http: (IncomingMessage, ServerResponse<IncomingMessage>) -> Unit
+    val connect: (IncomingMessage, ServerResponse<IncomingMessage>) -> Unit
+    val message: (String, String) -> Promise<Unit>
+    val notifyConnect: (String) -> Promise<Unit>
+    val disconnect: (String) -> Promise<Unit>
 }
 
 @JsExport
-fun start(createApplication: ((String, String) -> Boolean) -> dynamic) {
+fun start(createApplication: (deliver: (String, String) -> Boolean) -> Application) {
     LocalExpress(createApplication).listen()
 }
 
-private class LocalExpress(createApplication: ((String, String) -> Boolean) -> dynamic) {
+private class LocalExpress(createApplication: (deliver: (String, String) -> Boolean) -> Application) {
     private val scope = MainScope()
-    private val connections = mutableMapOf<String, Ws.WebSocket>()
-    private val webSockets = Ws.WebSocketServer(json("noServer" to true))
-    private val app = createApplication(::deliver).unsafeCast<Application>()
+    private val connections = mutableMapOf<String, WebSocket>()
+    private val webSockets = WebSocketServer(WebSocketServerOptions(noServer = true))
+    private val app = createApplication(::deliver)
 
     fun listen() {
-        val process: dynamic = js("process")
-        val port = (process.env.PORT as String?)?.toIntOrNull() ?: 3000
-        val http = Http.createServer { request, response ->
-            response.setHeader("X-Coupling-Runner", "express-local")
-            app.http(request, response)
+        val port = process.env["PORT"]?.toIntOrNull() ?: 3000
+        upgradeServer().listen(UPGRADE_PORT) {
+            httpServer().listen(port) { signalReady(port) }
         }
-        val upgrades = Http.createServer()
-        val onUpgrade: (dynamic, dynamic, dynamic) -> Unit = { request, socket, head ->
+    }
+
+    private fun httpServer() = createServer<IncomingMessage, ServerResponse<IncomingMessage>> { request, response ->
+        response.setHeader("X-Coupling-Runner", "express-local")
+        app.http(request, response)
+    }
+
+    private fun upgradeServer() = createServer<IncomingMessage, ServerResponse<IncomingMessage>>().apply {
+        upgradeEvent.addHandler { (request, socket, head) ->
             val destroy: () -> Unit = { socket.destroy() }
-            socket.on("error", destroy)
+            socket.on(EventType("error"), EventListener(destroy))
             scope.launch {
                 try {
                     upgrade(request, socket, head)
@@ -71,37 +78,30 @@ private class LocalExpress(createApplication: ((String, String) -> Boolean) -> d
                 }
             }
         }
-        upgrades.on("upgrade", onUpgrade)
-        val ready: () -> Unit = {
-            console.info(JSON.stringify(json("message" to "Express server listening", "port" to port, "env" to process.env.NODE_ENV)))
-            if (process.send != null) process.send("ready")
-        }
-        val startHttp: () -> Unit = { http.listen(port, ready) }
-        upgrades.listen(3001, startHttp)
+    }
+
+    private fun signalReady(port: Int) {
+        console.info(JSON.stringify(ListeningLog(message = "Express server listening", port = port, env = process.env["NODE_ENV"])))
+        // process.send exists only under an IPC parent and must be called with process as its receiver.
+        process.asDynamic().send?.call(process, "ready")
     }
 
     private fun deliver(connectionId: String, message: String): Boolean {
-        val socket = connections[connectionId] ?: return false
-        if (socket.readyState != Ws.WebSocket.OPEN) return false
+        val socket = connections[connectionId]?.takeIf { it.readyState == WebSocket.OPEN }
+            ?: return false
         socket.send(message)
         return true
     }
 
-    private suspend fun upgrade(request: dynamic, socket: dynamic, head: dynamic) {
-        if ((request.url as String?).orEmpty().substringBefore('?') != "/api/websocket") {
-            reject(socket, 404)
-            return
-        }
+    private suspend fun upgrade(request: IncomingMessage, socket: Duplex, head: NonSharedBuffer) {
+        if (request.url.orEmpty().substringBefore('?') != "/api/websocket") return reject(socket, 404)
         val connectionId = Uuid.random().toString()
-        request.connectionId = connectionId
+        request.asDynamic().connectionId = connectionId
         val status = authorize(request).await()
-        if (status != 200) {
-            reject(socket, status)
-            return
-        }
+        if (status != 200) return reject(socket, status)
         var accepted = false
         try {
-            if (socket.destroyed != true) {
+            if (!socket.destroyed) {
                 webSockets.handleUpgrade(request, socket, head) { webSocket ->
                     startSession(connectionId, webSocket)
                     accepted = true
@@ -112,25 +112,28 @@ private class LocalExpress(createApplication: ((String, String) -> Boolean) -> d
         }
     }
 
-    private fun authorize(request: dynamic) = Promise<Int> { resolve, _ ->
+    private fun authorize(request: IncomingMessage) = Promise { resolve, _ ->
         // Express finishes the authorization response here before ws writes the upgrade.
-        val response = Http.ServerResponse(request).asDynamic()
-        val end: () -> dynamic = {
-            response.finished = true
-            response.emit("finish")
-            resolve(response.statusCode.unsafeCast<Int>())
+        val response = ServerResponse(request)
+        response.asDynamic().end = {
+            response.asDynamic().finished = true
+            response.emit(EventType("finish"))
+            resolve(response.statusCode.toInt())
             response
         }
-        response.end = end
         app.connect(request, response)
     }
 
-    private fun startSession(connectionId: String, socket: Ws.WebSocket) {
+    private fun startSession(connectionId: String, socket: WebSocket) {
         connections[connectionId] = socket
         val messages = Channel<String>(Channel.UNLIMITED)
-        socket.on("message") { data -> messages.trySend(data.toString("utf8").unsafeCast<String>()) }
-        socket.on("error") { socket.close() }
-        socket.once("close") { messages.close() }
+        socket.on(
+            EventType("message"),
+            EventListener { data: Any? -> messages.trySend(data.unsafeCast<NonSharedBuffer>().toString(BufferEncoding.utf8)) },
+        )
+        socket.on(EventType("error"), EventListener(socket::close))
+        val closeMessages: () -> Unit = { messages.close() }
+        socket.once(EventType("close"), EventListener(closeMessages))
         scope.launch {
             try {
                 app.notifyConnect(connectionId).await()
@@ -141,18 +144,22 @@ private class LocalExpress(createApplication: ((String, String) -> Boolean) -> d
             } finally {
                 messages.cancel()
                 connections.remove(connectionId)
-                try {
-                    app.disconnect(connectionId).await()
-                } catch (error: Throwable) {
-                    console.error("Local WebSocket disconnect failed", error)
-                }
+                endSession(connectionId)
             }
         }
     }
 
-    private fun reject(socket: dynamic, status: Int) {
-        if (socket.destroyed != true) {
-            socket.end("HTTP/1.1 $status ${Http.STATUS_CODES[status]}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")
+    private suspend fun endSession(connectionId: String) {
+        try {
+            app.disconnect(connectionId).await()
+        } catch (error: Throwable) {
+            console.error("Local WebSocket disconnect failed", error)
+        }
+    }
+
+    private fun reject(socket: Duplex, status: Int) {
+        if (!socket.destroyed) {
+            socket.end("HTTP/1.1 $status ${STATUS_CODES[status]}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")
         }
     }
 }
