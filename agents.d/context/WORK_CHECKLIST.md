@@ -66,6 +66,25 @@ unconditional behavior where relevant. Follow the [application configuration
 contract](ARCHITECTURE_CANONICAL.md#build-and-deployment); do not plan named
 environment rollout steps or introduce environment-specific feature configuration.
 
+## Design and Skill Reviews
+
+- For visible UI changes, include a design review in the slice plan. Name the
+  states and viewport sizes that matter and capture the affected baseline before
+  editing. Before handoff, inspect the rendered result in its page context for
+  hierarchy, readability, spacing, interaction, and Coupling's
+  [visual character](PLAYBOOK_CODE_STYLE.md#visual-character). Include
+  representative long content or empty states where they affect the design.
+  Frame evidence around the behavior being reviewed, including content below
+  the fold when relevant. Address in-scope findings before requesting feedback.
+- Review tests separately using [Testing](TESTING.md) and `$testmints` when
+  installed. Check that consequential assertions detect plausible regressions
+  at the boundary that owns the behavior.
+- For Gradle build logic, review the affected setup with
+  `$gradle-best-practices`. For web UI, consult Modern Web Guidance before
+  editing and check the rendered result against the applicable guidance.
+  Use the corresponding repository playbooks and record decisions, accepted
+  tradeoffs, or remaining gaps that affect delivery.
+
 ## Keep the Writing Focused
 
 Write for the next contributor deciding what to build, why, and how to know it
@@ -211,10 +230,8 @@ fixtures, labeled PNGs and manifests with measured viewport/image dimensions.
    Apply the relevant repository guidance and skills for the affected areas.
    Use [architecture](ARCHITECTURE_CANONICAL.md) and
    [code style](PLAYBOOK_CODE_STYLE.md) to check ownership, data flow, and
-   unnecessary complexity. Review tests separately using [Testing](TESTING.md)
-   and `$testmints` for Testmints scenarios. Check that each consequential
-   behavior has evidence at its owning boundary and that the assertions would
-   catch a plausible regression.
+   unnecessary complexity. Complete the applicable
+   [design and skill reviews](#design-and-skill-reviews) before archiving.
 6. Make warranted simplifications and fix in-scope gaps during closeout. Keep
    small fixes with the current card and use the normal slice and validation
    procedure for changes. Open a follow-up card for a distinct outcome that
