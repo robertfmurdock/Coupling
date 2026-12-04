@@ -65,40 +65,40 @@ alert count once `master` is pushed and GitHub rescans the lock.
 
 ## Plan
 
-1. **Refresh range-compatible transitive versions.** Delete the yarn.lock
-   entries for the alerted packages, run `./gradlew kotlinUpgradeYarnLock`, and
-   check that only the intended entries (and their own dependencies) changed.
-   Fall back to a full lock regeneration only if the targeted delete leaves
-   too many alerts and the diff stays reviewable. Expected to clear most
-   alerts, including all three criticals.
-2. **Bump direct parents that pin stale versions.** For alerts that survive
-   slice 1 because a direct dependency pins an old range (likely
-   `chromedriver`, driver/wdio packages, `@graphql-codegen/cli`), take the
-   newest patch/minor release that pulls a fixed version. Skip anything that
-   needs a major bump and list it under follow-ups.
-3. **Targeted resolutions for leftover high/critical alerts.** Where a parent
-   pins an exact vulnerable version and no compatible parent release exists,
-   add a yarn resolution through the Kotlin `YarnRootExtension` in the root
-   build. Only do this when the forced version is semver-compatible with what
-   the parent asks for. Record each resolution and why it is there so it can
-   be removed when the parent catches up.
-4. **Decision: keep fixes from going stale.** Bring the finding about
+1. **Targeted `ws` resolution.** `ws@8.20.1` is an exact pin from Ktor's JS
+   client (`ktor-client-core` 3.6.2, the latest Ktor release), which keeps two
+   high alerts open. Add a yarn resolution through the Kotlin
+   `YarnRootExtension` in the root build that forces the fixed `ws` 8.x
+   release. It stays on the major line Ktor pins. Note on the resolution
+   why it exists, so it can be removed once Ktor moves past the pin.
+2. **Decision: keep fixes from going stale.** Bring the finding about
    `kotlinUpgradeYarnLock` keeping existing entries to the maintainer, along
    with the smallest option (for example, a periodic targeted re-resolve in
    the existing `Dependency Update` workflow). Implement it only if approved;
    otherwise record the decision.
-5. **Decision: residual alerts.** Present the remaining alerts (no fix
-   available, major-only fixes, dev-tooling-only exposure) for maintainer
+3. **Decision: residual alerts.** Known so far: `glob` 13 and `minimatch`
+   9/10 (3 medium) are held by mocha, karma-webpack and graphql-config at
+   their latest releases; fixing them means forcing major versions.
+   Present the remaining alerts (no fix available, major-only fixes, dev-tooling-only exposure) for maintainer
    disposition: leave open, dismiss with reason, or open a follow-up card.
    Dismissing alerts requires maintainer approval.
 
 Side observation, not in scope: the npm entry in `.github/dependabot.yml`
 sets `directory` to a `package.json` file path rather than a directory, and
 no `package.json` sits beside `kotlin-js-store/yarn.lock`. Mention this in
-the slice 4 discussion if it affects Dependabot's ability to open security
+the keep-fixes-fresh discussion if it affects Dependabot's ability to open security
 PRs. Otherwise leave it alone.
 
 ## Execution Log
 
 - 2026-12-04 — Card opened with the alert snapshot and lock-staleness
   finding above.
+- 2026-12-04 — Lock refresh landed. Deleting the lock entries for the 32
+  alerted package names, plus in-range parents that pinned old children
+  (`proxy-agent` chain, `socket.io-adapter`, `@graphql-tools/url-loader`), and
+  re-running `kotlinUpgradeYarnLock` leaves 5 of the 141 alerts with a locked
+  version still in a vulnerable range (2 high `ws`, 3 medium `glob`/`minimatch`),
+  by local semver check. No criticals remain. GitHub's count is pending a push.
+- 2026-12-04 — Parent bumps (old slice 2) are a no-op: Ktor 3.6.2, mocha
+  12.0.3, karma-webpack 5.0.1 and graphql-config 6.0.0 are already the latest
+  releases and still pin the vulnerable lines.
