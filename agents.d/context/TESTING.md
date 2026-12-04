@@ -102,6 +102,16 @@ mocked media preferences prove application response to the preference contract,
 not OS setting integration. Confirm visible rendering as well as final content
 when bypassing animation; omitted animation events must not strand controls.
 
+Direct testing with VoiceOver or another named screen reader is best effort.
+For ordinary accessibility acceptance, verify that the rendered UI follows the
+applicable HTML and ARIA specifications, and use browser evidence for the
+behavior the change claims. For example, inspect exposed names, roles, and
+relationships, and exercise native keyboard interaction when it matters.
+A direct screen-reader check is a completion gate when the request explicitly
+requires it or the change addresses behavior specific to that screen reader.
+Record any direct checks actually performed and label spoken output unverified
+when it was not observed.
+
 Treat missing browser APIs/providers, module-export mismatches, asset placeholders,
 and fixture property shadowing as harness problems until the intended assertion
 fails on the product behavior. Reuse real providers and image registries where

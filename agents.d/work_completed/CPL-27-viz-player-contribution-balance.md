@@ -11,9 +11,9 @@ The view supports comparison with the team's own expectations; counts do not
 establish workload, productivity or engagement. Follow the
 [collaboration metrics philosophy](../context/PERSONA.md#collaboration-metrics-and-team-agency).
 
-The original implementation was delivered locally. Keyboard access, 200% page
-zoom, and native table semantics were verified in the production-built fixture.
-The follow-up clarifies omission coverage and strengthens its evidence.
+The participation view and its omission-coverage follow-up were delivered
+locally. Keyboard access, 200% page zoom, and native table semantics were
+verified in the production-built fixture.
 
 ## Product Contract
 
@@ -60,17 +60,6 @@ date. One daily aggregate supplies the stacked chart, tooltip and values table.
   distinct participant column headers, and percentage cells. This establishes
   the semantics supplied to assistive technology. VoiceOver speech was not observed.
 
-## Plan
-
-1. Observe VoiceOver output in an interactive macOS browser session. At 200%
-   zoom, switch to Percentage, open the values table, and navigate the two
-   cells in the first populated row. Pass when VoiceOver identifies the date,
-   the distinct participant headers and the corresponding values. The current
-   automation session exposes the browser accessibility tree and has not
-   returned VoiceOver speech.
-2. Apply the shared [closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close)
-   using the verified captures and the remaining accessibility result.
-
 ## Execution log
 
 - Pair reports match every recorded email to the selected group and every player
@@ -115,6 +104,11 @@ date. One daily aggregate supplies the stacked chart, tooltip and values table.
   output check remains distinct. The local VoiceOver probe did not return
   speech and was stopped, restoring the prior off state. The interactive
   browser host was still unavailable on resume.
+
+- The maintainer accepted the native keyboard, zoom, and browser accessibility
+  evidence for closeout. Direct VoiceOver confirmation was best effort and
+  spoken output remains unverified. Follow the repository's
+  [browser interaction evidence guidance](../context/TESTING.md#browser-interaction-evidence).
 
 ## Visual evidence
 
