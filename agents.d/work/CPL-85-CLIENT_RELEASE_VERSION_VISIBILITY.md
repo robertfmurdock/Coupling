@@ -100,3 +100,8 @@ which reuses that frame, stays unchanged.
   `clientVersion` hand-off now fails it) and made the `about-page` fixture
   fail when the version line is missing, confirmed by a capture with the
   hand-off removed.
+- `jsBrowserProductionVite` now fails when its built `index.html` does not
+  declare the expected `window.clientVersion`, closing the build-level
+  acceptance gap from slice 1. Reverting `vite.config.mjs` to the old
+  environment variable fails the build. Cached outputs skip the check, which
+  is safe because the version is part of the cache key.

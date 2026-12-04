@@ -194,6 +194,13 @@ tasks {
         inputs.dir(jsProcessResources.map { it.destinationDir })
         inputs.file(settingsFile)
         inputs.property("clientReleaseVersion", clientReleaseVersion)
+        val expectedVersionScript = "window['clientVersion'] = \"$clientReleaseVersion\";"
+        val builtIndex = outputDirectory.file("index.html")
+        doLast {
+            check(builtIndex.get().asFile.readText().contains(expectedVersionScript)) {
+                "Built index.html does not declare $expectedVersionScript"
+            }
+        }
         outputs.file(outputDirectory.file("client-vendor.js"))
         outputs.file(outputDirectory.file("client-kotlin.js"))
         outputs.file(outputDirectory.file("client-coupling-core.js"))
