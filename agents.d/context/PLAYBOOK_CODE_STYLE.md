@@ -37,7 +37,10 @@ The contribution sequence is defined in [AGENTS.md](../../AGENTS.md).
   navigation. Ask the user before repositioning existing controls or changing
   header arrangements unless that layout change is already authorized.
 - Prefer code that expresses its intent. Retain comments explaining reasons and
-  constraints that the code cannot express.
+  constraints that the code cannot express. Comments describe the code as it
+  is, not how it changed: leave replaced approaches and the reasons for a
+  switch to the commit message. Notes on when a temporary measure, such as a
+  dependency pin, should be removed remain appropriate.
 
 ## Deployment Configuration
 

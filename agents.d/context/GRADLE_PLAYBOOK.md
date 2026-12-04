@@ -280,10 +280,11 @@ outside it. Do not spend an initial run rediscovering this restriction.
   If provenance is unknown, establish it or stop idle daemons once before the
   browser run. Avoid stopping another contributor's active build.
 - On this machine, pass `./gradlew <tasks and options>` directly to the
-  execution tool, with the repository as its working directory. Shell
-  redirection (`>`, `2>&1`), pipelines (including `tee`), and shell wrappers
-  can prevent the existing `./gradlew` approval from matching and trigger a
-  new approval prompt. For long runs, pass `--console=plain`, use a short
+  execution tool, with the repository as its working directory. If your
+  harness approves commands by matching their text (for example, Codex's saved
+  command rules), shell redirection (`>`, `2>&1`), pipelines (including `tee`),
+  and shell wrappers can prevent the existing `./gradlew` approval from
+  matching and trigger a new approval prompt. For long runs, pass `--console=plain`, use a short
   initial yield, poll the returned session ID, and inspect Gradle's reports
   for detailed results.
   If an environment wrapper is required, reuse a matching existing approval.
