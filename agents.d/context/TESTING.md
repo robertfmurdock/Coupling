@@ -149,7 +149,9 @@ pixel details that are incidental to the intended layout.
 
 ## TestMints Phase Discipline
 
-- Use the module's existing TestMints patterns and `assertIsEqualTo` assertions.
+- Use the module's existing TestMints patterns. Assert with minassert's
+  `assertIsEqualTo` rather than `kotlin.test` assertions, and migrate a test's
+  assertions when you substantively edit it.
 - `setup` arranges scenario-specific data, collaborators, and the world enabling
   the behavior. Prerequisite actions belong here; do not hide the behavior being
   tested in setup.
@@ -160,7 +162,10 @@ pixel details that are incidental to the intended layout.
 - Name the bounded behavior under test. Split scenarios with different subjects
   instead of hiding them in a generic factory.
 - Prefer equality assertions that explain the expected result over symbolic
-  presence/type checks that do not establish behavior.
+  presence/type checks that do not establish behavior. Stay structural: compare
+  a whole data object, list or map in one equality rather than checking fields,
+  sizes or membership one at a time. This produces clearer diffs and also
+  catches unexpected extra content.
 
 ## Test Design Is Different from Production Design
 
