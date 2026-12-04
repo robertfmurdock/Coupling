@@ -1,7 +1,9 @@
 package com.zegreatrob.coupling.client
 
 import com.zegreatrob.coupling.action.LoggingActionPipe
+import com.zegreatrob.coupling.client.routing.RouteLifecycle
 import com.zegreatrob.coupling.client.routing.authenticatedRoutes
+import com.zegreatrob.coupling.client.routing.runRouteQuery
 import com.zegreatrob.coupling.logging.Message
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.action.async.SuspendAction
@@ -286,6 +288,108 @@ class ClientLogHistoryTest {
         val serialized = Json.encodeToString(stored)
         serialized.contains(marker).assertIsEqualTo(false)
         serialized.contains("private_token").assertIsEqualTo(false)
+    }
+
+    @Test
+    fun browserAppenderPreservesBoundedRouteLifecycleFieldsAndFiltersDynamicValues() = setup(object {
+        lateinit var stored: StoredClientLog
+        val routeFields: Map<String, Any?> = mapOf(
+            "route_template" to "/parties/",
+            "route_navigation_id" to Uuid.random().toString(),
+            "route_outcome" to "success",
+            "route_duration_ms" to 18.25,
+            "route_action_usable" to true,
+            "command_trace_id" to Uuid.random().toString(),
+        )
+        val privateValue = "private-party-name"
+
+        init {
+            ClientLogCapture.clear()
+            ClientLogCapture.install("2.5.0")
+        }
+    }) exercise {
+        KotlinLoggingConfiguration.direct.appender.log(
+            KLoggingEvent(
+                level = Level.INFO,
+                marker = null,
+                loggerName = "ActionLogger",
+                message = "route ready",
+                payload = routeFields + ("party_name" to privateValue),
+            ),
+        )
+        stored = ClientLogHistory().read(kotlin.js.Date.now().toLong()).single()
+    } verify {
+        stored.structuredProperties.assertIsEqualTo(
+            buildJsonObject {
+                put("route_template", "/parties/")
+                put("route_navigation_id", routeFields.getValue("route_navigation_id").toString())
+                put("route_outcome", "success")
+                put("route_duration_ms", 18.25)
+                put("route_action_usable", true)
+                put("command_trace_id", routeFields.getValue("command_trace_id").toString())
+            },
+        )
+        val serialized = Json.encodeToString(stored)
+        serialized.contains(privateValue).assertIsEqualTo(false)
+        serialized.contains("party_name").assertIsEqualTo(false)
+    }
+
+    @Test
+    fun routeLifecycleEventsAreTypedCorrelatedAndOncePerNavigation() = setup(object {
+        val firstNavigation = RouteLifecycle("/parties/")
+        val secondNavigation = RouteLifecycle("/parties/")
+
+        init {
+            ClientLogCapture.clear()
+            ClientLogCapture.install("2.5.0")
+        }
+    }) exercise {
+        firstNavigation.ready(actionUsable = true)
+        firstNavigation.ready(actionUsable = true)
+        secondNavigation.ready(actionUsable = true)
+        ClientLogHistory().read(kotlin.js.Date.now().toLong())
+    } verify { event ->
+        event.size.assertIsEqualTo(2)
+        val fields = event.mapNotNull { it.structuredProperties }
+        fields.map { it["route_template"] }.assertIsEqualTo(List(2) { JsonPrimitive("/parties/") })
+        fields.map { it["route_outcome"] }.assertIsEqualTo(List(2) { JsonPrimitive("success") })
+        fields.map { it["route_action_usable"] }.assertIsEqualTo(List(2) { JsonPrimitive(true) })
+        fields.forEach {
+            it["command_trace_id"].assertIsEqualTo(it["route_navigation_id"])
+            val duration = it["route_duration_ms"] as? JsonPrimitive
+            (duration != null && !duration.isString && duration.doubleOrNull != null).assertIsEqualTo(true)
+        }
+        fields.map { it["route_navigation_id"] }.distinct().size.assertIsEqualTo(2)
+    }
+
+    @Test
+    fun routeQueryFailureAndCancellationAreLoggedWithoutChangingThrownErrors() = asyncSetup(object {
+        val failure = IllegalStateException("private party details")
+        val cancellation = kotlinx.coroutines.CancellationException("navigation superseded")
+        val failureLifecycle = RouteLifecycle("/parties/")
+        val cancellationLifecycle = RouteLifecycle("/parties/")
+        val missingDataLifecycle = RouteLifecycle("/parties/")
+
+        init {
+            ClientLogCapture.clear()
+            ClientLogCapture.install("2.5.0")
+        }
+    }) exercise {
+        val thrownFailure = runCatching {
+            runRouteQuery<Unit>(failureLifecycle::queryUnavailable) { throw failure }
+        }.exceptionOrNull()
+        val thrownCancellation = runCatching {
+            runRouteQuery<Unit>(cancellationLifecycle::queryUnavailable) { throw cancellation }
+        }.exceptionOrNull()
+        runRouteQuery<Unit>(missingDataLifecycle::queryUnavailable) { null }
+        Triple(thrownFailure, thrownCancellation, ClientLogHistory().read(kotlin.js.Date.now().toLong()))
+    } verify { (thrownFailure, thrownCancellation, records) ->
+        (thrownFailure === failure).assertIsEqualTo(true)
+        (thrownCancellation === cancellation).assertIsEqualTo(true)
+        records.mapNotNull { it.structuredProperties?.get("route_outcome") }
+            .assertIsEqualTo(listOf("error", "cancelled", "error").map(::JsonPrimitive))
+        records.toString().contains("private party details").assertIsEqualTo(false)
+        records.toString().contains("navigation superseded").assertIsEqualTo(false)
     }
 
     @Test

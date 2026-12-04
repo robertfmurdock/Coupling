@@ -117,11 +117,11 @@ Apply [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpo
 
 One contributor carries each slice across its required layers through completion.
 
-- [ ] Inventory existing route/command signals and log destinations; retain concise
+- [x] Inventory existing route/command signals and log destinations; retain concise
   query examples, missing fields and coverage findings. Choose the smallest useful
   route first. Record the exact semantic readiness/outcome contract and owner in
   the existing client routing/data lifecycle before tests.
-- [ ] Deliver that route's structured lifecycle summary. Test successful data plus
+- [x] Deliver Party List's structured lifecycle summary. Test successful data plus
   usable action, failed load, superseded navigation/cancellation, repeat navigation
   and duplicate-render protection at the owning boundary. Expect missing, duplicate
   or premature terminal records to fail before edits. Emit once per defined
@@ -189,3 +189,52 @@ deferral is not a prerequisite for CSP. Avoid blanket bundling or self-hosting c
   possible active-library deferral remain open here. The existing Welcome sample
   and import/request inventory are context, not evidence of authenticated route
   readiness or safe first-use deferral.
+- Inventory completed: the browser client routes actions through
+  `LoggingActionPipe` and `ActionLoggingSyntax`, with trace IDs, invocation IDs,
+  numeric terminal duration and success/error/cancellation outcomes. The client
+  captures an allowlisted subset in origin-local `localStorage` and exposes it as
+  user-triggered JSONL from Developer settings. There is no browser-to-central
+  forwarding path; console output and local exports do not establish central
+  collection. The server's CloudWatch command path belongs to CPL-66 and does not
+  include browser route readiness.
+- First route selected: Party List. Its semantic ready outcome is the successful
+  `PartyListQuery` response rendered with the usable “Form a new party!” link.
+  The owner is the Party List page/data-loader lifecycle; loading shell alone is
+  not ready. Failures and cancelled/superseded loads terminate as non-ready
+  outcomes. This signal does not establish paint, layout stability or perceived
+  responsiveness.
+- Local JSONL query examples for Party List command timings:
+
+  ```sh
+  jq -s '[.[] | select(.type == "client-log-event" and .structuredProperties.command_action == "GqlQuery" and .structuredProperties.command_phase == "end" and (.structuredProperties.command_duration_ms | type == "number")) | .structuredProperties.command_duration_ms] | {count:length,p50_ms:(sort | .[length / 2 | floor]),p95_ms:(sort | .[((length * 0.95 | ceil) - 1) | if . < 0 then 0 else . end])}' client-logs.jsonl
+  jq 'select(.type == "client-log-event" and .structuredProperties.command_action == "GqlQuery" and .structuredProperties.command_phase == "end" and (.structuredProperties.command_error == true or .structuredProperties.command_cancelled == true))' client-logs.jsonl
+  jq 'select(.type == "client-log-event" and .structuredProperties.command_trace_id == "TRACE_ID")' client-logs.jsonl
+  ```
+
+  `GqlQuery` is shared by routes, so these command-only queries cannot attribute
+  samples to Party List until its route lifecycle summary supplies route context.
+  Percentiles over small or selected local samples are descriptive only. Local
+  capture is per browser profile/document, best-effort, bounded by age and storage
+  capacity, and subject to user clearing/browser eviction; absent records are
+  unknown, not zero. Retain client version and export coverage metadata with any
+  analysis. Do not claim server or centrally collected route coverage.
+- Measurement tooling reuse: `:e2e:measureWelcomePerformance` already supplies
+  pre-navigation page observers, BiDi request totals, six partial-result-safe
+  samples, and host/browser/revision metadata. Its route and readiness selector
+  are Welcome-specific. `TestLogin.login()` obtains the configured E2E account
+  token and seeds Auth0 storage, but ordinary `e2eSetup` owns destructive party
+  cleanup. Reuse the login/cache-seeding portion only; authenticated calibration
+  still needs a named fixture whose setup preserves unrelated parties and whose
+  cleanup deletes only the fixture it created. Do not invoke ordinary E2E setup
+  from the measurement task.
+- Party List lifecycle slice delivered. `/parties/` now emits one bounded
+  `route-lifecycle` terminal record after the rendered “Form a new party!” action
+  is available, or when its query fails, returns no data, or is cancelled. The
+  record has monotonic elapsed duration, a fixed route template, outcome, action
+  usability, and navigation ID; that ID is also the `PartyListQuery` command trace.
+  Duplicate terminals are suppressed per navigation, and repeat visits receive
+  new IDs. Route fields pass through existing typed client-log capture, while
+  dynamic/sensitive values are excluded. Tests cover ready action rendering,
+  terminal-state rules, error/cancellation propagation, and ActionLogger capture
+  into local JSONL. `./gradlew check` passed. Central client-log collection and the
+  second route remain open.

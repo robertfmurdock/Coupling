@@ -52,6 +52,21 @@ class ClientNavigationTest {
     }
 
     @Test
+    fun partyListReadinessIsRecordedAfterItsDestinationActionRenders() = asyncSetup(object {
+        val readinessCalls = mutableListOf<Unit>()
+    }) {
+        renderNavigation {
+            NewPartyButton { onReady = { readinessCalls += Unit } }
+        }
+    } exercise {
+        waitFor { screen.getByRole("link", RoleOptions(name = "Form a new party!")) }.await()
+        screen.getByRole("link", RoleOptions(name = "Form a new party!")).getAttribute("href") to readinessCalls.size
+    } verify { (destination, events) ->
+        destination.assertIsEqualTo("/new-party/")
+        events.assertIsEqualTo(1)
+    }
+
+    @Test
     fun aboutBackNavigationHasOneNamedLink() = asyncSetup() exercise {
         renderNavigation { aboutPageContent {} }
     } verify {
