@@ -60,6 +60,7 @@ import web.cssom.rem
 external interface ContributionParticipationViewProps : Props {
     var contributions: List<Contribution>
     var players: List<Player>
+    var pairCoverageLimited: Boolean?
 }
 
 private enum class ParticipationMode(val label: String) {
@@ -79,7 +80,7 @@ private enum class ParticipationMode(val label: String) {
 }
 
 @ReactFunc
-val ContributionParticipationView by nfc<ContributionParticipationViewProps> { (contributions, players) ->
+val ContributionParticipationView by nfc<ContributionParticipationViewProps> { (contributions, players, pairCoverageLimited) ->
     val history = useMemo(contributions, players) { participationOverTime(contributions, players) }
     val (mode, setMode) = useState(ParticipationMode.Count)
     div {
@@ -112,7 +113,9 @@ val ContributionParticipationView by nfc<ContributionParticipationViewProps> { (
         if (history.missingDates > 0) {
             p { +"Records without a contribution date omitted: ${history.missingDates}." }
         }
-        if (history.missingParticipants > 0) {
+        if (pairCoverageLimited == true) {
+            p { +"Select all pairs to see how many records had no participants." }
+        } else if (history.missingParticipants > 0) {
             p { +"Records without participants omitted: ${history.missingParticipants}." }
         }
         if (history.days.isEmpty()) {
@@ -154,6 +157,7 @@ private fun ChildrenBuilder.participationChart(history: ParticipationHistory, mo
                     fontSize = 12
                 }
                 YAxis {
+                    className = "participation-axis"
                     type = "number"
                     allowDecimals = false
                     if (mode == ParticipationMode.Share) domain = arrayOf(0, 100)
@@ -163,6 +167,7 @@ private fun ChildrenBuilder.participationChart(history: ParticipationHistory, mo
                 }
                 history.participants.forEach { participant ->
                     Bar {
+                        className = "participation-series"
                         key = Key(participant.id)
                         dataKey = participant.id
                         name = participant.label

@@ -1,9 +1,11 @@
 package com.zegreatrob.coupling.client.components.stats
 
+import com.zegreatrob.coupling.client.components.contribution.ContributionParticipationView
 import com.zegreatrob.coupling.client.components.graphing.ContributionWindow
 import com.zegreatrob.coupling.model.Contribution
 import com.zegreatrob.coupling.model.ContributionReport
 import com.zegreatrob.coupling.model.element
+import com.zegreatrob.coupling.model.elements
 import com.zegreatrob.coupling.model.pairassignmentdocument.pairName
 import com.zegreatrob.coupling.model.pairassignmentdocument.pairOf
 import com.zegreatrob.coupling.model.partyRecord
@@ -48,9 +50,34 @@ class PairFrequencyControlsTest {
         actor.selectOptions(screen.getByRole("combobox", RoleOptions("Visualization Style")), "Contribution participation")
     } verify {
         val context = contexts.last()
-        context.visualization.name.assertIsEqualTo("ContributionParticipation")
+        context.visualization.assertIsEqualTo(Visualization.ContributionParticipation)
         context.data.single().first.assertIsEqualTo(solo)
         context.data.single().second.contributions.map { it.data.element }.assertIsEqualTo(listOf(matching))
+    }
+
+    @Test
+    fun selectingOnePairExplainsWhyUnassignedCoverageIsUnavailable() = asyncSetup(object {
+        val players = listOf(stubPlayer(), stubPlayer())
+        val pairs = players.map { player ->
+            pairOf(player) to stubContributionReport(listOf(stubContribution().copy(participantEmails = setOf(player.email))))
+        }
+        val actor = UserEvent.setup()
+    }) {
+        render(
+            PairFrequencyControls.create(pairs, ContributionWindow.All, {}) { context ->
+                ContributionParticipationView(
+                    context.data.flatMap { it.second.contributions.elements },
+                    players,
+                    pairCoverageLimited = context.pairCoverageLimited,
+                )
+            },
+        )
+        actor.selectOptions(screen.getByRole("combobox", RoleOptions("Visualization Style")), "Contribution participation")
+        actor.click(screen.getByText("Select All"))
+    } exercise {
+        actor.click(screen.getByRole("checkbox", RoleOptions(pairs.last().first.pairName)))
+    } verify {
+        screen.getByText("Select all pairs to see how many records had no participants.")
     }
 
     @Test

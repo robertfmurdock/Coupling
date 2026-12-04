@@ -70,19 +70,34 @@ val ContributionVisualization by nfc<ContributionVisualizationProps> { props ->
                 setWindow(it)
                 reload()
             },
-        ) { (visualization, data, omissions) ->
+        ) { (visualization, data, omissions, pairCoverageLimited) ->
             when (visualization) {
-                Visualization.ContributionParticipation -> ContributionParticipationView(data.allContributions() + omissions, players)
+                Visualization.ContributionParticipation -> ContributionParticipationView(
+                    data.allContributions() + omissions,
+                    players,
+                    pairCoverageLimited = pairCoverageLimited,
+                )
+
                 AllContributionsLineOverTime -> AllContributionsLineGraph(data.allContributions(), window)
+
                 StoryContributionsOverTime -> StoryContributionGraph(data.allContributions(), window, false)
+
                 StoryContributionsPercentOverTime -> StoryContributionGraph(data.allContributions(), window, true)
+
                 Visualization.StoryEaseGraph -> StoryEaseGraph(data, window)
+
                 PairContributionsLineOverTime -> PairContributionsLineGraph(data, window)
+
                 PairFrequencyHeatmap -> PairContributionsHeatMap(data, window, spinsUntilFullRotation)
+
                 PairEaseHeatmap -> PairEaseHeatMap(data, window, spinsUntilFullRotation)
+
                 PairEaseLineOverTime -> PairEaseLineGraph(data, window)
+
                 MedianCycleTimeBarChart -> PairCycleTimeBarChart(data, window)
+
                 CycleTimeBoxPlot -> PairCycleTimeBoxPlot(data, window)
+
                 AllEaseLineOverTime -> AllEaseLineGraph(data.allContributions(), window)
             }
         }

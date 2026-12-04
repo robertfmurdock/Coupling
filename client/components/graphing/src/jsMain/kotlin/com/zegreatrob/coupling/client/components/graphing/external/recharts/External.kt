@@ -133,6 +133,7 @@ external interface XAxisProps : Props {
 external val XAxis: FC<XAxisProps>
 
 external interface YAxisProps : Props {
+    var className: String
     var allowDecimals: Boolean
     var dataKey: String
     var name: String
@@ -165,6 +166,7 @@ external interface AreaProps : Props {
 external val Area: FC<AreaProps>
 
 external interface BarProps : Props {
+    var className: String
     var name: String
     var isAnimationActive: Boolean
     var type: String

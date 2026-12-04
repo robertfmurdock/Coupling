@@ -68,6 +68,7 @@ data class VisualizationContext(
     val visualization: Visualization,
     val data: List<Pair<CouplingPair, ContributionReport>>,
     val omittedContributions: List<Contribution> = emptyList(),
+    val pairCoverageLimited: Boolean = false,
 )
 
 @ReactFunc
@@ -204,7 +205,14 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { props ->
                             borderRadius = 150.px
                         }
                     }
-                    +view(VisualizationContext(visualization, filteredData, filteredOmissions))
+                    +view(
+                        VisualizationContext(
+                            visualization,
+                            filteredData,
+                            filteredOmissions,
+                            pairCoverageLimited = showParticipation && fakeStyle == null && !allPairsSelected,
+                        ),
+                    )
                 }
             }
         }

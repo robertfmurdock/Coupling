@@ -210,9 +210,10 @@ private suspend fun prepareParticipation(showParticipation: Boolean) {
             {
                 CaptureWdio.execute(
                     """
-                    const bars = Array.from(document.querySelectorAll('.recharts-bar-rectangle path'));
-                    const axisTicks = document.querySelectorAll('.recharts-yAxis-tick-lines line');
-                    const top = Math.min(...Array.from(axisTicks, tick => Number(tick.getAttribute('y1'))));
+                    const bars = Array.from(document.querySelectorAll('.participation-series path'));
+                    const axis = Array.from(document.querySelectorAll('.participation-axis line'))
+                        .find(line => line.x1.baseVal.value === line.x2.baseVal.value);
+                    const top = axis ? Math.min(axis.y1.baseVal.value, axis.y2.baseVal.value) : NaN;
                     return document.querySelector('details[open] table caption')?.textContent === 'Share of recorded participations'
                         && bars.length === 4
                         && bars.filter(bar => Math.abs(bar.getBBox().y - top) < 1).length === 2;

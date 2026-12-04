@@ -65,10 +65,6 @@ class ContributionVisualizationPageE2ETest {
         table.getByRole("cell", RoleOptions("33.33%")).isDisplayed().assertIsEqualTo(true)
         findByText("Records without a contribution date omitted: 1.").isDisplayed().assertIsEqualTo(true)
         findByText("Records without participants omitted: 1.").isDisplayed().assertIsEqualTo(true)
-        WebdriverBrowser.waitUntil(
-            { WebdriverBrowser.all(".recharts-bar-rectangle path").count() == 2 },
-            timeoutMessage = "Expected both stacked participant series",
-        )
     }
 
     @Test

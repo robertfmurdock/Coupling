@@ -11,8 +11,9 @@ The view supports comparison with the team's own expectations; counts do not
 establish workload, productivity or engagement. Follow the
 [collaboration metrics philosophy](../context/PERSONA.md#collaboration-metrics-and-team-agency).
 
-Outcome: delivered in one implementation slice. Keyboard access, 200% page
+The original implementation was delivered locally. Keyboard access, 200% page
 zoom, and native table semantics were verified in the production-built fixture.
+The follow-up clarifies omission coverage and strengthens its evidence.
 
 ## Product Contract
 
@@ -59,6 +60,17 @@ date. One daily aggregate supplies the stacked chart, tooltip and values table.
   distinct participant column headers, and percentage cells. This establishes
   the semantics supplied to assistive technology. VoiceOver speech was not observed.
 
+## Plan
+
+1. Observe VoiceOver output in an interactive macOS browser session. At 200%
+   zoom, switch to Percentage, open the values table, and navigate the two
+   cells in the first populated row. Pass when VoiceOver identifies the date,
+   the distinct participant headers and the corresponding values. The current
+   automation session exposes the browser accessibility tree and has not
+   returned VoiceOver speech.
+2. Apply the shared [closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close)
+   using the verified captures and the remaining accessibility result.
+
 ## Execution log
 
 - Pair reports match every recorded email to the selected group and every player
@@ -89,6 +101,21 @@ date. One daily aggregate supplies the stacked chart, tooltip and values table.
   The bounded browser probe established zoom and keyboard reachability without
   adding maintained tooling.
 
+- Partial pair selections now explain how to see the count of records without
+  participants. The count still applies only when all available pairs are
+  selected. The chart uses the same selected records and the same daily
+  denominator. The shared controls keep their narrow stacking so the
+  participation selector is reachable from the default visualization.
+- Verified that removing contribution deduplication and forcing Count on mode
+  change each failed the corresponding existing test. The new partial-selection
+  scenario failed on the missing explanation before the change. The chart
+  capture uses app-supplied classes passed through Recharts' public props and
+  keeps the geometry assertion in the capture fixture.
+- The original closure relied on browser accessibility semantics. The spoken
+  output check remains distinct. The local VoiceOver probe did not return
+  speech and was stopped, restoring the prior off state. The interactive
+  browser host was still unavailable on resume.
+
 ## Visual evidence
 
 [GitHub evidence issue with the verified captures](https://github.com/robertfmurdock/Coupling/issues/3499).
@@ -112,3 +139,21 @@ The reference shows the existing visualization with the same fixture in the
 working build based on `601a6c90c`. The narrow chart and controls fit the
 viewport, and the table has its own horizontal scrolling region. The surrounding
 page header still extends beyond the narrow viewport.
+
+The [published follow-up captures](https://github.com/robertfmurdock/Coupling/issues/3499#issuecomment-7414633915)
+used the same fixed fixture at 390 × 844
+in Chrome 158.0.8127.107. The fixture selected all pairs, then unchecked the
+same solo entry for each capture. That selection overrides the default
+all-pairs fixture description in the manifests.
+
+| Follow-up capture | Measured viewport and PNG | Run directory |
+| --- | --- | --- |
+| Partial pairs before | 390 × 844 | `7e7035f3-bcff-4997-9ca1-9ebd597ca771` |
+| Partial pairs after | 390 × 844 | `ea88e0c8-99d5-4c9c-964d-1b61acecfa47` |
+
+The [reconstructed historical reference](https://github.com/robertfmurdock/Coupling/issues/3499#issuecomment-7414806187)
+uses the pre-feature production code at `601a6c90c` with the same test fixture
+and matches the original desktop viewport, browser and theme. The only
+checkout changes were the test-only capture files. It was reconstructed after
+delivery. Its 1280 × 900 PNG and manifest are in local run directory
+`733fc5ef-04d5-48d3-beef-4964bb17870b`.
