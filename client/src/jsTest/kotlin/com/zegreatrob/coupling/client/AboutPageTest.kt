@@ -2,14 +2,26 @@ package com.zegreatrob.coupling.client
 
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.async.asyncSetup
+import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
 import kotlinx.browser.document
+import kotlinx.coroutines.await
 import org.w3c.dom.Node
 import kotlin.test.AfterTest
 import kotlin.test.Test
 
-class AboutPageContentTest {
+class AboutPageTest {
     @AfterTest
     fun cleanUp() = cleanup()
+
+    @Test
+    fun showsTheRunningClientVersionFromConfig() = asyncSetup(object {
+        val runningVersion = "1.1.974"
+    }) exercise {
+        renderNavigation { AboutPage { config = testClientConfig(clientVersion = runningVersion) } }
+        waitFor { screen.getByRole("heading", RoleOptions(name = "About This App")) }.await()
+    } verify {
+        screen.getByText("Client $runningVersion")
+    }
 
     @Test
     fun showsTheClientVersionBelowThePlayerCards() = asyncSetup() exercise {
@@ -39,9 +51,10 @@ class AboutPageContentTest {
     }
 
     @Test
-    fun omitsTheVersionWhenNoneIsGiven() = asyncSetup() exercise {
+    fun frameWithoutAVersionShowsNoVersionLabel() = asyncSetup() exercise {
         renderNavigation { aboutPageContent { +"Demo content" } }
     } verify {
+        screen.getByText("Demo content")
         document.body?.textContent?.contains("Client ").assertIsEqualTo(false)
     }
 }

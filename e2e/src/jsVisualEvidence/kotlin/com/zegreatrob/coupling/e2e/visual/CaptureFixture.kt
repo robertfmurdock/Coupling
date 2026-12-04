@@ -98,7 +98,13 @@ private suspend fun prepareAboutPage() {
     WebdriverBrowser.setUrl("https://localhost/about")
     WebdriverBrowser.waitUntil({ TestingLibraryBrowser.getByText("About This App").isDisplayed() }, timeout = 30000, timeoutMessage = "About page did not become ready")
     awaitVisualReadiness()
-    CaptureWdio.execute("window.scrollTo(0, document.documentElement.scrollHeight);").await()
+    val versionShown = CaptureWdio.execute(
+        """
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        return Array.from(document.querySelectorAll('p')).some(p => p.textContent.startsWith('Client '));
+        """.trimIndent(),
+    ).await()
+    check(versionShown == true) { "About page client version label did not appear" }
 }
 
 private suspend fun prepareDemoCallout(callout: DemoCallout) {

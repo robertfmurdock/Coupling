@@ -407,7 +407,7 @@ class ClientLogHistoryTest {
     @Test
     fun aboutArticleDoesNotIncludeDeveloperRecoveryControls() = asyncSetup {
         renderNavigation {
-            AboutPage { config = ClientConfig(false, "test", "example.invalid", "", "test", "", "", "unknown") }
+            AboutPage { config = testClientConfig() }
         }
     } exercise {
         waitFor { screen.getByRole("heading", RoleOptions(name = "About This App")) }.await()
@@ -418,7 +418,7 @@ class ClientLogHistoryTest {
 
     @Test
     fun developerSettingsIsRegisteredAsAnAuthenticatedPartyRoute() = setup(object {
-        val config = ClientConfig(false, "test", "example.invalid", "", "test", "", "", "unknown")
+        val config = testClientConfig()
     }) exercise {
         config.authenticatedRoutes().mapNotNull { it.path }.filter { it.endsWith("developer-settings/") }
     } verify { routes ->

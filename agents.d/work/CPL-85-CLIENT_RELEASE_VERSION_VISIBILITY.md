@@ -90,9 +90,13 @@ which reuses that frame, stays unchanged.
   published-index check after the next release remains open.
 - Slice 2 landed: the About page shows `Client <version>` in the frame's
   border color (6.9:1 on `floralwhite`) below the player cards.
-  `AboutPageContentTest` covers placement, normal-text contrast and the demo's
-  absent label. A new `about-page` capture fixture records the evidence;
+  `AboutPageTest` covers the version reaching the label from `ClientConfig`,
+  placement, normal-text contrast and the demo's absent label. A new `about-page` capture fixture records the evidence;
   design review at 1280x900 and 390x844 with `1.1.974` and `development`
   found no layout issues. Modern Web Guidance was unavailable in this session
   (the lookup was blocked by the agent's permission policy); WCAG 1.4.3
   contrast guided the color choice instead.
+- Test review added the `AboutPage` wiring scenario (removing the
+  `clientVersion` hand-off now fails it) and made the `about-page` fixture
+  fail when the version line is missing, confirmed by a capture with the
+  hand-off removed.
