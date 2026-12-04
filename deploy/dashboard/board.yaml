@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.31.0/board-config.schema.json
+# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.32.0/board-config.schema.json
 
 auth:
   issuer: https://zegreatrob.us.auth0.com/
@@ -80,11 +80,11 @@ boards:
         source: coupling
         base_branch: master
         build_workflow: main.yml
+        pull_requests:
+          branch_prefixes:
+            - cpr-gradle-update/
+            - create-pull-request/
         update_workflows:
-          - workflow: main.yml
-            branch_prefixes:
-              - cpr-gradle-update/
-              - create-pull-request/
           - workflow: dependency-update.yml
             branch_prefixes:
               - master
@@ -108,10 +108,10 @@ boards:
         source: ze-great-dashboard
         base_branch: main
         build_workflow: main.yml
+        pull_requests:
+          branch_prefixes:
+            - automation/npm-dependencies-
         update_workflows:
-          - workflow: main.yml
-            branch_prefixes:
-              - automation/npm-dependencies-
           - workflow: dependency-update.yml
             branch_prefixes:
               - main
@@ -132,11 +132,11 @@ boards:
         source: ze-great-tools
         base_branch: main
         build_workflow: main.yml
+        pull_requests:
+          branch_prefixes:
+            - cpr-gradle-update/
+            - create-pull-request/
         update_workflows:
-          - workflow: main.yml
-            branch_prefixes:
-              - cpr-gradle-update/
-              - create-pull-request/
           - workflow: gradle-update.yml
             branch_prefixes:
               - main
@@ -160,11 +160,11 @@ boards:
         source: jsmints
         base_branch: master
         build_workflow: main.yml
+        pull_requests:
+          branch_prefixes:
+            - cpr-gradle-update/
+            - cpr/
         update_workflows:
-          - workflow: main.yml
-            branch_prefixes:
-              - cpr-gradle-update/
-              - cpr/
           - workflow: gradle-update.yml
             branch_prefixes:
               - master
@@ -188,10 +188,10 @@ boards:
         source: testmints
         base_branch: master
         build_workflow: main.yml
+        pull_requests:
+          branch_prefixes:
+            - create-pull-request/
         update_workflows:
-          - workflow: main.yml
-            branch_prefixes:
-              - create-pull-request/
           - workflow: gradle-update.yml
             branch_prefixes:
               - master
@@ -215,10 +215,10 @@ boards:
         source: testmints-js
         base_branch: main
         build_workflow: release.yml
+        pull_requests:
+          branch_prefixes:
+            - automation/npm-dependencies-
         update_workflows:
-          - workflow: release.yml
-            branch_prefixes:
-              - automation/npm-dependencies-
           - workflow: dependency-update.yml
             branch_prefixes:
               - main

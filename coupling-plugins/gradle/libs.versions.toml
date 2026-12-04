@@ -21,7 +21,10 @@ ksp-symbol-processing-gradle-plugin = { module = "com.google.devtools.ksp:symbol
 log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
 log4j-iostreams = { module = "org.apache.logging.log4j:log4j-iostreams", version.ref = "log4j" }
 slf4j-api = "org.slf4j:slf4j-api:2.0.20"
-testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.19"
+# Testmints 12.7.12+ is compiled with Kotlin 2.5 (requires kotlin-stdlib 2.5.0 / KLIB ABI 2.5),
+# which the pinned Kotlin 2.4.21 compiler cannot read. Remove this pin when Kotlin is unpinned to 2.5+.
+# @pin
+testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.11"
 tools-bom = "com.zegreatrob.tools:tools-bom:3.9.10"
 version-catalog-update-plugin = "nl.littlerobots.vcu:plugin:1.1.2"
 
