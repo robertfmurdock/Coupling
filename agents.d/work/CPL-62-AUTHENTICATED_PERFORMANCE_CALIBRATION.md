@@ -131,6 +131,13 @@ One contributor carries each slice across its required layers through completion
 - [ ] Apply the proven contract to the second route with its own data/action and
   cancellation scenarios. Reuse the same application logging path and document
   queries against actual emitted logs. Do not duplicate a lab-only event schema.
+  Start at `CurrentPairsPage`. Identify the existing action that marks the saved
+  pairs view as usable, then test that readiness waits for both the saved pairs
+  and that action. Follow the [client query boundary guidance](../context/ARCHITECTURE_CANONICAL.md#client-query-boundaries):
+  keep the saved pairs query and readiness lifecycle in `CurrentPairsPage` and
+  pass a readiness callback to the component that renders the action. Give a
+  section its own query only if it needs to load independently. Reuse Party
+  List's trace ID pattern, with one terminal record for a failed or cancelled load.
 - [ ] Reuse/extract non-resetting Auth0/fixture setup only as needed for matched lab
   calibration. Test preservation of unrelated parties and cleanup limited to the
   owned named fixture. Ordinary E2E bootstrap deletes test-account parties and is
@@ -238,3 +245,7 @@ deferral is not a prerequisite for CSP. Avoid blanket bundling or self-hosting c
   terminal-state rules, error/cancellation propagation, and ActionLogger capture
   into local JSONL. `./gradlew check` passed. Central client-log collection and the
   second route remain open.
+- Party List readiness shipped in `6974eab0d`. The page owns the lifecycle and
+  passes a trace ID and callbacks through the existing components. The page and
+  section query ownership guidance is documented in `c03ddd455`. Current Pairs
+  instrumentation is next, followed by fixture setup and matched browser runs.
