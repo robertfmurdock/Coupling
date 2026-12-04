@@ -91,6 +91,10 @@ Load the documents relevant to the work, not the entire context directory:
 - [Production code style](agents.d/context/PLAYBOOK_CODE_STYLE.md): production source edits.
 - [Domain philosophy](agents.d/context/PERSONA.md#collaboration-metrics-and-team-agency):
   product language, collaboration metrics, visualizations, and recommendations.
+- [Contribution visualizations](agents.d/context/CONTRIBUTION_VISUALIZATIONS.md):
+  adding or changing a visualization, including its data flow and shared design
+  conventions such as series colors. Update its inventory and conventions in the
+  same change.
 - UI adjustments: consult the Modern Web Guidance skill before changing HTML,
   CSS, client-side interactions, or accessibility behavior. Search for the relevant
   pattern and read the applicable guidance; preserve established visuals and
