@@ -32,7 +32,11 @@ plugins.withType<YarnPlugin> {
     // Remove once Ktor's own pin reaches a fixed release. The forced version follows the js-dependencies
     // declaration so automated dependency updates keep it current.
     val jsDependencies = providers.fileContents(layout.projectDirectory.file("libraries/js-dependencies/package.json"))
-    val wsVersion = jsDependencies.asText.map { ObjectMapper().readTree(it).path("dependencies").path("ws").asText() }
+    val wsVersion = jsDependencies.asText.map {
+        ObjectMapper().readTree(it).path("dependencies").path("ws").asText().ifEmpty {
+            error("libraries/js-dependencies/package.json must declare ws for the root ws resolution")
+        }
+    }
     the<YarnRootExtension>().resolutionsProperty.add(wsVersion.map { YarnResolution("ws").apply { include(it) } })
 
     // KGP writes resolutions into the root package.json without declaring them as an input.
