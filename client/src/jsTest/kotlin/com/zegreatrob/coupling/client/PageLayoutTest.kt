@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.client
 
 import com.zegreatrob.coupling.client.components.Controls
+import com.zegreatrob.coupling.client.components.aboutPageContent
 import com.zegreatrob.coupling.client.components.contribution.ContributionCardHeader
 import com.zegreatrob.coupling.client.components.contribution.ContributionQuickStatsPanel
 import com.zegreatrob.coupling.client.components.external.reactdnd.dndProvider

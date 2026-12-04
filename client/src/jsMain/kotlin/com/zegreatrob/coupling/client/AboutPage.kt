@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.client
 
 import com.zegreatrob.coupling.client.components.MarkdownContent
+import com.zegreatrob.coupling.client.components.aboutPageContent
 import com.zegreatrob.coupling.client.components.external.marked.parse
 import com.zegreatrob.coupling.client.routing.PageProps
 import com.zegreatrob.minreact.nfc

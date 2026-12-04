@@ -49,7 +49,7 @@ Gradle release (rootProject.version, e.g. 1.1.974)
                            └─ server index route proxies it unchanged
                                 └─ App.kt reads window.clientVersion → ClientConfig.clientVersion
                                      ├─ ClientLogCapture (existing consumer)
-                                     └─ AboutPage → aboutPageContent(clientVersion) → "Client 1.1.974"
+                                     └─ AboutPage → aboutPageContent(clientVersion) (client/components) → "Client 1.1.974"
 ```
 
 `aboutPageContent` shows the label only when given a version, so the demo,
@@ -105,3 +105,9 @@ which reuses that frame, stays unchanged.
   acceptance gap from slice 1. Reverting `vite.config.mjs` to the old
   environment variable fails the build. Cached outputs skip the check, which
   is safe because the version is part of the cache key.
+- Moved `aboutPageContent` into `client/components`: it is assembled from
+  components, and its DOM-only contracts (label text and order, the absent
+  label, back-link structure and keyboard navigation) were held in the browser
+  suite only because the component lived in `client`. Those now run in
+  `AboutPageContentTest` under jsdom; `AboutPageTest` in the browser suite
+  keeps geometry, computed contrast and the `AboutPage` config hand-off.

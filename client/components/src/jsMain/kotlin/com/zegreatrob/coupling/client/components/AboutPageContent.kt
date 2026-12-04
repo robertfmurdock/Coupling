@@ -1,10 +1,5 @@
-package com.zegreatrob.coupling.client
+package com.zegreatrob.coupling.client.components
 
-import com.zegreatrob.coupling.client.components.CouplingImages
-import com.zegreatrob.coupling.client.components.CouplingLink
-import com.zegreatrob.coupling.client.components.PageFrame
-import com.zegreatrob.coupling.client.components.blue
-import com.zegreatrob.coupling.client.components.large
 import com.zegreatrob.coupling.client.components.player.PlayerCard
 import com.zegreatrob.coupling.model.player.PlayerId
 import com.zegreatrob.coupling.model.player.defaultPlayer

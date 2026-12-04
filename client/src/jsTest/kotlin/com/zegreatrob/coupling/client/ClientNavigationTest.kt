@@ -67,15 +67,6 @@ class ClientNavigationTest {
     }
 
     @Test
-    fun aboutBackNavigationHasOneNamedLink() = asyncSetup() exercise {
-        renderNavigation { aboutPageContent {} }
-    } verify {
-        val link = screen.getByRole("link", RoleOptions(name = "Back to Coupling!"))
-        link.getAttribute("href").assertIsEqualTo("/parties")
-        link.querySelector("button").assertIsEqualTo(null)
-    }
-
-    @Test
     fun demoReturnNavigationHasOneNamedLink() = asyncSetup() exercise {
         renderNavigation { returnToCouplingButton() }
     } verify {
@@ -83,19 +74,6 @@ class ClientNavigationTest {
         link.getAttribute("href").assertIsEqualTo("/parties")
         link.querySelector("button").assertIsEqualTo(null)
         link.querySelector("img")?.getAttribute("alt").assertIsEqualTo("")
-    }
-
-    @Test
-    fun tabAndEnterOnAboutBackLinkNavigateToParties() = asyncSetup(object {
-        val actor = userEvent.setup()
-        val expectedRouter = navigationRouter { aboutPageContent {} }
-    }) {
-        render(RouterProvider.create { router = expectedRouter })
-    } exercise {
-        actor.tab().await()
-        actor.keyboard("{Enter}").await()
-    } verify {
-        expectedRouter.state.location.pathname.assertIsEqualTo("/parties")
     }
 }
 
