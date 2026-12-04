@@ -37,7 +37,8 @@ class ClientPublicationTest {
                     #!/bin/sh
                     set -eu
                     printf '%s\n' "${'$'}*" >> "${directory.absolutePath}/commands"
-                    if [ "${'$'}1 ${'$'}2" = "s3 sync" ]; then
+                    if [ "${'$'}1 ${'$'}2 ${'$'}3" = "s3 cp --recursive" ]; then
+                      shift
                       case " ${'$'}* " in *" --no-overwrite "*) ;; *) exit 42 ;; esac
                       case " ${'$'}* " in *" --checksum-algorithm SHA256 "*) ;; *) exit 42 ;; esac
                       mkdir -p "${directory.absolutePath}/objects/coupling/shared/assets"
@@ -78,7 +79,7 @@ class ClientPublicationTest {
             assertEquals("existing index", existing.readText(), result.output)
             val asset = directory.resolve("objects/coupling/shared/assets/app-123.js")
             assertEquals("asset one", asset.readText())
-            assertTrue(directory.resolve("commands").readLines().any { it.startsWith("s3 sync ") }, result.output)
+            assertTrue(directory.resolve("commands").readLines().any { it.startsWith("s3 cp --recursive ") }, result.output)
 
             directory.resolve("client/index.html").writeText("existing index")
             GradleRunner.create().withProjectDir(directory).withPluginClasspath()
@@ -109,7 +110,7 @@ class ClientPublicationTest {
             assertEquals("different content", directory.resolve("objects/coupling/shared/assets/app-456.js").readText())
             assertEquals("next index", directory.resolve("objects/coupling/1.2.4/index.html").readText())
             val commands = directory.resolve("commands").readLines()
-            assertTrue(commands.any { it.startsWith("s3 sync ") && it.contains("public, max-age=31536000, immutable") })
+            assertTrue(commands.any { it.startsWith("s3 cp --recursive ") && it.contains("public, max-age=31536000, immutable") })
             assertTrue(commands.none { it.contains("coupling/1.2.3/index.html") && it.contains("--cache-control") })
         } finally {
             directory.deleteRecursively()

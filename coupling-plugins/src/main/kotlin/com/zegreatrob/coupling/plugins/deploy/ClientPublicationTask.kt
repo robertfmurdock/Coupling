@@ -46,7 +46,7 @@ abstract class ClientPublicationTask : DefaultTask() {
         require(index.isFile) { "Client build has no index.html" }
         execOperations.exec {
             commandLine(
-                awsExecutable.get(), "s3", "sync", assets.absolutePath, "s3://${bucket.get()}/coupling/shared/assets/",
+                awsExecutable.get(), "s3", "cp", "--recursive", assets.absolutePath, "s3://${bucket.get()}/coupling/shared/assets/",
                 "--no-overwrite", "--checksum-algorithm", "SHA256", "--cache-control", "public, max-age=31536000, immutable",
             )
         }
