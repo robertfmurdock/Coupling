@@ -35,6 +35,27 @@ class ContributionParticipationViewTest {
     }
 
     @Test
+    fun duplicateNamesHaveSeparateQualifiersInTheLegendAndTable() = asyncSetup(object {
+        val players = listOf(stubPlayer().copy(name = "Alex"), stubPlayer().copy(name = "Alex"))
+        val shared = stubContribution().copy(dateTime = localNoon(1), participantEmails = players.map { it.email }.toSet())
+        val actor = UserEvent.setup()
+    }) {
+        render { ContributionParticipationView(listOf(shared), players) }
+    } exercise {
+        actor.click(screen.getByText("Daily participation values"))
+    } verify {
+        val legend = within(screen.getByRole("list", RoleOptions("Participant legend")))
+        val table = within(screen.getByRole("table", RoleOptions("Recorded participations")))
+        players.forEach { player ->
+            val qualifier = "(${player.email})"
+            legend.getByText(qualifier)
+            val header = within(table.getByRole("columnheader", RoleOptions("Alex $qualifier")))
+            header.getByText("Alex")
+            header.getByText(qualifier)
+        }
+    }
+
+    @Test
     fun aRecordWithoutADateExplainsWhyTheChartIsEmpty() = asyncSetup(object {
         val undated = stubContribution().copy(dateTime = null)
     }) exercise {

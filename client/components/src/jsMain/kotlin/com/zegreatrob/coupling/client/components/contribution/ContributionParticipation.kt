@@ -8,7 +8,9 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
-internal data class ParticipationSeries(val id: String, val label: String)
+internal data class ParticipationSeries(val id: String, val name: String, val qualifier: String? = null) {
+    val label: String get() = qualifier?.let { "$name ($it)" } ?: name
+}
 
 internal data class ParticipationDay(val date: LocalDate, private val counts: Map<ParticipationSeries, Int>) {
     private val total = counts.values.sum()
@@ -40,8 +42,7 @@ internal fun participationOverTime(contributions: List<Contribution>, players: L
                 } else {
                     player.email
                 }
-                val label = if (sameName.size > 1) "${player.displayName} ($qualifier)" else player.displayName
-                ParticipationSeries("player-${player.id.value}", label)
+                ParticipationSeries("player-${player.id.value}", player.displayName, qualifier.takeIf { sameName.size > 1 })
             }
         }
     val countsByDate = distinct.filter { it.participantEmails.isNotEmpty() }

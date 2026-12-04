@@ -151,3 +151,17 @@ and matches the original desktop viewport, browser and theme. The only
 checkout changes were the test-only capture files. It was reconstructed after
 delivery. Its 1280 × 900 PNG and manifest are in local run directory
 `733fc5ef-04d5-48d3-beef-4964bb17870b`.
+
+## Design follow-up
+
+The paired design review kept the chart and its mode selector together in the
+contributions palette. Duplicate names now present the qualifier on a secondary
+line in the legend and table, with the complete label available to tooltips and
+assistive technology. The narrow table review caught clipped percent signs,
+so the player columns were narrowed and values kept left-aligned.
+
+The [design evidence](https://github.com/robertfmurdock/Coupling/issues/3499#issuecomment-7415363881)
+shows matching before and after captures at 1280 × 900 and 390 × 844. The
+reusable `contribution-participation-table` fixture frames the populated rows
+at 390 × 844. Horizontally scroll the table to read the second participant's
+column. The surrounding page still has its existing narrow header overflow.

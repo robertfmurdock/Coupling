@@ -11,6 +11,7 @@ import kotlin.js.Promise
 const val CAPTURE_FIXTURE = "contribution-overview"
 const val CAPTURE_SEED = "contribution-overview-v1"
 const val PARTICIPATION_FIXTURE = "contribution-participation"
+const val PARTICIPATION_TABLE_FIXTURE = "contribution-participation-table"
 const val PARTICIPATION_BASELINE_FIXTURE = "contribution-participation-baseline"
 const val DEVELOPER_SETTINGS_FIXTURE = "developer-settings"
 const val DEVELOPER_SETTINGS_SEED = "developer-settings-v1"
@@ -29,6 +30,7 @@ val demoCallouts = mapOf(
 private val fixtureSeeds = mapOf(
     CAPTURE_FIXTURE to CAPTURE_SEED,
     PARTICIPATION_FIXTURE to "contribution-participation-v1",
+    PARTICIPATION_TABLE_FIXTURE to "contribution-participation-v1",
     PARTICIPATION_BASELINE_FIXTURE to "contribution-participation-v1",
     DEVELOPER_SETTINGS_FIXTURE to DEVELOPER_SETTINGS_SEED,
 ) + demoCallouts.keys.associateWith { "$it-v1" }
@@ -177,9 +179,14 @@ private fun fixtureConditions(fixture: String) = when (fixture) {
         "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
     )
 
-    PARTICIPATION_FIXTURE, PARTICIPATION_BASELINE_FIXTURE -> listOf(
+    PARTICIPATION_FIXTURE, PARTICIPATION_TABLE_FIXTURE, PARTICIPATION_BASELINE_FIXTURE -> listOf(
         "Fixed dates, duplicate long player names, shared contributions, one missing date and one missing participant set",
-        "All time and all pairs; ${if (fixture == PARTICIPATION_FIXTURE) "percentage chart and table" else "original pair frequency view"}",
+        "All time and all pairs",
+        when (fixture) {
+            PARTICIPATION_TABLE_FIXTURE -> "Percentage view framed to include populated daily values rows"
+            PARTICIPATION_BASELINE_FIXTURE -> "Original pair frequency view"
+            else -> "Percentage chart and table"
+        },
         "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
     )
 

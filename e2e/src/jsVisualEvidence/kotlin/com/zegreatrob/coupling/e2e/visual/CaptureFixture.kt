@@ -46,9 +46,9 @@ class CaptureFixture {
                         prepareContributionOverview()
                     }
 
-                    PARTICIPATION_FIXTURE, PARTICIPATION_BASELINE_FIXTURE -> {
+                    PARTICIPATION_FIXTURE, PARTICIPATION_TABLE_FIXTURE, PARTICIPATION_BASELINE_FIXTURE -> {
                         partyToRemove = participationParty.id
-                        prepareParticipation(request.fixture == PARTICIPATION_FIXTURE)
+                        prepareParticipation(request.fixture)
                     }
 
                     in demoCallouts -> prepareDemoCallout(demoCallouts.getValue(request.fixture))
@@ -134,7 +134,8 @@ private val participationParty = PartyDetails(
 )
 
 @OptIn(ExperimentalKotoolsTypesApi::class)
-private suspend fun prepareParticipation(showParticipation: Boolean) {
+private suspend fun prepareParticipation(fixture: String) {
+    val showParticipation = fixture != PARTICIPATION_BASELINE_FIXTURE
     val sdk = sdk()
     sdk.fire(DeletePartyCommand(participationParty.id))
     sdk.fire(SavePartyCommand(participationParty))
@@ -224,7 +225,18 @@ private suspend fun prepareParticipation(showParticipation: Boolean) {
         )
     }
     awaitVisualReadiness()
-    if (showParticipation) {
+    if (fixture == PARTICIPATION_TABLE_FIXTURE) {
+        CaptureWdio.execute(
+            """
+            const details = document.querySelector('details[open]:has(table)');
+            details.scrollIntoView({block: 'start'});
+            const populated = [...details.querySelectorAll('tbody tr')].filter(row => row.textContent.includes('%'));
+            if (populated.length < 2 || populated.some(row => row.getBoundingClientRect().bottom > innerHeight)) {
+                throw Error('Expected two populated participation rows in the viewport');
+            }
+            """.trimIndent(),
+        ).await()
+    } else if (showParticipation) {
         CaptureWdio.execute(
             """
             Array.from(document.querySelectorAll('h2'))

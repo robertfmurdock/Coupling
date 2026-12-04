@@ -40,16 +40,21 @@ import react.useMemo
 import react.useState
 import web.aria.AriaRole
 import web.aria.region
+import web.cssom.AlignItems
 import web.cssom.Auto
 import web.cssom.Border
 import web.cssom.BorderCollapse
 import web.cssom.Color
 import web.cssom.Display
+import web.cssom.FlexWrap
+import web.cssom.FontWeight
+import web.cssom.JustifyContent
 import web.cssom.LineStyle
+import web.cssom.Normal
 import web.cssom.OverflowWrap
+import web.cssom.Padding
 import web.cssom.Position
 import web.cssom.TextAlign
-import web.cssom.VerticalAlign
 import web.cssom.WhiteSpace
 import web.cssom.integer
 import web.cssom.invoke
@@ -95,9 +100,62 @@ val ContributionParticipationView by nfc<ContributionParticipationViewProps> { (
                     "Days use your browser’s time zone."
                 )
         }
+        if (history.missingDates > 0) {
+            p { +"Records without a contribution date omitted: ${history.missingDates}." }
+        }
+        if (pairCoverageLimited == true) {
+            p { +"Select all pairs to see how many records had no participants." }
+        } else if (history.missingParticipants > 0) {
+            p { +"Records without participants omitted: ${history.missingParticipants}." }
+        }
+        div {
+            css {
+                border = Border(1.px, LineStyle.solid, contributionContentBackgroundColor)
+                borderRadius = 12.px
+            }
+            participationChartHeader(mode, setMode::invoke)
+            if (history.days.isEmpty()) {
+                p { +"No dated participations for these filters." }
+            } else {
+                participationChart(history, mode)
+                participationLegend(history.participants)
+            }
+        }
+        if (history.days.isNotEmpty()) {
+            details {
+                css { marginTop = 12.px }
+                summary { +"Daily participation values" }
+                participationTable(history, mode)
+            }
+        }
+    }
+}
+
+private fun ChildrenBuilder.participationChartHeader(mode: ParticipationMode, setMode: (ParticipationMode) -> Unit) {
+    div {
+        css {
+            display = Display.flex
+            flexWrap = FlexWrap.wrap
+            alignItems = AlignItems.center
+            justifyContent = JustifyContent.spaceBetween
+            gap = 8.px
+            padding = 10.px
+            borderTopLeftRadius = 11.px
+            borderTopRightRadius = 11.px
+            backgroundColor = contributionContentBackgroundColor
+            textAlign = TextAlign.left
+        }
+        span {
+            css { fontWeight = FontWeight.bold }
+            +(if (mode == ParticipationMode.Share) "${mode.label} (%)" else mode.label)
+        }
         label {
             +"Display as "
             select {
+                css {
+                    fontSize = 1.rem
+                    padding = Padding(4.px, 8.px)
+                }
                 value = mode.name
                 onChange = { setMode(ParticipationMode.valueOf(it.target.value)) }
                 option {
@@ -108,24 +166,6 @@ val ContributionParticipationView by nfc<ContributionParticipationViewProps> { (
                     value = ParticipationMode.Share.name
                     +"Percentage"
                 }
-            }
-        }
-        if (history.missingDates > 0) {
-            p { +"Records without a contribution date omitted: ${history.missingDates}." }
-        }
-        if (pairCoverageLimited == true) {
-            p { +"Select all pairs to see how many records had no participants." }
-        } else if (history.missingParticipants > 0) {
-            p { +"Records without participants omitted: ${history.missingParticipants}." }
-        }
-        if (history.days.isEmpty()) {
-            p { +"No dated participations for these filters." }
-        } else {
-            participationChart(history, mode)
-            participationLegend(history.participants)
-            details {
-                summary { +"Daily participation values" }
-                participationTable(history, mode)
             }
         }
     }
@@ -139,7 +179,6 @@ private fun ChildrenBuilder.participationChart(history: ParticipationHistory, mo
             }
         }.unsafeCast<LinePoint>()
     }.toTypedArray()
-    p { +(if (mode == ParticipationMode.Share) "${mode.label} (%)" else mode.label) }
     div {
         ariaHidden = true
         css {
@@ -185,27 +224,34 @@ private fun ChildrenBuilder.participationLegend(participants: List<Participation
     ul {
         ariaLabel = "Participant legend"
         css {
-            paddingLeft = 0.px
-            "li" {
-                display = Display.inlineBlock
-                marginRight = 12.px
-            }
+            display = Display.flex
+            flexWrap = FlexWrap.wrap
+            justifyContent = JustifyContent.center
+            gap = 12.px
+            padding = Padding(0.px, 10.px)
+            textAlign = TextAlign.left
         }
         participants.forEach { participant ->
             li {
                 key = Key(participant.id)
+                css {
+                    display = Display.flex
+                    alignItems = AlignItems.flexStart
+                    gap = 6.px
+                    maxWidth = 100.pct
+                }
                 span {
                     ariaHidden = true
                     css {
                         display = Display.inlineBlock
                         width = 12.px
                         height = 12.px
-                        marginRight = 5.px
-                        verticalAlign = VerticalAlign.middle
+                        minWidth = 12.px
+                        marginTop = 4.px
                         backgroundColor = participant.color()
                     }
                 }
-                +participant.label
+                participationLabel(participant)
             }
         }
     }
@@ -235,7 +281,7 @@ private fun ChildrenBuilder.participationTable(history: ParticipationHistory, mo
                     zIndex = integer(1)
                     backgroundColor = Color("#fff4e5")
                 }
-                "th[scope='col']:not(:first-child)" { minWidth = 10.rem }
+                "th[scope='col']:not(:first-child)" { minWidth = 8.5.rem }
                 "tbody th, tbody td" { whiteSpace = WhiteSpace.nowrap }
                 "tbody th" {
                     position = Position.sticky
@@ -257,7 +303,7 @@ private fun ChildrenBuilder.participationTable(history: ParticipationHistory, mo
                         th {
                             key = Key(participant.id)
                             scope = "col"
-                            +participant.label
+                            participationLabel(participant)
                         }
                     }
                 }
@@ -278,6 +324,23 @@ private fun ChildrenBuilder.participationTable(history: ParticipationHistory, mo
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+private fun ChildrenBuilder.participationLabel(participant: ParticipationSeries) {
+    span {
+        +participant.name
+        participant.qualifier?.let { qualifier ->
+            span {
+                css {
+                    display = Display.block
+                    color = Color("#5d4037")
+                    fontSize = 0.85.rem
+                    fontWeight = Normal.normal
+                }
+                +" ($qualifier)"
             }
         }
     }
