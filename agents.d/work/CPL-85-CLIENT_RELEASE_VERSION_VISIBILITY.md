@@ -10,13 +10,17 @@ every published release reports `window.clientVersion = "unknown"`, so client
 log records and support conversations cannot tell releases apart.
 
 - Release builds bake in the same version that `:client:uploadToS3` publishes
-  under `coupling/<version>/index.html`. Snapshot and local builds keep a clear
-  non-release value; they must not claim a release version.
+  under `coupling/<version>/index.html`. Non-release builds (snapshot, blank,
+  `0.0.0`, and Gradle's local default `unspecified`) bake in `development`.
+  `unknown` stays reserved for the client finding no version at all, so the
+  two cases remain distinguishable in logs and in the label.
 - The version is an input of the production Vite build, so a cached output
   from a different version is never reused for a release.
-- The visible version is subtle: discoverable by someone who looks for it,
-  not competing with page content. It reads the same `ClientConfig.clientVersion`
-  that client log capture already uses.
+- The visible version lives on the About page, as small muted text at the
+  bottom of its frame (e.g. `Client 1.1.974`). The About page is where someone
+  looking for app details goes, it is reachable from every party page through
+  the existing About button, and it keeps working pages unchanged. It reads the
+  same `ClientConfig.clientVersion` that client log capture already uses.
 - No server, API or deployment-topology change. The server keeps proxying the
   versioned `index.html` unchanged.
 
@@ -64,13 +68,12 @@ adds the visible label.
 1. **Bake the release version into the production build.** Deliver
    `clientReleaseVersion` to `jsBrowserProductionVite` (and the dev server
    for consistency) through a mechanism `KotlinViteBuildTask` honors, and
-   declare it as a task input. Independently useful: client log records start
-   carrying the real version.
-2. **Show the version subtly.** Decision needed with the maintainer before
-   tests: placement (candidates: the About page, the developer settings page,
-   or a low-emphasis corner of the shared page frame) and the text shown for
-   non-release builds. Includes design review of the chosen location at
-   desktop and mobile widths.
+   declare it as a task input. Map non-release versions, including
+   `unspecified`, to `development`. Independently useful: client log records
+   start carrying the real version.
+2. **Show the version on the About page.** Add the muted version line at the
+   bottom of the About frame. Design review at desktop and mobile widths, with
+   a release-length version and `development`.
 
 ## Execution log
 
