@@ -4,17 +4,36 @@
 
 ## Goal and constraints
 
-Review and improve the production client asset layout so it balances transfer
-size, effective caching across visits and releases, and a responsive startup.
-Pay particular attention to returning users: assets they already fetched should
-remain reusable when content is unchanged, while the app should reach its first
-usable state without waiting on unnecessary code or request chains.
+Evaluate the client delivery hypothesis behind the CDN and lazy-loading design:
+public dependencies that change at a different pace can be cached separately,
+the initial Kotlin/JS payload can be smaller, and code used only in later areas
+can be fetched when those areas are visited. Establish which code is actually
+loaded before the first usable state and on later routes/actions, what can be
+reused from browser or CDN caches, and whether the resulting transfer and
+startup tradeoffs support that design. Explain the entry-bundle growth around
+CPL-80 and recommend whether any delivery change is warranted. Implement a
+change in this card only when the evidence identifies a concrete avoidable cost
+and a safe independently useful boundary; a measured recommendation with no
+code change is a valid completion.
 
-Do not optimize one bundle-size number in isolation. Report the entry bundle,
-initially required assets, lazy assets, and total JavaScript separately. Where
-possible, compare compressed transfer bytes and observed startup behavior as
-well as stored object sizes. Keep unrelated UI and runtime behavior unchanged.
-Do not add maintained analysis tooling unless recurring use is established.
+Treat CDN externalization and page-level lazy loading as hypotheses, not goals
+to maximize. A public dependency may still add startup requests, execution cost,
+or first-use delay; determine whether its CDN delivery and cache policy offset
+those costs. Classify a code group as later-area work only when the production
+module/request graph shows it is absent before the relevant route or action and
+is loaded when that route or action is used. Do not optimize one bundle-size
+number in isolation: report entry, startup-requested local chunks, externally
+hosted modules, later-loaded chunks and total JavaScript separately. Compare
+compressed transfer bytes and observed startup/first-use behavior where the
+existing evidence supports it, and distinguish measured values from artifact
+size estimates. Keep unrelated UI and runtime behavior unchanged. Do not add
+maintained analysis tooling unless recurring use is established.
+
+[CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md#route-scoped-cdn-loading)
+owns investigation and implementation of route-only CDN dependency deferral.
+This card may use its findings as evidence, but will not duplicate that change.
+General client bundle layout, external dependency delivery, cross-release
+asset reuse and the startup effect of the CPL-80 upgrade remain in scope here.
 
 Initial evidence from the asset review after CPL-81:
 
@@ -42,54 +61,87 @@ measurements. Treat them as leads for the review, not as performance conclusions
 ```text
 Kotlin/JS modules + external CDN imports
   -> kfc prepares the client npm project
+  -> CDN lookup produces external module URLs and Vite externalization config
   -> Vite/Rolldown creates the initial entry and lazy chunks
   -> content-hashed assets are published to the shared immutable prefix
   -> IndexRoute selects the release HTML and rewrites its asset root
-  -> browser downloads, parses and executes the entry and requested chunks
-  -> browser cache can reuse unchanged shared assets on repeat visits/releases
+  -> index import map and configured namespace imports make CDN modules
+     available to the entry (currently imported eagerly)
+  -> browser fetches startup dependencies and the entry's static imports
+  -> route/action demand loads relevant local chunks and external modules
+  -> browser and CDN caches may reuse unchanged content on repeat visits/releases
 ```
 
-The review owns the path from production module graph through browser startup
-and cache reuse. It does not change release selection or the write-once
-publisher contract delivered in
+The review owns the path from the production module graph and CDN configuration
+through browser startup, later route/action use and cache reuse. The first usable
+state is the existing Welcome readiness signal (“Come on in!”) for the current
+Welcome baseline; authenticated route readiness and route-only CDN deferral use
+CPL-62's contracts and evidence. This card does not change release selection or
+the write-once publisher contract delivered in
 [CPL-81](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md).
 
 ## Acceptance evidence
 
-- Establish a reproducible baseline for a cold first visit, a repeat visit with
-  a warmed browser cache, and a visit after a release update. State the device,
-  browser, cache state, route and readiness signal used; distinguish measured
-  results from estimates.
-- For the current release and a useful historical comparison, report entry,
-  initial critical-path and lazy JavaScript bytes; total JavaScript bytes and
-  asset counts; and compressed transfer bytes where observable. Show which
-  assets are reused on repeat and cross-release visits.
+- Use the existing production build outputs and generated CDN configuration to
+  account for the entry, startup-requested local chunks, external CDN modules,
+  later-loaded chunks and total JavaScript for the current release and a useful
+  historical comparison. Map groups to their module/route/action consumers;
+  identify which are requested before Welcome readiness and which load on later
+  use. Report artifact sizes and counts, and compressed bytes only where they
+  are measured or clearly labeled estimates.
+- Use the existing `:e2e:measureWelcomePerformance` baseline for matched cold
+  profile and warm-refresh observations, including its recorded browser,
+  viewport, readiness, network and limitations. Reuse CPL-62 evidence for
+  authenticated routes and route-only CDN loading. Do not require a new browser
+  runner, authenticated fixture system, production deployment or S3 write for
+  this review.
+- Assess repeat and cross-release reuse by relating observed requests/cache
+  state where available to stable content-hashed URLs and the immutable cache
+  contract established by CPL-81. Separate browser-cache reuse, CDN edge-cache
+  reuse, conditional network transfers and inference; do not claim cross-release
+  browser savings for assets a person has not previously fetched.
 - Trace the `1.1.960` to `1.1.961` entry-size change to bundler/configuration or
-  dependency changes, and separate chunk redistribution from net application
-  growth.
-- Recommend a concrete chunking/cache strategy with its startup and repeat-user
-  tradeoffs. If implementation is warranted, each change preserves correct
-  dynamic imports, immutable asset URLs, and the current index-selection
-  contract, and includes before/after measurements for the affected scenarios.
+  dependency changes, separating redistribution among chunks from net
+  application growth. Explain whether CDN externalization changes the startup
+  request/execution path and whether observed cache behavior supports its
+  separate-delivery rationale.
+- For representative externally hosted and local content-hashed dependencies,
+  compare URL/version stability across releases and available cache headers or
+  browser cache observations. This establishes whether a slower-changing
+  dependency is independently reusable; a public CDN URL alone is not evidence
+  of a browser cache hit or a startup benefit.
+- Recommend a concrete disposition for the delivery hypothesis: retain,
+  reconfigure, or reject each evidenced opportunity to externalize or defer a
+  module group. Any page/area boundary must be supported by production import
+  and request evidence, with startup readiness and later first-use behavior
+  reported for affected flows. If implementation is warranted here, preserve
+  dynamic imports, immutable asset URLs and index selection, and include matched
+  before/after evidence for affected outcomes. Route-only CDN deferral remains
+  with CPL-62.
 - Run the full required validation for any implementation slice. Do not require
   S3 writes from tests; use existing local or browser capabilities for measured
   startup evidence.
 
 ## Plan
 
-1. **Measure and diagnose.** Compare production artifacts around the CPL-80
-   upgrade and the current shared output. Map entry and lazy chunks to their
-   modules, quantify bundler redistribution versus net byte growth, and capture
-   cold, warm and cross-release startup/cache behavior using existing browser
-   capabilities. Deliver a concise baseline and a recommendation before making
-   production changes.
-2. **Apply the smallest evidence-backed bundling change.** State the expected
-   outcome and failure scenarios before tests, then adjust chunking or dependency
-   inclusion only where measurements identify a real cost. Keep the slice
-   independently useful and deployable; measure the same scenarios afterward.
-3. **Review the whole result.** Confirm lazy navigation, repeat-visit reuse,
-   startup readiness and release-to-release reuse still work. Record remaining
-   tradeoffs, or close the card after the measured outcome is achieved.
+1. **Map and measure the delivery path.** Compare production artifacts around
+   the CPL-80 upgrade and the current shared output. Map the entry, startup and
+   lazy local chunks and external CDN modules to their consumers and request
+   timing, including the index template's eager CDN namespace imports. Reuse the
+   existing Welcome cold/warm baseline and applicable CPL-62 evidence. Quantify
+   redistribution versus net growth and separate measured network/cache
+   observations from artifact estimates.
+2. **Decide whether a change is justified.** Compare initial readiness and
+   transfer against later first-use cost and repeat/cross-release reuse. State
+   which observed module group and boundary support any proposed split or
+   externalization, and what evidence would show the change helped. If there is
+   no concrete avoidable cost, record the recommendation and close without an
+   implementation slice.
+3. **Implement only an evidenced, in-scope change.** State the behavior,
+   boundary, design, scenarios and expected failure before tests; then make the
+   smallest independently useful client bundle/asset-layout change. Keep
+   route-only CDN deferral in CPL-62. Measure affected outcomes against the
+   baseline, review the whole result and record remaining tradeoffs.
 
 ## Execution Log
 
@@ -97,3 +149,9 @@ publisher contract delivered in
   increase is much larger than the total JavaScript increase, suggesting
   redistribution across chunks. The cause and effect on actual cold and repeat
   startup remain to be measured.
+- The review evaluates the delivery rationale directly: separate caching and
+  loading for public dependencies, a smaller initial Kotlin/JS payload, and
+  fetching area-specific code when first needed. CDN delivery and page/area
+  boundaries remain hypotheses to assess against production imports, requests,
+  cache behavior, readiness and first-use cost. CPL-62 retains ownership of
+  route-only CDN dependency deferral.

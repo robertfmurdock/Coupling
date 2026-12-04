@@ -4,12 +4,17 @@
 
 ## Goal and Constraints
 
-Make Party List and saved current-pairs readiness measurable and explainable from
-ordinary application logs, then use matched evidence to assess one route-only CDN
-dependency group. Reuse application signals for support, reliability diagnosis and
-release comparisons as well as performance. Preserve behavior, visuals, animations,
-authentication and ordinary E2E coverage. No timing budgets until variability is
-understood. The route-observability baseline is independently deliverable.
+Calibrate readiness and first-use loading for Party List and saved current pairs.
+Bounded route lifecycle summaries must identify when fixture data is available and
+the destination action is usable; matched browser observations must show what loads
+at startup and when one later route/action first needs a candidate CDN dependency
+group. Use that evidence to decide whether one route-only group can safely leave the
+startup path, and defer it only if the evidence supports the change. The integrated
+outcome is an explanation of authenticated route readiness alongside browser
+loading evidence; route observability remains independently useful if no safe CDN
+candidate exists. Reuse the signals for support and reliability diagnosis where
+their coverage permits. Preserve behavior, visuals, animations, authentication and
+ordinary E2E coverage. Do not set timing budgets until variability is understood.
 
 This continues [CPL-54](../work_completed/CPL-54-WEB_PERFORMANCE_MEASUREMENT_FOLLOWUP.md).
 Its Welcome lab baseline remains historical evidence, not field certification.
@@ -17,6 +22,36 @@ Its Welcome lab baseline remains historical evidence, not field certification.
 [CPL-66](CPL-66-APPLICATION_LOG_PERFORMANCE_OBSERVABILITY.md) owns general runtime
 command log quality. Neither card must finish first: reuse existing contracts or
 ship a necessary shared change with this card's complete slice and share evidence.
+[CPL-84](CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md) owns the broader client
+bundle, dependency-delivery and cross-release cache review. This card owns the
+authenticated route readiness and at most one route-only CDN deferral. Reuse
+findings in either direction; neither card waits for the other.
+
+## Feature Flow
+
+```text
+Authenticated browser visit to /parties/ or
+/:partyId/pairAssignments/current/
+  -> client route/data/action lifecycle
+  -> fixture data is available and destination action is usable (readiness)
+  -> bounded summary with route template, outcome and navigation correlation
+  -> existing application logging/forwarding path
+  -> configured log destination [inventory and coverage to establish]
+
+Same authenticated route and release in the existing measurement tooling,
+with non-resetting auth/fixture setup as needed
+  -> controlled cache state + route/action use
+  -> startup and first-use CDN modules / emitted local JavaScript requests
+  -> browser request/byte observations aligned with application readiness
+  -> matched calibration of startup, readiness and first-use loading
+  -> decision on one route-only CDN group; defer only if safe and useful
+```
+
+The first slice establishes the actual lifecycle owner, existing logging path and
+destination before proposing instrumentation. Browser observations complement the
+semantic application readiness signal; they do not replace it or establish field
+coverage. The card does not provision a log destination, create a new telemetry
+transport or require a deployment.
 
 ## Evidence Policy and Scope
 
@@ -49,11 +84,18 @@ Apply [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpo
   readiness boundary and sample/collection limitations; missing samples are not zero.
 - Supply standard log queries for route count, p50/p95 readiness, failure/cancellation
   rate and correlation with relevant command/request work. Report counts and missing
-  coverage; do not sum overlapping child durations as total route time. Show actual
-  emitted records through the intended logging path, not only synthetic fixtures.
+  coverage; do not sum overlapping child durations as total route time. Include the
+  sample count and route/cache/outcome conditions for every summary. The six
+  cold/warm pairs per route are calibration observations, not a stable p95 estimate
+  or a timing gate. Show actual emitted records through the available configured
+  logging path, not only synthetic fixtures. If the central destination cannot be
+  observed without deployment or new access, label that coverage unverified rather
+  than making deployment a closure requirement.
 - Reproduce `/parties/` and `/:partyId/pairAssignments/current/` with four players,
-  two saved pairs and three cold/warm pairs per route. Record fixture counts,
-  auth/cache/animation state, actual viewport, host/browser and source revision.
+  two saved pairs and three cold-to-warm pairs (six navigations) per route. Preserve
+  the authenticated session and fixture while recording the cache intervention,
+  fixture counts, auth/animation state, actual viewport, host/browser and source
+  revision.
   Compare application readiness logs to the lab observation and explain differences.
   Retain aborts, failures, null metrics and collection limitations.
   Record `ENABLE_PRERELEASE_FEATURES` as enabled or disabled and relevant
@@ -62,8 +104,11 @@ Apply [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpo
   Do not introduce environment-specific measurement or feature configuration.
 - For a selected CDN group, retain matched startup/first-use request, byte and full
   emitted-JS comparisons with action/recovery evidence. A runtime inventory that
-  rules out a safe candidate can close the loading investigation. Logs alone cannot
-  prove actual CDN bytes or visual correctness.
+  rules out a safe candidate can close the loading investigation. The candidate's
+  generated imports and consumers must show it is not needed at startup and is
+  needed on the measured later route/action; browser evidence must confirm the
+  request timing and feature behavior. Logs alone cannot prove actual CDN bytes or
+  visual correctness.
 - Focused contract tests and `./gradlew check` pass for each implementation slice.
   Existing deployment/log access may validate destination coverage when available;
   this card does not authorize deployment. Explicitly label unverified field coverage.
@@ -95,7 +140,9 @@ One contributor carries each slice across its required layers through completion
   Explain warm refresh, missing LCP and aborts using bounded experiments; preserve
   anomalous samples. No dedicated observer suite or normal timing CI gate. Add an
   interaction trace only for a concrete unanswered question; distinguish lab
-  observations from field INP. Field Web Vitals expansion is not required here.
+  observations from field INP. Treat the planned three cold-to-warm pairs per route
+  as descriptive calibration, not reliable percentile or population estimates.
+  Field Web Vitals expansion is not required here.
 - [ ] Assess and, if safe, deliver one CDN deferral using the sequence below.
   Compare the application route signals alongside necessary browser evidence;
   publish queries and remaining limits for future investigations.
@@ -135,10 +182,10 @@ script and header changes there if this work affects their compatibility. CSP
 implementation is not a prerequisite for performance investigation, and CDN
 deferral is not a prerequisite for CSP. Avoid blanket bundling or self-hosting changes.
 
-## Resume Note
+## Execution Log
 
-Start by inspecting existing runtime logs and identifying the first route's semantic
-readiness boundary and actual collection coverage. Signed-in measurements and CDN
-deferral remain pending. Do not replay CPL-54 or make a new measurement platform
-an implicit prerequisite. Any shared emitter improvements reuse or update CPL-66's
-evidence without introducing reciprocal dependencies.
+- CPL-54 completed the Welcome-only baseline and unused CDN namespace cleanup.
+  Authenticated route readiness, matched authenticated browser calibration and a
+  possible active-library deferral remain open here. The existing Welcome sample
+  and import/request inventory are context, not evidence of authenticated route
+  readiness or safe first-use deferral.
