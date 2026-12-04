@@ -79,3 +79,6 @@ adds the visible label.
 
 - Opened from a release investigation: production reports `"unknown"` for
   every release since 1.1.926; root cause above.
+- The maintainer confirmed the About page placement and the `development`
+  value for non-release builds (with `unknown` reserved for a missing version).
+  Both slices are ready to start; no open decisions remain.
