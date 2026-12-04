@@ -110,6 +110,28 @@ date. One daily aggregate supplies the stacked chart, tooltip and values table.
   spoken output remains unverified. Follow the repository's
   [browser interaction evidence guidance](../context/TESTING.md#browser-interaction-evidence).
 
+- A second whole-change review covered the tests, production design and the
+  rendered design separately. Unit tests now cover the omission handoff from the
+  pair controls: label and pair filtering, a pair present only through
+  omissions, and records without participants when all pairs are selected.
+  Breaking each of those filters failed the new tests. The aggregation tests
+  now name each counting rule separately and assert whole structures.
+- A same-name player matched only through an additional email was labeled
+  "Name ()". The player ID now qualifies a duplicate name when the primary
+  email is blank. The values table caption gained spacing from its disclosure
+  ([captures](https://github.com/robertfmurdock/Coupling/issues/3499#issuecomment-7418038238)).
+- Remaining gaps and deferred items:
+  - Local-time-zone bucketing is untested below midnight boundaries because the
+    suite does not fix a non-UTC time zone.
+  - The Modern Web Guidance lookup was unavailable in that session. Native
+    table, disclosure and select semantics were reviewed against the platform
+    behavior instead.
+  - Open for maintainer decision: the coverage query loads the full party
+    report on every visualization load; ID-hashed series hues can land close
+    together, as with the fixture's two greens.
+  - The capture fixture still drives the page with inline scripts rather than
+    a shared page object.
+
 ## Visual evidence
 
 [GitHub evidence issue with the verified captures](https://github.com/robertfmurdock/Coupling/issues/3499).

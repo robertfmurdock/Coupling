@@ -290,7 +290,10 @@ private fun ChildrenBuilder.participationTable(history: ParticipationHistory, mo
                 }
             }
             caption {
-                css { textAlign = TextAlign.left }
+                css {
+                    textAlign = TextAlign.left
+                    padding = Padding(8.px, 0.px, 4.px)
+                }
                 +mode.label
             }
             thead {
