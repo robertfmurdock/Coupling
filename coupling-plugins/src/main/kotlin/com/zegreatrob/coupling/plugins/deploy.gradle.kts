@@ -169,7 +169,7 @@ tasks {
                 )
             },
         )
-        dependsOn(":release", serverlessPackage)
+        dependsOn(":release", ":client:uploadToS3", serverlessPackage)
     }
 
     val deploy = register("deploy") {

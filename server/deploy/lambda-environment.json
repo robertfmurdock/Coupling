@@ -17,6 +17,7 @@
   "DYNAMODB_SCHEMA_MIGRATION_MODE": [{"config": "DYNAMODB_SCHEMA_MIGRATION_MODE"}],
   "ENABLE_PRERELEASE_FEATURES": [{"config": "ENABLE_PRERELEASE_FEATURES"}, {"literal": "false"}],
   "CLIENT_URL": [{"env": "CLIENT_URL"}, {"literal": "https://static.localhost"}],
+  "CLIENT_ASSETS_URL": [{"env": "CLIENT_ASSETS_URL"}, {"literal": "https://static.localhost"}],
   "CLI_URL": [{"env": "CLI_URL"}, {"literal": "https://cli.localhost"}],
   "AUTH0_CLIENT_ID": [{"config": "AUTH0_CLIENT_ID"}, {"ssm": "/AUTH0_CLIENT_ID"}, {"literal": ""}],
   "AZURE_AD_CLIENT_ID": [{"config": "AZURE_AD_CLIENT_ID"}, {"ssm": "/AZURE_AD_CLIENT_ID"}, {"literal": ""}],

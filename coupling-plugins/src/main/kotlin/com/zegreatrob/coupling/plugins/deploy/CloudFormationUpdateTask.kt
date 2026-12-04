@@ -110,6 +110,7 @@ abstract class CloudFormationUpdateTask : DefaultTask() {
 
 internal fun releaseAssetUrls(version: String): Map<String, String> = mapOf(
     "CLIENT_URL" to "https://assets.zegreatrob.com/coupling/$version",
+    "CLIENT_ASSETS_URL" to "https://assets.zegreatrob.com/coupling/shared",
     "CLI_URL" to "https://assets.zegreatrob.com/coupling-cli/$version",
 )
 

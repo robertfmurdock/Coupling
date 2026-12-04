@@ -11,6 +11,10 @@ localhost {
 
 static.localhost {
     log
+    handle_path /shared/* {
+        root * /client/build/dist/js/production
+        file_server
+    }
     root * /client/build/dist/js/production
     file_server browse
     header {

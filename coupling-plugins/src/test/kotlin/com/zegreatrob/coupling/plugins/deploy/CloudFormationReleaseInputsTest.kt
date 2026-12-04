@@ -313,8 +313,12 @@ class CloudFormationUpdateTest {
     ): String {
         val dependencyDetail = """{"Target":{"Attribute":"Properties","Name":"$property","RequiresRecreation":"$recreation"},
             "Evaluation":"Dynamic","ChangeSource":"$source","CausingEntity":"$cause"}"""
-        val lambdaIntegrationDetail = if (type == "AWS::ApiGateway::Method") """,{"Target":{"Attribute":"Properties","Name":"Integration","RequiresRecreation":"Never"},
-            "Evaluation":"Dynamic","ChangeSource":"ResourceAttribute","CausingEntity":"ApiLambdaFunction.Arn"}""" else ""
+        val lambdaIntegrationDetail = if (type == "AWS::ApiGateway::Method") {
+            """,{"Target":{"Attribute":"Properties","Name":"Integration","RequiresRecreation":"Never"},
+            "Evaluation":"Dynamic","ChangeSource":"ResourceAttribute","CausingEntity":"ApiLambdaFunction.Arn"}"""
+        } else {
+            ""
+        }
         return """{"Action":"Modify","ResourceType":"$type","LogicalResourceId":"$id","Replacement":"$replacement",
             "Scope":["Properties"],"Details":[$dependencyDetail$lambdaIntegrationDetail]}"""
     }

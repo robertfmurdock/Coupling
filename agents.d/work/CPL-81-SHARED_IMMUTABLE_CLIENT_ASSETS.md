@@ -86,28 +86,12 @@ write-once contract.
 
 ## Plan
 
-1. **One cross-boundary implementation slice.** Before tests, state the behavior,
-   affected client build/publisher and server route boundaries, the marked-new /
-   unmarked-legacy URL contract, the route and publishing scenarios above, and
-   expected failures (versioned URLs for new HTML, broken lazy imports, changed
-   shared objects being overwritten, or legacy assets being redirected to the
-   wrong prefix). Read neighboring server tests and current task patterns.
-2. Confirm the meaningful failures at the owning boundaries. Then make the
-   smallest implementation: publish the versioned index separately from shared
-   hashed assets using create-only writes, attach immutable cache metadata to
-   shared assets, identify new-layout HTML, and route only its Vite asset URLs
-   and runtime chunk base to required `CLIENT_ASSETS_URL`. Keep legacy
-   rewriting and unrelated `CLIENT_URL` consumers intact. Update every existing
-   deployment renderer and local configuration with the same shared-root
-   contract. Use existing Gradle task conventions; extend the S3 publisher
-   narrowly if it can
-   own conditional create and conflict verification. Do not add a one-off
-   uploader, cache index, cleanup job or new retained test harness.
-3. Run focused checks and `./gradlew check`, review tests and production design
-   separately, then commit the implementation with its tests. If publisher
-   behavior cannot guarantee no overwrite/reuse on content mismatch using the
-   existing task patterns, stop before widening the tooling and record the
-   smallest concrete decision needed.
+1. Complete and validate the bulk-sync publisher revision, including checksum
+   verification, conditional index publication, and multipart behavior. Define
+   the scoped S3 policy separately before any authorized deployment.
+2. Following an authorized release, check a public shared object's immutable
+   cache header and confirm the versioned index selects the intended release.
+   Then complete the whole-card review and archive the card.
 
 Each release using the new layout is independently useful: it serves its own
 HTML and can share existing immutable objects, while a rollback to a legacy
@@ -122,3 +106,52 @@ requires separate user authorization.
 - Added the release-safety invariant: publishing is create-only for shared
   assets and versioned HTML. Matching content is reused; a conflicting write
   fails before release selection changes, and existing assets are never deleted.
+- Initial boundary investigation: the client currently publishes with
+  `S3SyncTask`, which calls `aws s3 sync` and does not enforce create-only
+  writes. The installed AWS CLI exposes `PutObject`'s `IfNoneMatch` option;
+  conditional creation and byte-for-byte conflict verification still need to be
+  designed and tested at the publisher boundary. CloudFormation deployment
+  depends on the client upload, while the separate Serverless deployment uses
+  ordering plus the release task; verify failure propagation for both paths.
+  Local Caddy serves the production build directly at `static.localhost`, so
+  local configuration must map the shared asset root to that existing output.
+- A first Gradle TestKit publisher fixture did not isolate the AWS executable:
+  the reused daemon resolved the real CLI despite the fixture's `PATH`, and the
+  attempted S3 listing was denied. The test was removed rather than treating
+  that setup failure as evidence. The next test needs a controllable command
+  boundary and must demonstrate the conflict against the actual publisher;
+  no meaningful red test or implementation has been established yet.
+- The owner confirmed tests must not require S3 write access. A local executable
+  substitute is now supplied explicitly to a client-specific publisher prototype.
+  The old sync task overwrote a conflicting version index in the isolated red
+  scenario; the prototype's conditional put and byte comparison preserve it.
+  This prototype is not wired to release and is incomplete: cover shared assets,
+  identical reuse, error handling, metadata, and ordering before integrating it;
+  then implement the route, build marker, configuration, and migration evidence.
+  Real S3 behavior and the public cache header remain release observations.
+- Implemented the marked layout, shared-root configuration, and conditional
+  client publisher. The local substitute covers reuse and conflicts without S3
+  access. The assembled local index used `/shared/assets` for its entry and
+  runtime base, and its entry and a referenced lazy chunk returned successfully.
+  With the upgraded server pointed at the public pre-change release `1.1.962`
+  and no shared-root configuration, its index and version-prefixed entry also
+  returned successfully. The actual public cache header remains to be observed
+  after an authorized release.
+- Reviewed the local S3 substitute against a missing conditional-write header;
+  removing that header made the conflict scenario fail, and it was restored.
+- Removed the unpushed implementation commit at the owner's request. The
+  revised publisher uses `aws s3 sync --no-overwrite` with SHA-256 and verifies
+  stored checksums before publishing the index. Existing multipart objects
+  with composite checksums require byte comparison. The CLI's upstream tests
+  show conditional writes for single-part and multipart upload completion;
+  bucket policy and real deployment verification remain outstanding. The CLI
+  requires version 2.33.0 or newer for `--no-overwrite`; the local installation
+  is 2.43.2 and the published Ubuntu 22.04 runner image lists 2.42.5.
+- Rechecked AWS ownership before considering a push: the current bucket policy
+  allows the existing CloudFront distribution to read objects, and the
+  `CouplingDeployS3` role can read/write objects but cannot update the bucket
+  policy. A push to `master` runs `check release`, so publishing the new layout
+  before installing the scoped conditional-write and delete-denial statements
+  would leave those protections unenforced at the bucket boundary. No AWS
+  policy or object was changed. Keep deployment blocked until policy ownership
+  and the required IAM permission are resolved.

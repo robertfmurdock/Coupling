@@ -10,6 +10,7 @@ services:
       STAGE: local
       PUBLIC_URL: https://localhost
       CLIENT_URL: https://static.localhost
+      CLIENT_ASSETS_URL: https://static.localhost/shared
       CLI_URL: https://cli.localhost
       NODE_TLS_REJECT_UNAUTHORIZED: "0"
       WEBSOCKET_HOST: socket.localhost

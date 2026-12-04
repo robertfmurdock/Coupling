@@ -233,6 +233,7 @@
             "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
             "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
             "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLIENT_ASSETS_URL": { "Ref": "EnvironmentCLIENTASSETSURL" },
             "CLI_URL": { "Ref": "EnvironmentCLIURL" },
             "AUTH0_CLIENT_ID": {
               "Ref": "EnvironmentAUTH0CLIENTID"
@@ -289,6 +290,7 @@
             "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
             "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
             "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLIENT_ASSETS_URL": { "Ref": "EnvironmentCLIENTASSETSURL" },
             "CLI_URL": { "Ref": "EnvironmentCLIURL" },
             "AUTH0_CLIENT_ID": {
               "Ref": "EnvironmentAUTH0CLIENTID"
@@ -345,6 +347,7 @@
             "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
             "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
             "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLIENT_ASSETS_URL": { "Ref": "EnvironmentCLIENTASSETSURL" },
             "CLI_URL": { "Ref": "EnvironmentCLIURL" },
             "AUTH0_CLIENT_ID": {
               "Ref": "EnvironmentAUTH0CLIENTID"
@@ -401,6 +404,7 @@
             "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
             "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
             "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLIENT_ASSETS_URL": { "Ref": "EnvironmentCLIENTASSETSURL" },
             "CLI_URL": { "Ref": "EnvironmentCLIURL" },
             "AUTH0_CLIENT_ID": {
               "Ref": "EnvironmentAUTH0CLIENTID"
@@ -457,6 +461,7 @@
             "DYNAMODB_SCHEMA_MIGRATION_MODE": { "Ref": "EnvironmentDYNAMODBSCHEMAMIGRATIONMODE" },
             "ENABLE_PRERELEASE_FEATURES": { "Ref": "EnvironmentENABLEPRERELEASEFEATURES" },
             "CLIENT_URL": { "Ref": "EnvironmentCLIENTURL" },
+            "CLIENT_ASSETS_URL": { "Ref": "EnvironmentCLIENTASSETSURL" },
             "CLI_URL": { "Ref": "EnvironmentCLIURL" },
             "AUTH0_CLIENT_ID": {
               "Ref": "EnvironmentAUTH0CLIENTID"
@@ -1133,6 +1138,10 @@
       "NoEcho": true
     },
     "EnvironmentENABLEPRERELEASEFEATURES": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "EnvironmentCLIENTASSETSURL": {
       "Type": "String",
       "NoEcho": true
     },

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
-import com.zegreatrob.coupling.plugins.deploy.S3SyncTask
+import com.zegreatrob.coupling.plugins.deploy.ClientPublicationTask
 import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import com.zegreatrob.tools.tagger.ReleaseVersion
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
@@ -207,7 +207,7 @@ tasks {
         inputs.dir(jsProcessResources.map { it.destinationDir })
     }
 
-    val uploadToS3 = register<S3SyncTask>("uploadToS3") {
+    val uploadToS3 = register<ClientPublicationTask>("uploadToS3") {
         description = "Publishes new version of client to S3"
         group = "deployment"
         dependsOn(jsBrowserProductionVite)
@@ -215,7 +215,8 @@ tasks {
             enabled = false
         }
         sourceDirectory.set(jsBrowserProductionVite.flatMap { it.outputDirectory })
-        destination.set("s3://assets.zegreatrob.com/coupling/${rootProject.version}")
+        bucket.set("assets.zegreatrob.com")
+        version.set(rootProject.version.toString())
     }
     rootProject
         .tasks
