@@ -63,13 +63,28 @@ alert count once `master` is pushed and GitHub rescans the lock.
   packages still work. CI covering the tooling that uses them (e2e drivers,
   codegen, Serverless packaging) is the accepted proxy.
 
-## Plan
+## Outcome
 
-1. Land the daily full lock refresh (below), then close out the card.
+Open Dependabot alerts fell from 141 (3 critical, 73 high, 53 medium, 12 low)
+to 3 medium. The Build + Release run for the pushed slices succeeded and the
+site responded 200 afterwards.
 
-Side observation, not in scope: the npm entry in `.github/dependabot.yml`
-sets `directory` to a `package.json` file path rather than a directory. It
-did not block this work; leave it unless it causes a concrete problem.
+- `kotlin-js-store/yarn.lock` was re-resolved within the declared ranges.
+- A root `ws` resolution, versioned from `libraries/js-dependencies/package.json`,
+  overrides Ktor's exact `ws@8.20.1` pin. Remove it once Ktor's pin reaches a
+  fixed release.
+- `rootPackageJson` now declares yarn resolutions as an input.
+- The daily `Dependency Update` workflow runs `refreshYarnLock`, so
+  range-compatible fixes are picked up without manual lock surgery. Its first
+  scheduled run after this change had not yet been observed at closeout. A
+  failure would surface as a failed workflow run or a red update PR.
+
+Remaining by decision: `glob`/`minimatch` medium alerts held by mocha,
+karma-webpack and graphql-config stay open until those packages move to
+fixed lines. The daily refresh will pick that up.
+
+Not pursued: the npm entry in `.github/dependabot.yml` points `directory`
+at a file path. It did not block this work.
 
 ## Execution Log
 
@@ -109,3 +124,7 @@ did not block this work; leave it unless it causes a concrete problem.
   dependency within its declared range. A full refresh was chosen over a
   refresh targeted at alerted packages because the workflow token can't read
   Dependabot alerts. Local dry run: `./gradlew refreshYarnLock`.
+- 2026-12-04 — Closeout review: the `ws` resolution now fails with a clear
+  error if `libraries/js-dependencies/package.json` stops declaring `ws`. In
+  practice `npmConstrained("ws")` in `server/local-express` fails first today.
+  Card archived.
