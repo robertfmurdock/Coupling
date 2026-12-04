@@ -17,6 +17,26 @@ See `settings.gradle.kts` for the module include map.
 Tests constrain behavior at the affected boundary; deleting a test removes a
 constraint without necessarily producing a build failure. See [TESTING.md](TESTING.md).
 
+### Client query boundaries
+
+Load the data a page needs at the page boundary by default. Page components
+use `CouplingQuery` to run queries and handle loading and results through the
+shared loader. Pass the data and action callbacks that rendering components
+need. Those components can still own local UI state and interactions.
+
+Give a section its own query boundary when it has an independent reason to
+load, such as a filter that refreshes the section while the surrounding page
+stays in place. Keep query and reload wiring at that boundary and pass the
+results down to the components that render them.
+
+- [Party List](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/party/PartyListPage.kt)
+  loads party details and passes them to `PartyList` for rendering.
+- [Contribution Visualization](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/contribution/ContributionVisualizationPage.kt)
+  loads party details and the rotation estimate at the page boundary. The
+  [visualization section](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/contribution/ContributionVisualization.kt)
+  loads its own contribution data when the selected time window changes and
+  passes the resulting data to the charts.
+
 ## Build and Deployment
 
 All environments run the same application with different normal configuration.
