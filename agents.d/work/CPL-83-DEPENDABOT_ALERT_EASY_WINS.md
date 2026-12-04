@@ -65,24 +65,11 @@ alert count once `master` is pushed and GitHub rescans the lock.
 
 ## Plan
 
-1. **Decision: keep fixes from going stale.** Bring the finding about
-   `kotlinUpgradeYarnLock` keeping existing entries to the maintainer, along
-   with the smallest option (for example, a periodic targeted re-resolve in
-   the existing `Dependency Update` workflow). Implement it only if approved;
-   otherwise record the decision.
-2. **Decision: residual alerts.** Known so far: `glob` 13 and `minimatch`
-   9/10 (3 medium) are held by mocha, karma-webpack and graphql-config at
-   their latest releases; fixing them means forcing major versions.
-   Present the remaining alerts (no fix available, major-only fixes,
-   dev-tooling-only exposure) for maintainer disposition: leave open,
-   dismiss with reason, or open a follow-up card. Dismissing alerts requires
-   maintainer approval.
+1. Land the daily full lock refresh (below), then close out the card.
 
 Side observation, not in scope: the npm entry in `.github/dependabot.yml`
-sets `directory` to a `package.json` file path rather than a directory, and
-no `package.json` sits beside `kotlin-js-store/yarn.lock`. Mention this in
-the keep-fixes-fresh discussion if it affects Dependabot's ability to open security
-PRs. Otherwise leave it alone.
+sets `directory` to a `package.json` file path rather than a directory. It
+did not block this work; leave it unless it causes a concrete problem.
 
 ## Execution Log
 
@@ -112,3 +99,13 @@ PRs. Otherwise leave it alone.
   literal in the root build. ncu and Dependabot updates to that declaration
   carry through to the forced version, and the edit invalidates
   `rootPackageJson`.
+- 2026-12-04 — Pushed to `master`. GitHub now reports 3 open alerts (all
+  medium: `glob`, `minimatch` ×2), down from 141.
+- 2026-12-04 — Maintainer decisions. Residual `glob`/`minimatch` alerts stay
+  open until mocha, karma-webpack and graphql-config move to fixed lines.
+  To keep fixes from going stale, the daily `Dependency Update` workflow now
+  runs a new root `refreshYarnLock` task in place of `kotlinUpgradeYarnLock`.
+  The task deletes the stored and working locks and re-resolves every npm
+  dependency within its declared range. A full refresh was chosen over a
+  refresh targeted at alerted packages because the workflow token can't read
+  Dependabot alerts. Local dry run: `./gradlew refreshYarnLock`.

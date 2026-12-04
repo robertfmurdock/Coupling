@@ -42,6 +42,17 @@ plugins.withType<YarnPlugin> {
     tasks.withType<RootPackageJsonTask>().configureEach {
         inputs.property("yarnResolutions", resolutions)
     }
+
+    val discardYarnLock = tasks.register<Delete>("discardYarnLock") {
+        description = "Deletes the stored and working yarn locks so every npm dependency resolves afresh."
+        delete(layout.projectDirectory.file("kotlin-js-store/yarn.lock"), layout.buildDirectory.file("js/yarn.lock"))
+    }
+    tasks.named("kotlinRestoreYarnLock") { mustRunAfter(discardYarnLock) }
+    tasks.register("refreshYarnLock") {
+        group = "dependency updates"
+        description = "Re-resolves every npm dependency to the newest version its declared range allows."
+        dependsOn(discardYarnLock, "kotlinUpgradeYarnLock")
+    }
 }
 
 val collectDashboardResults = tasks.register<CollectJUnitCounts>("collectDashboardResults") {
