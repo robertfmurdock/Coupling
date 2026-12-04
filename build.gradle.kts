@@ -7,7 +7,9 @@ import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import com.zegreatrob.tools.dashboard.CollectJUnitCounts
 import com.zegreatrob.tools.dashboard.WriteDashboardTestSummary
 import org.gradle.api.tasks.testing.AbstractTestTask
+import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.RootPackageJsonTask
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
+import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension
 import java.time.Duration
 
@@ -27,6 +29,14 @@ plugins.withType<YarnPlugin> {
     // Ktor's JS client (ktor-client-core 3.6.2) pins ws 8.20.1, which has advisories fixed in 8.23.0.
     // Remove once Ktor's own pin reaches a fixed release.
     the<YarnRootExtension>().resolution("ws", "^8.23.0")
+
+    // KGP writes resolutions into the root package.json without declaring them as an input.
+    val resolutions = the<YarnRootEnvSpec>().resolutions.map { list ->
+        list.map { "${it.path} include=${it.includedVersions} exclude=${it.excludedVersions}" }
+    }
+    tasks.withType<RootPackageJsonTask>().configureEach {
+        inputs.property("yarnResolutions", resolutions)
+    }
 }
 
 val collectDashboardResults = tasks.register<CollectJUnitCounts>("collectDashboardResults") {

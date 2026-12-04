@@ -103,3 +103,7 @@ PRs. Otherwise leave it alone.
   `minimatch`) and no high or critical. Gotcha: `rootPackageJson` does not
   treat resolutions as an input, so after a resolution change, run it with
   `--rerun` (or from `clean`, as CI and the `Dependency Update` workflow do).
+- 2026-12-04 — The root build now declares the yarn resolutions
+  (`YarnRootEnvSpec.resolutions`) as an input of `rootPackageJson`, which
+  closes the gotcha above. Changing or reverting a resolution reruns the
+  task; an unchanged one stays UP-TO-DATE with the configuration cache on.
