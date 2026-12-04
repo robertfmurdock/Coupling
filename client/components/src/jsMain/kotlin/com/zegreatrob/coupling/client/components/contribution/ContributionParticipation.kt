@@ -37,7 +37,10 @@ internal fun participationOverTime(contributions: List<Contribution>, players: L
                 ParticipationSeries("email-$email", email)
             } else {
                 val sameName = playersByName.getValue(player.displayName)
-                val qualifier = if (sameName.count { it.email.equals(player.email, ignoreCase = true) } > 1) {
+                val qualifier = if (
+                    player.email.isBlank() ||
+                    sameName.count { it.email.equals(player.email, ignoreCase = true) } > 1
+                ) {
                     player.id.value.toString()
                 } else {
                     player.email

@@ -2,6 +2,7 @@ package com.zegreatrob.coupling.client.components.contribution
 
 import com.zegreatrob.coupling.stubmodel.stubContribution
 import com.zegreatrob.coupling.stubmodel.stubPlayer
+import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.async.asyncSetup
 import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.render
@@ -9,7 +10,6 @@ import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.screen
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.within
 import com.zegreatrob.wrapper.testinglibrary.userevent.UserEvent
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class ContributionParticipationViewTest {
 
@@ -20,22 +20,31 @@ class ContributionParticipationViewTest {
         val shared = stubContribution().copy(dateTime = localNoon(1), participantEmails = setOf(alex.email, sam.email))
         val solo = stubContribution().copy(dateTime = localNoon(1), participantEmails = setOf(alex.email))
         val actor = UserEvent.setup()
+        var countCells: List<String?> = emptyList()
     }) {
         render { ContributionParticipationView(listOf(shared, solo), listOf(alex, sam)) }
         actor.click(screen.getByText("Daily participation values"))
-        val countTable = screen.getByRole("table", RoleOptions("Recorded participations"))
-        assertEquals(listOf("2", "1"), within(countTable).getAllByRole("cell", RoleOptions()).map { it.textContent })
+        countCells = within(screen.getByRole("table", RoleOptions("Recorded participations")))
+            .getAllByRole("cell", RoleOptions())
+            .map { it.textContent }
     } exercise {
         actor.selectOptions(screen.getByRole("combobox", RoleOptions("Display as")), "Share")
     } verify {
+        countCells.assertIsEqualTo(listOf("2", "1"))
         val shareTable = within(screen.getByRole("table", RoleOptions("Share of recorded participations")))
-        assertEquals(listOf("Date", "Alex", "Sam"), shareTable.getAllByRole("columnheader", RoleOptions()).map { it.textContent })
-        assertEquals("2026-07-01", shareTable.getByRole("rowheader", RoleOptions()).textContent)
-        assertEquals(listOf("66.67%", "33.33%"), shareTable.getAllByRole("cell", RoleOptions()).map { it.textContent })
+        shareTable.getAllByRole("columnheader", RoleOptions())
+            .map { it.textContent }
+            .assertIsEqualTo(listOf("Date", "Alex", "Sam"))
+        shareTable.getAllByRole("rowheader", RoleOptions())
+            .map { it.textContent }
+            .assertIsEqualTo(listOf("2026-07-01"))
+        shareTable.getAllByRole("cell", RoleOptions())
+            .map { it.textContent }
+            .assertIsEqualTo(listOf("66.67%", "33.33%"))
     }
 
     @Test
-    fun duplicateNamesHaveSeparateQualifiersInTheLegendAndTable() = asyncSetup(object {
+    fun duplicateNamesAreQualifiedInTheLegendAndTable() = asyncSetup(object {
         val players = listOf(stubPlayer().copy(name = "Alex"), stubPlayer().copy(name = "Alex"))
         val shared = stubContribution().copy(dateTime = localNoon(1), participantEmails = players.map { it.email }.toSet())
         val actor = UserEvent.setup()
@@ -44,15 +53,15 @@ class ContributionParticipationViewTest {
     } exercise {
         actor.click(screen.getByText("Daily participation values"))
     } verify {
-        val legend = within(screen.getByRole("list", RoleOptions("Participant legend")))
-        val table = within(screen.getByRole("table", RoleOptions("Recorded participations")))
-        players.forEach { player ->
-            val qualifier = "(${player.email})"
-            legend.getByText(qualifier)
-            val header = within(table.getByRole("columnheader", RoleOptions("Alex $qualifier")))
-            header.getByText("Alex")
-            header.getByText(qualifier)
-        }
+        val labels = players.map { "Alex (${it.email})" }.sorted()
+        within(screen.getByRole("list", RoleOptions("Participant legend")))
+            .getAllByRole("listitem", RoleOptions())
+            .map { it.textContent }
+            .assertIsEqualTo(labels)
+        within(screen.getByRole("table", RoleOptions("Recorded participations")))
+            .getAllByRole("columnheader", RoleOptions())
+            .map { it.textContent }
+            .assertIsEqualTo(listOf("Date") + labels)
     }
 
     @Test

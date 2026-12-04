@@ -1,15 +1,16 @@
 package com.zegreatrob.coupling.client.components.contribution
 
+import com.zegreatrob.coupling.model.player.Player
+import com.zegreatrob.coupling.model.player.displayName
 import com.zegreatrob.coupling.stubmodel.stubContribution
 import com.zegreatrob.coupling.stubmodel.stubPlayer
+import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.setup
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class ContributionParticipationTest {
 
@@ -25,11 +26,29 @@ class ContributionParticipationTest {
     }) exercise {
         participationOverTime(listOf(shared, shared, solo), listOf(alex, otherAlex))
     } verify { result ->
-        val day = result.days.single()
-        assertEquals(
-            mapOf("Alex (${alex.email})" to 2, "Alex (${otherAlex.email})" to 1),
-            result.participants.associate { it.label to day.count(it) },
+        result.days.assertIsEqualTo(
+            listOf(
+                ParticipationDay(
+                    LocalDate(2026, 7, 1),
+                    mapOf(alex.series(alex.email) to 2, otherAlex.series(otherAlex.email) to 1),
+                ),
+            ),
         )
+    }
+
+    @Test
+    fun duplicateNameWithoutAPrimaryEmailIsQualifiedByPlayerId() = setup(object {
+        val aliasOnly = stubPlayer().copy(name = "Alex", email = "", additionalEmails = setOf("alias@example.com"))
+        val otherAlex = stubPlayer().copy(name = "Alex")
+        val shared = stubContribution().copy(
+            dateTime = localNoon(1),
+            participantEmails = setOf("alias@example.com", otherAlex.email),
+        )
+    }) exercise {
+        participationOverTime(listOf(shared), listOf(aliasOnly, otherAlex))
+    } verify { result ->
+        result.participants.toSet()
+            .assertIsEqualTo(setOf(aliasOnly.series(aliasOnly.id.value.toString()), otherAlex.series(otherAlex.email)))
     }
 
     @Test
@@ -41,8 +60,8 @@ class ContributionParticipationTest {
         participationOverTime(listOf(shared, solo), players)
     } verify { result ->
         val day = result.days.single()
-        val shares = players.map { player -> day.share(result.participants.single { it.id == "player-${player.id.value}" }) }
-        assertEquals(listOf(200.0 / 3, 100.0 / 3), shares)
+        players.map { player -> day.share(player.series()) }
+            .assertIsEqualTo(listOf(200.0 / 3, 100.0 / 3))
     }
 
     @Test
@@ -52,10 +71,14 @@ class ContributionParticipationTest {
     }) exercise {
         participationOverTime(records, listOf(player))
     } verify { result ->
-        assertEquals((1..3).map { LocalDate(2026, 7, it) }, result.days.map { it.date })
-        val gap = result.days[1]
-        assertEquals(0, gap.count(result.participants.single()))
-        assertNull(gap.share(result.participants.single()))
+        result.days.map { Triple(it.date, it.count(player.series()), it.share(player.series())) }
+            .assertIsEqualTo(
+                listOf(
+                    Triple(LocalDate(2026, 7, 1), 1, 100.0),
+                    Triple(LocalDate(2026, 7, 2), 0, null),
+                    Triple(LocalDate(2026, 7, 3), 1, 100.0),
+                ),
+            )
     }
 
     @Test
@@ -67,10 +90,16 @@ class ContributionParticipationTest {
     }) exercise {
         participationOverTime(listOf(guests), emptyList())
     } verify { result ->
-        val day = result.days.single()
-        assertEquals(
-            mapOf("guest@example.com" to 50.0, "visitor@example.com" to 50.0),
-            result.participants.associate { it.label to day.share(it) },
+        result.days.assertIsEqualTo(
+            listOf(
+                ParticipationDay(
+                    LocalDate(2026, 7, 1),
+                    mapOf(
+                        ParticipationSeries("email-guest@example.com", "guest@example.com") to 1,
+                        ParticipationSeries("email-visitor@example.com", "visitor@example.com") to 1,
+                    ),
+                ),
+            ),
         )
     }
 
@@ -81,11 +110,12 @@ class ContributionParticipationTest {
     }) exercise {
         participationOverTime(listOf(missingDate, missingDate, missingParticipants), emptyList())
     } verify { result ->
-        assertEquals(1, result.missingDates)
-        assertEquals(1, result.missingParticipants)
-        assertEquals(emptyList(), result.days)
-        assertEquals(emptyList(), result.participants)
+        result.assertIsEqualTo(
+            ParticipationHistory(participants = emptyList(), days = emptyList(), missingDates = 1, missingParticipants = 1),
+        )
     }
 }
+
+private fun Player.series(qualifier: String? = null) = ParticipationSeries("player-${id.value}", displayName, qualifier)
 
 internal fun localNoon(day: Int) = LocalDate(2026, 7, day).atTime(12, 0).toInstant(TimeZone.currentSystemDefault())
