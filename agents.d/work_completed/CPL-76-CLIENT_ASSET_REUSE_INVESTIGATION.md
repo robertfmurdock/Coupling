@@ -113,7 +113,7 @@ prefixes as part of this first implementation.
 
 Investigation complete. The release sample, browser URL/cache behavior and
 alternatives are recorded above. The implementation follow-up is
-[CPL-81](../work/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md), which preserves
+[CPL-81](CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md), which preserves
 versioned release HTML and requires create-only asset publication.
 
 ## Execution Log

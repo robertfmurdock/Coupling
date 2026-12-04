@@ -61,37 +61,40 @@ write-once contract.
 
 ## Acceptance evidence
 
-- Server route tests establish both contracts: an unmarked older index keeps
+- [x] Server route tests establish both contracts: an unmarked older index keeps
   version-prefixed resource URLs, while a marked index uses `CLIENT_ASSETS_URL`
   for HTML assets and the injected runtime chunk base. Unmarked legacy HTML
   works with no `CLIENT_ASSETS_URL`; marked HTML with missing configuration
   fails clearly instead of pointing at assets that were not published there.
-- Publisher verification shows the version prefix contains its immutable
+- [x] Publisher verification shows the version prefix contains its immutable
   `index.html`, the shared prefix contains emitted hashed assets, and a repeated
   content key with identical bytes is reused without changing the object.
   Publishing different bytes to that key fails, and a same-version index retry
   with different bytes also fails. Changed content gets a different key while
   the old asset stays available. Failures occur before the new release is
   selected; the previously selected release remains usable.
-- The assembled local app loads its entry and a lazy chunk through the shared
+- [x] The assembled local app loads its entry and a lazy chunk through the shared
   path. A pre-change release still loads its version-prefixed assets after the
   server upgrade. These scenarios cover both sides of the migration boundary.
-- After a normal authorized release, inspect one shared object's public response
+- [x] After a normal authorized release, inspect one shared object's public response
   and confirm the configured long-lived immutable cache header. Confirm the
-  versioned index still selects the intended release. This is a bounded release
-  observation, not a prerequisite for local implementation or a request to
-  provision infrastructure.
-- Run focused checks, then `./gradlew check`; review the complete client, server
+  versioned index still selects the intended release. Release `1.1.969` served
+  the shared entry and runtime base; the entry and a lazy chunk returned HTTP 200
+  with `public, max-age=31536000, immutable`.
+- [x] Run focused checks, then `./gradlew check`; review the complete client, server
   and publisher slice before committing it. No UI or visual change is intended.
+- [x] AWS enforces create-only writes and denies deletes across `coupling/*`,
+  including legacy versioned release files. The current CloudFront read grant is
+  preserved. AWS accepted the policy and its readback showed all three deny
+  statements. No S3 object writes were used as tests.
 
 ## Plan
 
-1. Complete and validate the bulk-sync publisher revision, including checksum
-   verification, conditional index publication, and multipart behavior. Define
-   the scoped S3 policy separately before any authorized deployment.
-2. Following an authorized release, check a public shared object's immutable
-   cache header and confirm the versioned index selects the intended release.
-   Then complete the whole-card review and archive the card.
+Complete. Shared content-hashed assets are served from the immutable prefix,
+release HTML stays versioned, legacy release assets remain available, and the
+bucket policy protects all `coupling/*` objects. The production bundle/startup
+tradeoff review is tracked separately in
+[CPL-84](CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md).
 
 Each release using the new layout is independently useful: it serves its own
 HTML and can share existing immutable objects, while a rollback to a legacy
@@ -155,3 +158,18 @@ requires separate user authorization.
   would leave those protections unenforced at the bucket boundary. No AWS
   policy or object was changed. Keep deployment blocked until policy ownership
   and the required IAM permission are resolved.
+- The owner pushed commit `679bc13f0`; workflow
+  [47416295396](https://github.com/robertfmurdock/Coupling/actions/runs/47416295396)
+  completed its Build job successfully. Production selected version `1.1.969`;
+  the app route emitted the shared asset root and marker, and the entry and a
+  lazy chunk both returned HTTP 200 with the immutable cache header. The entry
+  also returned `Hit from cloudfront` on the follow-up read.
+- The owner installed the bucket policy through CloudShell and widened its
+  three deny statements to `arn:aws:s3:::assets.zegreatrob.com/coupling/*`.
+  Readback confirms CloudFront's existing `GetObject` statement remains and the
+  protected paths now include legacy rollback assets and indexes, while the
+  separate `coupling-cli/` prefix is outside the deny resources. AWS has
+  accepted the policy. A later normal deployment will exercise the publisher
+  against this enforcement; no write attempt was made solely for testing.
+- Completed whole-card review. The remaining optimization question about entry
+  chunk size, startup responsiveness and warm-cache reuse moved to CPL-84.
