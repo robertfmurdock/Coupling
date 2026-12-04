@@ -17,32 +17,61 @@ class ContributionParticipationTest {
     fun sharedRecordsCountOncePerResolvedParticipant() = setup(object {
         val alex = stubPlayer().copy(name = "Alex", additionalEmails = setOf("alias@example.com"))
         val otherAlex = stubPlayer().copy(name = "Alex")
-        val players = listOf(alex, otherAlex)
         val shared = stubContribution().copy(
             dateTime = localNoon(1),
             participantEmails = setOf(alex.email.uppercase(), "alias@example.com", otherAlex.email),
         )
         val solo = stubContribution().copy(dateTime = localNoon(1), participantEmails = setOf(alex.email))
-        val later = stubContribution().copy(
-            dateTime = localNoon(3),
+    }) exercise {
+        participationOverTime(listOf(shared, shared, solo), listOf(alex, otherAlex))
+    } verify { result ->
+        val day = result.days.single()
+        assertEquals(
+            mapOf("Alex (${alex.email})" to 2, "Alex (${otherAlex.email})" to 1),
+            result.participants.associate { it.label to day.count(it) },
+        )
+    }
+
+    @Test
+    fun shareDividesByTheDaysParticipationsRatherThanContributions() = setup(object {
+        val players = listOf(stubPlayer(), stubPlayer())
+        val shared = stubContribution().copy(dateTime = localNoon(1), participantEmails = players.map { it.email }.toSet())
+        val solo = stubContribution().copy(dateTime = localNoon(1), participantEmails = setOf(players.first().email))
+    }) exercise {
+        participationOverTime(listOf(shared, solo), players)
+    } verify { result ->
+        val day = result.days.single()
+        val shares = players.map { player -> day.share(result.participants.single { it.id == "player-${player.id.value}" }) }
+        assertEquals(listOf(200.0 / 3, 100.0 / 3), shares)
+    }
+
+    @Test
+    fun interveningDaysHaveZeroCountsAndNoShare() = setup(object {
+        val player = stubPlayer()
+        val records = listOf(1, 3).map { stubContribution().copy(dateTime = localNoon(it), participantEmails = setOf(player.email)) }
+    }) exercise {
+        participationOverTime(records, listOf(player))
+    } verify { result ->
+        assertEquals((1..3).map { LocalDate(2026, 7, it) }, result.days.map { it.date })
+        val gap = result.days[1]
+        assertEquals(0, gap.count(result.participants.single()))
+        assertNull(gap.share(result.participants.single()))
+    }
+
+    @Test
+    fun unmatchedEmailsRemainDistinctParticipants() = setup(object {
+        val guests = stubContribution().copy(
+            dateTime = localNoon(1),
             participantEmails = setOf("guest@example.com", "visitor@example.com"),
         )
     }) exercise {
-        participationOverTime(listOf(shared, shared, solo, later), players)
+        participationOverTime(listOf(guests), emptyList())
     } verify { result ->
-        val (first, gap, last) = result.days
-        val alexSeries = result.participants.single { it.label == "Alex (${alex.email})" }
-        val otherSeries = result.participants.single { it.label == "Alex (${otherAlex.email})" }
-        assertEquals(2, first.count(alexSeries))
-        assertEquals(1, first.count(otherSeries))
-        assertEquals(200.0 / 3, first.share(alexSeries)!!, 0.00001)
-        assertEquals(100.0 / 3, first.share(otherSeries)!!, 0.00001)
-        assertEquals(LocalDate(2026, 7, 2), gap.date)
-        assertEquals(0, gap.count(alexSeries))
-        assertNull(gap.share(alexSeries))
-        val guests = result.participants.filter { it.label in setOf("guest@example.com", "visitor@example.com") }
-        assertEquals(2, guests.size)
-        assertEquals(listOf(50.0, 50.0), guests.map(last::share))
+        val day = result.days.single()
+        assertEquals(
+            mapOf("guest@example.com" to 50.0, "visitor@example.com" to 50.0),
+            result.participants.associate { it.label to day.share(it) },
+        )
     }
 
     @Test

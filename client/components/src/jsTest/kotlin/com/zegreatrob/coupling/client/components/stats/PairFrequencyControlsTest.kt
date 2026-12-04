@@ -27,7 +27,7 @@ import kotlin.test.Test
 class PairFrequencyControlsTest {
 
     @Test
-    fun contributionParticipationUsesTheSelectedPairAndLabel() = asyncSetup(object {
+    fun contributionParticipationKeepsTheSelectedPairAndLabel() = asyncSetup(object {
         val solo = pairOf(stubPlayer())
         val otherSolo = pairOf(stubPlayer())
         val matching = stubContribution().copy(label = "Feature")
@@ -56,7 +56,70 @@ class PairFrequencyControlsTest {
     }
 
     @Test
-    fun selectingOnePairExplainsWhyUnassignedCoverageIsUnavailable() = asyncSetup(object {
+    fun participationOmissionsFollowTheSelectedPairAndLabel() = asyncSetup(object {
+        val solo = pairOf(stubPlayer())
+        val otherSolo = pairOf(stubPlayer())
+        val undated = stubContribution().copy(dateTime = null, label = "Feature")
+        val matching = undated.copy(id = stubContribution().id, participantEmails = setOf(solo.first().email))
+        val otherLabel = matching.copy(id = stubContribution().id, label = "Fix")
+        val otherPair = undated.copy(id = stubContribution().id, participantEmails = setOf(otherSolo.first().email))
+        val noParticipants = undated.copy(id = stubContribution().id, participantEmails = emptySet())
+        val pairs = listOf(
+            solo to stubContributionReport(emptyList()),
+            otherSolo to stubContributionReport(listOf(stubContribution())),
+        )
+        val contexts = mutableListOf<VisualizationContext>()
+        val actor = UserEvent.setup()
+    }) {
+        render(
+            PairFrequencyControls.create(
+                pairsContributions = pairs,
+                window = ContributionWindow.All,
+                setWindow = {},
+                omittedContributions = listOf(matching, otherLabel, otherPair, noParticipants),
+            ) {
+                contexts.add(it)
+                +"Chart"
+            },
+        )
+        actor.selectOptions(screen.getByRole("combobox", RoleOptions("Visualization Style")), "Contribution participation")
+        actor.selectOptions(screen.getByRole("combobox", RoleOptions("Label Filter")), "Feature")
+    } exercise {
+        actor.click(screen.getByRole("checkbox", RoleOptions(solo.pairName)))
+    } verify {
+        contexts.last().omittedContributions.assertIsEqualTo(listOf(matching))
+        contexts.last().pairCoverageLimited.assertIsEqualTo(true)
+    }
+
+    @Test
+    fun selectingAllPairsIncludesRecordsWithoutParticipants() = asyncSetup(object {
+        val pairs = listOf(pairOf(stubPlayer()), pairOf(stubPlayer()))
+            .map { it to stubContributionReport(listOf(stubContribution())) }
+        val noParticipants = stubContribution().copy(participantEmails = emptySet())
+        val contexts = mutableListOf<VisualizationContext>()
+        val actor = UserEvent.setup()
+    }) {
+        render(
+            PairFrequencyControls.create(
+                pairsContributions = pairs,
+                window = ContributionWindow.All,
+                setWindow = {},
+                omittedContributions = listOf(noParticipants),
+            ) {
+                contexts.add(it)
+                +"Chart"
+            },
+        )
+        actor.selectOptions(screen.getByRole("combobox", RoleOptions("Visualization Style")), "Contribution participation")
+    } exercise {
+        actor.click(screen.getByText("Select All"))
+    } verify {
+        contexts.last().omittedContributions.assertIsEqualTo(listOf(noParticipants))
+        contexts.last().pairCoverageLimited.assertIsEqualTo(false)
+    }
+
+    @Test
+    fun deselectingAPairExplainsWhyRecordsWithoutParticipantsAreUncounted() = asyncSetup(object {
         val players = listOf(stubPlayer(), stubPlayer())
         val pairs = players.map { player ->
             pairOf(player) to stubContributionReport(listOf(stubContribution().copy(participantEmails = setOf(player.email))))
