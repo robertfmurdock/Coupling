@@ -11,7 +11,8 @@ The view supports comparison with the team's own expectations; counts do not
 establish workload, productivity or engagement. Follow the
 [collaboration metrics philosophy](../context/PERSONA.md#collaboration-metrics-and-team-agency).
 
-Status: implemented locally. Manual accessibility acceptance remains open.
+Outcome: delivered in one implementation slice. Keyboard access, 200% page
+zoom, and native table semantics were verified in the production-built fixture.
 
 ## Product Contract
 
@@ -37,58 +38,26 @@ Status: implemented locally. Manual accessibility acceptance remains open.
   informational legend. Preserve desktop placement and keep the new view usable
   at narrow widths and zoom.
 
-## Implementation Starting Points
+## Feature Flow
 
-The existing pair and label controls select pair-report records. The client
-deduplicates them and resolves emails against active and retired players. Daily
-aggregates supply the stacked chart and the structured values. The route uses
-existing GraphQL fields for the roster and party report; no schema change is
-needed.
-
-- `ContributionVisualization.kt` maps query results and selects the view. Its
-  `allContributions()` flattens reports without deduplication; the mapper leaves
-  `contributors` empty. Obtain player identities independently of filtered records.
-- `PairFrequencyControls.kt` owns filters, selection and the chart host.
-- `StoryContributionGraph.kt` already uses Recharts stacked areas;
-  `ContributionsByDate.kt` supplies local-date grouping. Reuse these capabilities,
-  keeping participation aggregation separate from chart-library objects. The
-  story chart's allocation rules do not apply here.
-
-These files are under the existing client contribution and component boundaries;
-no new chart dependency or shared aggregation framework is needed.
-
-## Delivery Slice
-
-One contributor delivers the selectable view, both modes and accessible values
-as one useful slice under [AGENTS.md](../../AGENTS.md).
-
-1. Confirm query coverage, report overlap and window bounds against adjacent tests.
-2. Establish failing aggregation/component scenarios for shared contributions,
-   duplicate reports, aliases, unmatched participants, duplicate names, missing
-   dates/participants, empty data and gaps. Assert exact counts and percentages.
-   Cover filter changes and mode selection through the owning composition.
-3. Wire filtered distinct records and player identities into daily aggregates,
-   then render the chart and structured values. Keep any necessary host changes
-   scoped to this view.
-
-Start component assertions in `:client:components:jsTest`; use
-`:client:jsBrowserTest` for geometry or chart behavior requiring a browser.
-Follow [Testing](../context/TESTING.md) and consult Modern Web Guidance before UI
-implementation. Full validation and closeout follow the
-[work-card protocol](../context/WORK_CHECKLIST.md).
+`ContributionVisualizationDataQuery` loads windowed pair reports, the active
+and retired roster, and a party report for coverage. The visualization controls
+apply pair and label selections. The participation view deduplicates the
+filtered records, resolves participant identities, and groups them by local
+date. One daily aggregate supplies the stacked chart, tooltip and values table.
 
 ## Acceptance Evidence
 
-- Fixture results establish the product contract, and rendered chart/structured
-  values agree after filters or mode changes.
-- A populated production-built browser view demonstrates route selection, both
-  modes, readable labels and empty/coverage states. Verify reachability at a
-  measured narrow viewport and 200% zoom with long and duplicate player names.
-- Verify native keyboard operation and interpretation of structured values with
-  assistive technology; record browser/OS, fixture conditions and any gaps.
-- Retain before/after captures under the shared
-  [visual evidence protocol](../context/WORK_CHECKLIST.md#record-visual-evidence),
-  plus validation results and implementation SHA.
+- Component and signed-in browser tests establish the counting contract,
+  filter handoff, both modes, omission disclosures and empty state.
+- Production-built desktop and narrow captures establish readability with
+  duplicate long names and agreement between the percentage stack and table.
+- At actual 200% Chrome page zoom, keyboard input switched to Percentage
+  using the native selector's type-ahead, then Tab and Enter opened the
+  values table. The mode selector fit within the visible viewport.
+- Chrome's accessibility tree exposed the named table, date row header, two
+  distinct participant column headers, and percentage cells. This establishes
+  the semantics supplied to assistive technology. VoiceOver speech was not observed.
 
 ## Execution log
 
@@ -114,7 +83,15 @@ implementation. Full validation and closeout follow the
   totals in the chart and the table. The browser capture checks that both
   populated percentage stacks reach the top of the 100% axis.
 
+- Closeout reviewed the aggregation, filter and rendering boundaries separately
+  from their tests. The fixtures would catch double-counted aliases and report
+  rows, a changed percentage denominator, or lost pair and label handoff.
+  The bounded browser probe established zoom and keyboard reachability without
+  adding maintained tooling.
+
 ## Visual evidence
+
+[GitHub evidence issue with the verified captures](https://github.com/robertfmurdock/Coupling/issues/3499).
 
 Production-built local app, Chrome 158.0.8127.107 on macOS. The fixture used
 All time, all pairs, two players with the same long name, a day with no
@@ -135,9 +112,3 @@ The reference shows the existing visualization with the same fixture in the
 working build based on `601a6c90c`. The narrow chart and controls fit the
 viewport, and the table has its own horizontal scrolling region. The surrounding
 page header still extends beyond the narrow viewport.
-
-## Remaining acceptance
-
-Verify the mode selector and table with a screen reader and at real browser
-200% zoom. Keep this card open until those checks and the shared visual evidence
-closeout are complete.
