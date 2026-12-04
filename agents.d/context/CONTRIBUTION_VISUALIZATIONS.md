@@ -55,7 +55,7 @@ Statistics for a specific pair:
 - `spinsSinceLastPaired: Int?` - Rotations since last pairing
 - `pairAssignmentHistory: List<PairingSet>` - Full pairing history
 
-## Current Visualizations (11 Types)
+## Current Visualizations (12 Types)
 
 ### Contribution Volume
 1. **AllContributionsLineOverTime** - Total contributions over time (line graph)
@@ -75,6 +75,9 @@ Statistics for a specific pair:
 
 ### Pairing Frequency
 11. **PairFrequencyHeatmap** - 2D heatmap of pair contribution-record counts (Nivo heatmap); the enum name is historical, and these are not saved pairing occurrences.
+
+### Participation
+12. **ContributionParticipation** - Daily recorded participations per person as a stacked count or share (Recharts bar chart), with a daily values table and disclosure of omitted records
 
 ### Statistics Page (Separate Route)
 - **PlayerHeatmap** - D3-based heatmap of player pairing frequency
@@ -106,7 +109,7 @@ Statistics for a specific pair:
 ## GraphQL Queries
 
 **Contribution Queries:**
-- `contributionVisualizationDataQuery` - Fetch pair contribution reports with window filtering
+- `contributionVisualizationDataQuery` - Fetch pair contribution reports with window filtering, the active and retired roster, and a party-wide coverage report used to disclose records the pair reports cannot represent
 - `contributionListPageQuery` - Detailed contributions for a period
 - `contributionOverviewPageQuery` - Recent contributions (limit 5)
 
@@ -142,7 +145,7 @@ Statistics for a specific pair:
    - Use Nivo components from `client/components/graphing/src/jsMain/kotlin/.../external/nivo/`
 3. **Wire to coordinator** in `ContributionVisualization.kt` - Add `when` branch
 4. **Pass data** as `List<Pair<CouplingPair, ContributionReport>>` or aggregated form
-5. **Style** with 600x600px container, white background, circular border
+5. **Style** following the design conventions below
 
 ### Component Props Pattern
 ```kotlin
@@ -194,9 +197,21 @@ Location: `libraries/action/src/commonMain/kotlin/com/zegreatrob/coupling/action
 
 ## Design Conventions
 
-- **Container size:** 600x600px for most visualizations
-- **Background:** White with circular border radius (150px)
-- **Colors:** Nivo pastel1 palette for consistency
+- **Container size:** 600x600px for most visualizations; content with a
+  variable height, such as Contribution participation, keeps the 600px width
+  and grows vertically
+- **Background:** White with circular border radius (150px); variable-height
+  views use 24px so content stays inside the corners
+- **Series colors:** Color categorical series (players, pairs, stories) with
+  d3 `scaleOrdinal` over `schemeCategory10`, which keeps adjacent and stacked
+  series distinct. Assign colors from a stable domain, such as the full roster
+  sorted by player ID, rather than from the currently visible series, so a
+  series keeps its color when filters or the time window change. Avoid paired
+  light/dark schemes for adjacent series and hashed hues, which can land close
+  together. Contribution participation follows this. Views that predate it
+  should be aligned when they next change: the shared line graph uses
+  `schemeCategory10` but colors by visible series index, the cycle-time bars
+  use Nivo `pastel1`, and the story graphs use `schemePaired`.
 - **Tooltips:** Interactive with player names, dates, metrics
 - **Legends:** Toggle visibility per series
 - **Responsive:** Charts resize to container

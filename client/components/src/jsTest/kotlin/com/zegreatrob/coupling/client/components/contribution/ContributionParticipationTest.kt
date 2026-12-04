@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.client.components.contribution
 
+import com.zegreatrob.coupling.client.components.graphing.external.d3.scale.chromatic.schemeCategory10
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.model.player.displayName
 import com.zegreatrob.coupling.stubmodel.stubContribution
@@ -100,6 +101,19 @@ class ContributionParticipationTest {
                     ),
                 ),
             ),
+        )
+    }
+
+    @Test
+    fun seriesKeepTheirRosterPaletteColorWhenFiltersHideOthers() = setup(object {
+        val players = List(3) { stubPlayer() }
+        val roster = players.sortedBy { it.id.value.toString() }
+        val guest = ParticipationSeries("email-guest@example.com", "guest@example.com")
+    }) exercise {
+        participationColors(players, listOf(roster[2].series(), guest))
+    } verify { result ->
+        result.assertIsEqualTo(
+            mapOf(roster[2].series() to schemeCategory10[2], guest to schemeCategory10[3]),
         )
     }
 

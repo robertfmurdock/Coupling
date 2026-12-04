@@ -87,6 +87,7 @@ private enum class ParticipationMode(val label: String) {
 @ReactFunc
 val ContributionParticipationView by nfc<ContributionParticipationViewProps> { (contributions, players, pairCoverageLimited) ->
     val history = useMemo(contributions, players) { participationOverTime(contributions, players) }
+    val colors = useMemo(players, history) { participationColors(players, history.participants) }
     val (mode, setMode) = useState(ParticipationMode.Count)
     div {
         css {
@@ -117,8 +118,8 @@ val ContributionParticipationView by nfc<ContributionParticipationViewProps> { (
             if (history.days.isEmpty()) {
                 p { +"No dated participations for these filters." }
             } else {
-                participationChart(history, mode)
-                participationLegend(history.participants)
+                participationChart(history, mode, colors)
+                participationLegend(history.participants, colors)
             }
         }
         if (history.days.isNotEmpty()) {
@@ -171,7 +172,11 @@ private fun ChildrenBuilder.participationChartHeader(mode: ParticipationMode, se
     }
 }
 
-private fun ChildrenBuilder.participationChart(history: ParticipationHistory, mode: ParticipationMode) {
+private fun ChildrenBuilder.participationChart(
+    history: ParticipationHistory,
+    mode: ParticipationMode,
+    colors: Map<ParticipationSeries, String>,
+) {
     val points = history.days.map { day ->
         recordOf<String, Any?>("date" to day.date.toString()).also { record ->
             history.participants.forEach { participant ->
@@ -212,7 +217,7 @@ private fun ChildrenBuilder.participationChart(history: ParticipationHistory, mo
                         name = participant.label
                         stackId = "participation"
                         isAnimationActive = false
-                        fill = participant.color()
+                        fill = colors.getValue(participant)
                     }
                 }
             }
@@ -220,7 +225,7 @@ private fun ChildrenBuilder.participationChart(history: ParticipationHistory, mo
     }
 }
 
-private fun ChildrenBuilder.participationLegend(participants: List<ParticipationSeries>) {
+private fun ChildrenBuilder.participationLegend(participants: List<ParticipationSeries>, colors: Map<ParticipationSeries, String>) {
     ul {
         ariaLabel = "Participant legend"
         css {
@@ -248,7 +253,7 @@ private fun ChildrenBuilder.participationLegend(participants: List<Participation
                         height = 12.px
                         minWidth = 12.px
                         marginTop = 4.px
-                        backgroundColor = participant.color()
+                        backgroundColor = Color(colors.getValue(participant))
                     }
                 }
                 participationLabel(participant)
@@ -348,5 +353,3 @@ private fun ChildrenBuilder.participationLabel(participant: ParticipationSeries)
         }
     }
 }
-
-private fun ParticipationSeries.color(): Color = Color("hsl(${id.hashCode().toUInt() % 360u} 60% 43%)")

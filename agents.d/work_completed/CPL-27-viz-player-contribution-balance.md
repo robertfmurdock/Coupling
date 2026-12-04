@@ -120,15 +120,22 @@ date. One daily aggregate supplies the stacked chart, tooltip and values table.
   "Name ()". The player ID now qualifies a duplicate name when the primary
   email is blank. The values table caption gained spacing from its disclosure
   ([captures](https://github.com/robertfmurdock/Coupling/issues/3499#issuecomment-7418038238)).
+- ID-hashed series hues could land close together, as the fixture's two
+  greens did. Series now take `schemeCategory10` colors in roster order by
+  player ID, followed by unmatched emails, so filters do not reshuffle
+  colors ([captures](https://github.com/robertfmurdock/Coupling/issues/3499#issuecomment-7418332886)).
+  The convention now lives in the
+  [visualization design conventions](../context/CONTRIBUTION_VISUALIZATIONS.md#design-conventions).
 - Remaining gaps and deferred items:
   - Local-time-zone bucketing is untested below midnight boundaries because the
     suite does not fix a non-UTC time zone.
   - The Modern Web Guidance lookup was unavailable in that session. Native
     table, disclosure and select semantics were reviewed against the platform
     behavior instead.
-  - Open for maintainer decision: the coverage query loads the full party
-    report on every visualization load; ID-hashed series hues can land close
-    together, as with the fixture's two greens.
+  - The coverage query loads the full party report for the window alongside
+    the pair reports on every visualization load. Making the party report the
+    single source, with client-side pair matching, would remove the duplicate
+    payload and warrants its own card.
   - The capture fixture still drives the page with inline scripts rather than
     a shared page object.
 

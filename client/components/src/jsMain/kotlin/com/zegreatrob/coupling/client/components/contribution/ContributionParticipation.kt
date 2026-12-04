@@ -1,5 +1,7 @@
 package com.zegreatrob.coupling.client.components.contribution
 
+import com.zegreatrob.coupling.client.components.graphing.external.d3.scale.chromatic.schemeCategory10
+import com.zegreatrob.coupling.client.components.graphing.external.d3.scale.scaleOrdinal
 import com.zegreatrob.coupling.model.Contribution
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.model.player.displayName
@@ -45,7 +47,7 @@ internal fun participationOverTime(contributions: List<Contribution>, players: L
                 } else {
                     player.email
                 }
-                ParticipationSeries("player-${player.id.value}", player.displayName, qualifier.takeIf { sameName.size > 1 })
+                ParticipationSeries(player.participationSeriesId(), player.displayName, qualifier.takeIf { sameName.size > 1 })
             }
         }
     val countsByDate = distinct.filter { it.participantEmails.isNotEmpty() }
@@ -73,4 +75,13 @@ internal fun participationOverTime(contributions: List<Contribution>, players: L
         missingDates = distinct.count { it.dateTime == null },
         missingParticipants = distinct.count { it.participantEmails.isEmpty() },
     )
+}
+
+private fun Player.participationSeriesId() = "player-${id.value}"
+
+internal fun participationColors(players: List<Player>, participants: List<ParticipationSeries>): Map<ParticipationSeries, String> {
+    val rosterIds = players.sortedBy { it.id.value.toString() }.map { it.participationSeriesId() }.distinct()
+    val otherIds = participants.map(ParticipationSeries::id).filterNot(rosterIds::contains).sorted()
+    val scale = scaleOrdinal().domain((rosterIds + otherIds).toTypedArray()).range(schemeCategory10)
+    return participants.associateWith { scale(it.id).unsafeCast<String>() }
 }
