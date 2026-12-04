@@ -107,3 +107,8 @@ PRs. Otherwise leave it alone.
   (`YarnRootEnvSpec.resolutions`) as an input of `rootPackageJson`, which
   closes the gotcha above. Changing or reverting a resolution reruns the
   task; an unchanged one stays UP-TO-DATE with the configuration cache on.
+- 2026-12-04 — The `ws` resolution now reads its version from
+  `libraries/js-dependencies/package.json` (currently `^8.23.1`) rather than a
+  literal in the root build. ncu and Dependabot updates to that declaration
+  carry through to the forced version, and the edit invalidates
+  `rootPackageJson`.
