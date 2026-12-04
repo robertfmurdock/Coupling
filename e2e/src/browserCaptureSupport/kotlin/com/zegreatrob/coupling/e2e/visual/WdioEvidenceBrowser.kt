@@ -15,6 +15,7 @@ external interface EvidenceWdio {
     fun execute(script: String): Promise<dynamic>
     fun execute(script: String, argument: String): Promise<dynamic>
     fun takeScreenshot(): Promise<String>
+    fun keys(key: String): Promise<Unit>
 }
 
 external interface CaptureCapabilities {

@@ -47,6 +47,7 @@ external interface ScatterChartProps : PropsWithChildren {
 external val ScatterChart: FC<ScatterChartProps>
 
 external interface AreaChartProps : PropsWithChildren {
+    var accessibilityLayer: Boolean
     var data: Array<LinePoint>
     var margin: RechartsMargin
 }
@@ -132,6 +133,7 @@ external interface XAxisProps : Props {
 external val XAxis: FC<XAxisProps>
 
 external interface YAxisProps : Props {
+    var allowDecimals: Boolean
     var dataKey: String
     var name: String
     var type: String
@@ -163,6 +165,8 @@ external interface AreaProps : Props {
 external val Area: FC<AreaProps>
 
 external interface BarProps : Props {
+    var name: String
+    var isAnimationActive: Boolean
     var type: String
     var barSize: Any
     var dataKey: String

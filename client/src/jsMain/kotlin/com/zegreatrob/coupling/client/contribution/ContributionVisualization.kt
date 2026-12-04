@@ -4,6 +4,7 @@ import com.apollographql.apollo.api.Optional
 import com.zegreatrob.coupling.client.components.PairCycleTimeBarChart
 import com.zegreatrob.coupling.client.components.contribution.AllContributionsLineGraph
 import com.zegreatrob.coupling.client.components.contribution.AllEaseLineGraph
+import com.zegreatrob.coupling.client.components.contribution.ContributionParticipationView
 import com.zegreatrob.coupling.client.components.contribution.PairContributionsHeatMap
 import com.zegreatrob.coupling.client.components.contribution.PairContributionsLineGraph
 import com.zegreatrob.coupling.client.components.contribution.PairEaseHeatMap
@@ -55,15 +56,23 @@ val ContributionVisualization by nfc<ContributionVisualizationProps> { props ->
         query = GqlQuery(ContributionVisualizationDataQuery(party.id, window.toGql(), PairListInput(Optional.Present(true)))),
         key = Key("${party.id.value}-${window.name}"),
     ) { reload, _, queryResult ->
+        val result = queryResult.party ?: return@CouplingQuery
+        val players = result.playerList.map { it.playerDetails.toDomain() } +
+            result.retiredPlayers.map { it.playerDetails.toDomain() }
+        val omittedContributions = result.coverageReport?.contributions.orEmpty()
+            .map { it.partyContributionFragment.toModel() }.elements
+            .filter { it.dateTime == null || it.participantEmails.isEmpty() }
         PairFrequencyControls(
-            pairsContributions = queryResult.party?.pairList?.toPairContributions() ?: return@CouplingQuery,
+            pairsContributions = result.pairList.toPairContributions(),
+            omittedContributions = omittedContributions,
             window = window,
             setWindow = {
                 setWindow(it)
                 reload()
             },
-        ) { (visualization, data) ->
+        ) { (visualization, data, omissions) ->
             when (visualization) {
+                Visualization.ContributionParticipation -> ContributionParticipationView(data.allContributions() + omissions, players)
                 AllContributionsLineOverTime -> AllContributionsLineGraph(data.allContributions(), window)
                 StoryContributionsOverTime -> StoryContributionGraph(data.allContributions(), window, false)
                 StoryContributionsPercentOverTime -> StoryContributionGraph(data.allContributions(), window, true)

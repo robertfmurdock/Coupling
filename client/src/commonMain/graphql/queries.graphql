@@ -144,6 +144,11 @@ query contributionVisualizationPageQuery($partyId: PartyId!) {
 
 query contributionVisualizationDataQuery($partyId: PartyId!, $window: ContributionWindow!, $pairsInput: PairListInput!) {
     party(input: {partyId: $partyId}) {
+        playerList { ...PlayerDetails }
+        retiredPlayers { ...PlayerDetails }
+        coverageReport: contributionReport(input: {window: $window}) {
+            contributions { ...PartyContributionFragment }
+        }
         pairList(input: $pairsInput) {
             players {
                 ...PlayerDetails

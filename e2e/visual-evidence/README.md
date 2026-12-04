@@ -9,8 +9,11 @@ available for local SSM secrets:
   -PcaptureViewport=1280x900 --no-daemon
 ```
 
-Supported fixtures are `contribution-overview`, `developer-settings`,
-`demo-party-callout` and `demo-player-callout`. The
+Supported fixtures are `contribution-overview`, `contribution-participation`,
+`contribution-participation-baseline`, `developer-settings`,
+`demo-party-callout` and `demo-player-callout`. The participation fixtures use
+the same records and players to capture the existing pair frequency view or the
+percentage chart and its daily values. The
 Developer settings fixture authenticates with the E2E test account, clears only
 the app-owned client-log namespace for a stable status count, and frames the
 Developer settings heading with the recovery controls. The demo callout fixtures

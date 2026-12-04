@@ -7,6 +7,7 @@ import com.zegreatrob.coupling.model.ContributionReport
 import com.zegreatrob.coupling.model.element
 import com.zegreatrob.coupling.model.elements
 import com.zegreatrob.coupling.model.pairassignmentdocument.CouplingPair
+import com.zegreatrob.coupling.model.pairassignmentdocument.matchesParticipantEmails
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
@@ -23,6 +24,9 @@ import web.cssom.AlignItems
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.WhiteSpace
+import web.cssom.Width
+import web.cssom.invoke
+import web.cssom.pct
 import web.cssom.px
 import web.html.InputType
 import web.html.checkbox
@@ -32,6 +36,7 @@ external interface PairFrequencyControlsProps : Props {
     var children: (VisualizationContext) -> ReactNode
     var window: ContributionWindow
     var setWindow: (ContributionWindow) -> Unit
+    var omittedContributions: List<Contribution>?
 }
 
 enum class Visualization {
@@ -46,6 +51,11 @@ enum class Visualization {
     StoryEaseGraph,
     PairEaseLineOverTime,
     AllEaseLineOverTime,
+    ContributionParticipation,
+    ;
+
+    val displayLabel: String
+        get() = if (this == ContributionParticipation) "Contribution participation" else name
 }
 
 enum class FakeDataStyle {
@@ -57,10 +67,12 @@ enum class FakeDataStyle {
 data class VisualizationContext(
     val visualization: Visualization,
     val data: List<Pair<CouplingPair, ContributionReport>>,
+    val omittedContributions: List<Contribution> = emptyList(),
 )
 
 @ReactFunc
-val PairFrequencyControls by nfc<PairFrequencyControlsProps> { (pairsContributions, view, selectedWindow, setWindow) ->
+val PairFrequencyControls by nfc<PairFrequencyControlsProps> { props ->
+    val (pairsContributions, view, selectedWindow, setWindow) = props
     val (fakeStyle, setFakeStyle) = useState<FakeDataStyle?>(null)
     val (visualization, setVisualization) = useState(Visualization.PairFrequencyHeatmap)
     val (selectedPairs, setSelectedPairs) = useState(emptyList<CouplingPair>())
@@ -77,30 +89,45 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { (pairsContributio
         pairsContributions
     }
 
-    val allLabels =
-        allPairContributions.mapNotNull { it.second.contributions?.elements?.mapNotNull(Contribution::label) }
-            .flatten()
-            .toSet()
+    val showParticipation = visualization == Visualization.ContributionParticipation
+    val omissions = if (showParticipation && fakeStyle == null) props.omittedContributions.orEmpty() else emptyList()
+    val allLabels = allPairContributions.flatMap { it.second.contributions?.elements.orEmpty() }
+        .plus(omissions).mapNotNull(Contribution::label).toSet()
+    val availablePairs = allPairContributions.toMap().filter { (pair, report) ->
+        report.contributions?.isNotEmpty() == true ||
+            omissions.any { pair.matchesParticipantEmails(it.participantEmails) }
+    }.keys.toList()
+    val allPairsSelected = availablePairs.all { it in selectedPairs }
+    val filteredOmissions = omissions.filter { record ->
+        (selectedLabelFilter == null || record.label == selectedLabelFilter) &&
+            if (record.participantEmails.isEmpty()) {
+                allPairsSelected
+            } else {
+                selectedPairs.any { it.matchesParticipantEmails(record.participantEmails) }
+            }
+    }
     val filteredData = allPairContributions.applyFilters(
         selectedPairs,
         selectedLabelFilter,
     )
     div {
         css {
-            whiteSpace = WhiteSpace.nowrap
+            if (!showParticipation) whiteSpace = WhiteSpace.nowrap
         }
         div {
             css {
                 display = Display.inlineFlex
                 marginLeft = 20.px
+                "@media (max-width: 960px)" {
+                    display = Display.block
+                    marginLeft = 0.px
+                    width = "min(600px, calc(100vw - 120px))".unsafeCast<Width>()
+                }
             }
             div {
                 css { display = Display.inlineBlock }
                 PairSelector(
-                    pairs = allPairContributions.toMap()
-                        .filterValues { it.contributions?.isNotEmpty() == true }
-                        .keys
-                        .toList(),
+                    pairs = availablePairs,
                     selectedPairs = selectedPairs,
                     onSelectionChange = setSelectedPairs::invoke,
                 )
@@ -108,6 +135,7 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { (pairsContributio
             div {
                 div {
                     ContributionControlPanelFrame {
+                        stackAtNarrowWidths = true
                         div {
                             EnumSelector(
                                 default = selectedWindow,
@@ -119,6 +147,9 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { (pairsContributio
                         div {
                             EnumSelector(
                                 default = visualization,
+                                entries = Visualization.entries,
+                                valueOf = { label -> Visualization.entries.first { it.displayLabel == label } },
+                                enumName = Visualization::displayLabel,
                                 onChange = setVisualization::invoke,
                                 label = ReactNode("Visualization Style"),
                                 backgroundColor = contributionContentBackgroundColor,
@@ -162,12 +193,18 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { (pairsContributio
                 div {
                     css {
                         display = Display.inlineBlock
-                        width = 600.px
-                        height = 600.px
                         backgroundColor = Color("white")
-                        borderRadius = 150.px
+                        if (showParticipation) {
+                            width = 600.px
+                            maxWidth = 100.pct
+                            borderRadius = 24.px
+                        } else {
+                            width = 600.px
+                            height = 600.px
+                            borderRadius = 150.px
+                        }
                     }
-                    +view(VisualizationContext(visualization, filteredData))
+                    +view(VisualizationContext(visualization, filteredData, filteredOmissions))
                 }
             }
         }

@@ -11,7 +11,7 @@ The view supports comparison with the team's own expectations; counts do not
 establish workload, productivity or engagement. Follow the
 [collaboration metrics philosophy](../context/PERSONA.md#collaboration-metrics-and-team-agency).
 
-Status: planned; no implementation yet.
+Status: implemented locally. Manual accessibility acceptance remains open.
 
 ## Product Contract
 
@@ -39,8 +39,11 @@ Status: planned; no implementation yet.
 
 ## Implementation Starting Points
 
-Client-owned aggregation → chart and structured values. No API change is planned;
-confirm the current query supplies the required records and player identities.
+The existing pair and label controls select pair-report records. The client
+deduplicates them and resolves emails against active and retired players. Daily
+aggregates supply the stacked chart and the structured values. The route uses
+existing GraphQL fields for the roster and party report; no schema change is
+needed.
 
 - `ContributionVisualization.kt` maps query results and selects the view. Its
   `allContributions()` flattens reports without deduplication; the mapper leaves
@@ -86,3 +89,55 @@ implementation. Full validation and closeout follow the
 - Retain before/after captures under the shared
   [visual evidence protocol](../context/WORK_CHECKLIST.md#record-visual-evidence),
   plus validation results and implementation SHA.
+
+## Execution log
+
+- Pair reports match every recorded email to the selected group and every player
+  in that group to a recorded email. They cannot represent records without
+  participants, and bounded pair reports exclude records missing a contribution
+  date. The party report supplies omissions for the selected window and label.
+  Missing-date records with participants match selected groups using the same
+  predicate as the server. Records without participants are included in the
+  coverage count when all available groups are selected. Bounded coverage is
+  limited to what the repository returns for that window; undated records with
+  no integration date are available in **All**. Integration dates never supply
+  chart buckets.
+- Active and retired players supply stable IDs and aliases. The pair response
+  also contains synthetic players for unmatched emails, so it cannot by itself
+  serve as the roster. Count and percentage modes use the same daily values
+  for the stacked chart, tooltip and table.
+- The narrow browser fixture exposed that the usual side-by-side controls put
+  the visualization selector outside a 390 px viewport. Stack the controls at
+  narrow widths, and give the values table a keyboard-scrollable region with
+  columns wide enough for duplicate names and email qualifiers.
+- Render bars without an animation so a mode change shows the same current
+  totals in the chart and the table. The browser capture checks that both
+  populated percentage stacks reach the top of the 100% axis.
+
+## Visual evidence
+
+Production-built local app, Chrome 158.0.8127.107 on macOS. The fixture used
+All time, all pairs, two players with the same long name, a day with no
+participations, and one record for each omission reason. The keyboard opened
+the daily values table. Each populated stack reached 100% and the table showed
+66.67% and 33.33%, reversed on the second populated date.
+
+Local capture directories under `e2e/build/reports/visual-evidence/` contain the
+paired PNG and manifest.
+
+| Capture | Measured viewport and PNG | Run directory |
+| --- | --- | --- |
+| Pair frequency reference | 1280 × 900 | `8b338a1d-78b6-40bc-b309-f0e4f90aaa81` |
+| Participation desktop | 1280 × 900 | `0d01dbac-91ff-4eaa-9d51-dedda1bf1d14` |
+| Participation narrow | 390 × 844 | `101de004-285c-4e2f-bd5f-cd1b15aa703a` |
+
+The reference shows the existing visualization with the same fixture in the
+working build based on `601a6c90c`. The narrow chart and controls fit the
+viewport, and the table has its own horizontal scrolling region. The surrounding
+page header still extends beyond the narrow viewport.
+
+## Remaining acceptance
+
+Verify the mode selector and table with a screen reader and at real browser
+200% zoom. Keep this card open until those checks and the shared visual evidence
+closeout are complete.

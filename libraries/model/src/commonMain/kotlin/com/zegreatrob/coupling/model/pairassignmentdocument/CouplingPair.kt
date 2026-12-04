@@ -5,6 +5,7 @@ import com.zegreatrob.coupling.model.pin.Pin
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.model.player.callsign.CallSign
 import com.zegreatrob.coupling.model.player.displayName
+import com.zegreatrob.coupling.model.player.matches
 import kotools.types.collection.NotEmptyList
 import kotools.types.collection.notEmptyListOf
 
@@ -78,3 +79,5 @@ fun PinnedCouplingPair.callSign(): CallSign {
 
 val CouplingPair.pairId get() = joinToString("-", transform = { it.id.value.toString() })
 val CouplingPair.pairName get() = joinToString("-", transform = Player::displayName)
+
+fun CouplingPair.matchesParticipantEmails(emails: Set<String>): Boolean = all { player -> emails.any(player::matches) } && emails.all { email -> any { it.matches(email) } }

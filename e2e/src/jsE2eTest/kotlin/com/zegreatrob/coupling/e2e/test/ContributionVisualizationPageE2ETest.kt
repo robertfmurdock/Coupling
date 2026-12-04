@@ -18,15 +18,57 @@ import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.wrapper.wdio.WebdriverBrowser
 import com.zegreatrob.wrapper.wdio.testing.library.RoleOptions
 import com.zegreatrob.wrapper.wdio.testing.library.TestingLibraryBrowser.findByText
+import com.zegreatrob.wrapper.wdio.testing.library.TestingLibraryBrowser.getByRole
 import com.zegreatrob.wrapper.wdio.testing.library.TestingLibraryBrowser.within
 import kotlinx.coroutines.await
 import kotlin.test.Test
+import kotlin.time.Clock
 
 @Suppress("unused")
 class ContributionVisualizationPageE2ETest {
 
     class Context(val pairAssignments: List<PairingSet>) {
         val page = HistoryPage
+    }
+
+    @Test
+    fun contributionParticipationShowsSharedPercentagesAndDisclosesOmissions() = e2eSetup(object {
+        val party = stubPartyDetails()
+        val alex = stubPlayer().copy(name = "Alex")
+        val otherAlex = stubPlayer().copy(name = alex.name)
+        val date = Clock.System.now()
+    }) {
+        sdk().fire(SavePartyCommand(party))
+        listOf(alex, otherAlex).forEach { sdk().fire(SavePlayerCommand(party.id, it)) }
+        sdk().fire(
+            SaveContributionCommand(
+                party.id,
+                listOf(
+                    ContributionInput(ContributionId.new(), setOf(alex.email, otherAlex.email), dateTime = date),
+                    ContributionInput(ContributionId.new(), setOf(alex.email), dateTime = date),
+                    ContributionInput(ContributionId.new(), setOf(alex.email), integrationDateTime = date),
+                    ContributionInput(ContributionId.new(), emptySet(), dateTime = date),
+                ),
+            ),
+        )
+        ContributionVisualizationPage.goTo(party.id)
+        findByRole("combobox", RoleOptions("Visualization Style")).selectByVisibleText("Contribution participation")
+        getByRole("button", RoleOptions("Select All")).click()
+        findByText("Daily participation values").click()
+    } exercise {
+        findByRole("combobox", RoleOptions("Display as")).selectByVisibleText("Percentage")
+    } verify {
+        val table = within(findByRole("table", RoleOptions("Share of recorded participations")))
+        table.getByRole("columnheader", RoleOptions("Alex (${alex.email})")).isDisplayed().assertIsEqualTo(true)
+        table.getByRole("columnheader", RoleOptions("Alex (${otherAlex.email})")).isDisplayed().assertIsEqualTo(true)
+        table.getByRole("cell", RoleOptions("66.67%")).isDisplayed().assertIsEqualTo(true)
+        table.getByRole("cell", RoleOptions("33.33%")).isDisplayed().assertIsEqualTo(true)
+        findByText("Records without a contribution date omitted: 1.").isDisplayed().assertIsEqualTo(true)
+        findByText("Records without participants omitted: 1.").isDisplayed().assertIsEqualTo(true)
+        WebdriverBrowser.waitUntil(
+            { WebdriverBrowser.all(".recharts-bar-rectangle path").count() == 2 },
+            timeoutMessage = "Expected both stacked participant series",
+        )
     }
 
     @Test

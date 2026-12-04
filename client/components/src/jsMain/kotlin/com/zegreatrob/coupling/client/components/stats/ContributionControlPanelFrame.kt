@@ -8,9 +8,14 @@ import web.cssom.AlignItems
 import web.cssom.Display
 import web.cssom.FontSize
 import web.cssom.fr
+import web.cssom.invoke
 import web.cssom.px
 
-val ContributionControlPanelFrame = FC<PropsWithChildren> { props ->
+external interface ContributionControlPanelFrameProps : PropsWithChildren {
+    var stackAtNarrowWidths: Boolean?
+}
+
+val ContributionControlPanelFrame = FC<ContributionControlPanelFrameProps> { props ->
     div {
         css {
             margin = 6.px
@@ -18,6 +23,11 @@ val ContributionControlPanelFrame = FC<PropsWithChildren> { props ->
             fontSize = FontSize.smaller
             gridTemplateColumns = web.cssom.repeat(2, 1.fr)
             alignItems = AlignItems.baseline
+            if (props.stackAtNarrowWidths == true) {
+                "@media (max-width: 600px)" {
+                    gridTemplateColumns = web.cssom.repeat(1, 1.fr)
+                }
+            }
         }
         +props.children
     }

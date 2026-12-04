@@ -4,6 +4,8 @@ import com.zegreatrob.coupling.action.party.DeletePartyCommand
 import com.zegreatrob.coupling.action.party.SaveContributionCommand
 import com.zegreatrob.coupling.action.party.SavePartyCommand
 import com.zegreatrob.coupling.action.party.fire
+import com.zegreatrob.coupling.action.player.SavePlayerCommand
+import com.zegreatrob.coupling.action.player.fire
 import com.zegreatrob.coupling.e2e.test.ContributionOverviewPage
 import com.zegreatrob.coupling.e2e.test.TestLogin
 import com.zegreatrob.coupling.e2e.test.sdk
@@ -11,6 +13,8 @@ import com.zegreatrob.coupling.model.ContributionId
 import com.zegreatrob.coupling.model.ContributionInput
 import com.zegreatrob.coupling.model.party.PartyDetails
 import com.zegreatrob.coupling.model.party.PartyId
+import com.zegreatrob.coupling.model.player.PlayerId
+import com.zegreatrob.coupling.model.player.defaultPlayer
 import com.zegreatrob.testmints.async.asyncSetup
 import com.zegreatrob.wrapper.wdio.WebdriverBrowser
 import com.zegreatrob.wrapper.wdio.testing.library.TestingLibraryBrowser
@@ -28,7 +32,7 @@ class CaptureFixture {
     fun captureNamedFixture() = asyncSetup(object {
         val request = captureRequest()
         val manifest = captureEnv("COUPLING_CAPTURE_MANIFEST")
-        var fixtureStarted = false
+        var partyToRemove: PartyId? = null
     }) {
         KotlinLoggingConfiguration.direct.logLevel = Level.WARN
     } exercise {
@@ -38,8 +42,13 @@ class CaptureFixture {
                     DEVELOPER_SETTINGS_FIXTURE -> prepareDeveloperSettings()
 
                     CAPTURE_FIXTURE -> {
-                        fixtureStarted = true
+                        partyToRemove = fixtureParty.id
                         prepareContributionOverview()
+                    }
+
+                    PARTICIPATION_FIXTURE, PARTICIPATION_BASELINE_FIXTURE -> {
+                        partyToRemove = participationParty.id
+                        prepareParticipation(request.fixture == PARTICIPATION_FIXTURE)
                     }
 
                     in demoCallouts -> prepareDemoCallout(demoCallouts.getValue(request.fixture))
@@ -47,7 +56,7 @@ class CaptureFixture {
             }
         } finally {
             // Only this reserved fixture is deleted; the normal E2E bootstrap deletes all parties.
-            if (fixtureStarted) sdk().fire(DeletePartyCommand(fixtureParty.id))
+            partyToRemove?.let { sdk().fire(DeletePartyCommand(it)) }
         }
     } verify { report ->
         check(report.status == "captured")
@@ -116,6 +125,113 @@ private suspend fun prepareContributionOverview() {
     }, timeout = 30000, timeoutMessage = "Contribution evidence fixture did not become ready")
     normalizeSaveTimestamps()
     awaitVisualReadiness()
+}
+
+private val participationParty = PartyDetails(
+    id = PartyId("visual-evidence-contribution-participation-v1"),
+    name = "Contribution participation example",
+    animationEnabled = false,
+)
+
+@OptIn(ExperimentalKotoolsTypesApi::class)
+private suspend fun prepareParticipation(showParticipation: Boolean) {
+    val sdk = sdk()
+    sdk.fire(DeletePartyCommand(participationParty.id))
+    sdk.fire(SavePartyCommand(participationParty))
+    val players = listOf("alex-engineering", "alex-research").map { handle ->
+        defaultPlayer.copy(
+            id = PlayerId(handle.toNotBlankString().getOrThrow()),
+            name = "Alexandra Rivera-Washington",
+            email = "$handle@example.invalid",
+        )
+    }
+    players.forEach { sdk.fire(SavePlayerCommand(participationParty.id, it)) }
+    val emails = players.map { it.email }.toSet()
+    val contributions = listOf(
+        "19" to emails,
+        "19" to setOf(players.first().email),
+        "21" to emails,
+        "21" to setOf(players.last().email),
+        "22" to emptySet(),
+        null to emails,
+    ).mapIndexed { index, (day, participants) ->
+        ContributionInput(
+            contributionId = ContributionId("participation-$index".toNotBlankString().getOrThrow()),
+            participantEmails = participants,
+            dateTime = day?.let { Instant.parse("2026-11-${it}T12:00:00Z") },
+        )
+    }
+    sdk.fire(SaveContributionCommand(participationParty.id, contributions))
+    WebdriverBrowser.setUrl("https://localhost/")
+    CaptureWdio.execute(
+        """
+        sessionStorage.setItem('animationDisabled', 'true');
+        sessionStorage.setItem('thirdPartyAvatarsDisabled', 'true');
+        """.trimIndent(),
+    ).await()
+    TestLogin.login()
+    WebdriverBrowser.setUrl("https://localhost/${participationParty.id.value}/contributions/visualization?window=All")
+    WebdriverBrowser.waitUntil(
+        {
+            CaptureWdio.execute(
+                """return document.querySelector('select:has(option[value="PairFrequencyHeatmap"])') !== null;""",
+            ).await() == true
+        },
+        timeoutMessage = "Contribution visualization controls did not become ready",
+    )
+    if (showParticipation) {
+        CaptureWdio.execute(
+            """
+            const style = document.querySelector('select:has(option[value="Contribution participation"])');
+            style.value = 'Contribution participation';
+            style.dispatchEvent(new Event('change', {bubbles: true}));
+            """.trimIndent(),
+        ).await()
+    }
+    CaptureWdio.execute(
+        """
+        Array.from(document.querySelectorAll('button'))
+            .find(button => button.textContent === 'Select All')
+            .click();
+        """.trimIndent(),
+    ).await()
+    if (showParticipation) {
+        CaptureWdio.execute(
+            """
+            const mode = document.querySelector('select:has(option[value="Share"])');
+            mode.value = 'Share';
+            mode.dispatchEvent(new Event('change', {bubbles: true}));
+            mode.focus();
+            """.trimIndent(),
+        ).await()
+        CaptureWdio.keys("Tab").await()
+        CaptureWdio.keys("Enter").await()
+        WebdriverBrowser.waitUntil(
+            {
+                CaptureWdio.execute(
+                    """
+                    const bars = Array.from(document.querySelectorAll('.recharts-bar-rectangle path'));
+                    const axisTicks = document.querySelectorAll('.recharts-yAxis-tick-lines line');
+                    const top = Math.min(...Array.from(axisTicks, tick => Number(tick.getAttribute('y1'))));
+                    return document.querySelector('details[open] table caption')?.textContent === 'Share of recorded participations'
+                        && bars.length === 4
+                        && bars.filter(bar => Math.abs(bar.getBBox().y - top) < 1).length === 2;
+                    """.trimIndent(),
+                ).await() == true
+            },
+            timeoutMessage = "Participation percentage chart and keyboard-opened table did not become ready",
+        )
+    }
+    awaitVisualReadiness()
+    if (showParticipation) {
+        CaptureWdio.execute(
+            """
+            Array.from(document.querySelectorAll('h2'))
+                .find(heading => heading.textContent === 'Contribution participation')
+                .scrollIntoView({block: 'start'});
+            """.trimIndent(),
+        ).await()
+    }
 }
 
 private suspend fun normalizeSaveTimestamps() {
