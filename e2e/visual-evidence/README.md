@@ -22,7 +22,13 @@ Developer settings heading with the recovery controls. The demo callout fixtures
 open a fixed frame of the public `/demo` sequence without an account: the
 party-name callout and the player callout. Each waits for its callout heading,
 so a changed demo sequence fails the capture instead of photographing another
-frame. Add a fixture beside these when new work needs repeatable evidence.
+frame.
+
+Treat the fixtures as a durable library. When new work needs repeatable
+evidence, extend an existing fixture or add one beside these, and commit it
+with the work instead of a throwaway setup patch. Name each fixture for the
+state it frames, record its conditions in the manifest, and give it its own
+seed when its data diverges, so later work can capture the same state again.
 For example:
 
 ```sh
