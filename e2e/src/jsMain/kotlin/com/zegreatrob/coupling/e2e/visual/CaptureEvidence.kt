@@ -11,6 +11,7 @@ import kotlin.js.Promise
 const val CAPTURE_FIXTURE = "contribution-overview"
 const val CAPTURE_SEED = "contribution-overview-v1"
 const val PARTICIPATION_FIXTURE = "contribution-participation"
+const val PARTICIPATION_SEED = "contribution-participation-v1"
 const val PARTICIPATION_TABLE_FIXTURE = "contribution-participation-table"
 const val PARTICIPATION_BASELINE_FIXTURE = "contribution-participation-baseline"
 const val DEVELOPER_SETTINGS_FIXTURE = "developer-settings"
@@ -29,9 +30,9 @@ val demoCallouts = mapOf(
 
 private val fixtureSeeds = mapOf(
     CAPTURE_FIXTURE to CAPTURE_SEED,
-    PARTICIPATION_FIXTURE to "contribution-participation-v1",
-    PARTICIPATION_TABLE_FIXTURE to "contribution-participation-v1",
-    PARTICIPATION_BASELINE_FIXTURE to "contribution-participation-v1",
+    PARTICIPATION_FIXTURE to PARTICIPATION_SEED,
+    PARTICIPATION_TABLE_FIXTURE to PARTICIPATION_SEED,
+    PARTICIPATION_BASELINE_FIXTURE to PARTICIPATION_SEED,
     DEVELOPER_SETTINGS_FIXTURE to DEVELOPER_SETTINGS_SEED,
 ) + demoCallouts.keys.associateWith { "$it-v1" }
 
