@@ -7,6 +7,8 @@ import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import com.zegreatrob.tools.dashboard.CollectJUnitCounts
 import com.zegreatrob.tools.dashboard.WriteDashboardTestSummary
 import org.gradle.api.tasks.testing.AbstractTestTask
+import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
+import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension
 import java.time.Duration
 
 plugins {
@@ -19,6 +21,12 @@ plugins {
     alias(libs.plugins.version.catalog.update)
     alias(libs.plugins.apollo) apply false
     java
+}
+
+plugins.withType<YarnPlugin> {
+    // Ktor's JS client (ktor-client-core 3.6.2) pins ws 8.20.1, which has advisories fixed in 8.23.0.
+    // Remove once Ktor's own pin reaches a fixed release.
+    the<YarnRootExtension>().resolution("ws", "^8.23.0")
 }
 
 val collectDashboardResults = tasks.register<CollectJUnitCounts>("collectDashboardResults") {

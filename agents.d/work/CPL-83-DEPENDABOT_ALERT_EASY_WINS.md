@@ -65,23 +65,18 @@ alert count once `master` is pushed and GitHub rescans the lock.
 
 ## Plan
 
-1. **Targeted `ws` resolution.** `ws@8.20.1` is an exact pin from Ktor's JS
-   client (`ktor-client-core` 3.6.2, the latest Ktor release), which keeps two
-   high alerts open. Add a yarn resolution through the Kotlin
-   `YarnRootExtension` in the root build that forces the fixed `ws` 8.x
-   release. It stays on the major line Ktor pins. Note on the resolution
-   why it exists, so it can be removed once Ktor moves past the pin.
-2. **Decision: keep fixes from going stale.** Bring the finding about
+1. **Decision: keep fixes from going stale.** Bring the finding about
    `kotlinUpgradeYarnLock` keeping existing entries to the maintainer, along
    with the smallest option (for example, a periodic targeted re-resolve in
    the existing `Dependency Update` workflow). Implement it only if approved;
    otherwise record the decision.
-3. **Decision: residual alerts.** Known so far: `glob` 13 and `minimatch`
+2. **Decision: residual alerts.** Known so far: `glob` 13 and `minimatch`
    9/10 (3 medium) are held by mocha, karma-webpack and graphql-config at
    their latest releases; fixing them means forcing major versions.
-   Present the remaining alerts (no fix available, major-only fixes, dev-tooling-only exposure) for maintainer
-   disposition: leave open, dismiss with reason, or open a follow-up card.
-   Dismissing alerts requires maintainer approval.
+   Present the remaining alerts (no fix available, major-only fixes,
+   dev-tooling-only exposure) for maintainer disposition: leave open,
+   dismiss with reason, or open a follow-up card. Dismissing alerts requires
+   maintainer approval.
 
 Side observation, not in scope: the npm entry in `.github/dependabot.yml`
 sets `directory` to a `package.json` file path rather than a directory, and
@@ -102,3 +97,9 @@ PRs. Otherwise leave it alone.
 - 2026-12-04 — Parent bumps (old slice 2) are a no-op: Ktor 3.6.2, mocha
   12.0.3, karma-webpack 5.0.1 and graphql-config 6.0.0 are already the latest
   releases and still pin the vulnerable lines.
+- 2026-12-04 — `ws` resolution landed in the root build
+  (`YarnRootExtension.resolution("ws", "^8.23.0")`), replacing Ktor's exact
+  `ws@8.20.1` pin. The local semver check leaves 3 medium alerts (`glob`/
+  `minimatch`) and no high or critical. Gotcha: `rootPackageJson` does not
+  treat resolutions as an input, so after a resolution change, run it with
+  `--rerun` (or from `clean`, as CI and the `Dependency Update` workflow do).
