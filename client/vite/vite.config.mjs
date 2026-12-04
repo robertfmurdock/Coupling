@@ -90,7 +90,7 @@ export default defineConfig(async ({command, mode}) => {
                                 appMountClass: 'view-container',
                                 cdnSettings: cdnSettings,
                                 cdnImportMap: cdnImportMap,
-                                clientVersion: process.env.COUPLING_CLIENT_VERSION || "unknown",
+                                clientVersion: env.VITE_COUPLING_CLIENT_VERSION || "unknown",
                                 window: isServing ? {
                                     expressEnv: "dev",
                                     inMemory: true,

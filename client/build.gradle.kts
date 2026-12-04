@@ -1,10 +1,10 @@
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
-import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.deploy.ClientPublicationTask
+import com.zegreatrob.coupling.plugins.deploy.clientReleaseVersion
 import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import com.zegreatrob.tools.tagger.ReleaseVersion
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
@@ -129,12 +129,10 @@ dependencies {
 
 rootProject.yarn.ignoreScriptsProperty = false
 
-val clientReleaseVersion = rootProject.version.toString().takeIf {
-    it.isNotBlank() && it != "0.0.0" && !it.contains("SNAPSHOT", ignoreCase = true)
-} ?: "unknown"
+val clientReleaseVersion = clientReleaseVersion(rootProject.version.toString())
 
-tasks.withType<NodeExec>().configureEach {
-    environment("COUPLING_CLIENT_VERSION", clientReleaseVersion)
+bundlerEnvironment {
+    set("COUPLING_CLIENT_VERSION", clientReleaseVersion)
 }
 
 tasks {
@@ -195,6 +193,7 @@ tasks {
         inputs.file(project.layout.projectDirectory.file("vite/vite.config.mjs"))
         inputs.dir(jsProcessResources.map { it.destinationDir })
         inputs.file(settingsFile)
+        inputs.property("clientReleaseVersion", clientReleaseVersion)
         outputs.file(outputDirectory.file("client-vendor.js"))
         outputs.file(outputDirectory.file("client-kotlin.js"))
         outputs.file(outputDirectory.file("client-coupling-core.js"))

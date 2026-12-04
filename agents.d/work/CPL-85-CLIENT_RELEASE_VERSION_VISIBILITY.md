@@ -41,17 +41,19 @@ passed.
 
 ```
 Gradle release (rootProject.version, e.g. 1.1.974)
-  └─ :client:jsBrowserProductionVite  ← version declared as task input
-       └─ vite.config.mjs → index.html: window.clientVersion = "1.1.974"
-            └─ :client:uploadToS3 → coupling/1.1.974/index.html
-                 └─ server index route proxies it unchanged
-                      └─ App.kt reads window.clientVersion → ClientConfig.clientVersion
-                           ├─ ClientLogCapture (existing consumer)
-                           └─ subtle version label in the UI (slice 2)
+  └─ clientReleaseVersion() (coupling-plugins) → "1.1.974" | "development"
+       └─ bundlerEnvironment COUPLING_CLIENT_VERSION → .env.local (VITE_ prefix)
+            └─ :client:jsBrowserProductionVite  ← version declared as task input
+                 └─ vite.config.mjs → index.html: window.clientVersion = "1.1.974"
+                      └─ :client:uploadToS3 → coupling/1.1.974/index.html
+                           └─ server index route proxies it unchanged
+                                └─ App.kt reads window.clientVersion → ClientConfig.clientVersion
+                                     ├─ ClientLogCapture (existing consumer)
+                                     └─ subtle version label in the UI (remaining slice)
 ```
 
-Slice 1 ends at `ClientConfig.clientVersion` holding the real version; slice 2
-adds the visible label.
+`ClientConfig.clientVersion` holds the real version for release builds; the
+remaining slice adds the visible label.
 
 ## Acceptance evidence
 
@@ -65,13 +67,7 @@ adds the visible label.
 
 ## Plan
 
-1. **Bake the release version into the production build.** Deliver
-   `clientReleaseVersion` to `jsBrowserProductionVite` (and the dev server
-   for consistency) through a mechanism `KotlinViteBuildTask` honors, and
-   declare it as a task input. Map non-release versions, including
-   `unspecified`, to `development`. Independently useful: client log records
-   start carrying the real version.
-2. **Show the version on the About page.** Add the muted version line at the
+1. **Show the version on the About page.** Add the muted version line at the
    bottom of the About frame. Design review at desktop and mobile widths, with
    a release-length version and `development`.
 
@@ -82,3 +78,12 @@ adds the visible label.
 - The maintainer confirmed the About page placement and the `development`
   value for non-release builds (with `unknown` reserved for a missing version).
   Both slices are ready to start; no open decisions remain.
+- Slice 1 landed: release builds bake in the release version. The value
+  reaches Vite through kfc's `bundlerEnvironment` (written to `.env.local` by
+  `jsBrowserProductionVitePrepare`, read as `VITE_COUPLING_CLIENT_VERSION`),
+  and `jsBrowserProductionVite` declares it as an input. The version mapping
+  is unit tested in `ClientReleaseVersionTest`. Build-level evidence was a
+  manual run rather than an automated test: the local build produced
+  `"development"`, `-Pversion=1.1.999` re-ran Vite and produced `"1.1.999"`,
+  and switching back restored the `"development"` output `FROM-CACHE`. The
+  published-index check after the next release remains open.
