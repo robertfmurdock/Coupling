@@ -56,6 +56,24 @@ class CaptureEvidenceTest {
     } teardown { close() }
 
     @Test
+    fun aboutPageIsARepeatableVisualEvidenceFixture() = asyncSetup(World()) {
+        request = request.copy(fixture = ABOUT_PAGE_FIXTURE)
+        open()
+    } exercise {
+        captureEvidence(browser, request, initial) {}
+    } verifyAnd { report ->
+        report.fixture.assertIsEqualTo(FixtureIdentity(ABOUT_PAGE_FIXTURE, "about-page-v1"))
+        report.status.assertIsEqualTo("captured")
+        report.fixtureConditions.assertIsEqualTo(
+            listOf(
+                "Public About route scrolled to the bottom of its frame; no account; animations and external avatars disabled",
+                "Client version is the value baked into the local build",
+                "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
+            ),
+        )
+    } teardown { close() }
+
+    @Test
     fun demoCalloutsAreRepeatableVisualEvidenceFixtures() = asyncSetup(World()) {
         request = request.copy(fixture = DEMO_PLAYER_CALLOUT_FIXTURE)
         open()

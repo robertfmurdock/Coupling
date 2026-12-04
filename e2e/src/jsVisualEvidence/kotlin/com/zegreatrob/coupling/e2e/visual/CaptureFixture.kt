@@ -51,6 +51,8 @@ class CaptureFixture {
                         prepareParticipation(request.fixture)
                     }
 
+                    ABOUT_PAGE_FIXTURE -> prepareAboutPage()
+
                     in demoCallouts -> prepareDemoCallout(demoCallouts.getValue(request.fixture))
                 }
             }
@@ -83,6 +85,20 @@ private suspend fun prepareDeveloperSettings() {
         """.trimIndent(),
     ).await()
     awaitVisualReadiness()
+}
+
+private suspend fun prepareAboutPage() {
+    WebdriverBrowser.setUrl("https://localhost/")
+    CaptureWdio.execute(
+        """
+        sessionStorage.setItem('animationDisabled', 'true');
+        sessionStorage.setItem('thirdPartyAvatarsDisabled', 'true');
+        """.trimIndent(),
+    ).await()
+    WebdriverBrowser.setUrl("https://localhost/about")
+    WebdriverBrowser.waitUntil({ TestingLibraryBrowser.getByText("About This App").isDisplayed() }, timeout = 30000, timeoutMessage = "About page did not become ready")
+    awaitVisualReadiness()
+    CaptureWdio.execute("window.scrollTo(0, document.documentElement.scrollHeight);").await()
 }
 
 private suspend fun prepareDemoCallout(callout: DemoCallout) {

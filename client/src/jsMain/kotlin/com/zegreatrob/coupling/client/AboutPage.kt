@@ -10,8 +10,9 @@ import react.dom.html.ReactHTML.div
 import web.html.HtmlSource
 
 @Lazy
-val AboutPage by nfc<PageProps> {
+val AboutPage by nfc<PageProps> { props ->
     aboutPageContent {
+        clientVersion = props.config.clientVersion
         div {
             dangerouslySetInnerHTML = DangerouslySetInnerHTML(
                 __html = HtmlSource(parse(MarkdownContent.content.aboutMd)),

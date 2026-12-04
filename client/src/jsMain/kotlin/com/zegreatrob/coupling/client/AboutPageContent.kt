@@ -11,6 +11,7 @@ import com.zegreatrob.coupling.model.player.defaultPlayer
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
 import kotools.types.text.toNotBlankString
+import react.ChildrenBuilder
 import react.Key
 import react.Props
 import react.PropsWithChildren
@@ -23,19 +24,27 @@ import web.cssom.Color
 import web.cssom.Display
 import web.cssom.FlexWrap
 import web.cssom.JustifyContent
+import web.cssom.TextAlign
 import web.cssom.deg
 import web.cssom.em
 import web.cssom.pct
 import web.cssom.px
+import web.cssom.rem
 
-val aboutPageContent by nfc<PropsWithChildren> { props ->
+private val frameColor = Color("rgb(94, 84, 102)")
+
+external interface AboutPageContentProps : PropsWithChildren {
+    var clientVersion: String?
+}
+
+val aboutPageContent by nfc<AboutPageContentProps> { props ->
     div {
         css {
             display = Display.flex
             justifyContent = JustifyContent.center
         }
         PageFrame(
-            borderColor = Color("rgb(94, 84, 102)"),
+            borderColor = frameColor,
             backgroundColor = Color("floralwhite"),
             className = emotion.css.ClassName {
                 boxSizing = BoxSizing.borderBox
@@ -51,6 +60,7 @@ val aboutPageContent by nfc<PropsWithChildren> { props ->
                 aboutHeader()
                 +props.children
                 playerHeader()
+                props.clientVersion?.let { clientVersionLabel(it) }
             }
         }
     }
@@ -78,6 +88,19 @@ private val backButton by nfc<Props> {
         colorRuleSet = blue
         ReactHTML.i { className = ClassName("fa fa-step-backward") }
         ReactHTML.span { +"Back to Coupling!" }
+    }
+}
+
+private fun ChildrenBuilder.clientVersionLabel(clientVersion: String) {
+    ReactHTML.p {
+        css {
+            marginTop = 16.px
+            marginBottom = 0.px
+            textAlign = TextAlign.center
+            fontSize = 0.8.rem
+            color = frameColor
+        }
+        +"Client $clientVersion"
     }
 }
 

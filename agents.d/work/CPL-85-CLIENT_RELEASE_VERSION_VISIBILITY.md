@@ -49,11 +49,11 @@ Gradle release (rootProject.version, e.g. 1.1.974)
                            └─ server index route proxies it unchanged
                                 └─ App.kt reads window.clientVersion → ClientConfig.clientVersion
                                      ├─ ClientLogCapture (existing consumer)
-                                     └─ subtle version label in the UI (remaining slice)
+                                     └─ AboutPage → aboutPageContent(clientVersion) → "Client 1.1.974"
 ```
 
-`ClientConfig.clientVersion` holds the real version for release builds; the
-remaining slice adds the visible label.
+`aboutPageContent` shows the label only when given a version, so the demo,
+which reuses that frame, stays unchanged.
 
 ## Acceptance evidence
 
@@ -65,11 +65,12 @@ remaining slice adds the visible label.
 - For the label: component test of the rendered version text, plus visual
   evidence (see [Record Visual Evidence](../context/WORK_CHECKLIST.md#record-visual-evidence)).
 
+**Visual evidence:** [#3501](https://github.com/robertfmurdock/Coupling/issues/3501)
+
 ## Plan
 
-1. **Show the version on the About page.** Add the muted version line at the
-   bottom of the About frame. Design review at desktop and mobile widths, with
-   a release-length version and `development`.
+1. **Closeout.** Whole-card review, then archive once the published-index
+   check after the next release confirms the release version.
 
 ## Execution log
 
@@ -87,3 +88,11 @@ remaining slice adds the visible label.
   `"development"`, `-Pversion=1.1.999` re-ran Vite and produced `"1.1.999"`,
   and switching back restored the `"development"` output `FROM-CACHE`. The
   published-index check after the next release remains open.
+- Slice 2 landed: the About page shows `Client <version>` in the frame's
+  border color (6.9:1 on `floralwhite`) below the player cards.
+  `AboutPageContentTest` covers placement, normal-text contrast and the demo's
+  absent label. A new `about-page` capture fixture records the evidence;
+  design review at 1280x900 and 390x844 with `1.1.974` and `development`
+  found no layout issues. Modern Web Guidance was unavailable in this session
+  (the lookup was blocked by the agent's permission policy); WCAG 1.4.3
+  contrast guided the color choice instead.

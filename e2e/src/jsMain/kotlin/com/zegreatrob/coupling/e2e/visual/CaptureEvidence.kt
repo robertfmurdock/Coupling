@@ -18,6 +18,7 @@ const val DEVELOPER_SETTINGS_FIXTURE = "developer-settings"
 const val DEVELOPER_SETTINGS_SEED = "developer-settings-v1"
 const val DEMO_PARTY_CALLOUT_FIXTURE = "demo-party-callout"
 const val DEMO_PLAYER_CALLOUT_FIXTURE = "demo-player-callout"
+const val ABOUT_PAGE_FIXTURE = "about-page"
 const val CAPTURE_SAVE_TIMESTAMP = "12:00:00, 2026-11-19"
 
 data class DemoCallout(val frame: Int, val heading: String)
@@ -34,6 +35,7 @@ private val fixtureSeeds = mapOf(
     PARTICIPATION_TABLE_FIXTURE to PARTICIPATION_SEED,
     PARTICIPATION_BASELINE_FIXTURE to PARTICIPATION_SEED,
     DEVELOPER_SETTINGS_FIXTURE to DEVELOPER_SETTINGS_SEED,
+    ABOUT_PAGE_FIXTURE to "about-page-v1",
 ) + demoCallouts.keys.associateWith { "$it-v1" }
 
 @Serializable
@@ -194,6 +196,12 @@ private fun fixtureConditions(fixture: String) = when (fixture) {
     DEVELOPER_SETTINGS_FIXTURE -> listOf(
         "Authenticated E2E test account; app-owned client-log storage cleared before visiting Developer settings",
         "Developer settings heading framed with client log history controls; animations and external avatars disabled",
+        "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
+    )
+
+    ABOUT_PAGE_FIXTURE -> listOf(
+        "Public About route scrolled to the bottom of its frame; no account; animations and external avatars disabled",
+        "Client version is the value baked into the local build",
         "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
     )
 

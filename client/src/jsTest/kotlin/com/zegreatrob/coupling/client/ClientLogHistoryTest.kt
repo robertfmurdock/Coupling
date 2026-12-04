@@ -406,7 +406,9 @@ class ClientLogHistoryTest {
 
     @Test
     fun aboutArticleDoesNotIncludeDeveloperRecoveryControls() = asyncSetup {
-        renderNavigation { AboutPage() }
+        renderNavigation {
+            AboutPage { config = ClientConfig(false, "test", "example.invalid", "", "test", "", "", "unknown") }
+        }
     } exercise {
         waitFor { screen.getByRole("heading", RoleOptions(name = "About This App")) }.await()
         document.body?.textContent?.contains("Client log history")

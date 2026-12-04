@@ -11,7 +11,8 @@ available for local SSM secrets:
 
 Supported fixtures are `contribution-overview`, `contribution-participation`,
 `contribution-participation-baseline`, `contribution-participation-table`,
-`developer-settings`, `demo-party-callout` and `demo-player-callout`. The
+`developer-settings`, `demo-party-callout`, `demo-player-callout` and
+`about-page`. The
 participation fixtures use the same records and players to capture the existing
 pair frequency view or the percentage chart and its daily values. Use the table
 fixture to frame populated rows at narrow widths.
@@ -22,7 +23,10 @@ Developer settings heading with the recovery controls. The demo callout fixtures
 open a fixed frame of the public `/demo` sequence without an account: the
 party-name callout and the player callout. Each waits for its callout heading,
 so a changed demo sequence fails the capture instead of photographing another
-frame.
+frame. The About page fixture opens the public `/about` route without an
+account and scrolls to the bottom of its frame, where the client version line
+sits; the version shown is whatever the local build baked in (`development`
+unless the build runs with a release version, e.g. `-Pversion=1.1.974`).
 
 Treat the fixtures as a durable library. When new work needs repeatable
 evidence, extend an existing fixture or add one beside these, and commit it
