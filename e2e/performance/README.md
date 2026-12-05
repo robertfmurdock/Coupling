@@ -89,7 +89,7 @@ sequence finished, not that every sample was free of network errors.
 
 CPL-54 closed as the bounded Welcome baseline/payload-cleanup pass. Its final
 clean-commit capture is `agents.d/research/WEB_PERFORMANCE_CLOSEOUT_BASELINE.json`.
-Follow-ups are [CPL-62](../../agents.d/work/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md)
-for authenticated calibration and route-only CDN loading, and
-[CPL-84](../../agents.d/work/CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md)
-for the bundle, startup and cross-release cache review.
+[CPL-62](../../agents.d/work/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md)
+tracks authenticated calibration and route-only CDN loading.
+[CPL-84](../../agents.d/work_completed/CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md)
+records the completed bundle, startup, and cross-release cache review.

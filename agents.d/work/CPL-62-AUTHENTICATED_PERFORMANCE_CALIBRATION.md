@@ -22,10 +22,12 @@ Its Welcome lab baseline remains historical evidence, not field certification.
 [CPL-66](CPL-66-APPLICATION_LOG_PERFORMANCE_OBSERVABILITY.md) owns general runtime
 command log quality. Neither card must finish first: reuse existing contracts or
 ship a necessary shared change with this card's complete slice and share evidence.
-[CPL-84](CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md) owns the broader client
-bundle, dependency-delivery and cross-release cache review. This card owns the
-authenticated route readiness and at most one route-only CDN deferral. Reuse
-findings in either direction; neither card waits for the other.
+[CPL-84](../work_completed/CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md)
+completed the broader client bundle and cache review. Its local js-joda
+experiment shifted about 58 KB off Welcome and added about 40 KB at the first
+TimeZone module import. Use that evidence when choosing a candidate for
+route-level calibration. This card owns authenticated route readiness and at
+most one route-only CDN deferral.
 
 ## Feature Flow
 

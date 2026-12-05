@@ -92,8 +92,8 @@ write-once contract.
 
 Complete. Shared content-hashed assets are served from the immutable prefix,
 release HTML stays versioned, legacy release assets remain available, and the
-bucket policy protects all `coupling/*` objects. The production bundle/startup
-tradeoff review is tracked separately in
+bucket policy protects all `coupling/*` objects. The subsequent bundle and
+startup review is archived in
 [CPL-84](CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md).
 
 Each release using the new layout is independently useful: it serves its own

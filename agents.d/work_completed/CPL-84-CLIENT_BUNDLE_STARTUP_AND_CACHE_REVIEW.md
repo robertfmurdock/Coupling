@@ -11,13 +11,13 @@ repeat visits across releases. Recommend a disposition for each plausible
 change, weighing startup transfer and readiness, later first-use cost, and
 cache reuse. A measured recommendation is a complete outcome.
 
-[CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md#route-scoped-cdn-loading)
+[CPL-62](../work/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md#route-scoped-cdn-loading)
 owns authenticated route readiness and route-only CDN deferral. Reuse its
 observations when available. Missing authenticated observations limit conclusions
 about those flows and do not block the Welcome and cross-release cache review.
 
 Preserve UI behavior, dynamic import behavior, release selection, and
-[CPL-81’s write-once asset contract](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md).
+[CPL-81’s write-once asset contract](CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md).
 Use existing build and browser capabilities with read-only release access.
 Apply the [tooling lifetime guidance](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime)
 if a recurring analysis need emerges.
@@ -28,7 +28,8 @@ if a recurring analysis need emerges.
 Kotlin/JS modules + external CDN imports
   -> kfc prepares the client npm project
   -> CDN lookup produces external module URLs and Vite externalization config
-  -> Vite/Rolldown creates the initial entry and lazy chunks
+  -> Vite/Rolldown emits the entry, preloaded startup chunks including the
+     separate Kotlin runtime group, and lazy chunks
   -> content-hashed assets are published to the shared immutable prefix
   -> IndexRoute selects the release HTML and rewrites its asset root
   -> index import map and configured namespace imports make CDN modules
@@ -81,12 +82,21 @@ as the milestone when evaluating later first use.
   before and after the change. Follow the
   [repository slice protocol](../../AGENTS.md) for implementation and validation.
 
-## Plan
+## Outcome
 
-The selected slice adds one startup-only Kotlin runtime group through the
-normal Vite build. The scorecard covers cold and post-update Welcome and
-Demo first use. The ordinary browser suite exercises the resulting client.
-Authenticated route-level timing and CDN deferral remain with CPL-62.
+The production build now groups the startup Kotlin stdlib, coroutines, and
+serialization code in one content-hashed runtime chunk (`6af9a924d`). The
+group retained its URL across both app-only edits. In the shaped simulated
+update, the browser transferred 213,859 bytes of local JavaScript with the
+split, down from 388,282 bytes. The matched browser comparison covered cold
+Welcome and Demo first use. The separately collected normal Welcome runs do
+not establish a cold-start speedup, and browser reuse across actual deployed
+releases remains unmeasured.
+
+Keep current CDN delivery. The tested alternatives either shifted cost into
+first use or offered a small benefit with a less stable dependency boundary.
+CPL-62 owns the authenticated route measurements and the decision on
+route-only external dependency deferral.
 
 ## Execution Log
 
