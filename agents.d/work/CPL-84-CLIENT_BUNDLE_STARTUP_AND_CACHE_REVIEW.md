@@ -4,57 +4,23 @@
 
 ## Goal and constraints
 
-Evaluate the client delivery hypothesis behind the CDN and lazy-loading design:
-public dependencies that change at a different pace can be cached separately,
-the initial Kotlin/JS payload can be smaller, and code used only in later areas
-can be fetched when those areas are visited. Establish which code is actually
-loaded before the first usable state and on later routes/actions, what can be
-reused from browser or CDN caches, and whether the resulting transfer and
-startup tradeoffs support that design. Explain the entry-bundle growth around
-CPL-80 and recommend whether any delivery change is warranted. Implement a
-change in this card only when the evidence identifies a concrete avoidable cost
-and a safe independently useful boundary; a measured recommendation with no
-code change is a valid completion.
-
-Treat CDN externalization and page-level lazy loading as hypotheses, not goals
-to maximize. A public dependency may still add startup requests, execution cost,
-or first-use delay; determine whether its CDN delivery and cache policy offset
-those costs. Classify a code group as later-area work only when the production
-module/request graph shows it is absent before the relevant route or action and
-is loaded when that route or action is used. Do not optimize one bundle-size
-number in isolation: report entry, startup-requested local chunks, externally
-hosted modules, later-loaded chunks and total JavaScript separately. Compare
-compressed transfer bytes and observed startup/first-use behavior where the
-existing evidence supports it, and distinguish measured values from artifact
-size estimates. Keep unrelated UI and runtime behavior unchanged. Do not add
-maintained analysis tooling unless recurring use is established.
+Explain the entry-bundle growth around
+[CPL-80](../work_completed/CPL-80-KFC_19_VITE_UPGRADE.md) and determine whether
+the client’s bundle layout and external CDN delivery help Welcome startup and
+repeat visits across releases. Recommend a disposition for each plausible
+change, weighing startup transfer and readiness, later first-use cost, and
+cache reuse. A measured recommendation is a complete outcome.
 
 [CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md#route-scoped-cdn-loading)
-owns investigation and implementation of route-only CDN dependency deferral.
-This card may use its findings as evidence, but will not duplicate that change.
-General client bundle layout, external dependency delivery, cross-release
-asset reuse and the startup effect of the CPL-80 upgrade remain in scope here.
+owns authenticated route readiness and route-only CDN deferral. Reuse its
+observations when available. Missing authenticated observations limit conclusions
+about those flows and do not block the Welcome and cross-release cache review.
 
-Initial evidence from the asset review after CPL-81:
-
-- The entry bundle grew from 1,027,212 bytes in `1.1.960` to 1,703,560 bytes
-  in `1.1.961`, then remained near 1.70 MB; `1.1.969` is 1,707,237 bytes.
-- Total `.js` assets grew from 2,363,839 bytes in `1.1.960` to 2,616,980 bytes
-  in the new shared output, about 253 KB (11%), while the entry itself grew
-  about 66% and the JavaScript asset count fell from 117 to 100.
-- The entry source map lists 344 more sources for `1.1.961` than `1.1.960`,
-  primarily Kotlin standard library, serialization and coroutines modules. This
-  points to a change in chunk distribution. The increase coincides with
-  [CPL-80's kfc/Vite/Rolldown upgrade](../work_completed/CPL-80-KFC_19_VITE_UPGRADE.md);
-  confirm the cause before attributing the change to a specific dependency or
-  bundler behavior.
-- CPL-81 now serves content-hashed assets from a shared immutable path. The
-  first live shared entry is about the same size as `1.1.968`, but its benefit
-  to returning users depends on which chunks they previously fetched and on
-  their cache state.
-
-These are S3 artifact measurements, not compressed network transfers or startup
-measurements. Treat them as leads for the review, not as performance conclusions.
+Preserve UI behavior, dynamic import behavior, release selection, and
+[CPL-81’s write-once asset contract](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md).
+Use existing build and browser capabilities with read-only release access.
+Apply the [tooling lifetime guidance](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime)
+if a recurring analysis need emerges.
 
 ## Feature flow
 
@@ -68,90 +34,88 @@ Kotlin/JS modules + external CDN imports
   -> index import map and configured namespace imports make CDN modules
      available to the entry (currently imported eagerly)
   -> browser fetches startup dependencies and the entry's static imports
-  -> route/action demand loads relevant local chunks and external modules
+  -> route/action demand can load later local chunks and any externals
+     that the startup path has not already requested
   -> browser and CDN caches may reuse unchanged content on repeat visits/releases
 ```
 
-The review owns the path from the production module graph and CDN configuration
-through browser startup, later route/action use and cache reuse. The first usable
-state is the existing Welcome readiness signal (“Come on in!”) for the current
-Welcome baseline; authenticated route readiness and route-only CDN deferral use
-CPL-62's contracts and evidence. This card does not change release selection or
-the write-once publisher contract delivered in
-[CPL-81](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md).
+For this review, Welcome is usable when “Come on in!” is visible. Relate that
+milestone to the startup request graph. Use the affected route’s usable action
+as the milestone when evaluating later first use.
 
 ## Acceptance evidence
 
-- Use the existing production build outputs and generated CDN configuration to
-  account for the entry, startup-requested local chunks, external CDN modules,
-  later-loaded chunks and total JavaScript for the current release and a useful
-  historical comparison. Map groups to their module/route/action consumers;
-  identify which are requested before Welcome readiness and which load on later
-  use. Report artifact sizes and counts, and compressed bytes only where they
-  are measured or clearly labeled estimates.
-- Use the existing `:e2e:measureWelcomePerformance` baseline for matched cold
-  profile and warm-refresh observations, including its recorded browser,
-  viewport, readiness, network and limitations. Reuse CPL-62 evidence for
-  authenticated routes and route-only CDN loading. Do not require a new browser
-  runner, authenticated fixture system, production deployment or S3 write for
-  this review.
-- Assess repeat and cross-release reuse by relating observed requests/cache
-  state where available to stable content-hashed URLs and the immutable cache
-  contract established by CPL-81. Separate browser-cache reuse, CDN edge-cache
-  reuse, conditional network transfers and inference; do not claim cross-release
-  browser savings for assets a person has not previously fetched.
-- Trace the `1.1.960` to `1.1.961` entry-size change to bundler/configuration or
-  dependency changes, separating redistribution among chunks from net
-  application growth. Explain whether CDN externalization changes the startup
-  request/execution path and whether observed cache behavior supports its
-  separate-delivery rationale.
-- For representative externally hosted and local content-hashed dependencies,
-  compare URL/version stability across releases and available cache headers or
-  browser cache observations. This establishes whether a slower-changing
-  dependency is independently reusable; a public CDN URL alone is not evidence
-  of a browser cache hit or a startup benefit.
-- Recommend a concrete disposition for the delivery hypothesis: retain,
-  reconfigure, or reject each evidenced opportunity to externalize or defer a
-  module group. Any page/area boundary must be supported by production import
-  and request evidence, with startup readiness and later first-use behavior
-  reported for affected flows. If implementation is warranted here, preserve
-  dynamic imports, immutable asset URLs and index selection, and include matched
-  before/after evidence for affected outcomes. Route-only CDN deferral remains
-  with CPL-62.
-- Run the full required validation for any implementation slice. Do not require
-  S3 writes from tests; use existing local or browser capabilities for measured
-  startup evidence.
+- **Delivery inventory.** Account for the entry, other startup-requested local
+  chunks, later-loaded local chunks, external CDN modules, and total emitted
+  JavaScript. Report sizes and counts for each applicable group. Trace static
+  imports, preloads, eager CDN namespace imports, and dynamic imports to their
+  consumers. Use the production graph and observed requests to establish which
+  modules load before Welcome readiness and which first load on a relevant
+  route or action. Label statically inferred consumers and unobserved flows.
+- **Historical attribution.** Compare the `1.1.960` and `1.1.961` artifacts,
+  source maps, and CPL-80 build changes to distinguish redistribution from net
+  growth. If historical artifacts are unavailable, use the retained measurements
+  and source diff and record which causes remain unverified. A historical timing
+  comparison requires comparable measurements.
+- **Welcome observations.** Run
+  [`:e2e:measureWelcomePerformance`](../../e2e/performance/README.md) for matched
+  cold profiles and warm refreshes. Record revision, browser, viewport, cache
+  conditions, readiness, and sample variation. Its aggregate BiDi report
+  includes requests through two seconds after readiness and omits request URLs
+  and headers. Use targeted browser Network inspection for individual request
+  timing and cache observations. Keep only relevant public asset paths and
+  measurements. Label artifact bytes, compressed estimates, and observed
+  browser-protocol bytes separately.
+- **Cache reuse.** For representative external modules and local hashed chunks,
+  compare exact URLs or versions and available cache headers across releases.
+  Record which assets the earlier visit requested. Distinguish observed browser
+  cache hits, conditional responses, CDN edge-cache observations, and reuse
+  inferred from stable URLs and headers. Compare JavaScript URLs separately
+  from HTML, which embeds the release version since
+  [CPL-85](../work_completed/CPL-85-CLIENT_RELEASE_VERSION_VISIBILITY.md).
+- **Decision and validation.** Record whether to retain or change delivery for
+  each investigated module group, with the evidence and unresolved questions
+  behind the decision. An implementation requires a concrete avoidable cost, a
+  safe import boundary, and an affected flow that can be measured. Compare
+  transfer, readiness and any affected later first use under matched conditions
+  before and after the change. Follow the
+  [repository slice protocol](../../AGENTS.md) for implementation and validation.
 
 ## Plan
 
-1. **Map and measure the delivery path.** Compare production artifacts around
-   the CPL-80 upgrade and the current shared output. Map the entry, startup and
-   lazy local chunks and external CDN modules to their consumers and request
-   timing, including the index template's eager CDN namespace imports. Reuse the
-   existing Welcome cold/warm baseline and applicable CPL-62 evidence. Quantify
-   redistribution versus net growth and separate measured network/cache
-   observations from artifact estimates.
-2. **Decide whether a change is justified.** Compare initial readiness and
-   transfer against later first-use cost and repeat/cross-release reuse. State
-   which observed module group and boundary support any proposed split or
-   externalization, and what evidence would show the change helped. If there is
-   no concrete avoidable cost, record the recommendation and close without an
-   implementation slice.
-3. **Implement only an evidenced, in-scope change.** State the behavior,
-   boundary, design, scenarios and expected failure before tests; then make the
-   smallest independently useful client bundle/asset-layout change. Keep
-   route-only CDN deferral in CPL-62. Measure affected outcomes against the
-   baseline, review the whole result and record remaining tradeoffs.
+1. **Establish the baseline.** Build `:client:jsBrowserProductionVite` and trace
+   `lookupCdnUrls`, `client/vite/vite.config.mjs`, and the index template into
+   the emitted HTML and imports. Start the historical comparison with the
+   measurements below and use the
+   [retained Welcome capture](../research/WEB_PERFORMANCE_CLOSEOUT_BASELINE.json)
+   to establish the measurement context for the current run.
+2. **Record the delivery decision.** Use the inventory, historical comparison,
+   and browser observations to identify a specific avoidable cost or close with
+   a recommendation and any evidence limits. Record the module group, affected
+   flow, and expected observable improvement before proposing implementation.
+3. **Deliver the smallest justified change, if any.** Validate the affected
+   flows against the baseline and record the measured result and remaining
+   tradeoffs.
 
 ## Execution Log
 
-- Opened after CPL-81's first production release. The main entry bundle's size
-  increase is much larger than the total JavaScript increase, suggesting
-  redistribution across chunks. The cause and effect on actual cold and repeat
-  startup remain to be measured.
-- The review evaluates the delivery rationale directly: separate caching and
-  loading for public dependencies, a smaller initial Kotlin/JS payload, and
-  fetching area-specific code when first needed. CDN delivery and page/area
-  boundaries remain hypotheses to assess against production imports, requests,
-  cache behavior, readiness and first-use cost. CPL-62 retains ownership of
-  route-only CDN dependency deferral.
+- The asset review after CPL-81 recorded the following historical evidence:
+
+  - The entry bundle grew from 1,027,212 bytes in `1.1.960` to 1,703,560 bytes
+    in `1.1.961`, then remained near 1.70 MB; `1.1.969` is 1,707,237 bytes.
+  - Total `.js` assets grew from 2,363,839 bytes in `1.1.960` to 2,616,980 bytes
+    in the new shared output, about 253 KB (11%), while the entry itself grew
+    about 66% and the JavaScript asset count fell from 117 to 100.
+  - The entry source map lists 344 more sources for `1.1.961` than `1.1.960`,
+    primarily Kotlin standard library, serialization and coroutines modules. This
+    points to a change in chunk distribution. The increase coincides with
+    [CPL-80's kfc/Vite/Rolldown upgrade](../work_completed/CPL-80-KFC_19_VITE_UPGRADE.md);
+    confirm the cause before attributing the change to a specific dependency or
+    bundler behavior.
+  - CPL-81 now serves content-hashed assets from a shared immutable path. The
+    first live shared entry is about the same size as `1.1.968`, but its benefit
+    to returning users depends on which chunks they previously fetched and on
+    their cache state.
+
+  These figures describe S3 artifacts. Compressed transfer and startup impact
+  remain to be measured.
