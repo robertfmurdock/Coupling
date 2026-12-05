@@ -219,3 +219,7 @@ outside this scope.
   All three `/api/health` endpoints returned HTTP 200 without
   `X-Coupling-Recovery`. The rehearsal change adds
   `X-Coupling-Recovery: CPL-74` to that route. The revert must remove it.
+- [Actions run 47527476791](https://github.com/robertfmurdock/Coupling/actions/runs/47527476791)
+  released `1.1.977` from `dd4da8d99` and updated all three stacks.
+  Each deployed `/api/health` endpoint returned HTTP 200 with
+  `X-Coupling-Recovery: CPL-74`.

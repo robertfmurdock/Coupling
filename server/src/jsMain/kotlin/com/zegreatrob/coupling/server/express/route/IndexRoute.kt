@@ -115,7 +115,6 @@ fun healthRoute(): Handler = { request, response, _ ->
     request.scope.launch {
         request.commandDispatcher()
     }.invokeOnCompletion { error ->
-        response.setHeader("X-Coupling-Recovery", "CPL-74")
         response.sendStatus(if (error == null) 200 else 500)
             .also { error?.let { println("exception ${error.message}") } }
             .also { error?.printStackTrace() }
