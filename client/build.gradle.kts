@@ -207,7 +207,6 @@ tasks {
         outputs.file(outputDirectory.file("client-coupling-core.js"))
         outputs.file(outputDirectory.file("client-kotlinx.js"))
         outputs.file(outputDirectory.file("client-ktor.js"))
-        outputs.cacheIf { true }
     }
     jsViteDev {
         inputs.file(lookupCdnUrls.flatMap { it.outputFile })

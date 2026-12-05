@@ -124,3 +124,6 @@ same `clientReleaseVersion` the build bakes in, so non-release builds such as
 - Afterward: `:client:uploadToS3` used its own SNAPSHOT/blank test, which
   would have published `0.0.0` or `unspecified` builds. It now uses
   `isClientRelease` and publishes under `clientReleaseVersion`.
+- Afterward: removed the redundant `outputs.cacheIf { true }` from
+  `jsBrowserProductionVite`; kfc's `KotlinViteBuildTask` is already
+  `@CacheableTask`, and a repeated version still restores `FROM-CACHE`.
