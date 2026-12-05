@@ -73,7 +73,10 @@ Accessibility or React Router involvement alone does not require Chrome or E2E.
   `:client:components:jsTest` and keep only the browser-dependent assertions in
   the client suite. If a `client/components` component has tests only in the
   client suite and only client code uses it, consider moving it into `client`
-  beside its tests.
+  beside its tests. Conversely, if a `client` component is assembled from
+  `client/components` parts and its jsdom-observable contracts are held in the
+  browser suite only because of where it lives, move it into
+  `client/components` and test those contracts there.
 - Use E2E for assembled route/auth/service contracts, such as saving a selection
   and loading it again. Keep rendering and input variations at the component
   level instead of repeating full authenticated flows for each variation.
