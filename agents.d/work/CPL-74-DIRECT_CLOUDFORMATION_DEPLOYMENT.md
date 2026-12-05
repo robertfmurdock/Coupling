@@ -223,3 +223,14 @@ outside this scope.
   released `1.1.977` from `dd4da8d99` and updated all three stacks.
   Each deployed `/api/health` endpoint returned HTTP 200 with
   `X-Coupling-Recovery: CPL-74`.
+- [Actions run 47529033819](https://github.com/robertfmurdock/Coupling/actions/runs/47529033819)
+  released `1.1.978` from `68fbde2fa`, which includes the recovery commit
+  `e5bf4b7cb` and a separate client route-readiness change. CloudFormation
+  updated all three stacks, and each deployed `/api/health` endpoint returned
+  HTTP 200 without the marker. This verifies that a revert on `master`
+  restored the observed server behavior through the normal release workflow.
+  Sandbox rejected an unauthenticated socket upgrade after recovery.
+  The authenticated post-recovery smoke test remains open. The existing
+  Gradle fixtures target the local runner, and the CPL-86 disposable-party
+  helper owns cleanup but leaves authentication and target selection to its
+  caller.
