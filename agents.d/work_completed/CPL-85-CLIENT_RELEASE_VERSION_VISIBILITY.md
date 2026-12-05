@@ -67,10 +67,19 @@ which reuses that frame, stays unchanged.
 
 **Visual evidence:** [#3501](https://github.com/robertfmurdock/Coupling/issues/3501)
 
-## Plan
+## Outcome
 
-1. **Closeout.** Whole-card review, then archive once the published-index
-   check after the next release confirms the release version.
+Release builds carry their release version: 1.1.974 is the first published
+`coupling/<version>/index.html` declaring its own version (1.1.973 declared
+`"unknown"`), and the live site serves it. Non-release builds declare
+`development`. `jsBrowserProductionVite` fails if its built index lacks the
+expected version, so the original regression cannot ship silently. The About
+page shows `Client <version>` at the bottom of its frame.
+
+Not addressed, noted during review: `:client:uploadToS3` decides whether to
+publish with its own SNAPSHOT/blank test rather than `clientReleaseVersion`,
+and the `outputs.cacheIf { true }` on `jsBrowserProductionVite` is redundant
+with kfc's `@CacheableTask`. Neither affects this outcome.
 
 ## Execution log
 
@@ -111,3 +120,5 @@ which reuses that frame, stays unchanged.
   suite only because the component lived in `client`. Those now run in
   `AboutPageContentTest` under jsdom; `AboutPageTest` in the browser suite
   keeps geometry, computed contrast and the `AboutPage` config hand-off.
+- Closed: release 1.1.974 (built from the final CPL-85 commit) published an
+  index declaring `"1.1.974"`, and the live site serves that value.
