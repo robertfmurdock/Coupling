@@ -125,7 +125,7 @@ jq -s '
   def percentile($p): sort | if length == 0 then null
     else .[((length * $p | ceil) - 1)] end;
   [.[] | select(.type == "client-log-event") | .structuredProperties
-    | select(.route_event == "route-lifecycle")]
+    | select(.route_template != null and .route_navigation_id != null)]
   | group_by(.route_template)
   | map(length as $total
     | map(select(.route_outcome == "success") | .route_duration_ms
@@ -168,12 +168,12 @@ One contributor carries each slice across its required layers through completion
   the view commits its existing “Prepare to spin!” link with the query result.
   Include the valid empty state and use saved pairs for calibration. Reuse Party
   List's query trace ID and one terminal outcome per navigation.
-- [ ] Reuse/extract non-resetting Auth0/fixture setup only as needed for matched lab
+- [x] Reuse non-resetting Auth0/fixture setup for matched lab
   calibration. Test preservation of unrelated parties and cleanup limited to the
   owned named fixture. Ordinary E2E bootstrap deletes test-account parties and is
   unsuitable. Preserve configured AWS/SSM credentials and normal login; keep tokens
   in memory. Account for auth asset warming and coexistence with ordinary E2E runs.
-- [ ] Collect the repeated baseline with existing Gradle measurement capabilities.
+- [x] Collect the repeated baseline with existing Gradle measurement capabilities.
   Run the JSONL queries against actual records from both routes.
   Distinguish a browser HTTP-cache intervention from a fresh profile: seed auth
   before measuring, then clear HTTP cache without clearing origin storage.
@@ -306,3 +306,16 @@ deferral is not a prerequisite for CSP. Avoid blanket bundling or self-hosting c
   successful action-usable record and matching query-end trace for each route
   template. The browser-local JSONL format is shared with Party List. Matched
   authenticated runs still need to verify export coverage and measure both routes.
+- The [authenticated calibration](../research/WEB_AUTHENTICATED_ROUTE_CALIBRATION.json)
+  used the existing local login, SDK commands, page observers, and browser
+  network totals. The temporary probe verified that setup added only its unique
+  fixture and that cleanup restored the same 42 unrelated party IDs in both runs.
+  The normal Developer settings export contained all 12 control route records
+  with matching query-end traces. Query the exported route template and
+  navigation ID fields; the console event name is outside the export allowlist.
+  The application clock starts at page lifecycle creation. Browser readiness
+  includes document startup, lazy loading, and WebDriver observation delay.
+  One preliminary warm Current Pairs sample had no LCP entry despite observer
+  support, a visible document, a successful readiness record, and no aborted
+  requests. The matched repeat reported LCP in all six Current Pairs samples.
+  These observations establish neither a cause for the missing entry nor a fix.
