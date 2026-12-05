@@ -33,10 +33,11 @@ one route-only CDN deferral.
 Authenticated browser visit to /parties/ or
 /:partyId/pairAssignments/current/
   -> client route/data/action lifecycle
-  -> fixture data is available and destination action is usable (readiness)
+  -> PartyListQuery data + “Form a new party!” or CurrentPairsPageQuery
+     data + “Prepare to spin!” committed to the DOM (readiness)
   -> bounded summary with route template, outcome and navigation correlation
   -> existing application logging/forwarding path
-  -> configured log destination [inventory and coverage to establish]
+  -> bounded browser-local history and Developer settings JSONL export
 
 Same authenticated route and release in the existing measurement tooling,
 with non-resetting auth/fixture setup as needed
@@ -47,8 +48,7 @@ with non-resetting auth/fixture setup as needed
   -> decision on one route-only CDN group; defer only if safe and useful
 ```
 
-The first slice establishes the actual lifecycle owner, existing logging path and
-destination before proposing instrumentation. Browser observations complement the
+Browser observations complement the
 semantic application readiness signal; they do not replace it or establish field
 coverage. The card does not provision a log destination, create a new telemetry
 transport or require a deployment.
@@ -113,6 +113,40 @@ Apply [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpo
   Existing deployment/log access may validate destination coverage when available;
   this card does not authorize deployment. Explicitly label unverified field coverage.
 
+### Query the browser JSONL export
+
+Keep the export metadata with the analysis. Use a single run's export or select
+the matching navigation IDs and client version before grouping. Cache state
+comes from the lab sample manifest and is unavailable in an ordinary export.
+
+```sh
+jq -s '
+  def rate($total): if $total == 0 then null else length / $total end;
+  def percentile($p): sort | if length == 0 then null
+    else .[((length * $p | ceil) - 1)] end;
+  [.[] | select(.type == "client-log-event") | .structuredProperties
+    | select(.route_event == "route-lifecycle")]
+  | group_by(.route_template)
+  | map(length as $total
+    | map(select(.route_outcome == "success") | .route_duration_ms
+      | select(type == "number")) as $ready
+    | {route: .[0].route_template, count: $total, ready_samples: ($ready | length),
+       outcomes: (group_by(.route_outcome) | map({outcome: .[0].route_outcome, count: length})),
+       error_rate: (map(select(.route_outcome == "error")) | rate($total)),
+       cancellation_rate: (map(select(.route_outcome == "cancelled")) | rate($total)),
+       p50_ms: ($ready | percentile(0.50)), p95_ms: ($ready | percentile(0.95))})
+' client-logs.jsonl
+jq --arg trace 'NAVIGATION_ID' '
+  select(.type == "client-log-event" and .structuredProperties.command_trace_id == $trace)
+' client-logs.jsonl
+```
+
+Durations are monotonic milliseconds from page lifecycle creation to the
+terminal outcome. Readiness percentiles use successful records with a numeric
+duration. Compare the output with expected navigations to identify missing
+coverage. Trace matches show related command work without summing overlapping
+durations.
+
 ## Safe Slice Sequence
 
 One contributor carries each slice across its required layers through completion.
@@ -128,22 +162,22 @@ One contributor carries each slice across its required layers through completion
   navigation outcome; preserve existing behavior and correlate existing commands.
   Test formatter/forwarding preservation in the same slice. Bound log volume and
   exclude sensitive values. This provides useful diagnosis without the lab runner.
-- [ ] Apply the proven contract to the second route with its own data/action and
-  cancellation scenarios. Reuse the same application logging path and document
-  queries against actual emitted logs. Do not duplicate a lab-only event schema.
-  Start at `CurrentPairsPage`. Identify the existing action that marks the saved
-  pairs view as usable, then test that readiness waits for both the saved pairs
-  and that action. Follow the [client query boundary guidance](../context/ARCHITECTURE_CANONICAL.md#client-query-boundaries):
-  keep the saved pairs query and readiness lifecycle in `CurrentPairsPage` and
-  pass a readiness callback to the component that renders the action. Give a
-  section its own query only if it needs to load independently. Reuse Party
-  List's trace ID pattern, with one terminal record for a failed or cancelled load.
+- [x] Apply the route record contract to Current Pairs through the existing
+  browser-local history.
+  Keep the query and lifecycle at `CurrentPairsPage` and report readiness when
+  the view commits its existing “Prepare to spin!” link with the query result.
+  Include the valid empty state and use saved pairs for calibration. Reuse Party
+  List's query trace ID and one terminal outcome per navigation.
 - [ ] Reuse/extract non-resetting Auth0/fixture setup only as needed for matched lab
   calibration. Test preservation of unrelated parties and cleanup limited to the
   owned named fixture. Ordinary E2E bootstrap deletes test-account parties and is
   unsuitable. Preserve configured AWS/SSM credentials and normal login; keep tokens
   in memory. Account for auth asset warming and coexistence with ordinary E2E runs.
 - [ ] Collect the repeated baseline with existing Gradle measurement capabilities.
+  Run the JSONL queries against actual records from both routes.
+  Distinguish a browser HTTP-cache intervention from a fresh profile: seed auth
+  before measuring, then clear HTTP cache without clearing origin storage.
+  Describe any already-warm connections or other cache layers.
   Explain warm refresh, missing LCP and aborts using bounded experiments; preserve
   anomalous samples. No dedicated observer suite or normal timing CI gate. Add an
   interaction trace only for a concrete unanswered question; distinguish lab
@@ -258,9 +292,17 @@ deferral is not a prerequisite for CSP. Avoid blanket bundling or self-hosting c
   new IDs. Route fields pass through existing typed client-log capture, while
   dynamic/sensitive values are excluded. Tests cover ready action rendering,
   terminal-state rules, error/cancellation propagation, and ActionLogger capture
-  into local JSONL. `./gradlew check` passed. Central client-log collection and the
+  into local JSONL. Central client-log collection and the
   second route remain open.
 - Party List readiness shipped in `6974eab0d`. The page owns the lifecycle and
   passes a trace ID and callbacks through the existing components. The page and
   section query ownership guidance is documented in `c03ddd455`. Current Pairs
   instrumentation is next, followed by fixture setup and matched browser runs.
+- Current Pairs owns the query and navigation trace. Its existing pairs view
+  signals when the data and “Prepare to spin!” link have committed. Missing
+  party data ends the route with an error. Leaving before readiness ends it with
+  cancellation, including when the query has completed and the view is still
+  waiting for authentication. Ordinary E2E browser diagnostics contained a
+  successful action-usable record and matching query-end trace for each route
+  template. The browser-local JSONL format is shared with Party List. Matched
+  authenticated runs still need to verify export coverage and measure both routes.

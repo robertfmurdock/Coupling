@@ -3,27 +3,64 @@ package com.zegreatrob.coupling.client.pairassignments
 import com.zegreatrob.coupling.client.components.Controls
 import com.zegreatrob.coupling.client.gql.CurrentPairsPageQuery
 import com.zegreatrob.coupling.client.partyPageFunction
+import com.zegreatrob.coupling.client.routing.Commander
 import com.zegreatrob.coupling.client.routing.CouplingQuery
+import com.zegreatrob.coupling.client.routing.RouteLifecycle
+import com.zegreatrob.coupling.model.party.PartyId
 import com.zegreatrob.coupling.sdk.gql.GqlQuery
 import com.zegreatrob.coupling.sdk.mapper.toDomain
+import com.zegreatrob.minreact.nfc
 import js.lazy.Lazy
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.awaitCancellation
 import react.Key
+import react.Props
+import react.useEffect
+import react.useMemo
 
 @Lazy
 val CurrentPairsPage = partyPageFunction { props, partyId ->
+    CurrentPairsForParty {
+        key = Key(partyId.value.toString())
+        this.partyId = partyId
+        commander = props.commander
+    }
+}
+
+external interface CurrentPairsProps : Props {
+    var partyId: PartyId
+    var commander: Commander
+}
+
+private val CurrentPairsForParty by nfc<CurrentPairsProps> { props ->
+    val lifecycle = useMemo(Unit) { RouteLifecycle("/:partyId/pairAssignments/current/") }
+    useEffect(lifecycle) {
+        try {
+            awaitCancellation()
+        } catch (cancelled: CancellationException) {
+            lifecycle.queryUnavailable(cancelled)
+            throw cancelled
+        }
+    }
     CouplingQuery(
         commander = props.commander,
-        query = GqlQuery(CurrentPairsPageQuery(partyId)),
-        key = Key(partyId.value.toString()),
+        query = GqlQuery(CurrentPairsPageQuery(props.partyId)),
+        routeTraceId = lifecycle.navigationId,
+        onRouteQueryUnavailable = lifecycle::queryUnavailable,
     ) { reload, dispatchFunc, result ->
+        val party = result.party
+        if (party == null) {
+            lifecycle.queryUnavailable(null)
+            return@CouplingQuery
+        }
         SocketedPairAssignments(
-            party = result.party?.partyDetails?.toDomain()
-                ?: return@CouplingQuery,
-            boost = result.party.boost?.boostDetails?.toDomain(),
-            players = result.party.playerList.map { it.playerDetails.toDomain() },
-            pairAssignments = result.party.currentPairingSet?.pairingSetDetails?.toDomain(),
+            party = party.partyDetails.toDomain(),
+            boost = party.boost?.boostDetails?.toDomain(),
+            players = party.playerList.map { it.playerDetails.toDomain() },
+            pairAssignments = party.currentPairingSet?.pairingSetDetails?.toDomain(),
             controls = Controls(dispatchFunc, reload),
             allowSave = false,
+            onReady = { lifecycle.ready(actionUsable = true) },
         )
     }
 }

@@ -34,10 +34,11 @@ external interface SocketedPairAssignmentsProps<D> : Props
     var pairAssignments: PairingSet?
     var controls: Controls<D>
     var allowSave: Boolean
+    var onReady: (() -> Unit)?
 }
 
 @ReactFunc
-val SocketedPairAssignments by nfc<SocketedPairAssignmentsProps<*>> { (party, boost, players, originalPairs, controls, allowSave) ->
+val SocketedPairAssignments by nfc<SocketedPairAssignmentsProps<*>> { (party, boost, players, originalPairs, controls, allowSave, onReady) ->
     val (pairAssignments, setPairAssignments) = useState(originalPairs)
     val (message, setMessage) = useState(disconnectedMessage)
     val onMessageFunc: (Message) -> Unit = useCallback { handleMessage(it, setMessage, setPairAssignments) }
@@ -67,6 +68,7 @@ val SocketedPairAssignments by nfc<SocketedPairAssignmentsProps<*>> { (party, bo
                 controls = controls,
                 message = message,
                 allowSave = allowSave,
+                onReady = onReady,
             )
         }
     } else {

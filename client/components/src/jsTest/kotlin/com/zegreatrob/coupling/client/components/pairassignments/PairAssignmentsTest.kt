@@ -13,9 +13,12 @@ import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.stubmodel.stubPlayer
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.async.asyncSetup
+import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.render
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.screen
+import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.waitFor
 import com.zegreatrob.wrapper.testinglibrary.react.external.RenderOptions
+import kotlinx.browser.document
 import kotools.types.collection.notEmptyListOf
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.asList
@@ -26,6 +29,40 @@ import kotlin.time.Clock
 class PairAssignmentsTest {
 
     private val party = PartyDetails(PartyId("Party"))
+
+    @Test
+    fun readinessObservesTheSavedPairsAndPrepareLinkTogether() = asyncSetup(object {
+        val players = listOf(stubPlayer(), stubPlayer())
+        val savedPairs = PairingSet(
+            id = PairingSetId.new(),
+            date = Clock.System.now(),
+            pairs = notEmptyListOf(pairOf(players[0], players[1])).withPins(),
+        )
+        val ready = mutableListOf<Pair<Int, String?>>()
+    }) exercise {
+        render(
+            TestRouter.create {
+                PairAssignments {
+                    party = this@PairAssignmentsTest.party
+                    boost = null
+                    players = this@exercise.players
+                    pairs = savedPairs
+                    setPairs = {}
+                    controls = Controls({ {} }) {}
+                    message = CouplingSocketMessage("", emptySet(), null)
+                    allowSave = false
+                    onReady = {
+                        ready += document.querySelectorAll("[data-assigned-pair]").length to
+                            screen.getByRole("link", RoleOptions(name = "Prepare to spin!")).getAttribute("href")
+                    }
+                }
+            },
+        )
+    } verify {
+        waitFor {
+            ready.toList().assertIsEqualTo(listOf(1 to "/${party.id.value}/prepare/"))
+        }
+    }
 
     @Test
     fun willShowInRosterAllPlayersNotInCurrentPairs() = asyncSetup(object {

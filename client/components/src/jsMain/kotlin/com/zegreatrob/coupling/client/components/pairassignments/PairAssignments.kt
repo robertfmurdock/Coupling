@@ -23,6 +23,7 @@ import emotion.serialize.CSSObject
 import react.Key
 import react.Props
 import react.dom.html.ReactHTML.div
+import react.useEffect
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.LineStyle
@@ -41,11 +42,14 @@ external interface PairAssignmentsProps : Props {
     var controls: Controls<DeletePairAssignmentsCommand.Dispatcher>
     var message: CouplingSocketMessage
     var allowSave: Boolean
+    var onReady: (() -> Unit)?
 }
 
 @ReactFunc
 val PairAssignments by nfc<PairAssignmentsProps> { props ->
     val (party, boost, players, pairs, setPairs, controls, message, allowSave) = props
+    val onReady = props.onReady
+    useEffect(onReady) { onReady?.invoke() }
 
     val pairAssignments = pairs?.overlayUpdatedPlayers(players)
     val notPairedPlayers = notPairedPlayers(players, pairs)
