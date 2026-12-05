@@ -89,13 +89,12 @@ as the milestone when evaluating later first use.
    measurements below and use the
    [retained Welcome capture](../research/WEB_PERFORMANCE_CLOSEOUT_BASELINE.json)
    to establish the measurement context for the current run.
-2. **Record the delivery decision.** Use the inventory, historical comparison,
-   and browser observations to identify a specific avoidable cost or close with
-   a recommendation and any evidence limits. Record the module group, affected
-   flow, and expected observable improvement before proposing implementation.
-3. **Deliver the smallest justified change, if any.** Validate the affected
-   flows against the baseline and record the measured result and remaining
-   tradeoffs.
+2. **Compare candidate families.** Rank representative module groups using the
+   candidate comparison below. Record the expected user-facing improvement and
+   the tradeoff that could outweigh it before choosing an experiment.
+3. **Test against the control.** Fill in the scorecard for the chosen candidate.
+   Use the measured result to justify a small implementation or retain the
+   current delivery policy with the observed limits.
 
 ## Execution Log
 
@@ -119,3 +118,108 @@ as the milestone when evaluating later first use.
 
   These figures describe S3 artifacts. Compressed transfer and startup impact
   remain to be measured.
+- Initial local production baseline at `114ac99a1`: the entry is 1,707,569
+  artifact bytes, with 100 emitted JavaScript files totaling 2,619,188 bytes.
+  Generated HTML has 21 import-map entries and no modulepreload links. Vite
+  moves the template's 21 eager namespace imports into the entry, so the
+  absence of inline module code in built HTML does not indicate deferral.
+- Three unthrottled cold-profile/warm-refresh pairs in Chrome 158.0.8127.107
+  put Welcome page-clock readiness at 697–822 ms cold and 231–264 ms warm.
+  The BiDi modules category recorded 506 responses and about 1.22 MB of
+  reported bytes in each cold sample. Each warm sample recorded 506 cached
+  module responses. Two warm samples reported zero module bytes, while the
+  first reported 544 module responses and 20,130 module bytes, with 56
+  aborted requests across the sample. The retained CPL-54 run recorded 323
+  module responses per sample on an earlier revision and browser patch. The
+  count difference warrants a request-level comparison before attributing it
+  to a dependency or bundler change. These totals cover the capture window
+  through two seconds after readiness.
+- The public `1.1.960` and `1.1.961` indexes have the same 22 CDN import
+  URLs, and CPL-80 is the only commit between those tags. Its lockfile moves
+  Vite from 8.2.1 to 8.4.1 and Rolldown from 1.2.3 to 1.3.4.
+  The old entry's static local import graph contained 18 other files and
+  totaled 1,464,787 artifact bytes including the entry. The new entry has
+  no static local imports and is 1,703,560 bytes, up 238,773 bytes (16%)
+  over that old graph, before dynamic startup imports on either release.
+  All 344 sources added to the entry map were already in the old static
+  chunk maps. Most were Kotlin stdlib, coroutines, or serialization.
+  This confirms redistribution of startup code and an increase in the
+  static graph's emitted bytes. No matched historical browser run or
+  isolated Vite/Rolldown version comparison establishes the timing effect
+  or attributes the increase to a single bundler option.
+- Targeted inspection repeated two cold/warm pairs on the local production
+  build. In all four navigations, 506 esm.sh requests and six local JavaScript
+  requests completed by Welcome readiness. The six were the entry, Welcome
+  page, AnimationFrame, DataLoadState, CouplingLink, and DemoButton
+  (1,722,016 artifact bytes combined, including 14,447 outside the entry).
+  The remaining 94 files accounted for 897,172 artifact bytes and were
+  unrequested during these Welcome captures. Their first-use timing is
+  unverified. The six local scripts reported 1,723,872 protocol bytes per
+  cold navigation and zero on both refreshes, when Chrome marked all six
+  cached. Chrome also marked all 506 CDN responses cached on both refreshes.
+  The earlier warm anomaly did not recur. The React entry response advertised
+  a one-year immutable cache policy and a nonzero Age on the cold navigation.
+- The public `1.1.969` and `1.1.974` indexes have identical URLs for all 21
+  CDN imports. The current local index has the same URLs. Among 98 distinct
+  local JavaScript asset names referenced from each published entry, the same
+  three appeared in both releases (`Dsl`, `d3-array`, and
+  `floating-ui.react-dom`). Public reads confirmed their immutable headers.
+  The entry and all five chunks corresponding to observed Welcome scripts
+  changed URLs. For example, the two AnimationFrame chunks reference different
+  entry and DataLoadState hashes and have different generated import aliases.
+  The published entry returned a CloudFront hit, which establishes edge reuse
+  for that read. The three stable local URLs and the stable CDN URLs can be
+  reused across these releases if a prior visit fetched them and retained them
+  in the browser cache. Cross-release browser hits were not measured.
+
+- Initial Vite map screen found no npm package implementation sources in the
+  six local JavaScript files observed during Welcome. Approximate generated
+  byte attribution from the entry map puts Kotlin stdlib at 305 KB,
+  coroutines at 189 KB, and serialization core and JSON at 224 KB combined.
+  Ktor client core and Apollo are also substantial. These are Kotlin/JS
+  build inputs. Moving them to the CDN would require separately emitted
+  compatible modules, beyond adding a public npm package to the import map.
+  The existing 2.1 KB `d3-array` and 19.3 KB `floating-ui.react-dom` chunks
+  did not load during Welcome and kept their URLs across the sampled releases.
+  They remain candidates for comparing delivery on the routes that use them.
+
+## Candidate comparison
+
+Use the current production layout as the control. Compare the families below
+before selecting an implementation. For a representative module group, record
+its import path, when it is first needed, its observed cold transfer where
+available, and whether its URL survives a representative client edit.
+
+| Candidate | Expected benefit | Tradeoff to measure |
+| --- | --- | --- |
+| Defer code needed after Welcome | Less transfer and execution before Welcome is usable | Delay on the first affected action, shared imports, and required side effects. CPL-62 owns route-only CDN deferral. |
+| Extract a stable local dependency group | Fewer bytes downloaded after a client release | Extra cold requests and whether the group actually keeps its URL through an unrelated edit. |
+| Reduce the static startup graph | Recover some of the 16% emitted-byte growth observed across CPL-80 | Changes in total startup transfer and readiness after accounting for any extra chunks. |
+| Compare local and CDN delivery for one library | Externalize a large eligible bundled library for independent cache reuse, or bundle an existing CDN group to reduce cold requests | Measure full transitive bytes and requests, URL stability after an update, first use, and compatibility of shared dependency versions. Use the generated import map and emitted source maps to confirm the implementation moved. |
+
+For later-route CDN candidates, compare against the existing stable local chunks.
+The emitted graph points to Pair Report as a starting flow for `d3-array`, and
+Demo and contribution popups as starting flows for Floating UI. Verify when the
+browser actually fetches each group. Score the first visit to the relevant route
+and the first usable report or popup, plus repeat and post-update reuse. Keep
+Welcome as a guard against accidentally making either library eager.
+
+### Experiment scorecard
+
+Use matched builds and browser conditions. Record the control and candidate
+values, their difference, the spread across samples, and any missing evidence.
+For the update case, start with a profile warmed on the same prior release and
+compare the first visit to each updated build.
+
+| User experience | Record | Current evidence |
+| --- | --- | --- |
+| First visit | Time to usable Welcome, startup JavaScript bytes and requests | Six local scripts and 506 CDN module responses by readiness in both targeted cold samples. The three baseline cold samples reached readiness in 697–822 ms. |
+| First visit after an update | Time to usable Welcome, JavaScript bytes transferred, and previously fetched URLs that hit cache | Across 1.1.969 and 1.1.974, all 21 CDN import URLs stayed stable. The entry and five Welcome chunk URLs changed. Browser reuse across the update remains unmeasured. |
+| First use after Welcome | Time to the affected usable action and JavaScript fetched on demand | No authenticated first-use measurement here. Reuse CPL-62 evidence for its flows. |
+| Same-release refresh | Time to usable Welcome and JavaScript transferred | All six local scripts and 506 CDN responses were cached on both targeted warm refreshes. The three baseline warm samples reached readiness in 231–264 ms. |
+
+Advance a candidate when it improves a user outcome beyond the observed
+variation and the tradeoffs in the other affected flows are understood.
+Keep artifact size, request count, and URL stability as explanations for
+the result. The current evidence supports a control and identifies costs
+worth testing. A matched candidate comparison is still open.
