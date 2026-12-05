@@ -46,10 +46,9 @@ Interpretation:
   randomized and uncontrolled. Record browser/OS/CPU and source revision/dirty
   state; compare like conditions and retain repeated samples and variation.
 
-Metric aggregation is tested in `:e2e:jsNodeTest` using Testmints. Authenticated
-party/pair routes, controlled throttling, full network byte capture, and interaction
-traces remain in the CPL-62 follow-up. Do not select active-resource optimizations
-from these partial measurements alone.
+Metric aggregation is tested in `:e2e:jsNodeTest` using Testmints. This task
+measures signed-out Welcome navigations on an unthrottled connection. CPL-62
+records the separate authenticated Party List and Current Pairs calibration.
 
 
 ## Browser-protocol network totals (schema 2)
@@ -72,9 +71,9 @@ from schema 1 timing as app performance changes. BiDi is required rather than
 silently dropping this evidence on classic-only browsers.
 
 The retained schema-2 baseline is
-`agents.d/research/WEB_WELCOME_NETWORK_BASELINE.json`. Signed-in measurement still
-needs dedicated, non-resetting login/fixture setup: the ordinary E2E bootstrap
-clears the configured test account's parties, so it is not used by this runner.
+`agents.d/research/WEB_WELCOME_NETWORK_BASELINE.json`. CPL-62 reused the local
+Auth0 login and a uniquely named fixture. The ordinary E2E bootstrap clears the
+configured test account’s parties.
 
 
 `abortedRequests` is the subset of failedRequests whose protocol error contains
@@ -89,7 +88,7 @@ sequence finished, not that every sample was free of network errors.
 
 CPL-54 closed as the bounded Welcome baseline/payload-cleanup pass. Its final
 clean-commit capture is `agents.d/research/WEB_PERFORMANCE_CLOSEOUT_BASELINE.json`.
-[CPL-62](../../agents.d/work/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md)
-tracks authenticated calibration and route-only CDN loading.
+[CPL-62](../../agents.d/work_completed/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md)
+records the authenticated calibration and the decision to keep Joda loading at startup.
 [CPL-84](../../agents.d/work_completed/CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md)
 records the completed bundle, startup, and cross-release cache review.

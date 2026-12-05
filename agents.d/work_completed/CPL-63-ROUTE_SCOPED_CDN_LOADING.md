@@ -4,5 +4,5 @@
 
 ## Disposition
 
-Consolidated into [CPL-62](../work/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md#route-scoped-cdn-loading).
-CPL-62 owns the remaining investigation, implementation and validation.
+Consolidated into [CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md#route-scoped-cdn-loading).
+The completed investigation kept the existing Joda loading based on measured first-use latency.

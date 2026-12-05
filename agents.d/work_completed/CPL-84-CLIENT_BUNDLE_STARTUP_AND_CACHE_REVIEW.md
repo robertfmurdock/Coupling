@@ -11,7 +11,7 @@ repeat visits across releases. Recommend a disposition for each plausible
 change, weighing startup transfer and readiness, later first-use cost, and
 cache reuse. A measured recommendation is a complete outcome.
 
-[CPL-62](../work/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md#route-scoped-cdn-loading)
+[CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md#route-scoped-cdn-loading)
 owns authenticated route readiness and route-only CDN deferral. Reuse its
 observations when available. Missing authenticated observations limit conclusions
 about those flows and do not block the Welcome and cross-release cache review.

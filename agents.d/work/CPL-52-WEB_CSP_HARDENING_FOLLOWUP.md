@@ -20,10 +20,9 @@ existing prerelease flag; test the features enabled by both flag states. Follow
   [CPL-51 review](../work_completed/CPL-51-WEB_BEST_PRACTICES_REVIEW_REMEDIATION.md)
   delivered the original local report-only starting point and transferred CSP
   hardening here; its completed work is not reopened.
-- [CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md) remains a separate
-  performance/CDN follow-up. Policy can cover the current dependency graph without
-  deferring CDN loading. Neither card is a prerequisite for the other; reuse
-  applicable inventories and coordinate actual shared-source changes.
+- [CPL-62](../work_completed/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md)
+  completed the authenticated performance review and kept the existing CDN
+  loading. Reuse its import inventory where build conditions match.
 - [CPL-54](../work_completed/CPL-54-WEB_PERFORMANCE_MEASUREMENT_FOLLOWUP.md) is
   completed performance evidence. [CPL-63](../work_completed/CPL-63-ROUTE_SCOPED_CDN_LOADING.md)
   remains completed as a redirect to CPL-62. Neither owns unfinished CSP work.

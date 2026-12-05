@@ -105,7 +105,7 @@ Constraints:
   [Initial performance pass](CPL-54-WEB_PERFORMANCE_MEASUREMENT_FOLLOWUP.md) completed
   Welcome measurement and verified payload cleanup. Remaining authenticated
   baselines, calibration and route-scoped CDN loading are in
-  [CPL-62](../work/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md).
+  [CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md).
   No broader performance improvement is claimed without comparable evidence.
 
 ## Bounded Finish Line

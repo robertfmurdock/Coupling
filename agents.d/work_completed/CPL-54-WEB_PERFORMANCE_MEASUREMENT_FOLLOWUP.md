@@ -6,7 +6,7 @@ Closed the bounded first performance pass: repeatable Welcome measurement,
 verified dead-loading removal, and lossless artwork compression. The original
 draft also proposed authenticated routes, broader calibration and interaction
 traces. Those are not complete; they are transferred to
-[CPL-62](../work/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md).
+[CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md).
 That card also owns the route-scoped CDN loading work.
 
 Keep Auth0, GraphQL/WebSockets, GraphiQL and integrations functional; preserve

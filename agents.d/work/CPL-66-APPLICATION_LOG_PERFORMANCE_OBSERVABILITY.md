@@ -11,9 +11,9 @@ the existing request path. Preserve action results, exception and cancellation
 propagation, and existing log consumers. Use existing destinations and access.
 
 [CPL-5](CPL-5-TEST_SUITE_PERFORMANCE_IMPROVEMENT_TASK.md) owns test runtime
-improvements. [CPL-62](CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md) owns
-semantic route readiness and CDN assessment. Reuse any relevant changes that
-have already landed. See the [observability contract](../context/ARCHITECTURE_CANONICAL.md#observability).
+improvements. [CPL-62](../work_completed/CPL-62-AUTHENTICATED_PERFORMANCE_CALIBRATION.md)
+completed browser-local route readiness and the CDN assessment.
+See the [observability contract](../context/ARCHITECTURE_CANONICAL.md#observability).
 
 ## Feature Flow
 

@@ -16,13 +16,13 @@ candidate exists. Reuse the signals for support and reliability diagnosis where
 their coverage permits. Preserve behavior, visuals, animations, authentication and
 ordinary E2E coverage. Do not set timing budgets until variability is understood.
 
-This continues [CPL-54](../work_completed/CPL-54-WEB_PERFORMANCE_MEASUREMENT_FOLLOWUP.md).
+This continues [CPL-54](CPL-54-WEB_PERFORMANCE_MEASUREMENT_FOLLOWUP.md).
 Its Welcome lab baseline remains historical evidence, not field certification.
-[CPL-52](CPL-52-WEB_CSP_HARDENING_FOLLOWUP.md) owns CSP independently.
-[CPL-66](CPL-66-APPLICATION_LOG_PERFORMANCE_OBSERVABILITY.md) owns general runtime
+[CPL-52](../work/CPL-52-WEB_CSP_HARDENING_FOLLOWUP.md) owns CSP independently.
+[CPL-66](../work/CPL-66-APPLICATION_LOG_PERFORMANCE_OBSERVABILITY.md) owns general runtime
 command log quality. Neither card must finish first: reuse existing contracts or
 ship a necessary shared change with this card's complete slice and share evidence.
-[CPL-84](../work_completed/CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md)
+[CPL-84](CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md)
 completed the broader client bundle and cache review and delivered the startup
 Kotlin runtime split. This card owns authenticated route readiness and at most
 one route-only CDN deferral.
@@ -36,7 +36,7 @@ Authenticated browser visit to /parties/ or
   -> PartyListQuery data + “Form a new party!” or CurrentPairsPageQuery
      data + “Prepare to spin!” committed to the DOM (readiness)
   -> bounded summary with route template, outcome and navigation correlation
-  -> existing application logging/forwarding path
+  -> existing ActionLogger capture path
   -> bounded browser-local history and Developer settings JSONL export
 
 Same authenticated route and release in the existing measurement tooling,
@@ -48,10 +48,8 @@ with non-resetting auth/fixture setup as needed
   -> decision on one route-only CDN group; defer only if safe and useful
 ```
 
-Browser observations complement the
-semantic application readiness signal; they do not replace it or establish field
-coverage. The card does not provision a log destination, create a new telemetry
-transport or require a deployment.
+Browser observations complement semantic readiness with lab measurements of
+paint and request timing. The evidence covers the configured local stack.
 
 ## Evidence Policy and Scope
 
@@ -147,96 +145,57 @@ duration. Compare the output with expected navigations to identify missing
 coverage. Trace matches show related command work without summing overlapping
 durations.
 
-## Safe Slice Sequence
+## Outcome
 
-One contributor carries each slice across its required layers through completion.
+Party List and Current Pairs emit bounded route records in the browser’s local
+JSONL export. The authenticated control recorded six navigations per route, each
+with a matching query-end trace. The same fixture worked in cold and warm runs.
+The sample records show outcomes and timing variation. Central client log
+coverage and field performance remain unverified.
 
-- [x] Inventory existing route/command signals and log destinations; retain concise
-  query examples, missing fields and coverage findings. Choose the smallest useful
-  route first. Record the exact semantic readiness/outcome contract and owner in
-  the existing client routing/data lifecycle before tests.
-- [x] Deliver Party List's structured lifecycle summary. Test successful data plus
-  usable action, failed load, superseded navigation/cancellation, repeat navigation
-  and duplicate-render protection at the owning boundary. Expect missing, duplicate
-  or premature terminal records to fail before edits. Emit once per defined
-  navigation outcome; preserve existing behavior and correlate existing commands.
-  Test formatter/forwarding preservation in the same slice. Bound log volume and
-  exclude sensitive values. This provides useful diagnosis without the lab runner.
-- [x] Apply the route record contract to Current Pairs through the existing
-  browser-local history.
-  Keep the query and lifecycle at `CurrentPairsPage` and report readiness when
-  the view commits its existing “Prepare to spin!” link with the query result.
-  Include the valid empty state and use saved pairs for calibration. Reuse Party
-  List's query trace ID and one terminal outcome per navigation.
-- [x] Reuse non-resetting Auth0/fixture setup for matched lab
-  calibration. Test preservation of unrelated parties and cleanup limited to the
-  owned named fixture. Ordinary E2E bootstrap deletes test-account parties and is
-  unsuitable. Preserve configured AWS/SSM credentials and normal login; keep tokens
-  in memory. Account for auth asset warming and coexistence with ordinary E2E runs.
-- [x] Collect the repeated baseline with existing Gradle measurement capabilities.
-  Run the JSONL queries against actual records from both routes.
-  Distinguish a browser HTTP-cache intervention from a fresh profile: seed auth
-  before measuring, then clear HTTP cache without clearing origin storage.
-  Describe any already-warm connections or other cache layers.
-  Explain warm refresh, missing LCP and aborts using bounded experiments; preserve
-  anomalous samples. No dedicated observer suite or normal timing CI gate. Add an
-  interaction trace only for a concrete unanswered question; distinguish lab
-  observations from field INP. Treat the planned three cold-to-warm pairs per route
-  as descriptive calibration, not reliable percentile or population estimates.
-  Field Web Vitals expansion is not required here.
-- [ ] Assess and, if safe, deliver one CDN deferral using the sequence below.
-  Compare the application route signals alongside necessary browser evidence;
-  publish queries and remaining limits for future investigations.
+The browser readiness values below use the document’s clock. The application
+recorded duration from route lifecycle creation. In the control,
+the Party List application duration was 254–276 ms across its six samples, and
+browser readiness was 497–703 ms. Current Pairs recorded 44–77 ms in the
+application and 288–521 ms in the browser. These ranges combine the labeled
+cold and warm observations. The
+[retained samples](../research/WEB_AUTHENTICATED_ROUTE_CALIBRATION.json)
+give the per-navigation values, cache conditions and null metrics.
 
-## Route-Scoped CDN Loading
+### Route-Scoped CDN Loading
 
-`client/src/jsMain/resources/index.html` eagerly imports every configured CDN
-namespace and assigns it to window. Meanwhile, emitted lazy route chunks have
-real ESM imports. This suggests possible redundant startup loading of active
-chart, clipboard or drag/drop libraries. It does not prove that removing every
-namespace assignment is safe: audit globals, side effects, peers, GraphiQL and
-first-use behavior first. Preserve inline/server-injected configuration timing.
+The emitted Current Pairs route reached `@js-joda/core` through `TimeZone`.
+The startup, Welcome, Party List and GraphiQL static import graphs had no Joda
+consumer after omitting the eager namespace import. The browser confirmed that
+the package remained on the CDN and moved to the first route that needed it.
+Auth, routing, motion and rendering packages also appeared in the startup graph.
+Charts were outside the measured routes. Clipboard, drag/drop and websocket
+dependencies were static Current Pairs imports and would need their own first-use
+evaluation.
 
-Use a fresh control from the same revision and build conditions as the candidate.
-The historical CPL-54 capture recorded 323 CDN module responses per load. CPL-84
-recorded 506 in its later cold Welcome captures, including with the runtime split.
-Neither count is an acceptance target.
+| Flow | Existing loading | Deferred Joda |
+| --- | --- | --- |
+| Cold Welcome, module responses | 506 per run | 504 per run |
+| Cold Welcome, Joda transfer | About 58.4 kB per run | 0 |
+| First Current Pairs visit after Welcome, Joda transfer | 0 | About 58.4 kB per run |
+| Welcome readiness, initial and repeat samples | 389–512 ms | 455–3,279 ms |
+| Current Pairs first-use readiness after Welcome, initial and repeat samples | 103–140 ms | 144–342 ms |
+| Total emitted JavaScript across 114 files | 2,326,649 raw bytes, 693,301 gzip bytes | 2,326,597 raw bytes, 693,311 gzip bytes |
 
-Screen `@js-joda/core` first. CPL-84's local-bundling variant shifted about
-58 KB off Welcome and added about 40 KB at the first TimeZone module import.
-That experiment measured a module boundary. The proposed comparison here keeps
-the dependency on the CDN and tests deferring its fetch until a consumer needs
-it. Start with the saved Current Pairs header, which formats its timestamp
-using TimeZone. Confirm the import chain, earliest consumer, global or
-side-effect requirements, and actual request timing before selecting the
-candidate. If it must stay on the startup path, record why and consider the
-next active group.
+Direct cold entry still fetched both Joda resources. The candidate rendered the
+saved timestamp and both pairs, the prepare link opened its route, and returning
+to Current Pairs worked. The deliberate network-block attempt produced no
+observed blocked request, so failure recovery for the candidate is unverified.
+The first candidate run hit the reused browser task’s time limit after writing
+its measurements. The shorter repeat completed, with fixture cleanup verified in
+both runs.
 
-### Safe Slice Sequence
-
-- [ ] Inventory generated startup/route imports and global/side-effect consumers.
-  Choose one active route-only package group. Declare Welcome readiness and the
-  affected action/route contract; consult current Modern Web Guidance.
-- [ ] Add production-built browser evidence showing that the chosen package is
-  absent from startup and loads when actually needed, while the feature works.
-  Keep detailed component behavior below E2E. Confirm a meaningful failure before
-  changing loading. A source-string test or lower request count alone is insufficient.
-- [ ] Defer that group with existing module/route mechanisms. Retain import maps
-  and externals where required so code is not simply rebundled locally. Preserve
-  singletons and server/dev configuration; obtain approval for any visible changes.
-- [ ] Compare all emitted JS including lazy chunks, network bytes and requests,
-  cold Welcome readiness, and first usable action on the affected route.
-  Compare a direct authenticated route entry and a visit after Welcome where
-  applicable to distinguish cold first-use cost from prior module reuse.
-  Verify repeat use and error/loading recovery. Use the
-  [CPL-84 scorecard](../work_completed/CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md#experiment-scorecard)
-  and retain the matched before/after evidence.
-
-Reuse the generated import map and runtime request inventory from
-[CPL-52](CPL-52-WEB_CSP_HARDENING_FOLLOWUP.md) where conditions match. Coordinate
-script and header changes there if this work affects their compatibility. CSP
-implementation is not a prerequisite for performance investigation, and CDN
-deferral is not a prerequisite for CSP. Avoid blanket bundling or self-hosting changes.
+Keep the existing eager Joda import. Deferral transferred the same bytes on
+first use, added latency there in both runs and demonstrated no Welcome timing
+gain. These are lab observations over live CDN connections. No timing budget
+or population percentile follows from the sample counts. The experiment used
+existing route modules and the current browser performance guidance, without
+adding a delivery mechanism.
 
 ## Execution Log
 
@@ -259,21 +218,10 @@ deferral is not a prerequisite for CSP. Avoid blanket bundling or self-hosting c
   not ready. Failures and cancelled/superseded loads terminate as non-ready
   outcomes. This signal does not establish paint, layout stability or perceived
   responsiveness.
-- Local JSONL query examples for Party List command timings:
-
-  ```sh
-  jq -s '[.[] | select(.type == "client-log-event" and .structuredProperties.command_action == "GqlQuery" and .structuredProperties.command_phase == "end" and (.structuredProperties.command_duration_ms | type == "number")) | .structuredProperties.command_duration_ms] | {count:length,p50_ms:(sort | .[length / 2 | floor]),p95_ms:(sort | .[((length * 0.95 | ceil) - 1) | if . < 0 then 0 else . end])}' client-logs.jsonl
-  jq 'select(.type == "client-log-event" and .structuredProperties.command_action == "GqlQuery" and .structuredProperties.command_phase == "end" and (.structuredProperties.command_error == true or .structuredProperties.command_cancelled == true))' client-logs.jsonl
-  jq 'select(.type == "client-log-event" and .structuredProperties.command_trace_id == "TRACE_ID")' client-logs.jsonl
-  ```
-
-  `GqlQuery` is shared by routes, so these command-only queries cannot attribute
-  samples to Party List until its route lifecycle summary supplies route context.
-  Percentiles over small or selected local samples are descriptive only. Local
-  capture is per browser profile/document, best-effort, bounded by age and storage
-  capacity, and subject to user clearing/browser eviction; absent records are
-  unknown, not zero. Retain client version and export coverage metadata with any
-  analysis. Do not claim server or centrally collected route coverage.
+- Shared GraphQL command records lacked route context on their own. The route
+  navigation ID links them to each route summary. Local capture is best-effort,
+  with age and capacity bounds and possible browser eviction. Keep export
+  metadata when analyzing coverage.
 - Measurement tooling reuse: `:e2e:measureWelcomePerformance` already supplies
   pre-navigation page observers, BiDi request totals, six partial-result-safe
   samples, and host/browser/revision metadata. Its route and readiness selector
@@ -319,3 +267,8 @@ deferral is not a prerequisite for CSP. Avoid blanket bundling or self-hosting c
   support, a visible document, a successful readiness record, and no aborted
   requests. The matched repeat reported LCP in all six Current Pairs samples.
   These observations establish neither a cause for the missing entry nor a fix.
+- The restored-control probe produced one Current Pairs error for a missing
+  party and one cancellation after leaving during a delayed query. Releasing
+  the delayed request produced no additional terminal record. The CDN candidate
+  and temporary fixture/measurement changes were removed after collecting the
+  evidence. The production delivery configuration stayed with the control.
