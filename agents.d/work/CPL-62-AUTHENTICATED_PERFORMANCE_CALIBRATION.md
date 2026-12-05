@@ -23,11 +23,9 @@ Its Welcome lab baseline remains historical evidence, not field certification.
 command log quality. Neither card must finish first: reuse existing contracts or
 ship a necessary shared change with this card's complete slice and share evidence.
 [CPL-84](../work_completed/CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md)
-completed the broader client bundle and cache review. Its local js-joda
-experiment shifted about 58 KB off Welcome and added about 40 KB at the first
-TimeZone module import. Use that evidence when choosing a candidate for
-route-level calibration. This card owns authenticated route readiness and at
-most one route-only CDN deferral.
+completed the broader client bundle and cache review and delivered the startup
+Kotlin runtime split. This card owns authenticated route readiness and at most
+one route-only CDN deferral.
 
 ## Feature Flow
 
@@ -88,7 +86,7 @@ Apply [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpo
   rate and correlation with relevant command/request work. Report counts and missing
   coverage; do not sum overlapping child durations as total route time. Include the
   sample count and route/cache/outcome conditions for every summary. The six
-  cold/warm pairs per route are calibration observations, not a stable p95 estimate
+  navigations per route are calibration observations, not a stable p95 estimate
   or a timing gate. Show actual emitted records through the available configured
   logging path, not only synthetic fixtures. If the central destination cannot be
   observed without deployment or new access, label that coverage unverified rather
@@ -165,9 +163,20 @@ chart, clipboard or drag/drop libraries. It does not prove that removing every
 namespace assignment is safe: audit globals, side effects, peers, GraphiQL and
 first-use behavior first. Preserve inline/server-injected configuration timing.
 
-The retained final Welcome baseline has 323 CDN module responses per load. Removing
-unused entries reduced requests without local bundle growth; remaining packages
-have active consumers. Do not apply a blanket CDN bundling or self-hosting change.
+Use a fresh control from the same revision and build conditions as the candidate.
+The historical CPL-54 capture recorded 323 CDN module responses per load. CPL-84
+recorded 506 in its later cold Welcome captures, including with the runtime split.
+Neither count is an acceptance target.
+
+Screen `@js-joda/core` first. CPL-84's local-bundling variant shifted about
+58 KB off Welcome and added about 40 KB at the first TimeZone module import.
+That experiment measured a module boundary. The proposed comparison here keeps
+the dependency on the CDN and tests deferring its fetch until a consumer needs
+it. Start with the saved Current Pairs header, which formats its timestamp
+using TimeZone. Confirm the import chain, earliest consumer, global or
+side-effect requirements, and actual request timing before selecting the
+candidate. If it must stay on the startup path, record why and consider the
+next active group.
 
 ### Safe Slice Sequence
 
@@ -181,9 +190,13 @@ have active consumers. Do not apply a blanket CDN bundling or self-hosting chang
 - [ ] Defer that group with existing module/route mechanisms. Retain import maps
   and externals where required so code is not simply rebundled locally. Preserve
   singletons and server/dev configuration; obtain approval for any visible changes.
-- [ ] Compare all emitted JS including lazy chunks and network bytes/request counts
-  under matched conditions. Validate first use, repeat use, and error/loading
-  recovery on affected routes; retain before/after evidence and full-suite results.
+- [ ] Compare all emitted JS including lazy chunks, network bytes and requests,
+  cold Welcome readiness, and first usable action on the affected route.
+  Compare a direct authenticated route entry and a visit after Welcome where
+  applicable to distinguish cold first-use cost from prior module reuse.
+  Verify repeat use and error/loading recovery. Use the
+  [CPL-84 scorecard](../work_completed/CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md#experiment-scorecard)
+  and retain the matched before/after evidence.
 
 Reuse the generated import map and runtime request inventory from
 [CPL-52](CPL-52-WEB_CSP_HARDENING_FOLLOWUP.md) where conditions match. Coordinate
