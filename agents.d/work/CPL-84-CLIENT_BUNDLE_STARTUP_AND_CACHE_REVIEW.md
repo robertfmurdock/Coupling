@@ -83,18 +83,16 @@ as the milestone when evaluating later first use.
 
 ## Plan
 
-1. **Establish the baseline.** Build `:client:jsBrowserProductionVite` and trace
-   `lookupCdnUrls`, `client/vite/vite.config.mjs`, and the index template into
-   the emitted HTML and imports. Start the historical comparison with the
-   measurements below and use the
-   [retained Welcome capture](../research/WEB_PERFORMANCE_CLOSEOUT_BASELINE.json)
-   to establish the measurement context for the current run.
-2. **Compare candidate families.** Rank representative module groups using the
-   candidate comparison below. Record the expected user-facing improvement and
-   the tradeoff that could outweigh it before choosing an experiment.
-3. **Test against the control.** Fill in the scorecard for the chosen candidate.
-   Use the measured result to justify a small implementation or retain the
-   current delivery policy with the observed limits.
+1. **Validate the runtime split through the normal build.** Use the current
+   delivery as the control and apply the single startup-only runtime group to
+   `:client:jsBrowserProductionVite`. Confirm that release HTML preloads the
+   static graph, imported modules initialize correctly, and the same local
+   graph is reused after an application-only edit through the normal asset path.
+2. **Check affected flows before delivery.** Use the scorecard for cold and
+   post-update Welcome and Demo first use, and run the normal browser suite.
+   Use already available signed-in evidence where applicable. Record remaining
+   gaps and ship the runtime grouping as its own slice only if the findings
+   support it.
 
 ## Execution Log
 
@@ -182,6 +180,150 @@ as the milestone when evaluating later first use.
   The existing 2.1 KB `d3-array` and 19.3 KB `floating-ui.react-dom` chunks
   did not load during Welcome and kept their URLs across the sampled releases.
   They remain candidates for comparing delivery on the routes that use them.
+- Read-only CDN screening compared the locked versions with the existing
+  local chunks. Gzip values are per-response estimates from the retrieved
+  bodies. React and React DOM are shared externals in the Floating UI
+  variants.
+
+  | Library | Stable local chunk | esm.sh default graph | esm.sh bundle graph |
+  | --- | --- | --- | --- |
+  | `d3-array@3.2.5` | 1 file, 980 gzip bytes | 2 files, 6,094 gzip bytes | 2 files, 6,107 gzip bytes |
+  | `@floating-ui/react-dom@2.1.9` | 1 file, 7,551 gzip bytes | 9 files, 12,414 gzip bytes | 2 files, 9,880 gzip bytes |
+
+  The standalone CDN graphs are larger, but the existing Welcome capture
+  already includes the same `d3-array@3.2.5/es2022/d3-array.mjs` path.
+  The CDN entry selected by the version range used by d3-scale re-exports
+  that exact URL, which advertises immutable caching and allows cross-origin
+  reads. Pair Report and Contributions both import the local d3 chunk.
+  This makes reuse of the already loaded CDN module a distinct candidate
+  from shipping a new wrapper or bundle. Test whether the later action
+  avoids the local request without shifting work into Welcome. Check direct
+  route entry too, where the CDN module may still be cold. Floating UI was
+  absent from the observed Welcome CDN graph, so its candidate currently has
+  a larger independent graph and no demonstrated preexisting fetch to reuse.
+- A focused Chrome import probe confirmed both sides of the d3 tradeoff.
+  After Welcome, importing the exact CDN module reused the document's module
+  with zero additional requests. The local import made one request and
+  reported 2,182 protocol bytes. With fresh profiles on the same-origin
+  health endpoint, where no app modules are loaded, the local and CDN
+  imports each made one request and reported 2,810 and 7,222 protocol bytes,
+  respectively. Five operation checks matched across variants
+  (`tickStep`, `quantileSorted`, `bisect`, `bisector`, and `InternMap`).
+  These are single library-level observations. They do not measure usable
+  report or popup readiness, and cold module isolation does not reproduce
+  a normal direct route's request graph.
+- The current CDN settings feed both Vite externals and eager namespace
+  imports. Adding d3 to that list as-is would also add an eager namespace
+  import. A route experiment must preserve the lazy local consumer boundary
+  and reuse the exact CDN implementation URL. The measured upside is one
+  small avoided request after Welcome and the isolated cold cost is higher.
+  Read-only local requests for the Statistics and Contributions List route
+  shells returned the same entry URL and 21-entry import map as Welcome.
+  This supports reuse on direct entry under today's eager CDN graph.
+  Signed-in request order, time to usable content, and whether reuse survives
+  removal of the eager transitive importer remain open.
+
+- An isolated Vite rebuild reproduced the control's published-shape local
+  output, including the entry hash and all 100 JavaScript files. Two explicit
+  Rolldown groups were compared against it using the same compiled inputs.
+  The runtime group matches initially imported Kotlin stdlib, coroutines, and
+  serialization core and JSON. Both groups disable recursive capture. Each
+  build pair differs only in a Welcome button label in the copied Kotlin/JS
+  input. Gzip sizes below are per-file estimates. The update column sums the
+  new URLs in the edited Welcome graph, assuming the base graph was cached.
+
+  | Build | Local Welcome scripts | Cold Welcome gzip | Update Welcome gzip | Total emitted JavaScript |
+  | --- | ---: | ---: | ---: | ---: |
+  | Control | 6 | 386,771 B | 386,784 B | 2,619,188 B |
+  | Stdlib group | 22 | 376,579 B | 235,419 B | 2,377,781 B |
+  | Runtime group | 19 | 367,023 B | 213,077 B | 2,329,582 B |
+
+  An empty group list reproduced the control, so the redistribution required
+  a module selection. The broader runtime group saved an estimated 174 KB
+  after the edit and performed better than the stdlib group on all four
+  artifact measures. It still added 13 local Welcome scripts versus the
+  control. These figures cover the local graph only and do not establish a
+  readiness gain.
+- Chrome smoke comparison served the control and runtime builds on a scratch
+  loopback origin with gzip and immutable local assets. Each variant had three
+  fresh profiles. Each profile visited the base Welcome page, then the edited
+  release on the same origin. Time is page-clock time to observing the visible
+  button. Bytes are protocol counters for local JavaScript only.
+
+  | Metric | Control | Runtime group |
+  | --- | ---: | ---: |
+  | Cold Welcome readiness | 654–1,059 ms | 670–906 ms |
+  | Cold local JavaScript bytes | 388,273 | 371,776 |
+  | Post-update Welcome readiness | 210–218 ms | 186–201 ms |
+  | Post-update local JavaScript bytes | 388,286 | 213,829 |
+  | Post-update local scripts from browser cache | 0 of 6 | 16 of 19 |
+
+  The browser reproduced the large post-update transfer reduction for this
+  edit. Cold timing ranges overlap. The small post-update timing difference
+  comes from sequential, unthrottled lab runs and is directional evidence.
+  Carry the runtime group forward for a representative release-change and
+  later first-use comparison. The scratch server did not exercise the
+  production request path or authenticated actions.
+- A second edit changed only the compiled application entry. The runtime
+  group again retained 16 of 19 Welcome scripts, compared with zero of six
+  for the control. A separate attempt to reduce requests using experimental
+  common-chunk inlining yielded 23 Welcome scripts and 396,097 estimated
+  cold gzip bytes, both higher than the simpler runtime group. It saved
+  another 15 KB on the copy-edit update but increased total emitted gzip
+  size. Keep the simpler group for runtime testing.
+- A scratch Vite build externalized d3 and another externalized Floating UI
+  through explicit consumer imports. The emitted graph kept both imports
+  out of Welcome. The d3 build removed its standalone local chunk and
+  pointed Pair Report and Contributions directly to the reused CDN module.
+  Signed-in rendering remains unverified. Floating UI used the smaller CDN
+  bundle with React and React DOM kept external.
+- Two Chrome profiles per variant repeated cold Welcome, update, and then
+  direct Demo entry with the party configuration popup selected. Chrome
+  network emulation used 80 ms latency, 5 Mbps down and 1 Mbps up.
+  Readiness was the visible Welcome button or Demo popup heading. Protocol
+  bytes below include local JavaScript and any Floating UI CDN responses.
+
+  | Metric | Control | Runtime group | Floating UI on CDN |
+  | --- | ---: | ---: | ---: |
+  | Cold Welcome readiness | 4,411–4,428 ms | 4,344–4,358 ms | 4,383–4,436 ms |
+  | Post-update Welcome readiness | 1,104–1,134 ms | 843–844 ms | 1,088–1,120 ms |
+  | Post-update Welcome bytes | 388,282 | 213,859 | 388,293 |
+  | Demo popup readiness after Welcome | 875–881 ms | 782–788 ms | 882–973 ms |
+  | Demo popup bytes after Welcome | 94,504 | 95,811 | 101,389–101,390 |
+
+  For the runtime group this repeats the update transfer benefit under
+  shaping, with no observed cold or Demo delay in this small sample.
+  The runtime and control used the same entry edit. The Floating UI build
+  used the Welcome copy edit. Floating UI added two CDN responses on Demo
+  and none on Welcome, but increased Demo transfer with no observed timing
+  benefit. Keep the stable local Floating UI chunk.
+- Two additional shaped Chrome runs per variant checked the emitted modules
+  after Welcome. In the d3 control, loading the Pair Report module fetched
+  two responses totaling 31,272 protocol bytes. The CDN build fetched one
+  response totaling 30,073 bytes with no new d3 request. The module exposed
+  the same number of exports. This validates reuse for the rebuilt graph
+  and puts the measured saving at one request and roughly 1.2 KB. It does
+  not establish rendering parity or justify making the consumer depend on
+  that specific CDN implementation URL.
+- Bundling `@js-joda/core` locally removed it from Welcome without adding
+  startup chunks. Vite placed it in the later TimeZone chunk. Under the
+  same shaping, two samples per variant put cold Welcome at 4,453–4,462 ms
+  with CDN delivery and 4,326–4,343 ms with local delivery. Local delivery
+  saved about 58 KB at Welcome. The emitted TimeZone module then transferred
+  70,315 bytes and imported in 434–436 ms, versus 30,095 bytes and
+  235–237 ms when the CDN dependency had already loaded. This is evidence
+  of the first-use tradeoff at the module boundary. It does not establish
+  the effect on a usable date-dependent feature. Keep this out of the
+  runtime-split slice and share the candidate with CPL-62 for route evidence.
+- The runtime group retained its application-only update benefit when
+  combined with local js-joda delivery in a build-only comparison. A
+  separate modification to bundled stdlib changed 18 of the runtime
+  layout's 19 Welcome URLs. Splitting stdlib, coroutines and serialization
+  into separate groups changed 20 of 21 URLs after the same edit and added
+  two requests on cold Welcome without improving application-update bytes
+  (about 213 KB estimated gzip in either layout). The other groups import
+  stdlib, so splitting them did not contain that churn. The single group
+  remains the simpler candidate for application-only updates.
 
 ## Candidate comparison
 
@@ -214,12 +356,20 @@ compare the first visit to each updated build.
 | User experience | Record | Current evidence |
 | --- | --- | --- |
 | First visit | Time to usable Welcome, startup JavaScript bytes and requests | Six local scripts and 506 CDN module responses by readiness in both targeted cold samples. The three baseline cold samples reached readiness in 697–822 ms. |
-| First visit after an update | Time to usable Welcome, JavaScript bytes transferred, and previously fetched URLs that hit cache | Across 1.1.969 and 1.1.974, all 21 CDN import URLs stayed stable. The entry and five Welcome chunk URLs changed. Browser reuse across the update remains unmeasured. |
-| First use after Welcome | Time to the affected usable action and JavaScript fetched on demand | No authenticated first-use measurement here. Reuse CPL-62 evidence for its flows. |
+| First visit after an update | Time to usable Welcome, JavaScript bytes transferred, and previously fetched URLs that hit cache | Runtime grouping retained 16 of 19 scripts in both controlled application edits. Across 1.1.969 and 1.1.974, all 21 CDN import URLs stayed stable while the entry and five Welcome chunk URLs changed. Actual cross-release browser reuse remains unmeasured. |
+| First use after Welcome | Time to the affected usable action and JavaScript fetched on demand | The control and runtime builds rendered the Demo popup. Module-level checks cover d3 and TimeZone. Reuse CPL-62 evidence for signed-in flows. |
 | Same-release refresh | Time to usable Welcome and JavaScript transferred | All six local scripts and 506 CDN responses were cached on both targeted warm refreshes. The three baseline warm samples reached readiness in 231–264 ms. |
 
 Advance a candidate when it improves a user outcome beyond the observed
 variation and the tradeoffs in the other affected flows are understood.
-Keep artifact size, request count, and URL stability as explanations for
-the result. The current evidence supports a control and identifies costs
-worth testing. A matched candidate comparison is still open.
+Use artifact size, request count, and URL stability to explain the result.
+
+### Disposition
+
+| Candidate | Decision |
+| --- | --- |
+| Startup Kotlin runtime group | Advance through the normal build and browser slice. The simulated update reduced local JavaScript transferred by about 174 KB, with no observed loss in cold Welcome or Demo readiness in the shaped runs. |
+| Stdlib alone, separate runtime groups, or runtime with common-chunk inlining | Set aside. Each added more Welcome requests than the single runtime group. Separate groups did not contain hash churn from a stdlib edit. |
+| Floating UI on CDN | Keep local. Demo transferred more bytes with CDN delivery while the local chunk already had release-stable URLs. |
+| d3-array on CDN | Keep local for now. The rebuilt module saves one small request and introduces a direct CDN implementation URL. Signed-in rendering parity is unverified. |
+| js-joda locally bundled or deferred | Keep the existing delivery for this slice. The local version moved 58 KB off Welcome and added 40 KB to first TimeZone import. Share the finding with CPL-62 for its route-level deferral decision. |
