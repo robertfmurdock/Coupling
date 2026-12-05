@@ -21,7 +21,7 @@ val PartyListPage by nfc<PageProps> { props ->
     ) { _, _, result ->
         PartyList {
             parties = result.partyList.map { it.partyDetails.toDomain() }
-            onReady = { routeLifecycle.ready(actionUsable = true) }
+            onReady = routeLifecycle::ready
         }
     }
 }

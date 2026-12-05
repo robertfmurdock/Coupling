@@ -152,6 +152,8 @@ Verify what reaches the intended logging destination. Browser console output or
 normalized test logs alone do not establish runtime collection coverage. Make
 sampling, missing events and unsupported boundaries explicit; missing duration is
 not zero, and overlapping command durations are not total request elapsed time.
+Run example queries against records emitted through the actual export or sink.
+Check the retained field names and types after filtering and serialization.
 
 Use specialized tools for concrete questions logs cannot establish, such as paint
 behavior, controlled cache comparisons or actual network bytes. Retain findings

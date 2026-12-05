@@ -51,6 +51,23 @@ measures signed-out Welcome navigations on an unthrottled connection. CPL-62
 records the separate authenticated Party List and Current Pairs calibration.
 
 
+## Authenticated calibration
+
+- Use the existing Auth0 login and a disposable party with a unique run ID.
+  Keep setup and cleanup scoped to that party. Coordinate with ordinary E2E
+  runs, whose bootstrap clears parties visible to the shared test account.
+- Seed authentication before measuring. For a cold HTTP-cache sample, clear
+  the browser HTTP cache while preserving origin storage. Follow it with a
+  normal reload for the warm sample. Record the intervention and any still-warm
+  connections or cache layers.
+- Record the build revision and configuration, actual viewport, fixture counts,
+  animation state, and readiness condition. Keep the browser clock, WebDriver
+  elapsed time, and application lifecycle duration distinguishable. Validate
+  route and trace queries against the actual Developer settings JSONL export.
+- Save each phase as it finishes, including missing metrics and failures. Record
+  the runner exit status separately from sample completeness. Check both the
+  probe and enclosing harness time limits before combining several phases.
+
 ## Browser-protocol network totals (schema 2)
 
 `network` uses WebDriver BiDi events, independent of page Timing-Allow-Origin

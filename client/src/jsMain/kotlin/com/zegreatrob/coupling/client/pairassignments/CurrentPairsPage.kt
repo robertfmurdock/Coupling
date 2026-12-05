@@ -60,7 +60,7 @@ private val CurrentPairsForParty by nfc<CurrentPairsProps> { props ->
             pairAssignments = party.currentPairingSet?.pairingSetDetails?.toDomain(),
             controls = Controls(dispatchFunc, reload),
             allowSave = false,
-            onReady = { lifecycle.ready(actionUsable = true) },
+            onReady = lifecycle::ready,
         )
     }
 }

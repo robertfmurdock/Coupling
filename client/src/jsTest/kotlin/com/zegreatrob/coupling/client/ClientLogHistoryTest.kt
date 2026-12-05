@@ -344,9 +344,9 @@ class ClientLogHistoryTest {
             ClientLogCapture.install("2.5.0")
         }
     }) exercise {
-        firstNavigation.ready(actionUsable = true)
-        firstNavigation.ready(actionUsable = true)
-        secondNavigation.ready(actionUsable = true)
+        firstNavigation.ready()
+        firstNavigation.ready()
+        secondNavigation.ready()
         ClientLogHistory().read(kotlin.js.Date.now().toLong())
     } verify { event ->
         event.size.assertIsEqualTo(2)

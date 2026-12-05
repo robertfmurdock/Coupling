@@ -11,7 +11,7 @@ internal class RouteLifecycle(private val routeTemplate: String) {
     private val startedAt = TimeSource.Monotonic.markNow()
     private var terminal = false
 
-    fun ready(actionUsable: Boolean) = record(if (actionUsable) "success" else "error", actionUsable)
+    fun ready() = record("success", actionUsable = true)
 
     fun queryUnavailable(failure: Throwable?) = record(
         outcome = if (failure is CancellationException) "cancelled" else "error",
