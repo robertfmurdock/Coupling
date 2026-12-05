@@ -12,7 +12,7 @@ jackson-yaml = "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0"
 # JSMints 6.14.42 requires Kotlin 2.5.0.
 # @pin
 jsmints-bom = "com.zegreatrob.jsmints:jsmints-bom:6.14.41"
-kfc-gradle-plugin = "io.github.turansky.kfc:kfc-gradle-plugin:19.20.0"
+kfc-gradle-plugin = "io.github.turansky.kfc:kfc-gradle-plugin:19.21.0"
 kotlin-js-plain-objects = { module = "org.jetbrains.kotlin:js-plain-objects", version.ref = "kotlin" }
 kotlin-serialization = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
 kotlinter-gradle = "org.jmailen.gradle:kotlinter-gradle:5.7.0"
