@@ -59,20 +59,37 @@ outside this scope.
 
 ## Plan
 
-1. **Verify the cutover in GitHub Actions.** The next authorized master
-   release uses CloudFormation. Check the reviewed changes, recovery artifacts,
-   and deployed behavior against the acceptance evidence. Keep the compiled
-   Framework template and its ZIP in the existing deployment bucket. If an
-   executed update rolls back, verify the prior stack and routes. After a
-   successful update, verify recovery by releasing known-good code and
-   configuration through Actions. Reverting the cutover commit restores the
-   Framework release path. Enable the normal Lambda version window in code
-   after recovery verification. Preserve the S3 artifacts needed for rollback.
+1. **Verify recovery through a new commit on `master`.** Use the standard
+   GitHub Actions release for every step in the recovery rehearsal below.
+   Keep the compiled Framework template and its ZIP in the existing deployment
+   bucket. Enable the normal Lambda version window in code after recovery
+   verification. Preserve the S3 artifacts needed for recovery.
 2. **Retire superseded deployment wiring.** Remove the old path in the slice
    where its last supported use ends. Check for remaining non-deployment
    consumers before removing any shared tooling or credential reference.
    Apply the [last-use rule](../../AGENTS.md#contribution-protocol) and the
    [closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
+
+## Recovery rehearsal
+
+1. Record the exact `master` commit, Actions run, and release version for
+   a known-good CloudFormation release. Verify health on all three stages
+   and exercise the authenticated sandbox fixture. Record the baseline
+   behavior that the next release will change.
+2. Land a small, reversible server change on `master` with a visible,
+   harmless effect and no data migration. Let the normal release finish.
+   Verify that the run checked out the intended commit, updated all three
+   stacks, and served the changed behavior. Hold other changes to `master`
+   between the rehearsal releases so each tested revision is unambiguous.
+3. Revert that change in a new commit on `master` and let the normal release
+   run again. Verify the checked-out revert commit, its new release version,
+   and the completed updates on all three stacks. Confirm the baseline
+   behavior is restored and rerun health and the authenticated sandbox
+   read/write and WebSocket checks.
+4. Record the commits, Actions runs, observed behavior, and any gaps here.
+   This rehearses service recovery through a forward release of known-good
+   code and configuration. CloudFormation's automatic rollback after an AWS
+   failure is a separate behavior.
 
 ## Execution log
 
@@ -184,3 +201,21 @@ outside this scope.
   stack has no separate CloudFormation execution role. The release continues
   to create and report an AWS change set, then execute it and wait for AWS to
   complete or fail the stack update.
+- 2026-12-05. A direct protocol smoke test with the dedicated test account
+  created a disposable sandbox party and read it back through GraphQL. On
+  the deployed WebSocket custom domain, an unauthenticated upgrade was
+  rejected. Authenticated sessions received initial presence, both received
+  a saved pair assignment, and the remaining session received the presence
+  changes when the second socket disconnected and reconnected. The probe
+  verified removal of its fixture parties. This covers server-side socket
+  behavior in sandbox. Browser reconnection during deployment, comparison
+  with the ordinary release, and recovery through Actions remain unverified.
+  Use the deployed WebSocket hostname at its root. The SDK fixture's
+  `/api/websocket` path applies to the local runner. Exercise broadcast with
+  a valid, nonempty pairing set. A player save is insufficient evidence of
+  the pair-assignment event.
+- Recovery rehearsal baseline. [Actions run 47479501929](https://github.com/robertfmurdock/Coupling/actions/runs/47479501929)
+  updated all three stacks for release `1.1.976` at `6cc052404`.
+  All three `/api/health` endpoints returned HTTP 200 without
+  `X-Coupling-Recovery`. The rehearsal change adds
+  `X-Coupling-Recovery: CPL-74` to that route. The revert must remove it.

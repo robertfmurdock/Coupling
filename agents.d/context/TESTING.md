@@ -195,6 +195,13 @@ Passwords are fetched when a consuming test task executes and injected through
 its existing environment variable names; inherited password values are overridden.
 Task discovery and unrelated tasks do not fetch these SDK passwords. Run
 `./gradlew check` from an ordinary shell; no fish password exports are required.
+Use the fixture's Gradle entry point so the harness handles test credentials.
+For a deployed smoke test, first verify that the entry point supports the
+target and that its setup preserves unrelated parties. The standard SDK
+integration bootstrap targets localhost and deletes parties visible to its test
+accounts. A deployed check needs a fixture that owns one disposable party and
+cleans up only that party. Keep credential handling in the fixture harness.
+
 The endpoint suites start Express, Caddy, and local DynamoDB automatically.
 To start the same stack for development, run `./gradlew :server:start` and
 open `https://localhost`. This builds the server and client and verifies
