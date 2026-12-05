@@ -64,6 +64,14 @@ export default defineConfig(async ({command, mode}) => {
                 external: Object.keys(cdnSettings),
                 output: {
                     globals: cdnSettings,
+                    codeSplitting: {
+                        groups: [{
+                            name: "kotlin-runtime",
+                            test: /[\\/](?:kotlin-kotlin-stdlib|kotlinx-coroutines-core|kotlinx-serialization-kotlinx-serialization-(?:core|json))[\\/]/,
+                            tags: ["$initial"],
+                            includeDependenciesRecursively: false,
+                        }],
+                    },
                 },
             },
         },

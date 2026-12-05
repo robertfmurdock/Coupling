@@ -83,16 +83,10 @@ as the milestone when evaluating later first use.
 
 ## Plan
 
-1. **Validate the runtime split through the normal build.** Use the current
-   delivery as the control and apply the single startup-only runtime group to
-   `:client:jsBrowserProductionVite`. Confirm that release HTML preloads the
-   static graph, imported modules initialize correctly, and the same local
-   graph is reused after an application-only edit through the normal asset path.
-2. **Check affected flows before delivery.** Use the scorecard for cold and
-   post-update Welcome and Demo first use, and run the normal browser suite.
-   Use already available signed-in evidence where applicable. Record remaining
-   gaps and ship the runtime grouping as its own slice only if the findings
-   support it.
+The selected slice adds one startup-only Kotlin runtime group through the
+normal Vite build. The scorecard covers cold and post-update Welcome and
+Demo first use. The ordinary browser suite exercises the resulting client.
+Authenticated route-level timing and CDN deferral remain with CPL-62.
 
 ## Execution Log
 
@@ -324,6 +318,21 @@ as the milestone when evaluating later first use.
   (about 213 KB estimated gzip in either layout). The other groups import
   stdlib, so splitting them did not contain that churn. The single group
   remains the simpler candidate for application-only updates.
+- The normal production Vite build uses the single startup-only runtime
+  group. Its 113 JavaScript files match the tested scratch build byte for
+  byte. The normal Welcome route rewrites all 13 module preload URLs to
+  emitted assets on the shared path. The runtime preload returned HTTP 200
+  with the local cross-origin JavaScript headers. The entry-only comparison
+  kept the runtime chunk's content and URL.
+- The normal Express Welcome run reached readiness at 830–857 ms across
+  three fresh profiles and 263–290 ms across their refreshes. Each cold
+  sample recorded 506 CDN module responses, matching the earlier control
+  count. The normal-run readiness samples were slower than the earlier
+  control run, which was collected separately. The scratch build comparison
+  provides the matched evidence for the tradeoff. The
+  normal Express runner aggregates static assets and does not set the
+  production immutable cache header, so use the matched browser update
+  experiment for the measured JavaScript reuse claim.
 
 ## Candidate comparison
 
@@ -368,7 +377,7 @@ Use artifact size, request count, and URL stability to explain the result.
 
 | Candidate | Decision |
 | --- | --- |
-| Startup Kotlin runtime group | Advance through the normal build and browser slice. The simulated update reduced local JavaScript transferred by about 174 KB, with no observed loss in cold Welcome or Demo readiness in the shaped runs. |
+| Startup Kotlin runtime group | Implemented through the normal build. The simulated update reduced local JavaScript transferred by about 174 KB, with no observed loss in cold Welcome or Demo readiness in the shaped runs. |
 | Stdlib alone, separate runtime groups, or runtime with common-chunk inlining | Set aside. Each added more Welcome requests than the single runtime group. Separate groups did not contain hash churn from a stdlib edit. |
 | Floating UI on CDN | Keep local. Demo transferred more bytes with CDN delivery while the local chunk already had release-stable URLs. |
 | d3-array on CDN | Keep local for now. The rebuilt module saves one small request and introduces a direct CDN implementation URL. Signed-in rendering parity is unverified. |
