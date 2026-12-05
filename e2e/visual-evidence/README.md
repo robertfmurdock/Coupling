@@ -17,6 +17,11 @@ participation fixtures use the same records and players to capture the existing
 pair frequency view or the percentage chart and its daily values. Use the table
 fixture to frame populated rows at narrow widths.
 
+Contribution fixtures use `withDisposableParty` from browser test support.
+Each capture uses a unique party ID and keeps the same fixture data and
+manifest seed across runs. The helper removes the owned party after capture,
+including when preparation or capture fails.
+
 The Developer settings fixture authenticates with the E2E test account, clears only
 the app-owned client-log namespace for a stable status count, and frames the
 Developer settings heading with the recovery controls. The demo callout fixtures

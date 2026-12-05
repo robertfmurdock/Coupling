@@ -1,14 +1,13 @@
 package com.zegreatrob.coupling.e2e.visual
 
-import com.zegreatrob.coupling.action.party.DeletePartyCommand
 import com.zegreatrob.coupling.action.party.SaveContributionCommand
-import com.zegreatrob.coupling.action.party.SavePartyCommand
 import com.zegreatrob.coupling.action.party.fire
 import com.zegreatrob.coupling.action.player.SavePlayerCommand
 import com.zegreatrob.coupling.action.player.fire
 import com.zegreatrob.coupling.e2e.test.ContributionOverviewPage
 import com.zegreatrob.coupling.e2e.test.TestLogin
 import com.zegreatrob.coupling.e2e.test.sdk
+import com.zegreatrob.coupling.e2e.test.withDisposableParty
 import com.zegreatrob.coupling.model.ContributionId
 import com.zegreatrob.coupling.model.ContributionInput
 import com.zegreatrob.coupling.model.party.PartyDetails
@@ -31,38 +30,39 @@ class CaptureFixture {
     @Test
     fun captureNamedFixture() = asyncSetup(object {
         val request = captureRequest()
-        val manifest = captureEnv("COUPLING_CAPTURE_MANIFEST")
-        var partyToRemove: PartyId? = null
+        val manifestPath = captureEnv("COUPLING_CAPTURE_MANIFEST")
     }) {
         KotlinLoggingConfiguration.direct.logLevel = Level.WARN
     } exercise {
-        try {
-            captureEvidence(WdioEvidenceBrowser(), request, readManifest(manifest)) {
+        val manifest = readManifest(manifestPath)
+        when (request.fixture) {
+            CAPTURE_FIXTURE -> capturePartyEvidence(request, manifest, contributionPartyTemplate, ::prepareContributionOverview)
+
+            PARTICIPATION_FIXTURE, PARTICIPATION_TABLE_FIXTURE, PARTICIPATION_BASELINE_FIXTURE ->
+                capturePartyEvidence(request, manifest, participationPartyTemplate) { partyId ->
+                    prepareParticipation(request.fixture, partyId)
+                }
+
+            else -> captureEvidence(WdioEvidenceBrowser(), request, manifest) {
                 when (request.fixture) {
                     DEVELOPER_SETTINGS_FIXTURE -> prepareDeveloperSettings()
-
-                    CAPTURE_FIXTURE -> {
-                        partyToRemove = fixtureParty.id
-                        prepareContributionOverview()
-                    }
-
-                    PARTICIPATION_FIXTURE, PARTICIPATION_TABLE_FIXTURE, PARTICIPATION_BASELINE_FIXTURE -> {
-                        partyToRemove = participationParty.id
-                        prepareParticipation(request.fixture)
-                    }
-
                     ABOUT_PAGE_FIXTURE -> prepareAboutPage()
-
                     in demoCallouts -> prepareDemoCallout(demoCallouts.getValue(request.fixture))
                 }
             }
-        } finally {
-            // Only this reserved fixture is deleted; the normal E2E bootstrap deletes all parties.
-            partyToRemove?.let { sdk().fire(DeletePartyCommand(it)) }
         }
     } verify { report ->
         check(report.status == "captured")
     }
+}
+
+private suspend fun capturePartyEvidence(
+    request: CaptureRequest,
+    manifest: EvidenceManifest,
+    template: PartyDetails,
+    prepare: suspend (PartyId) -> Unit,
+) = sdk().withDisposableParty(template) { party ->
+    captureEvidence(WdioEvidenceBrowser(), request, manifest) { prepare(party.id) }
 }
 
 private suspend fun prepareDeveloperSettings() {
@@ -120,17 +120,15 @@ private suspend fun prepareDemoCallout(callout: DemoCallout) {
     awaitVisualReadiness()
 }
 
-private val fixtureParty = PartyDetails(
+private val contributionPartyTemplate = PartyDetails(
     id = PartyId("visual-evidence-contribution-overview-v1"),
     name = "Contribution overview example",
     animationEnabled = false,
 )
 
-private suspend fun prepareContributionOverview() {
+private suspend fun prepareContributionOverview(partyId: PartyId) {
     val sdk = sdk()
-    sdk.fire(DeletePartyCommand(fixtureParty.id))
-    sdk.fire(SavePartyCommand(fixtureParty))
-    sdk.fire(SaveContributionCommand(fixtureParty.id, fixtureContributions()))
+    sdk.fire(SaveContributionCommand(partyId, fixtureContributions()))
     WebdriverBrowser.setUrl("https://localhost/")
     CaptureWdio.execute(
         """
@@ -139,7 +137,7 @@ private suspend fun prepareContributionOverview() {
         """.trimIndent(),
     ).await()
     TestLogin.login()
-    ContributionOverviewPage.goTo(fixtureParty.id)
+    ContributionOverviewPage.goTo(partyId)
     WebdriverBrowser.waitUntil({
         ContributionOverviewPage.summaryValue("Recent contributions") == "5" &&
             ContributionOverviewPage.summaryValue("Median cycle time") == "20m" &&
@@ -149,18 +147,16 @@ private suspend fun prepareContributionOverview() {
     awaitVisualReadiness()
 }
 
-private val participationParty = PartyDetails(
+private val participationPartyTemplate = PartyDetails(
     id = PartyId("visual-evidence-contribution-participation-v1"),
     name = "Contribution participation example",
     animationEnabled = false,
 )
 
 @OptIn(ExperimentalKotoolsTypesApi::class)
-private suspend fun prepareParticipation(fixture: String) {
+private suspend fun prepareParticipation(fixture: String, partyId: PartyId) {
     val showParticipation = fixture != PARTICIPATION_BASELINE_FIXTURE
     val sdk = sdk()
-    sdk.fire(DeletePartyCommand(participationParty.id))
-    sdk.fire(SavePartyCommand(participationParty))
     val players = listOf("alex-engineering", "alex-research").map { handle ->
         defaultPlayer.copy(
             id = PlayerId(handle.toNotBlankString().getOrThrow()),
@@ -168,7 +164,7 @@ private suspend fun prepareParticipation(fixture: String) {
             email = "$handle@example.invalid",
         )
     }
-    players.forEach { sdk.fire(SavePlayerCommand(participationParty.id, it)) }
+    players.forEach { sdk.fire(SavePlayerCommand(partyId, it)) }
     val emails = players.map { it.email }.toSet()
     val contributions = listOf(
         "19" to emails,
@@ -184,7 +180,7 @@ private suspend fun prepareParticipation(fixture: String) {
             dateTime = day?.let { Instant.parse("2026-11-${it}T12:00:00Z") },
         )
     }
-    sdk.fire(SaveContributionCommand(participationParty.id, contributions))
+    sdk.fire(SaveContributionCommand(partyId, contributions))
     WebdriverBrowser.setUrl("https://localhost/")
     CaptureWdio.execute(
         """
@@ -193,7 +189,7 @@ private suspend fun prepareParticipation(fixture: String) {
         """.trimIndent(),
     ).await()
     TestLogin.login()
-    WebdriverBrowser.setUrl("https://localhost/${participationParty.id.value}/contributions/visualization?window=All")
+    WebdriverBrowser.setUrl("https://localhost/${partyId.value}/contributions/visualization?window=All")
     WebdriverBrowser.waitUntil(
         {
             CaptureWdio.execute(
