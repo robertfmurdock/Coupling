@@ -76,10 +76,9 @@ Release builds carry their release version: 1.1.974 is the first published
 expected version, so the original regression cannot ship silently. The About
 page shows `Client <version>` at the bottom of its frame.
 
-Not addressed, noted during review: `:client:uploadToS3` decides whether to
-publish with its own SNAPSHOT/blank test rather than `clientReleaseVersion`,
-and the `outputs.cacheIf { true }` on `jsBrowserProductionVite` is redundant
-with kfc's `@CacheableTask`. Neither affects this outcome.
+`:client:uploadToS3` publishes only when `isClientRelease` holds, under the
+same `clientReleaseVersion` the build bakes in, so non-release builds such as
+`0.0.0` or `unspecified` can no longer publish.
 
 ## Execution log
 
@@ -122,3 +121,6 @@ with kfc's `@CacheableTask`. Neither affects this outcome.
   keeps geometry, computed contrast and the `AboutPage` config hand-off.
 - Closed: release 1.1.974 (built from the final CPL-85 commit) published an
   index declaring `"1.1.974"`, and the live site serves that value.
+- Afterward: `:client:uploadToS3` used its own SNAPSHOT/blank test, which
+  would have published `0.0.0` or `unspecified` builds. It now uses
+  `isClientRelease` and publishes under `clientReleaseVersion`.

@@ -5,6 +5,7 @@ import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.deploy.ClientPublicationTask
 import com.zegreatrob.coupling.plugins.deploy.clientReleaseVersion
+import com.zegreatrob.coupling.plugins.deploy.isClientRelease
 import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import com.zegreatrob.tools.tagger.ReleaseVersion
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
@@ -217,12 +218,10 @@ tasks {
         description = "Publishes new version of client to S3"
         group = "deployment"
         dependsOn(jsBrowserProductionVite)
-        if (("${rootProject.version}").run { contains("SNAPSHOT") || isBlank() }) {
-            enabled = false
-        }
+        enabled = isClientRelease(rootProject.version.toString())
         sourceDirectory.set(jsBrowserProductionVite.flatMap { it.outputDirectory })
         bucket.set("assets.zegreatrob.com")
-        version.set(rootProject.version.toString())
+        version.set(clientReleaseVersion)
     }
     rootProject
         .tasks
