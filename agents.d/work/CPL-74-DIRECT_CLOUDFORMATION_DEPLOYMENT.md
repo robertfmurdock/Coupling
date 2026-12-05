@@ -234,3 +234,10 @@ outside this scope.
   Gradle fixtures target the local runner, and the CPL-86 disposable-party
   helper owns cleanup but leaves authentication and target selection to its
   caller.
+- The opt-in `:e2e:sandboxWebSocketSmoke` task reused the E2E credential
+  provider and CPL-86 disposable-party helper. Against sandbox on release
+  `1.1.978`, the authenticated smoke verified API write and readback,
+  initial presence, pair-assignment broadcast to both sockets, disconnect,
+  reconnect, and removal of the fixture party. This completes the
+  post-recovery sandbox smoke checks. Browser continuity during a deployment
+  and comparison with the ordinary release remain unmeasured.

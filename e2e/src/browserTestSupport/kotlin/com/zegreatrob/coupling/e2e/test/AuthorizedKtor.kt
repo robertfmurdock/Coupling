@@ -53,6 +53,7 @@ private val generalPurposeClient = HttpClient(createE2eKtorEngine()) {
     install(ContentNegotiation) { json() }
     install(Logging) {
         level = LogLevel.HEADERS
+        sanitizeHeader { it.equals("Set-Cookie", ignoreCase = true) }
         logger = object : Logger {
             override fun log(message: String) = ktorLogger.info { message }
         }
@@ -61,8 +62,8 @@ private val generalPurposeClient = HttpClient(createE2eKtorEngine()) {
 
 private val auth0ClientSecret = Process.getEnv("AUTH0_CLIENT_SECRET") ?: ""
 
-private fun buildClientWithToken(): HttpClient {
-    val client = defaultClient("${process.env.BASEURL}", engine = createE2eKtorEngine()).config {
+private fun buildClientWithToken(baseUrl: String): HttpClient {
+    val client = defaultClient(baseUrl, engine = createE2eKtorEngine()).config {
         followRedirects = false
         expectSuccess = false
         install(Logging) {
@@ -75,7 +76,7 @@ private fun buildClientWithToken(): HttpClient {
     return client
 }
 
-private suspend fun generateAccessToken(username: String, password: String): String {
+internal suspend fun generateAccessToken(username: String, password: String, audience: String = "https://localhost/api"): String {
     ktorLogger.info {
         "Auth0 token request input: passwordPresent=${password.isNotEmpty()}"
     }
@@ -87,7 +88,7 @@ private suspend fun generateAccessToken(username: String, password: String): Str
             append("client_secret", auth0ClientSecret)
             append("username", username)
             append("password", password)
-            append("audience", "https://localhost/api")
+            append("audience", audience)
             append("scope", "email")
         },
     ).body<JsonObject>()
@@ -101,4 +102,4 @@ private suspend fun generateAccessToken(username: String, password: String): Str
     return token ?: ""
 }
 
-fun authorizedSdk(token: String) = couplingSdk({ token }, buildClientWithToken())
+fun authorizedSdk(token: String, baseUrl: String = "${process.env.BASEURL}") = couplingSdk({ token }, buildClientWithToken(baseUrl))

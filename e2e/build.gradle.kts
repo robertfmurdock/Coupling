@@ -111,6 +111,11 @@ val captureCompilation = kotlin.js().compilations.create("visualEvidence") {
     )
 }
 
+val sandboxSmokeCompilation = kotlin.js().compilations.create("sandboxSmoke") {
+    associateWith(kotlin.js().compilations.getByName("main"))
+    defaultSourceSet.kotlin.srcDir("src/browserTestSupport/kotlin")
+}
+
 dependencies {
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json")
     listOf(
@@ -118,6 +123,7 @@ dependencies {
         "jsDiagnosticsBrowserTestImplementation",
         "jsE2eTestImplementation",
         "jsVisualEvidenceImplementation",
+        "jsSandboxSmokeImplementation",
     ).forEach { supportImplementation ->
         add(supportImplementation, kotlin("test-js"))
         add(supportImplementation, "com.zegreatrob.testmints:async")
@@ -127,7 +133,7 @@ dependencies {
     }
     clientConfiguration(project(":client"))
     appConfiguration(project(":server"))
-    listOf("jsE2eTestImplementation", "jsVisualEvidenceImplementation").forEach { supportImplementation ->
+    listOf("jsE2eTestImplementation", "jsVisualEvidenceImplementation", "jsSandboxSmokeImplementation").forEach { supportImplementation ->
         add(supportImplementation, platform(project(":libraries:dependency-bom")))
         add(supportImplementation, project(":sdk"))
         add(supportImplementation, "com.zegreatrob.jsmints:wdio")
@@ -139,6 +145,8 @@ dependencies {
         add(supportImplementation, "io.ktor:ktor-serialization-kotlinx-json")
         add(supportImplementation, npmConstrained("jwt-decode"))
     }
+    add("jsSandboxSmokeImplementation", project(":libraries:stub-model"))
+    add("jsSandboxSmokeImplementation", "io.ktor:ktor-client-websockets")
     jsE2eTestImplementation(project(":libraries:test-logging"))
     jsE2eTestImplementation(project(":libraries:stub-model"))
     jsE2eTestImplementation(npmConstrained("fs-extra"))
@@ -210,6 +218,19 @@ tasks.named("copyReportsToCircleCIDirectory") { mustRunAfter("jsNodeDiagnosticsB
 
 
 val performanceSources = layout.projectDirectory.dir("performance")
+val sandboxSmokeBinary = kotlin.js().binaries.executable(sandboxSmokeCompilation)
+    .single { it.mode == KotlinJsBinaryMode.DEVELOPMENT }
+tasks.register<NodeExec>("sandboxWebSocketSmoke") {
+    description = "Verifies deployed sandbox WebSocket behavior with a disposable party"
+    group = "verification"
+    setup(project)
+    dependsOn(sandboxSmokeBinary.linkSyncTask, ":kotlinNpmInstall")
+    inputs.file(sandboxSmokeBinary.mainFileSyncPath)
+    arguments.set(sandboxSmokeBinary.mainFileSyncPath.map { listOf(it.asFile.absolutePath) })
+    val testPassword = providers.fetchAwsSsmParameter("/local/COUPLING_E2E_TEST_PASSWORD")
+    doFirst { environment("COUPLING_E2E_TEST_PASSWORD", testPassword.get()) }
+}
+
 val captureBinary = kotlin.js().binaries.executable(captureCompilation)
     .single { it.mode == KotlinJsBinaryMode.DEVELOPMENT }
 tasks.register<WdioTest>("captureVisualEvidence") {
