@@ -21,14 +21,15 @@ class DisposablePartyTest {
     fun overlappingUsesOfOneFixtureOwnSeparateParties() = asyncSetup(PartyStore()) exercise {
         commands.withDisposableParty(existing) { first ->
             val duringOverlap = commands.withDisposableParty(existing) { second ->
-                parties.keys.toSet() to setOf(existing.id, first.id, second.id).size
+                parties.keys.toSet() to setOf(existing.id, first.id, second.id)
             }
-            duringOverlap to parties.keys.toSet().size
+            Triple(duringOverlap, parties.keys.toSet(), setOf(existing.id, first.id))
         }
-    } verify { (overlap, afterInnerCleanup) ->
-        overlap.first.size.assertIsEqualTo(3)
-        overlap.second.assertIsEqualTo(3)
-        afterInnerCleanup.assertIsEqualTo(2)
+    } verify { (overlap, afterInnerCleanup, expectedSurvivors) ->
+        val (presentDuringOverlap, expectedDuringOverlap) = overlap
+        expectedDuringOverlap.size.assertIsEqualTo(3)
+        presentDuringOverlap.assertIsEqualTo(expectedDuringOverlap)
+        afterInnerCleanup.assertIsEqualTo(expectedSurvivors)
         parties.assertIsEqualTo(mapOf(existing.id to existing))
     }
 

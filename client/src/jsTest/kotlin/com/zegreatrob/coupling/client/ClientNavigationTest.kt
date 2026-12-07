@@ -10,6 +10,7 @@ import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.async.asyncSetup
 import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
 import js.objects.unsafeJso
+import kotlinx.browser.document
 import kotlinx.coroutines.await
 import react.ChildrenBuilder
 import react.Fragment
@@ -53,17 +54,20 @@ class ClientNavigationTest {
 
     @Test
     fun partyListReadinessIsRecordedAfterItsDestinationActionRenders() = asyncSetup(object {
-        val readinessCalls = mutableListOf<Unit>()
-    }) {
+        val destinationsAtReadiness = mutableListOf<String?>()
+    }) exercise {
         renderNavigation {
-            NewPartyButton { onReady = { readinessCalls += Unit } }
+            NewPartyButton {
+                onReady = {
+                    destinationsAtReadiness += document.querySelector("a[href='/new-party/']")
+                        ?.getAttribute("href")
+                }
+            }
         }
-    } exercise {
-        waitFor { screen.getByRole("link", RoleOptions(name = "Form a new party!")) }.await()
-        screen.getByRole("link", RoleOptions(name = "Form a new party!")).getAttribute("href") to readinessCalls.size
-    } verify { (destination, events) ->
-        destination.assertIsEqualTo("/new-party/")
-        events.assertIsEqualTo(1)
+    } verify {
+        waitFor {
+            destinationsAtReadiness.assertIsEqualTo(listOf("/new-party/"))
+        }.await()
     }
 
     @Test
