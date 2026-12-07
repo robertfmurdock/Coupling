@@ -216,7 +216,6 @@ tasks {
     val uploadToS3 = register<ClientPublicationTask>("uploadToS3") {
         description = "Publishes new version of client to S3"
         group = "deployment"
-        dependsOn(jsBrowserProductionVite)
         enabled = isClientRelease(rootProject.version.toString())
         sourceDirectory.set(jsBrowserProductionVite.flatMap { it.outputDirectory })
         bucket.set("assets.zegreatrob.com")
