@@ -1,9 +1,10 @@
 # Local Discord simulation
 
 `DISCORD_MODE` selects `live` (the default when absent) or `simulated`. Unknown
-values fail configuration loading. The standard local Serverless configuration
-selects `simulated`; set `DISCORD_MODE=live` explicitly to override it. Deployed
-stage configurations without a mode continue to use live Discord.
+values fail configuration loading. The local stage configuration
+(`server/deploy/config.local.json`) selects `simulated`; set
+`DISCORD_MODE=live` explicitly to override it. Deployed stage configurations
+without a mode continue to use live Discord.
 
 Simulation replaces only Discord HTTP responses. The application still uses
 `DiscordClient`, `ClientDiscordRepository`, GraphQL authorization and commands,

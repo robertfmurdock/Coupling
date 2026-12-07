@@ -42,14 +42,14 @@ Keep request latency separate from command latency. A window boundary, process
 exit, filtering, or retention can leave either phase absent. Check coverage
 before comparing latency or outcome rates.
 
-### Local Serverless output
+### Local Express output
 
 This query reads the last 30 minutes of the running Compose stack. Percentiles
 use nearest rank over numeric terminal samples. The rates use all observed
 terminals for each operation, including any with missing duration.
 
 ```sh
-docker compose -p coupling-root logs --since=30m --no-color --no-log-prefix serverless |
+docker compose -p coupling-root logs --since=30m --no-color --no-log-prefix express |
 jq -Rnc '
   def pct($q): sort | if length == 0 then null else .[(length * $q | ceil) - 1] end;
   [inputs | fromjson? | .structuredProperties | select(.command_invocation_id != null)] as $events
@@ -84,7 +84,7 @@ matching request records. An SDK cannon can reuse a trace across HTTP requests.
 Use timestamps to narrow the matches when investigating one request.
 
 ```sh
-docker compose -p coupling-root logs --since=30m --no-color --no-log-prefix serverless |
+docker compose -p coupling-root logs --since=30m --no-color --no-log-prefix express |
 jq -Rnc --arg trace '123e4567-e89b-12d3-a456-426614174000' '
   [inputs] as $lines
   | {

@@ -247,3 +247,29 @@ outside this scope.
   stack versions and alias targets. Before this release, every function in all
   three stacks had 44 published versions. The first pruning release is
   expected to delete about 33 per function. S3 artifacts are untouched.
+- [Actions run 47909510333](https://github.com/robertfmurdock/Coupling/actions/runs/47909510333)
+  released `1.1.989` from `b9e22626b` with pruning enabled. All 15 functions
+  across the three stacks now have 12 versions: `$LATEST` plus the newest
+  eleven. Before the release each had 44 published versions. The versions the
+  stacks reference were kept, for example prod api 4148. The prod stack is
+  `UPDATE_COMPLETE`, and all three `/api/health` endpoints returned HTTP 200.
+- 2026-12-07 — Retired the Serverless Framework deploy path. The local Express
+  runner (CPL-73) had already removed the last non-deployment use. The disabled
+  release-graph entries (`serverlessPackage`, `prune`, `serverlessDeploy`) were
+  the last uses of `copyServerYml`, `ServerlessConfigTask`, the deploy copy
+  tasks, `useServerlessAccessKey`, and `:server:serverlessWarmup`. Removed them
+  along with `server/serverless.yml`, the `serverless` npm dependency, and the
+  Framework rollback-artifact check in `updateCloudFormation`. That check
+  became a no-op once every function's code key moved under `cloudformation/`.
+  Tests that only exercised the Framework template were removed with
+  `jackson-yaml`, whose last use they were. The Lambda environment contract test
+  now checks the template against `lambda-environment.json`. The release dry
+  run keeps client upload → three `cloudFormationUpdate` tasks → CLI upload,
+  with no Framework tasks. The `serverless-http` adapter, the handler export
+  names, and the `ServerlessDeploymentBucket` logical ID stay, because renaming
+  deployed resource IDs would replace them. Removed `server/.gitignore`, which
+  only ignored Framework `.serverless` output. The `Architecture.md` local
+  log query now reads the `express` Compose service; it had named the removed
+  `serverless` service since the CPL-73 runner switch. Owner cleanup outside
+  the repository: the unused `SERVERLESS_ACCESS_KEY` GitHub secret and the
+  `/local/SERVERLESS_ACCESS_KEY` SSM parameter.

@@ -65,7 +65,6 @@
     "read-pkg-up": "^11.0.0",
     "recharts": "^3.11.3",
     "resolve-pkg": "^3.0.1",
-    "serverless": "^4.48.0",
     "serverless-http": "^4.0.0",
     "sonda": "^0.14.0",
     "stripe": "^23.2.0",

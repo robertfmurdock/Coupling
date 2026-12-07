@@ -75,12 +75,15 @@ Use the commands and safe delivery protocol in [AGENTS.md](../../AGENTS.md).
 Generated build artifacts are not version-controlled; agent entry files are
 hand-maintained committed documentation.
 
-Serverless packaging belongs to each `:deploy:<stage>` module. Its service root is
-`build/deploy`; the final artifact remains `server/build/<stage>/lambda-dist`.
-The server Node major comes from `COUPLING_SERVER_NODE_MAJOR` in the root `.env`
-for both deployment renderers and the local Express Compose image. The build-tool
-Node pin in `.node-version` is independent. Serverless package tasks share
-`:server:serverlessWarmup` before running in parallel.
+CloudFormation packaging belongs to each `:deploy:<stage>` module.
+`cloudFormationPackage` renders the Lambda ZIP and template from
+`server/deploy/cloudformation.json` and the stage configuration under
+`build/deploy/cloudformation`. `cloudFormationUpdate` applies them to the
+existing `coupling-server-<stage>` stack. The server Node major comes from
+`COUPLING_SERVER_NODE_MAJOR` in the root `.env` for both the deployment
+template and the local Express Compose image. The build-tool Node pin in
+`.node-version` is independent. The Lambda handlers keep their
+`serverless-http` adapter and exported names.
 
 ## GraphQL Locations
 

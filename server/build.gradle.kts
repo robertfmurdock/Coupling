@@ -75,7 +75,6 @@ dependencies {
     jsTestImplementation("com.zegreatrob.testmints:async")
     jsTestImplementation("com.zegreatrob.testmints:minassert")
     jsTestImplementation("com.zegreatrob.testmints:standard")
-    jsTestImplementation(npmConstrained("serverless"))
     jsTestImplementation(npmConstrained("webpack-cli"))
 }
 
@@ -172,13 +171,6 @@ tasks {
         group = "application"
         description = "Starts the local Express stack and verifies HTTPS readiness."
         dependsOn(":localExpressSmoke")
-    }
-
-    register<NodeExec>("serverlessWarmup") {
-        setup(project)
-        nodeCommand.set("serverless")
-        arguments.set(listOf("--version"))
-        taskWorkingDirectory.set(rootProject.layout.projectDirectory)
     }
 
 }

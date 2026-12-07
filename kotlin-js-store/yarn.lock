@@ -8355,13 +8355,6 @@ serverless-http@^4.0.0:
   resolved "https://registry.yarnpkg.com/serverless-http/-/serverless-http-4.0.0.tgz#2838ed6cbd23095cdd409ff0ec00c62ec929daf1"
   integrity sha512-KKl9h1+VApX9y2vHsVMogf906UXBwO3FDYiWPzqS0mCjEEx4Sx91JrssbWA7RN43HBuxrtoh8MkocZPvjyGnLg==
 
-serverless@^4.48.0:
-  version "4.48.0"
-  resolved "https://registry.yarnpkg.com/serverless/-/serverless-4.48.0.tgz#5652505b5ccba85cdaa4778c8dfcab970fe3d943"
-  integrity sha512-F1FuxkZW4+hDJryZgbLe5eEcqw9ZBT0DG991SXvNsrnN8wRv2KkHvIeh7Wya7f9skfjOvyb97nwgq8a54GfKNQ==
-  dependencies:
-    undici "6.29.1"
-
 setimmediate@^1.0.5:
   version "1.0.5"
   resolved "https://registry.yarnpkg.com/setimmediate/-/setimmediate-1.0.5.tgz#290cbb232e306942d7d7ea9b83732ab7856f8285"
@@ -9060,11 +9053,6 @@ undici-types@~8.9.0:
   version "8.9.0"
   resolved "https://registry.yarnpkg.com/undici-types/-/undici-types-8.9.0.tgz#e240d97c8b5d85e5347ce73d25865c7906c1ec9f"
   integrity sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==
-
-undici@6.29.1:
-  version "6.29.1"
-  resolved "https://registry.yarnpkg.com/undici/-/undici-6.29.1.tgz#a3317c5df0236e0633727d9a7bd4f7ed195d8575"
-  integrity sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==
 
 undici@^7.19.0, undici@^7.25.0:
   version "7.30.5"

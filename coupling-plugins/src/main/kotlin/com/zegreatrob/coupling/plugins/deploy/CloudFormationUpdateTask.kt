@@ -160,20 +160,6 @@ internal fun updateCloudFormation(
     )
     val bucket = readAwsJson(bucketResponse).at("/StackResourceDetail/PhysicalResourceId").asText()
     check(bucket.isNotBlank()) { "Missing deployment bucket for $stack." }
-    if (functions.isNotEmpty()) {
-        val current = readAwsJson(command("cloudformation", "get-template", "--stack-name", stack)).required("TemplateBody")
-        val parsed = if (current.isTextual) readAwsJson(current.textValue()) else current
-        val legacyArchives = parsed.required("Resources")
-            .filter { it.path("Type").asText() == "AWS::Lambda::Function" }
-            .map { it.at("/Properties/Code/S3Key").asText() }
-            .filter { it.startsWith("serverless/") }
-            .toSet()
-        legacyArchives.forEach { key ->
-            val previousTemplate = key.substringBeforeLast("/") + "/compiled-cloudformation-template.json"
-            command("s3api", "head-object", "--bucket", bucket, "--key", key)
-            command("s3api", "head-object", "--bucket", bucket, "--key", previousTemplate)
-        }
-    }
     val sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(archive.readBytes()))
     val artifactKey = "cloudformation/$stack/$sha/coupling-server.zip"
     command("s3", "cp", archive.absolutePath, "s3://$bucket/$artifactKey")

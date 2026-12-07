@@ -43,7 +43,7 @@ class CloudFormationReleaseInputsTest {
 }
 
 class CloudFormationUpdateTest {
-    private val archive = File("../server/serverless.yml")
+    private val archive = File("../server/deploy/cloudformation.json")
     private val stack = "coupling-server-preview"
     private val template = """{"Resources":{}}"""
 
@@ -63,7 +63,6 @@ class CloudFormationUpdateTest {
                 lambdaReferenceChange("AWS::ApiGatewayV2::Integration", "MessageHandlerWebsocketsIntegration", "IntegrationUri", "MessageHandlerLambdaFunction", "False", "Never"),
                 lambdaReferenceChange("AWS::IAM::Policy", "NotifyConnectInvocationPolicy", "PolicyDocument", "NotifyConnectLambdaFunction", "False", "Never"),
             ),
-            currentTemplate = template,
         )
     }) exercise {
         updateCloudFormation(stack, archive, template, emptyMap(), aws = aws::invoke)
@@ -74,7 +73,6 @@ class CloudFormationUpdateTest {
 
     @Test
     fun `reports and executes CloudFormation changes for disabling the default endpoint`() = setup(object {
-        val currentTemplate = restEndpointDependencyTemplate(disabled = false)
         val template = restEndpointDependencyTemplate(disabled = true)
         val reports = mutableListOf<String>()
         val aws = RecordingAws(
@@ -84,7 +82,6 @@ class CloudFormationUpdateTest {
                 restEndpointChange("AWS::ApiGateway::Resource", "ApiGatewayResourceProxyVar", "ParentId", "ResourceAttribute", "ApiGatewayRestApi.RootResourceId", "Always", "Conditional"),
                 restEndpointChange("AWS::ApiGateway::Method", "ApiGatewayMethodProxyVarAny", "ResourceId", "ResourceReference", "ApiGatewayResourceProxyVar", "Always", "Conditional"),
             ),
-            currentTemplate = currentTemplate,
         )
     }) exercise {
         updateCloudFormation(stack, archive, template, emptyMap(), report = reports::add, aws = aws::invoke)
@@ -105,7 +102,6 @@ class CloudFormationUpdateTest {
                "Evaluation":"Dynamic","ChangeSource":"ResourceAttribute","CausingEntity":"OtherLambdaFunction.Arn"}]}""",
                 """{"Action":"Remove","ResourceType":"AWS::ApiGateway::RestApi","LogicalResourceId":"ApiGatewayRestApi"}""",
             ),
-            currentTemplate = lambdaReferenceTemplate(),
         )
         val template = lambdaReferenceTemplate()
         val reports = mutableListOf<Pair<String, String>>()
@@ -141,9 +137,6 @@ class CloudFormationUpdateTest {
         assertEquals(
             listOf(
                 "describe-stack-resource",
-                "get-template",
-                "head-object",
-                "head-object",
                 "cp",
                 "create-change-set",
                 "change-set-create-complete",
@@ -199,23 +192,6 @@ class CloudFormationUpdateTest {
         assertEquals("AWS cloudformation execute-change-set --stack-name failed for $stack.", failure.message)
         assertEquals("execute-change-set", aws.calls.last().operation)
         assertFalse(aws.calls.any { it.operation == "stack-update-complete" })
-    }
-
-    @Test
-    fun `verifies the Framework rollback artifacts before the first update and keeps versions`() = setup(object {
-        val aws = RecordingAws(releaseChange)
-        val environment = mapOf("SECRET_SIGNING_SECRET" to "synthetic-secret")
-    }) exercise {
-        updateCloudFormation(stack, archive, functionTemplate, environment, aws = aws::invoke)
-    } verify { updated ->
-        assertTrue(updated)
-        val commandsBeforeUpload = aws.calls.takeWhile { it.operation != "cp" }
-        val checkedKeys = commandsBeforeUpload.filter { it.operation == "head-object" }.map { it.arguments.last() }
-        assertEquals(
-            listOf("serverless/service/stage/previous/app.zip", "serverless/service/stage/previous/compiled-cloudformation-template.json"),
-            checkedKeys,
-        )
-        assertFalse(aws.calls.any { it.operation == "delete-function" })
     }
 
     @Test
@@ -336,13 +312,9 @@ class CloudFormationUpdateTest {
 
     private class RecordingAws(
         private val changes: List<String>,
-        private val currentTemplate: String = """
-            {"Resources":{"ApiLambdaFunction":{"Type":"AWS::Lambda::Function","Properties":{"FunctionName":"coupling-server-preview-api",
-            "Code":{"S3Key":"serverless/service/stage/previous/app.zip"}}}}}
-        """.trimIndent(),
         private val executeChangeSetResult: AwsDeploymentResult = AwsDeploymentResult(0, ""),
     ) {
-        constructor(change: String, currentTemplate: String = defaultCurrentTemplate) : this(listOf(change), currentTemplate, AwsDeploymentResult(0, ""))
+        constructor(change: String) : this(listOf(change))
 
         val calls = mutableListOf<Call>()
 
@@ -351,11 +323,6 @@ class CloudFormationUpdateTest {
             calls += call
             return when (call.operation) {
                 "describe-stack-resource" -> AwsDeploymentResult(0, """{"StackResourceDetail":{"PhysicalResourceId":"current-bucket"}}""")
-
-                "get-template" -> AwsDeploymentResult(
-                    0,
-                    """{"TemplateBody":$currentTemplate}""",
-                )
 
                 "list-stack-resources" -> AwsDeploymentResult(
                     0,
@@ -382,17 +349,10 @@ class CloudFormationUpdateTest {
 
                 "execute-change-set" -> executeChangeSetResult
 
-                "cp", "head-object", "change-set-create-complete", "stack-update-complete", "delete-function" -> AwsDeploymentResult(0, "")
+                "cp", "change-set-create-complete", "stack-update-complete", "delete-function" -> AwsDeploymentResult(0, "")
 
                 else -> error("Unexpected operation: ${call.operation}")
             }
-        }
-
-        companion object {
-            private val defaultCurrentTemplate = """
-                {"Resources":{"ApiLambdaFunction":{"Type":"AWS::Lambda::Function","Properties":{"FunctionName":"coupling-server-preview-api",
-                "Code":{"S3Key":"serverless/service/stage/previous/app.zip"}}}}}
-            """.trimIndent()
         }
     }
 

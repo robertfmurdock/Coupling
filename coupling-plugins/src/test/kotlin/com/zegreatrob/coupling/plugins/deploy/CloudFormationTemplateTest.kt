@@ -2,7 +2,6 @@ package com.zegreatrob.coupling.plugins.deploy
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import com.zegreatrob.testmints.setup
 import java.io.File
 import kotlin.test.Test
@@ -123,8 +122,8 @@ class CloudFormationTemplateTest {
     }
 
     @Test
-    fun `exposes the Framework environment contract through secret-safe parameters`() = setup(object {
-        val service = ObjectMapper(YAMLFactory()).readTree(File("../server/serverless.yml"))
+    fun `exposes the Lambda environment contract through secret-safe parameters`() = setup(object {
+        val declaration = json.readTree(File(deployment, "lambda-environment.json"))
         val secret = "test-secret-that-must-stay-out-of-the-template"
         val configuration = (json.readTree(File(deployment, "config.prod.json")) as ObjectNode).apply {
             put("SECRET_SIGNING_SECRET", secret)
@@ -134,7 +133,7 @@ class CloudFormationTemplateTest {
     } verify { output ->
         assertFalse(output.contains(secret))
         val template = json.readTree(output)
-        val expectedKeys = service.at("/provider/environment").properties().map { it.key }.toSet()
+        val expectedKeys = declaration.properties().map { it.key }.toSet()
         val functions = template["Resources"].filter { it["Type"].asText() == "AWS::Lambda::Function" }
         assertEquals(5, functions.size)
         functions.forEach { function ->
