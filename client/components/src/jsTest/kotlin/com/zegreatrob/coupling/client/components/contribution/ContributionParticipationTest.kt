@@ -11,7 +11,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
+import kotlin.js.Json
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class ContributionParticipationTest {
@@ -85,26 +87,19 @@ class ContributionParticipationTest {
 
     @Test
     fun contributionsOnEitherSideOfLocalMidnightAppearOnDifferentDays() = setup(object {
+        val timeZone = "America/Detroit"
+        val dayBeforeMidnight = LocalDate(2026, 7, 1)
+        val dayAfterMidnight = LocalDate(2026, 7, 2)
         val player = stubPlayer()
-        val records = listOf("2026-07-02T03:59:00Z", "2026-07-02T04:01:00Z").map {
-            stubContribution().copy(dateTime = Instant.parse(it), participantEmails = setOf(player.email))
+        private val localMidnight = Instant.parse("2026-07-02T04:00:00Z")
+        val records = listOf(localMidnight - 1.minutes, localMidnight + 1.minutes).map { dateTime ->
+            stubContribution().copy(dateTime = dateTime, participantEmails = setOf(player.email))
         }
     }) exercise {
-        val environment: dynamic = js("process.env")
-        val previousTimeZone = environment.TZ
-        environment.TZ = "America/Detroit"
-        try {
-            participationOverTime(records, listOf(player))
-        } finally {
-            if (previousTimeZone == null) {
-                js("delete process.env.TZ")
-            } else {
-                environment.TZ = previousTimeZone
-            }
-        }
+        withNodeTimeZone(timeZone) { participationOverTime(records, listOf(player)) }
     } verify { result ->
         result.days.map { it.date to it.count(player.series()) }
-            .assertIsEqualTo(listOf(LocalDate(2026, 7, 1) to 1, LocalDate(2026, 7, 2) to 1))
+            .assertIsEqualTo(listOf(dayBeforeMidnight to 1, dayAfterMidnight to 1))
     }
 
     @Test
@@ -152,6 +147,21 @@ class ContributionParticipationTest {
         result.assertIsEqualTo(
             ParticipationHistory(participants = emptyList(), days = emptyList(), missingDates = 1, missingParticipants = 1),
         )
+    }
+}
+
+private fun <T> withNodeTimeZone(timeZone: String, exercise: () -> T): T {
+    val environment = js("process.env").unsafeCast<Json>()
+    val previousTimeZone = environment["TZ"]
+    environment["TZ"] = timeZone
+    return try {
+        exercise()
+    } finally {
+        if (previousTimeZone == null) {
+            js("delete process.env.TZ")
+        } else {
+            environment["TZ"] = previousTimeZone
+        }
     }
 }
 
