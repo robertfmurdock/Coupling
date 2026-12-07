@@ -75,15 +75,45 @@ jobs:
 - `MoveLab-Studio/AutoRebase` no longer appears in `.github/`, and Actions shows
   no runs on non-`master` pushes after the change.
 
-## Plan
+### Component map
 
-1. **Verify the landed workflow.** Confirm that the Autorebase run for the
-   landing push succeeds. Then delete the `autorebase:non-rebaseable` label,
-   which only the removed action applied. Confirm that later non-`master`
-   pushes start no Autorebase runs.
-2. **Optional: observe a natural rebase.** The next opted-in automation PR that
-   falls behind gets rebased, starts a new `Build`, and auto-merges. This is not
-   a closure gate.
+- **Workflow · Autorebase.** CPL-87 replaced
+  [`autorebase.yml`](../../.github/workflows/autorebase.yml) in place. It now
+  triggers only on pushes to `master`. It lists open PRs labeled
+  `autorebase:opt-in` and asks GitHub to rebase each one as `COUPLING_PAT`.
+  A failure logs a warning and leaves the PR as it was.
+  [Workflow change](https://github.com/robertfmurdock/Coupling/commit/ea00bd094).
+- **Label producers, reused.**
+  [`dependency-update.yml`](../../.github/workflows/dependency-update.yml#L48),
+  [`update-gradle-wrapper.yml`](../../.github/workflows/update-gradle-wrapper.yml#L50) and
+  [`weekly-cleanup-pr.yml`](../../.github/workflows/weekly-cleanup-pr.yml#L230)
+  still apply `autorebase:opt-in` when they open PRs. They were unchanged.
+- **Removed.** The `MoveLab-Studio/AutoRebase@v0.2.0` step was the action's
+  only use in `.github/`. The `autorebase:non-rebaseable` repository label,
+  which only that action applied, was deleted. The remaining mention is a
+  local, untracked `.claude/settings.local.json` permission entry.
+
+## Test walkthrough
+
+This change touches only the workflow, so it has no automated tests. Its
+evidence is the Actions run for the push that landed it. That run executed the
+new `Rebase opted-in pull requests` step and succeeded. No PRs were opted in,
+so it attempted no rebases.
+
+## Outcome
+
+Opted-in automation PRs are rebased by GitHub's own `gh pr update-branch
+--rebase`. The workflow runs only on `master` pushes, and Coupling no longer
+grants its PAT to a third-party action.
+
+- [Actions run 47906193442](https://github.com/robertfmurdock/Coupling/actions/runs/47906193442)
+  for `ea00bd094` succeeded. The trigger, token, and `gh` invocation work.
+- `MoveLab-Studio/AutoRebase` no longer appears in `.github/`. After the
+  change, the only Autorebase run was the one on `master`. No branch had
+  been pushed when the card closed, so the absence of non-`master` runs
+  rests on the trigger definition and has not yet been observed.
+- Optional and unobserved: the next opted-in PR that falls behind should be
+  rebased, start a new `Build`, and auto-merge.
 
 ## Execution Log
 
@@ -94,3 +124,8 @@ jobs:
   `gh pr update-branch --rebase` workflow, which triggers on `master` pushes
   only. No other `.github/` file referenced the action. No PRs carried either
   autorebase label at the time.
+- 2026-12-07 — The landing Autorebase run succeeded with no opted-in PRs. The
+  `autorebase:non-rebaseable` label was deleted after confirming that no open
+  issue or PR carried it. Only closed PRs had it. Closed with a proportionate
+  closeout review. The workflow has no tests, and no in-scope findings
+  remained.
