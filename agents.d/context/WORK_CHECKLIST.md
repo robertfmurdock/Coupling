@@ -257,21 +257,45 @@ Show the layers the operation actually uses. Keep the review proportionate to
 the change.
 
 - **Component map.** Expand the Feature Flow with the meaningful components
-  added or materially changed by the card. Link to their code and name each
-  component's responsibility and its callers, triggers, or collaborators. Label
-  each handoff with what happens and what crosses the boundary. Trace the
-  shipped diff as well as the main path so changes off that path get reviewed.
-- **Test walkthrough.** Start with the outermost available test of the happy
-  path. Walk inward through named examples that explain distinct responsibilities
-  or consequential failure cases. For each example, name its entry layer and
-  scenario, link to the exact test, and point out the observable result its
-  assertions establish.
+  added or materially changed by the card. Say what the card introduced,
+  extracted from existing code, or changed in place. Identify reused components
+  wherever they explain a handoff. Use the delivery commits and shipped diff
+  to establish provenance, especially when reviewing past work. Link to the
+  code and name each component's responsibility and its callers, triggers, or
+  collaborators. Describe what each handoff carries. Review changes off the
+  main path for reachability as well.
+- **Visual overview.** Use a small diagram when it makes the main path easier
+  to see. Keep the main stages and handoffs in the diagram and put supporting
+  branches and provenance detail in the linked bullets. When provenance helps
+  readers scan the diagram, use a simple distinction such as rounded boxes
+  for introduced components and square boxes for extended components. Explain
+  the distinction in a short legend and use labels or shapes alongside any
+  color.
+- **Test walkthrough.** Open with what someone can accomplish or learn from
+  the feature. Start with the outermost available test of ordinary use and
+  carry one question or task inward through the layers. At each step, describe
+  the behavior in terms of the caller's intent and what happens, then link to
+  the exact named test as an example. Keep fixture details and literal expected
+  values only where they explain the rule. Include consequential empty,
+  limited, or failure cases where they arise in the story. Read the assertions
+  while drafting so each example supports the behavior attributed to it.
 
 While drafting, verify that meaningful additions have a supported use, decisions
 live at the boundaries the repo assigns them to, and test assertions support the
-behavior the card claims. Investigate unexplained handoffs, unclear ownership,
-and missing evidence. Fix in-scope findings before archiving. Record the reason
-for deliberate departures from repo conventions and any remaining gaps.
+behavior the card claims. If the map or walkthrough is hard to reconcile with
+the code, trace the handoff or read the test from setup through verification.
+Check whether the write-up needs correction or whether the code obscures a
+responsibility the reader needs to understand. Use
+[code style](PLAYBOOK_CODE_STYLE.md), [Testing](TESTING.md), and
+`$testmints` when installed to assess naming, boundaries, test phases, and
+assertions. If production code obscures ownership or makes a handoff needlessly
+hard to follow, consider a focused refactor at that boundary. When an example
+buries the behavior or its assertions miss the claimed outcome, look first for
+a focused improvement to the existing test. When a test exposes a product
+contract gap, fix the behavior at its owning boundary and verify it there.
+Fix warranted in-scope findings before archiving and refresh the review after
+the fix. Record the reason for deliberate departures from repo conventions and
+any remaining gaps.
 
 ### Archived Cards and Reopening
 

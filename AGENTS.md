@@ -52,8 +52,10 @@ one contributor for dependent TDD steps. Delegate focused investigations or revi
 when a separate context has a clear purpose and session permissions allow it.
 Hand off a compact brief, relevant paths, constraints, and expected results;
 implementers still read the relevant tests. Review test clarity and production
-design separately. Before archiving a card, complete the whole-card review and
-refactor pass in the work-card closeout procedure.
+design separately. Before archiving a card, use the
+[closeout review](agents.d/context/WORK_CHECKLIST.md#closeout-review) to trace
+component provenance and walk through the feature with test examples. Resolve
+in-scope findings in the whole-card refactor pass.
 
 ## Commands and Constraints
 
