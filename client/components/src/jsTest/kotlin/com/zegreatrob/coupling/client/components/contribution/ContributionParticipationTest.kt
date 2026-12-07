@@ -12,6 +12,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
+import kotlin.time.Instant
 
 class ContributionParticipationTest {
 
@@ -80,6 +81,30 @@ class ContributionParticipationTest {
                     Triple(LocalDate(2026, 7, 3), 1, 100.0),
                 ),
             )
+    }
+
+    @Test
+    fun contributionsOnEitherSideOfLocalMidnightAppearOnDifferentDays() = setup(object {
+        val player = stubPlayer()
+        val records = listOf("2026-07-02T03:59:00Z", "2026-07-02T04:01:00Z").map {
+            stubContribution().copy(dateTime = Instant.parse(it), participantEmails = setOf(player.email))
+        }
+    }) exercise {
+        val environment: dynamic = js("process.env")
+        val previousTimeZone = environment.TZ
+        environment.TZ = "America/Detroit"
+        try {
+            participationOverTime(records, listOf(player))
+        } finally {
+            if (previousTimeZone == null) {
+                js("delete process.env.TZ")
+            } else {
+                environment.TZ = previousTimeZone
+            }
+        }
+    } verify { result ->
+        result.days.map { it.date to it.count(player.series()) }
+            .assertIsEqualTo(listOf(LocalDate(2026, 7, 1) to 1, LocalDate(2026, 7, 2) to 1))
     }
 
     @Test
