@@ -26,6 +26,6 @@ internal fun withLambdaConfigurationIdentity(template: String, environment: Map<
 internal fun prunableLambdaVersions(published: List<String>, protectedVersions: Set<String>): List<String> = published.mapNotNull(String::toLongOrNull)
     .filter { it > 0 }
     .sortedDescending()
-    .drop(11) // Serverless prunes to ten before publishing the next version.
+    .drop(11) // Keep ten prior versions plus the one this release published.
     .map(Long::toString)
     .filterNot(protectedVersions::contains)

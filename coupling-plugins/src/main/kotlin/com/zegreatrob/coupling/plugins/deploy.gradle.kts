@@ -69,8 +69,7 @@ tasks {
         stage.set(cloudFormationPackage.flatMap { it.stage })
         releaseVersion.set(cloudFormationPackage.flatMap { it.releaseVersion })
         stackName.set(stage.map { "coupling-server-$it" })
-        // Keep earlier releases available until recovery is verified.
-        pruneVersions.set(false)
+        pruneVersions.set(true)
         enabled = !snapshot
         dependsOn(":release", ":client:uploadToS3")
     }

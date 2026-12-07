@@ -241,3 +241,9 @@ outside this scope.
   reconnect, and removal of the fixture party. This completes the
   post-recovery sandbox smoke checks. Browser continuity during a deployment
   and comparison with the ordinary release remain unmeasured.
+- 2026-12-07 — Enabled the normal Lambda version window now that recovery is
+  verified. `cloudFormationUpdate` prunes after each stack update. Each
+  function keeps its newest eleven published versions, plus current and prior
+  stack versions and alias targets. Before this release, every function in all
+  three stacks had 44 published versions. The first pruning release is
+  expected to delete about 33 per function. S3 artifacts are untouched.
