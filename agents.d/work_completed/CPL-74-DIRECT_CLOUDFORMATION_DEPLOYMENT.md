@@ -393,7 +393,8 @@ No follow-up card was opened.
   which invalidated the build cache, so their check phases reran uncached
   (about 12–13 min against about 4 min). Separately, `client:uploadToS3` has
   taken 3–6 min per release since `679bc13f0` (CPL-81), up from 30 s.
-  CPL-74 did not cause that. It is reported to the maintainer.
+  CPL-74 did not cause that.
+  [CPL-93](../work/CPL-93-CLIENT_PUBLICATION_VERIFICATION_COST.md) follows it up.
 - Closed with the closeout review. The component map and test walkthrough
   trace the delivery commits and the update, parameter, template, and policy
   tests. No in-scope findings remained.

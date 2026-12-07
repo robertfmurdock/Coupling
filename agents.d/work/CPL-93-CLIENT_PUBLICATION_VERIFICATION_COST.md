@@ -1,0 +1,114 @@
+# CPL-93 — Verify shared client assets without a CLI process per asset
+
+**Work card protocol: 3**
+
+## Goal and constraints
+
+Reduce the release time of `:client:uploadToS3` while it keeps doing what
+[CPL-81](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md) made it
+do. Before CPL-81 the task was a plain sync and took about 30 s. Since
+`679bc13f0` it takes 3–6 min in every release, and it is now the largest
+repeatable cost in the release step. The goal is to optimize the new work,
+not to return to the old behavior.
+
+Preserve the write-once contract:
+- Shared assets are uploaded with `--no-overwrite`, `SHA256` checksums, and
+  immutable cache metadata.
+- Every asset is verified by checksum and `Cache-Control` before the index is
+  published.
+- Composite checksums fall back to a byte comparison.
+- A differing object fails publication before the index is written.
+- A repeated release with identical bytes succeeds.
+- The versioned `index.html` uses `--if-none-match` and is never overwritten.
+
+Keep the stub-AWS-CLI Testmints scenarios in
+[`ClientPublicationTest`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt)
+as the behavioral contract.
+
+## Feature flow
+
+```text
+:client:jsBrowserProductionVite → dist/js/production/{index.html, assets/*}
+  → :client:uploadToS3 (ClientPublicationTask)
+      1. aws s3 cp --recursive --no-overwrite assets → coupling/shared/assets/
+      2. for each asset (sequentially):
+           aws s3api head-object --checksum-mode ENABLED     ← one process per asset
+           compare SHA256 + Cache-Control
+           (composite checksum → aws s3api get-object + byte compare)
+      3. aws s3api put-object --if-none-match * → coupling/<version>/index.html
+  → :deploy:<stage>:cloudFormationUpdate …
+```
+
+The task's owner is
+[`ClientPublicationTask`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTask.kt).
+This card ends at that task and does not change the release order.
+
+## Starting evidence (2026-12-07)
+
+- **Release timings** (from Gradle task start to the next task start):
+  `6d37a63df` (pre-CPL-81) took 30 s and `679bc13f0` took 4 min. Since then
+  releases have taken 3–6 min, for example 5 min 18 s in
+  [run 47916699842](https://github.com/robertfmurdock/Coupling/actions/runs/47916699842).
+  The CI log prints the task's output with a single timestamp, so the copy
+  and verification phases cannot be split from existing logs.
+- **Scale.** A production build has 294 asset files (35 MB, 4 over 1 MB).
+  `coupling/shared/assets/` already has over 1,000 objects, so any listing
+  needs pagination.
+- **Per-call cost.** One `aws s3api head-object` takes about 0.7 s locally,
+  or 1.1 s cold. Most of that is CLI start-up and credential resolution, not
+  S3 latency. 294 sequential calls come to about 3.5–5 min, which matches the
+  regression. This is an inference until slice 1 measures it.
+- The recursive copy also checks each object against `--no-overwrite`
+  internally, but it runs in one process with concurrency.
+
+## Acceptance evidence
+
+- A release log shows the time spent copying and the time spent verifying.
+- `:client:uploadToS3` time drops meaningfully. The target is under 1 min
+  for a release where most assets already exist, compared over several
+  releases.
+- All existing `ClientPublicationTest` scenarios still pass: retry without
+  download, composite checksum by bytes, asset conflict stopping before the
+  index, and index conflict preservation. Any new verification path has its
+  own scenario, including a mismatch that must still fail.
+- A real release publishes, the site loads its assets, and a retry of the
+  same version succeeds.
+
+## Plan
+
+1. **Measure the phases.** Time the copy and the verification of a
+   production build locally, using read-only `head-object` calls against the
+   published shared prefix. Confirm whether per-asset CLI processes dominate.
+   If they do not, revise this plan with what does.
+2. **Prototype the candidates and compare them.** Measure each against the
+   same asset set and keep the numbers here:
+   - The existing `head-object` checks, run concurrently with a bound.
+   - A single process doing all checks, for example the AWS CLI batched by
+     a small script, or an in-process AWS SDK client. The maintainer has
+     approved experimenting with the AWS SDK.
+   - A paginated `list-objects-v2` to find the assets that already existed,
+     with checksum calls kept for new or ambiguous objects. A listing returns
+     no SHA256 values, so it cannot replace verification by itself.
+
+   Keep prototypes temporary, under the
+   [tooling lifetime guidance](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
+3. **Ship the best option that needs no new dependency.** Bounded concurrency
+   is the likely choice. Keep the existing `ClientPublicationTest` scenarios
+   passing and add one for each new path, including a mismatch that must
+   still fail. Record before and after timings from a real release.
+4. **Decision, only if needed.** If step 3 misses the under-1-minute target and
+   the measurements favor an in-process AWS SDK or another new dependency in
+   build logic, bring the numbers and the trade-off to the maintainer before
+   adding it. Otherwise close the card after step 3.
+
+## Execution Log
+
+- 2026-12-07 — Opened from the CPL-74 build-time review. Starting evidence
+  comes from Actions logs, a local production build, and read-only S3 calls.
+- 2026-12-07 — Plan revised after maintainer review. Measurement,
+  prototyping, and a no-new-dependency improvement come before any decision.
+  Only adopting an SDK or another new build-logic dependency needs
+  maintainer agreement.
+- 2026-12-07 — The maintainer approved experimenting with the AWS SDK in
+  build logic. Prototypes and measurements with it need no further sign-off.
+  Shipping a new dependency still follows step 4.
