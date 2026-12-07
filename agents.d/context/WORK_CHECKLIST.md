@@ -7,7 +7,9 @@ conversation. Follow [AGENTS.md](../../AGENTS.md) for delivery and validation.
 
 Create `agents.d/work/CPL-N-<description>.md` with title
 `# CPL-N — Specific outcome`. New or substantively revised cards put
-`**Work card protocol: 2**` below the title.
+`**Work card protocol: 3**` below the title. Protocol 3 adds the closeout
+review and snapshot rules. Apply it when closing an active card, including a
+reopened card. Preserve the recorded protocol version on closed snapshots.
 Allocate above the highest number in `work/` and `work_completed/`; coordinate
 with other contributors. Keep the ID and filename when moving the card.
 
@@ -230,12 +232,14 @@ fixtures, labeled PNGs and manifests with measured viewport/image dimensions.
    Apply the relevant repository guidance and skills for the affected areas.
    Use [architecture](ARCHITECTURE_CANONICAL.md) and
    [code style](PLAYBOOK_CODE_STYLE.md) to check ownership, data flow, and
-   unnecessary complexity. Complete the applicable
+   unnecessary complexity. Draft the [closeout review](#closeout-review) as
+   part of this pass. Complete the applicable
    [design and skill reviews](#design-and-skill-reviews) before archiving.
 6. Make warranted simplifications and fix in-scope gaps during closeout. Keep
    small fixes with the current card and use the normal slice and validation
    procedure for changes. Open a follow-up card for a distinct outcome that
-   warrants separate delivery. At closeout, replace the remaining-work plan with
+   warrants separate delivery. Refresh the closeout review after any fixes.
+   At closeout, replace the remaining-work plan with
    a brief outcome and any remaining scope or linked follow-ups. Preserve the
    Execution Log so the archived card still explains how the work unfolded.
 7. Once the review and any resulting fixes are complete, move the card to `agents.d/work_completed/`
@@ -244,6 +248,40 @@ fixtures, labeled PNGs and manifests with measured viewport/image dimensions.
    superseded card there as a redirect to its active owner. Push or release only
    with user authorization.
 
-When a later change materially revises an archived card's outcome or design,
-refresh the affected summary or flow and append the change and its reason to
-the Execution Log. Link the follow-up card if it owns the change.
+### Closeout Review
+
+Use the same [architectural layer names](ARCHITECTURE_CANONICAL.md) and
+outside-in order in both the final Feature Flow and the test walkthrough. A
+typical mutation may pass through Client → SDK → GraphQL → Command → Repository.
+Show the layers the operation actually uses. Keep the review proportionate to
+the change.
+
+- **Component map.** Expand the Feature Flow with the meaningful components
+  added or materially changed by the card. Link to their code and name each
+  component's responsibility and its callers, triggers, or collaborators. Label
+  each handoff with what happens and what crosses the boundary. Trace the
+  shipped diff as well as the main path so changes off that path get reviewed.
+- **Test walkthrough.** Start with the outermost available test of the happy
+  path. Walk inward through named examples that explain distinct responsibilities
+  or consequential failure cases. For each example, name its entry layer and
+  scenario, link to the exact test, and point out the observable result its
+  assertions establish.
+
+While drafting, verify that meaningful additions have a supported use, decisions
+live at the boundaries the repo assigns them to, and test assertions support the
+behavior the card claims. Investigate unexplained handoffs, unclear ownership,
+and missing evidence. Fix in-scope findings before archiving. Record the reason
+for deliberate departures from repo conventions and any remaining gaps.
+
+### Archived Cards and Reopening
+
+Treat a closed card as a snapshot of the work at closeout. Repair links when
+files move while preserving the original account. Give distinct later work its
+own card and link it back to the archived card.
+
+Reopen the card when work continues directly after closeout, such as when the
+maintainer requests another refactor pass or exploration of a closely related
+idea. A maintainer may also explicitly reopen a card later. Move a reopened card
+back to `agents.d/work/`, update inbound links, and record why it reopened in the
+Execution Log. When it closes again, refresh the outcome, component map, and
+test walkthrough to reflect what shipped.
