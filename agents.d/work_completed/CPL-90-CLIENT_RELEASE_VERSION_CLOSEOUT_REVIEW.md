@@ -110,11 +110,18 @@ of About. Follow that question from the public route back to the release build.
    [`aboutPageIsARepeatableVisualEvidenceFixture`](../../e2e/src/jsTest/kotlin/com/zegreatrob/coupling/e2e/visual/CaptureEvidenceTest.kt#L59).
 3. **Publication · uploadToS3.** CPL-85 records that 1.1.974 published an
    index containing its own version and that the live site served it. The
-   existing task test uses a stub AWS CLI and verifies the input index lands
-   under the requested version key. It checks conflicts and matching retries
-   with a fixed version and an explicitly configured source directory.
+   Testmints task scenarios use a stub AWS CLI and separate starting states.
+   A new release copies its index to the requested version key and preserves
+   older objects. Matching retries verify the checksum without downloading
+   the asset, or compare bytes for a composite checksum. A conflicting asset
+   leaves the existing objects intact and prevents the index write. An index
+   conflict preserves the published bytes.
    [CPL-85 outcome](CPL-85-CLIENT_RELEASE_VERSION_VISIBILITY.md#outcome) ·
-   [`publication reuses matching objects and rejects conflicts before replacing the index`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L10).
+   [`new release publishes its index and preserves older shared assets`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L63) ·
+   [`matching objects allow a retry without downloading the asset`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L24) ·
+   [`matching asset with a composite checksum is verified by its bytes`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L37) ·
+   [`asset conflict stops publication before writing the index`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L49) ·
+   [`index conflict preserves the published index`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L12).
 4. **Build · production Vite and release version policy.** CPL-85's recorded
    cache exercise switched from the local version to a release version and back.
    The observed index value changed with the version, and the return to the
@@ -151,3 +158,7 @@ by inspection.
   client version script. The route smoke test and capture guard establish
   reachability and label presence. The exact release and development labels
   are recorded in the capture issue.
+- Reopened after review identified that `ClientPublicationTest` combined five
+  attempts in one fixture without Testmints phases. Each attempt now has its
+  own initial state and publication exercise. The asset-conflict scenario
+  also verifies that the task never attempts the index write.

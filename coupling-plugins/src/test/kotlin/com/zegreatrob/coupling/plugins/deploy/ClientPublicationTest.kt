@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.plugins.deploy
 
+import com.zegreatrob.testmints.setup
 import org.gradle.testkit.runner.GradleRunner
 import java.nio.file.Files
 import kotlin.test.Test
@@ -8,9 +9,85 @@ import kotlin.test.assertTrue
 
 class ClientPublicationTest {
     @Test
-    fun `publication reuses matching objects and rejects conflicts before replacing the index`() {
+    fun `index conflict preserves the published index`() = setup(World()) {
+        prepare()
+        publishedIndex.writeText("existing index")
+    } exercise {
+        publish().buildAndFail()
+    } verify { result ->
+        assertTrue(result.output.contains("Unable to publish immutable object coupling/$version/index.html"), result.output)
+        assertEquals("existing index", publishedIndex.readText(), result.output)
+        assertEquals("asset one", publishedAsset.readText())
+    }
+
+    @Test
+    fun `matching objects allow a retry without downloading the asset`() = setup(World()) {
+        prepare()
+        publishedIndex.writeText(index.readText())
+        publishedAsset.writeText(asset.readText())
+    } exercise {
+        publish().build()
+    } verify {
+        assertEquals(index.readText(), publishedIndex.readText())
+        assertEquals(asset.readText(), publishedAsset.readText())
+        assertTrue(commands().none { it.startsWith("s3api get-object") && it.contains("shared/assets/") })
+    }
+
+    @Test
+    fun `matching asset with a composite checksum is verified by its bytes`() = setup(World()) {
+        prepare()
+        publishedIndex.writeText(index.readText())
+        publishedAsset.writeText(asset.readText())
+        directory.resolve("composite").writeText("")
+    } exercise {
+        publish().build()
+    } verify {
+        assertTrue(commands().any { it.startsWith("s3api get-object") && it.contains("shared/assets/app-123.js") })
+    }
+
+    @Test
+    fun `asset conflict stops publication before writing the index`() = setup(World()) {
+        prepare()
+        publishedIndex.writeText("existing index")
+        publishedAsset.writeText("different asset")
+    } exercise {
+        publish().buildAndFail()
+    } verify { result ->
+        assertTrue(result.output.contains("Unable to verify immutable object coupling/shared/assets/app-123.js"), result.output)
+        assertEquals("different asset", publishedAsset.readText())
+        assertEquals("existing index", publishedIndex.readText())
+        assertTrue(commands().none { it.startsWith("s3api put-object") })
+    }
+
+    @Test
+    fun `new release publishes its index and preserves older shared assets`() = setup(World(version = "1.2.4")) {
+        prepare()
+        val previousAsset = directory.resolve("objects/coupling/shared/assets/app-456.js")
+        previousAsset.parentFile.mkdirs()
+        previousAsset.writeText("old asset")
+        val previousIndex = directory.resolve("objects/coupling/1.2.3/index.html")
+        previousIndex.parentFile.mkdirs()
+        previousIndex.writeText("old index")
+    } exercise {
+        publish().build()
+    } verify {
+        assertEquals("old asset", directory.resolve("objects/coupling/shared/assets/app-456.js").readText())
+        assertEquals("old index", directory.resolve("objects/coupling/1.2.3/index.html").readText())
+        assertEquals(asset.readText(), publishedAsset.readText())
+        assertEquals(index.readText(), publishedIndex.readText())
+        val commands = commands()
+        assertTrue(commands.any { it.startsWith("s3 cp --recursive ") && it.contains("public, max-age=31536000, immutable") })
+        assertTrue(commands.none { it.contains("coupling/$version/index.html") && it.contains("--cache-control") })
+    }
+
+    private class World(val version: String = "1.2.3") : AutoCloseable {
         val directory = Files.createTempDirectory("client-publication-test").toFile().canonicalFile
-        try {
+        val index = directory.resolve("client/index.html")
+        val asset = directory.resolve("client/assets/app-123.js")
+        val publishedIndex = directory.resolve("objects/coupling/$version/index.html")
+        val publishedAsset = directory.resolve("objects/coupling/shared/assets/app-123.js")
+
+        fun prepare() {
             directory.resolve("settings.gradle.kts").writeText("rootProject.name = \"publication-fixture\"")
             directory.resolve("build.gradle.kts").writeText(
                 """
@@ -19,18 +96,16 @@ class ClientPublicationTest {
                 tasks.register<ClientPublicationTask>("publishClient") {
                     sourceDirectory.set(layout.projectDirectory.dir("client"))
                     bucket.set("bucket")
-                    version.set("1.2.3")
+                    version.set("$version")
                     awsExecutable.set(layout.projectDirectory.file("aws").asFile.absolutePath)
                 }
                 """.trimIndent(),
             )
-            directory.resolve("client").mkdirs()
-            directory.resolve("client/assets").mkdirs()
-            directory.resolve("client/assets/app-123.js").writeText("asset one")
-            directory.resolve("client/index.html").writeText("new index")
-            val existing = directory.resolve("objects/coupling/1.2.3/index.html")
-            existing.parentFile.mkdirs()
-            existing.writeText("existing index")
+            asset.parentFile.mkdirs()
+            asset.writeText("asset one")
+            index.writeText("new index")
+            publishedIndex.parentFile.mkdirs()
+            publishedAsset.parentFile.mkdirs()
             directory.resolve("aws").apply {
                 writeText(
                     """
@@ -71,48 +146,14 @@ class ClientPublicationTest {
                 )
                 setExecutable(true)
             }
+        }
 
-            val result = GradleRunner.create().withProjectDir(directory).withPluginClasspath()
-                .withArguments("publishClient").buildAndFail()
+        fun publish(): GradleRunner = GradleRunner.create().withProjectDir(directory).withPluginClasspath()
+            .withArguments("publishClient")
 
-            assertTrue(result.output.contains("Unable to publish immutable object coupling/1.2.3/index.html"), result.output)
-            assertEquals("existing index", existing.readText(), result.output)
-            val asset = directory.resolve("objects/coupling/shared/assets/app-123.js")
-            assertEquals("asset one", asset.readText())
-            assertTrue(directory.resolve("commands").readLines().any { it.startsWith("s3 cp --recursive ") }, result.output)
+        fun commands(): List<String> = directory.resolve("commands").readLines()
 
-            directory.resolve("client/index.html").writeText("existing index")
-            GradleRunner.create().withProjectDir(directory).withPluginClasspath()
-                .withArguments("publishClient").build()
-            assertEquals("asset one", asset.readText())
-            assertTrue(directory.resolve("commands").readLines().none { it.startsWith("s3api get-object") && it.contains("shared/assets/") })
-
-            val composite = directory.resolve("composite").apply { writeText("") }
-            GradleRunner.create().withProjectDir(directory).withPluginClasspath()
-                .withArguments("publishClient").build()
-            assertTrue(directory.resolve("commands").readLines().any { it.startsWith("s3api get-object") && it.contains("shared/assets/app-123.js") })
-            composite.delete()
-
-            directory.resolve("client/assets/app-123.js").writeText("different content")
-            val conflict = GradleRunner.create().withProjectDir(directory).withPluginClasspath()
-                .withArguments("publishClient").buildAndFail()
-            assertTrue(conflict.output.contains("Unable to verify immutable object coupling/shared/assets/app-123.js"), conflict.output)
-            assertEquals("asset one", asset.readText())
-            assertEquals("existing index", existing.readText())
-            directory.resolve("client/assets/app-123.js").delete()
-            directory.resolve("client/assets/app-456.js").writeText("different content")
-            directory.resolve("client/index.html").writeText("next index")
-            val build = directory.resolve("build.gradle.kts")
-            build.writeText(build.readText().replace("1.2.3", "1.2.4"))
-            GradleRunner.create().withProjectDir(directory).withPluginClasspath()
-                .withArguments("publishClient").build()
-            assertEquals("asset one", asset.readText())
-            assertEquals("different content", directory.resolve("objects/coupling/shared/assets/app-456.js").readText())
-            assertEquals("next index", directory.resolve("objects/coupling/1.2.4/index.html").readText())
-            val commands = directory.resolve("commands").readLines()
-            assertTrue(commands.any { it.startsWith("s3 cp --recursive ") && it.contains("public, max-age=31536000, immutable") })
-            assertTrue(commands.none { it.contains("coupling/1.2.3/index.html") && it.contains("--cache-control") })
-        } finally {
+        override fun close() {
             directory.deleteRecursively()
         }
     }
