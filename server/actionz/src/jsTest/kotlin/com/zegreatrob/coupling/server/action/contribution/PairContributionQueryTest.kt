@@ -79,6 +79,6 @@ class PairContributionQueryTest {
     }) exercise {
         perform(PairContributionQuery(partyId, pair, window = 3.hours))
     } verify { result ->
-        result.contributions?.elements.assertIsEqualTo(listOf(expectedContribution))
+        result.contributions.elements.assertIsEqualTo(listOf(expectedContribution))
     }
 }

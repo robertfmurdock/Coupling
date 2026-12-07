@@ -35,7 +35,7 @@ val PairEaseLineGraph by nfc<PairEaseLineGraphProps> { (data, window) ->
     }
     val pairContributionsGroupedByDate = data
         .map {
-            it.first to (it.second.contributions?.elements ?: emptyList()).groupBy(contributionsByDate)
+            it.first to it.second.contributions.elements.groupBy(contributionsByDate)
                 .mapNotNull(::dateContributionGroupToAverageEasePoint)
         }
 

@@ -16,7 +16,7 @@ import kotlin.time.Duration.Companion.days
 private val pairContributionQueryFunc = lambda@{ data: GqlPair, input: GqlContributionsInput? ->
     val model = data.toModel()
     val partyId = data.partyId ?: return@lambda null
-    val players = model.players?.elements ?: return@lambda null
+    val players = model.players.elements
     PairContributionQuery(
         partyId = partyId,
         pair = players.toCouplingPair(),

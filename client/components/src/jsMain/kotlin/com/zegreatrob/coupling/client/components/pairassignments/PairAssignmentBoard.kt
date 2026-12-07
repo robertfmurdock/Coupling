@@ -309,7 +309,7 @@ private val AssignmentActionPopover by nfc<AssignmentActionPopoverProps> { props
             onClick = { props.onChoose() }
             +props.label
         },
-        webDocument.body!!,
+        webDocument.body,
     )
 }
 

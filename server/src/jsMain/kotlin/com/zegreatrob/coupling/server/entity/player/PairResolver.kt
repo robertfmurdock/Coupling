@@ -33,7 +33,7 @@ val pairCountResolve = dispatch(
     commandFunc = { data: GqlPair, _ ->
         val model = data.toModel()
         val partyId = data.partyId ?: return@dispatch null
-        val players = model.players?.elements ?: return@dispatch null
+        val players = model.players.elements
         PairCountQuery(
             partyId = partyId,
             pair = players.toCouplingPair(),

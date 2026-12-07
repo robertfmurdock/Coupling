@@ -19,8 +19,8 @@ kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     KotlinConventions.applyStrictCompilation(this)
     compilerOptions {
-        languageVersion.set(KotlinVersion.KOTLIN_2_2)
-        apiVersion.set(KotlinVersion.KOTLIN_2_2)
+        languageVersion.set(KotlinVersion.KOTLIN_2_3)
+        apiVersion.set(KotlinVersion.KOTLIN_2_3)
     }
     KotlinConventions.applyCommonOptIns(this)
 }

@@ -60,11 +60,11 @@ val PairCycleTimeBoxPlot by nfc<PairCycleTimeBoxPlotProps> { props ->
 }
 
 private fun List<Pair<CouplingPair, ContributionReport>>.toCycleTimeData() = flatMap { (pair, report) ->
-    report.contributions?.elements?.mapNotNull { contribution ->
+    report.contributions.elements.mapNotNull { contribution ->
         unsafeJso<dynamic> {
             pairId = pair.pairId
             this.pair = pair
             value = contribution.cycleTime?.inWholeMilliseconds ?: return@mapNotNull null
         }
-    } ?: emptyList()
+    }
 }.toTypedArray()

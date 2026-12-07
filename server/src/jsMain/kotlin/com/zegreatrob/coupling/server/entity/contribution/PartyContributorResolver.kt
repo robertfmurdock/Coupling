@@ -18,8 +18,8 @@ val partyContributorResolver = dispatch(
     commandFunc = { data, _: JsonNull? ->
         val report = data.toModel()
         PartyContributorQuery(
-            report.partyId ?: return@dispatch null,
-            report.contributions?.elements ?: return@dispatch null,
+            report.partyId,
+            report.contributions.elements,
         )
     },
     fireFunc = ::perform,

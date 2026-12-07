@@ -1,3 +1,6 @@
+// Existing npmConstrained declarations use the Gradle dependency-handler DSL.
+@file:Suppress("DEPRECATION")
+
 package com.zegreatrob.coupling.plugins.js
 
 import org.gradle.api.artifacts.Dependency

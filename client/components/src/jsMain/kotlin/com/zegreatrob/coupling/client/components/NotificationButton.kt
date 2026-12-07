@@ -105,7 +105,7 @@ val NotificationButton by nfc<Props> {
             }
             recentInformationContent(recentInfoMd, dialogRef)
         },
-        document.body!!,
+        document.body,
     )
 }
 

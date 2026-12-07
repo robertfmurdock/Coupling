@@ -1,5 +1,9 @@
 [versions]
-# Seskar 4.66.0 uses Kotlin compiler internals removed in 2.5.
+# Kotlin 2.5.0 crashes per-file dev webpack bundles (jsBrowserTest, dev server) at startup:
+# https://youtrack.jetbrains.com/issue/KT-92360. Unpin with JSMints and Testmints when fixed.
+# Also needed on 2.5: in :client main and :e2e e2eTest compilations, add
+# -Xwarning-level=SERIALIZABLE_WITH_ON_TYPE_HAS_NO_EFFECT:disabled (Apollo-generated code uses the
+# @Serializable(with) scalar typealiases), and replace devNpm with npmDev in kotlin-react-router-dom-legacy.
 # @pin
 kotlin = "2.4.21"
 ksp = "2.3.15"

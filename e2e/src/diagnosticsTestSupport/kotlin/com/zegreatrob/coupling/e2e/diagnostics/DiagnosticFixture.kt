@@ -87,7 +87,7 @@ internal class DiagnosticFixture(private val options: CollectorOptions = Collect
     suspend fun close() {
         var failure: Throwable? = null
         cleanup.reversed().forEach { action ->
-            runCatching { action() }.onFailure { error -> if (failure == null) failure = error else failure!!.addSuppressed(error) }
+            runCatching { action() }.onFailure { error -> if (failure == null) failure = error else failure.addSuppressed(error) }
         }
         failure?.let { throw it }
     }

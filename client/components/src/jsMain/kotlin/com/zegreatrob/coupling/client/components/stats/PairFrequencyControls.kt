@@ -92,10 +92,10 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { props ->
 
     val showParticipation = visualization == Visualization.ContributionParticipation
     val omissions = if (showParticipation && fakeStyle == null) props.omittedContributions.orEmpty() else emptyList()
-    val allLabels = allPairContributions.flatMap { it.second.contributions?.elements.orEmpty() }
+    val allLabels = allPairContributions.flatMap { it.second.contributions.elements }
         .plus(omissions).mapNotNull(Contribution::label).toSet()
     val availablePairs = allPairContributions.toMap().filter { (pair, report) ->
-        report.contributions?.isNotEmpty() == true ||
+        report.contributions.isNotEmpty() ||
             omissions.any { pair.matchesParticipantEmails(it.participantEmails) }
     }.keys.toList()
     val allPairsSelected = availablePairs.all { it in selectedPairs }

@@ -27,7 +27,7 @@ val PairContributionsLineGraph by nfc<PairContributionsLineGraphProps> { (data, 
     val lines = data.map {
         Pair(
             it.first.joinToString("-", transform = Player::name),
-            (it.second.contributions?.elements ?: emptyList()).groupBy(contributionsByDate)
+            it.second.contributions.elements.groupBy(contributionsByDate)
                 .mapNotNull(::timeByContributionCountPoint),
         )
     }

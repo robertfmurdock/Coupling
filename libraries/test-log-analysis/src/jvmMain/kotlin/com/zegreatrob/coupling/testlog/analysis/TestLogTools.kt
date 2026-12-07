@@ -976,8 +976,8 @@ object TestLogTools {
         val propertyAction = properties?.get("command_action")?.asText()?.takeIf { it.isNotBlank() }
         val propertyPhase = properties?.get("command_phase")?.asText()?.takeIf { it.isNotBlank() }
         if (propertyAction != null && propertyPhase != null) {
-            val propertyTraceId = properties?.get("command_trace_id")?.asText()?.takeIf { it.isNotBlank() }
-            val propertyDurationMs = properties?.get("command_duration_ms")?.let { node ->
+            val propertyTraceId = properties.get("command_trace_id")?.asText()?.takeIf { it.isNotBlank() }
+            val propertyDurationMs = properties.get("command_duration_ms")?.let { node ->
                 if (node.isNumber) node.asDouble() else null
             }
             return ParsedCommandEvent(

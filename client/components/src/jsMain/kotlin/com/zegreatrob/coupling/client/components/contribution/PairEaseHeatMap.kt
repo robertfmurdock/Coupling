@@ -42,7 +42,7 @@ val PairEaseHeatMap by nfc<PairEaseHeatMapProps> { (contributionData, window, sp
     interpolator ?: return@nfc
 
     val inclusiveContributions = adjustDatasetForHeatMap(
-        contributionData.toMap().mapValues { (_, report) -> report.contributions?.elements ?: emptyList() },
+        contributionData.toMap().mapValues { (_, report) -> report.contributions.elements },
     )
 
     if (inclusiveContributions.values.flatten().mapNotNull(Contribution::ease).isEmpty()) {

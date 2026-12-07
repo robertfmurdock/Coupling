@@ -40,8 +40,8 @@ class PrepareSpinTest {
                 val matchFunc = matchFunc
             }
         },
-        sharedTeardown = {
-            globalThis["window"].asDynamic()["matchMedia"] = it.matchFunc
+        sharedTeardown = { shared ->
+            globalThis["window"].asDynamic()["matchMedia"] = shared.matchFunc
         },
     )
 

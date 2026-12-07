@@ -2,6 +2,7 @@ package com.zegreatrob.coupling.plugins.dashboard
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.zegreatrob.coupling.plugins.js.nodeModulesDir
+import com.zegreatrob.coupling.plugins.js.nodeSearchPath
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import org.gradle.api.DefaultTask
@@ -17,6 +18,7 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -45,9 +47,6 @@ abstract class DashboardApplicationParametersTask : DefaultTask() {
     abstract val nodeExecPath: Property<String>
 
     @get:Internal
-    abstract val nodeBinDir: DirectoryProperty
-
-    @get:Internal
     abstract val projectNodeModulesDir: DirectoryProperty
 
     @TaskAction
@@ -60,7 +59,7 @@ abstract class DashboardApplicationParametersTask : DefaultTask() {
             )
             environment(
                 "PATH",
-                "${nodeBinDir.get().asFile.absolutePath}${File.pathSeparator}${System.getenv("PATH")}",
+                nodeSearchPath(nodeExecPath.get()),
             )
             commandLine(
                 nodeExecPath.get(),
@@ -90,11 +89,10 @@ abstract class DashboardApplicationParametersTask : DefaultTask() {
 }
 
 fun DashboardApplicationParametersTask.setup(project: Project) {
-    val nodeJs = NodeJsRootPlugin.apply(project.rootProject)
-    @Suppress("DEPRECATION")
-    nodeBinDir.set(nodeJs.requireConfigured().nodeBinDir)
-    @Suppress("DEPRECATION")
-    nodeExecPath.set(nodeJs.requireConfigured().executable)
+    val root = project.rootProject
+    NodeJsRootPlugin.apply(root)
+    val nodeJs = NodeJsPlugin.apply(root)
+    nodeExecPath.set(nodeJs.executable)
     projectNodeModulesDir.set(project.nodeModulesDir)
 }
 

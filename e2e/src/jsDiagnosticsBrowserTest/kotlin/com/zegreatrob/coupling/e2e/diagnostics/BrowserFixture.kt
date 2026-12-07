@@ -149,7 +149,7 @@ internal class BrowserFixture(private val touch: Boolean = false) {
     suspend fun close() {
         var failure: Throwable? = null
         suspend fun clean(action: suspend () -> Unit) {
-            runCatching { action() }.onFailure { if (failure == null) failure = it else failure!!.addSuppressed(it) }
+            runCatching { action() }.onFailure { if (failure == null) failure = it else failure.addSuppressed(it) }
         }
         if (pointerActive) clean { browser.releaseActions().await() }
         if (::collector.isInitialized) clean { collector.stop().await() }

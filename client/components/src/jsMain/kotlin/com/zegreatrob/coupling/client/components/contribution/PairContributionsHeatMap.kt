@@ -40,7 +40,7 @@ val PairContributionsHeatMap by nfc<PairContributionsHeatMapProps> { (contributi
     interpolator ?: return@nfc
 
     val inclusiveContributions = adjustDatasetForHeatMap(
-        contributionData.toMap().mapValues { (_, report) -> report.contributions?.elements ?: emptyList() },
+        contributionData.toMap().mapValues { (_, report) -> report.contributions.elements },
     )
     if (inclusiveContributions.values.flatten().isEmpty()) {
         +"No contributions available for this period."
