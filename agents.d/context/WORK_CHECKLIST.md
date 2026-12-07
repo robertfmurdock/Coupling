@@ -273,12 +273,13 @@ the change.
   color.
 - **Test walkthrough.** Open with what someone can accomplish or learn from
   the feature. Start with the outermost available test of ordinary use and
-  carry one question or task inward through the layers. At each step, describe
-  the behavior in terms of the caller's intent and what happens, then link to
-  the exact named test as an example. Keep fixture details and literal expected
-  values only where they explain the rule. Include consequential empty,
-  limited, or failure cases where they arise in the story. Read the assertions
-  while drafting so each example supports the behavior attributed to it.
+  carry one question or task inward through the layers. Aim for one short
+  bullet per handoff. Lead with the caller's intent, say what the assertion
+  proves, and link to the exact named test. Keep setup details and literal
+  expected values only where they explain the behavior. Include consequential
+  empty, limited, or failure cases where they arise in the story. Read the
+  assertions while drafting so each example supports the behavior attributed
+  to it.
 
 While drafting, verify that meaningful additions have a supported use, decisions
 live at the boundaries the repo assigns them to, and test assertions support the
