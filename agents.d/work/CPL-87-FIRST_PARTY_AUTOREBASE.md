@@ -77,14 +77,20 @@ jobs:
 
 ## Plan
 
-1. **Replace the action (single slice).** Rewrite `.github/workflows/autorebase.yml`
-   to the target workflow. In the same slice, delete the
-   `autorebase:non-rebaseable` repository label, which only the removed action
-   used. The labels in the three PR-creating workflows stay unchanged.
-   Workflow-only change: no Gradle or test changes, and no new tests.
+1. **Verify the landed workflow.** Confirm that the Autorebase run for the
+   landing push succeeds. Then delete the `autorebase:non-rebaseable` label,
+   which only the removed action applied. Confirm that later non-`master`
+   pushes start no Autorebase runs.
+2. **Optional: observe a natural rebase.** The next opted-in automation PR that
+   falls behind gets rebased, starts a new `Build`, and auto-merges. This is not
+   a closure gate.
 
 ## Execution Log
 
 - 2026-12-05 — Card opened from the jsmints cutover. Coupling's Autorebase
   history (last 30 runs) is 28/29 successful on push. The jsmints first run
   passed with no opted-in PRs open.
+- 2026-12-07 — Replaced `MoveLab-Studio/AutoRebase@v0.2.0` with the target
+  `gh pr update-branch --rebase` workflow, which triggers on `master` pushes
+  only. No other `.github/` file referenced the action. No PRs carried either
+  autorebase label at the time.
