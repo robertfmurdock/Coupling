@@ -42,7 +42,7 @@ fun Project.registerTestLogCliTask(
     strictFlags: List<String> = listOf("--strict"),
 ): TaskProvider<JavaExec> {
     val testLogToolsJavaLauncher = extensions.getByType(JavaToolchainService::class.java)
-        .launcherFor { languageVersion.set(JavaLanguageVersion.of(22)) }
+        .launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) }
 
     return tasks.register(name, JavaExec::class.java) {
         group = "verification"

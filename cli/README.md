@@ -11,6 +11,26 @@ working directory and `COUPLING_VERSION`. JVM distributions retain the generated
 application version. The separate `jsCliTar` distribution and S3 upload remain
 unchanged.
 
+## JVM runtime
+
+The JVM CLI distribution (`./gradlew :cli:installJvmDist`) is compiled for
+Java 25, the build's toolchain, so older runtimes fail at class load with
+`UnsupportedClassVersionError`. At startup the launcher also checks that the
+runtime's default TLS offers hybrid post-quantum key exchange
+(`X25519MLKEM768`), which Coupling's API domains accept. If it doesn't, the CLI
+exits with a message naming the running version. The check covers the whole CLI,
+including `--help` and `--version`.
+
+The CLI checks for the TLS group, not a version number, because support arrived
+through backports. Corretto 25.0.5.1 LTS and Corretto 27 negotiate it, while
+early Java 25 updates may not. Setting `jdk.tls.namedGroups` to a list without
+`X25519MLKEM768` also triggers the refusal. The JS CLI from npm keeps its
+existing Node requirements.
+
+To confirm the negotiated group, run a command with
+`JAVA_OPTS=-Djavax.net.debug=ssl:handshake` and read the `named group` under the
+ServerHello `server_share`.
+
 ## Comparing with npm
 
 `./gradlew :cli:compareNpmPackage` verifies the packed consumer, resolves npm

@@ -128,7 +128,7 @@ tasks {
         dependsOn(installCert)
     }
     installCert {
-        jdkSelector = "22"
+        jdkSelector = "25"
         dependsOn(":localExpressSmoke")
         certificatePath.set(
             providers.environmentVariable("HOME").map { "$it/caddy_data/caddy/pki/authorities/local/root.crt" },

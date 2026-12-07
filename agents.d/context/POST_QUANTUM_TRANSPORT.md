@@ -27,22 +27,21 @@ protocols; changing one algorithm in Coupling alone is insufficient.
 | Default REST hostnames | Disabled; all three stage health URLs return 403 | Coupling completed closure of this unsupported path |
 | Browser to CloudFront WebSocket viewer | Viewer-host probes negotiated hybrid; authenticated sandbox presence broadcasts and disconnect updates worked | Coupling maintains client/runtime compatibility; actual browser group was not captured |
 | CloudFront to API Gateway WebSocket origin | Direct origin probe negotiated classical `X25519`; this did not capture CloudFront's own connection | AWS owns CloudFront origin and API Gateway capabilities. Recheck both before proposing a configuration change; the exact managed hop remains unobserved |
-| JVM CLI to REST custom domain | Actual CLI request on Corretto 22 negotiated TLS 1.3 with classical `x25519` | Coupling can select a compatible JVM/runtime configuration and verify the CLI path; see CPL-79 |
+| JVM CLI to REST custom domain | Actual CLI request negotiated classical `x25519` on Corretto 22 and hybrid `X25519MLKEM768` on Corretto 25.0.5.1 LTS and 27 (2026-12-07) | The JVM CLI targets Java 25 and refuses runtimes whose TLS lacks `X25519MLKEM768`; see [CPL-79](../work_completed/CPL-79-JVM_CLI_HYBRID_TLS.md) and the [CLI README](../../cli/README.md#jvm-runtime) |
 | Lambda to DynamoDB | Local Node 24 TLS socket negotiated hybrid against regional DynamoDB; deployed Lambda uses Node 24 and standard SDK configuration | Coupling owns runtime/configuration and optional further verification. Deployed SDK negotiation was not observed; this is uncertainty, not a demonstrated classical connection |
 | Slack API and webhook hosts | Direct probes negotiated classical `X25519` | Slack owns endpoint support; Coupling adopts compatible client settings when available. Probe direction does not prove how Slack connects to Coupling |
 | Auth0 JWT signatures | Observed JWKS uses RSA-2048 `RS256` | Auth0 must offer supported signing/key-rollover capabilities; Coupling then verifies library and consumer compatibility |
 | Public TLS certificates | Observed production API/socket certificates use ECDSA P-256 | AWS/ACM, certificate authorities, browsers and TLS libraries drive ecosystem support; Coupling adopts supported certificate options |
 | Auth0 tenant and assets TLS | Host probes negotiated hybrid | Coupling maintains compatible callers; this says nothing about JWT signing algorithms |
 
-The system is not uniformly post-quantum. In particular the observed JVM CLI
-connection is an actionable client limitation, and the managed WebSocket origin
-path needs provider capability clarification. Avoid describing configuration
+The system is not uniformly post-quantum. The managed WebSocket origin path
+needs provider capability clarification. Avoid describing configuration
 inference or a direct endpoint probe as observation of a managed connection.
 
 ## Feasible follow-up
 
-[CPL-79](../work/CPL-79-JVM_CLI_HYBRID_TLS.md) owns the JVM CLI limitation.
-Provider-dependent items are research inventory, not pending implementation
+[CPL-79](../work_completed/CPL-79-JVM_CLI_HYBRID_TLS.md) resolved the JVM CLI
+limitation by targeting Java 25 and requiring hybrid TLS support at startup. Provider-dependent items are research inventory, not pending implementation
 cards. A new card needs an available capability and an outcome Coupling can
 deliver. Direct Lambda handshake capture and signed provider callback replay
 are optional investigations unless a concrete requirement makes them necessary.

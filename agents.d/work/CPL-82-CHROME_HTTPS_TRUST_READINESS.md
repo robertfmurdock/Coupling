@@ -35,7 +35,7 @@ Start with [CPL-77](../work_completed/CPL-77-COUPLING_TRANSPORT_CRYPTOGRAPHY.md)
 and the [transport inventory](../context/POST_QUANTUM_TRANSPORT.md). The prior
 production API and socket P-256 leaf observations inform the server-key review.
 Establish CA-path trust from the currently deployed chains. Reuse
-[CPL-79](CPL-79-JVM_CLI_HYBRID_TLS.md) for the JVM CLI key-agreement work.
+[CPL-79](../work_completed/CPL-79-JVM_CLI_HYBRID_TLS.md) for the JVM CLI key-agreement work.
 
 ## Acceptance evidence
 

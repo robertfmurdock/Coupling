@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 suspend fun main(args: Array<String>) {
+    requireSupportedRuntime()
     cli()
         .main(platformArgCorrection(args))
 }
@@ -22,6 +23,8 @@ fun cli(sdkProvider: SdkProvider): CouplingCli = CouplingCli()
     .subcommands(Login())
     .subcommands(ConfigCommand())
     .subcommands(party(sdkProvider))
+
+expect fun requireSupportedRuntime()
 
 expect fun platformArgCorrection(args: Array<String>): Array<String>
 
