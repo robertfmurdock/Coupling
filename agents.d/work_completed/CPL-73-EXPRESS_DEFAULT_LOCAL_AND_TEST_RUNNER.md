@@ -47,7 +47,7 @@ ship regardless of which tool packages and deploys the AWS stacks.
 Express owns the normal Compose lifecycle, including direct startup, endpoint
 tests, visual evidence and Welcome performance. Serverless Framework owns AWS
 packaging and deploy through the existing stage tasks. CPL-74 owns the separate
-[deployment migration](../work/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
+[deployment migration](CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
 
 ## Execution log
 

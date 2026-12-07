@@ -18,26 +18,79 @@ outside this scope.
 
 ## Feature flow
 
-- **Gradle package → ZIP and template.** The deployment convention assembles
-  the Kotlin/JS executable. The local `:deploy:<stage>:cloudFormationPackage`
-  task produces the Lambda ZIP and a template from the shared resource
-  declaration and stage JSON. The stage configuration supplies the existing
-  WebSocket deployment logical ID and DynamoDB prefix. At release, resolve the
-  Lambda parameters with the current precedence and keep secret values out of
-  comparison artifacts and logs.
-- **Package → existing bucket → existing CloudFormation stack.** The
-  `:deploy:<stage>:cloudFormationUpdate` task resolves release inputs, uploads
-  the archive by content hash, reviews an update change set, and waits for the
-  existing stack update. It is ready for local simulation and will be called by
-  the GitHub Actions release at cutover. Preserve the stable logical and
-  physical IDs, including the two gateways, WebSocket stage, Lambda names,
-  execution role, policies, and
-  deployment bucket. Rotate release-scoped REST deployment and Lambda
-  version IDs as needed. Use the published ZIP bytes for `CodeSha256`.
-- **Existing endpoints → existing handlers.** HTTP and socket domains keep
-  their existing mappings. The same functions handle HTTP, WebSocket
-  lifecycle and asynchronous `notifyConnect`. The release remains compatible
-  with existing data, integrations, and the current recovery baseline.
+A push to `master` releases the server through the existing workflow. CI runs
+`./gradlew check release`, and `release` is finalized by each stage's `deploy`.
+
+```mermaid
+flowchart LR
+    CI["CI · main.yml check release"] -->|release version| Client["Release · client uploadToS3"]
+    Client --> Pkg("Deploy · cloudFormationPackage")
+    Pkg -->|Lambda ZIP + template| Upd("Deploy · cloudFormationUpdate")
+    Upd -->|ZIP by content hash| Bucket["AWS · existing deployment bucket"]
+    Upd -->|reviewed change set| Stack["AWS · coupling-server-stage stack"]
+    Stack -->|stack-update-complete| Prune("Deploy · Lambda version pruning")
+    Prune --> Cli["Release · cli uploadToS3"]
+```
+
+Rounded boxes were introduced by CPL-74. Square boxes are existing stages.
+Each of the three `:deploy:<stage>` modules (`prod`, `sandbox`, `prerelease`)
+runs the same path against its own stack. HTTP and socket domains keep their
+existing mappings, and the same five functions handle HTTP, WebSocket
+lifecycle, and asynchronous `notifyConnect`.
+
+### Component map
+
+- **Deploy · cloudFormationPackage.** CPL-74 introduced
+  [`CloudFormationTemplateTask`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationTemplateTask.kt#L19)
+  and [`renderCloudFormation`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationTemplateTask.kt#L74).
+  It renders the shared resource declaration
+  [`server/deploy/cloudformation.json`](../../server/deploy/cloudformation.json)
+  with the stage JSON and DynamoDB policy. It preserves stable logical and
+  physical IDs, rotates the REST deployment and Lambda version IDs per release,
+  and uses the archive bytes for `CodeSha256`. Lambda environment values
+  become `NoEcho` parameters. The deploy convention's reproducible
+  `cloudFormationArchive` zips the assembled server executable.
+  [Packaging](https://github.com/robertfmurdock/Coupling/commit/0b4b00005) ·
+  [Configuration preflight](https://github.com/robertfmurdock/Coupling/commit/73f0f0534).
+- **Deploy · cloudFormationUpdate.** CPL-74 introduced
+  [`CloudFormationUpdateTask`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationUpdateTask.kt#L25)
+  and [`updateCloudFormation`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationUpdateTask.kt#L128).
+  It resolves parameters through
+  [`lambdaParameters`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/LambdaParameters.kt#L5)
+  with the former precedence (CI inputs, stage config, SSM, empty defaults),
+  using [`lambda-environment.json`](../../server/deploy/lambda-environment.json).
+  It looks up the existing `ServerlessDeploymentBucket` and uploads the ZIP
+  under `cloudformation/<stack>/<sha>/`. It creates an update change set,
+  reports each change without property values, executes it, and waits for
+  the stack update. AWS permissions and CloudFormation rollback decide what
+  applies.
+  [Update operation](https://github.com/robertfmurdock/Coupling/commit/d00070a56) ·
+  [Release wiring](https://github.com/robertfmurdock/Coupling/commit/770926f53) ·
+  [AWS decides applicability](https://github.com/robertfmurdock/Coupling/commit/ec6f60c99).
+- **Deploy · Lambda version pruning.** CPL-74 introduced
+  [`withLambdaConfigurationIdentity` and `prunableLambdaVersions`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationReleasePolicy.kt).
+  A keyed digest of the resolved configuration renames the Lambda version
+  resources, so a configuration-only change still publishes new versions.
+  After the stack update, each function keeps its newest eleven published
+  versions, plus stack-owned and alias versions.
+  [Pruning enabled](https://github.com/robertfmurdock/Coupling/commit/b9e22626b).
+- **Release ordering, extended.** The
+  [deploy convention](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy.gradle.kts)
+  finalizes `release` with each stage's `deploy` and keeps the CLI upload
+  after it. The existing
+  [CI release step](../../.github/workflows/main.yml#L83) is unchanged.
+- **Verification fixture.** CPL-74 added the opt-in
+  `:e2e:sandboxWebSocketSmoke` task with
+  [`SandboxWebSocketSmoke`](../../e2e/src/jsSandboxSmoke/kotlin/com/zegreatrob/coupling/e2e/test/SandboxWebSocketSmoke.kt).
+  It reuses the E2E credentials and the CPL-86 disposable party against the
+  deployed sandbox.
+  [Fixture](https://github.com/robertfmurdock/Coupling/commit/130e79db4).
+- **Removed.** The Serverless Framework package, prune, and deploy tasks, with
+  their config rendering, access key, warmup, `server/serverless.yml`, and npm
+  dependency. Also the Framework rollback-artifact check.
+  [Retirement](https://github.com/robertfmurdock/Coupling/commit/bf5629505).
+  The `serverless-http` adapter and handler export names remain, as does the
+  `ServerlessDeploymentBucket` logical ID.
 
 ## Acceptance evidence
 
@@ -57,18 +110,73 @@ outside this scope.
   Confirm the recovery procedure and artifact retention before retiring the
   prior deployment path.
 
-## Plan
+## Test walkthrough
 
-1. **Verify recovery through a new commit on `master`.** Use the standard
-   GitHub Actions release for every step in the recovery rehearsal below.
-   Keep the compiled Framework template and its ZIP in the existing deployment
-   bucket. Enable the normal Lambda version window in code after recovery
-   verification. Preserve the S3 artifacts needed for recovery.
-2. **Retire superseded deployment wiring.** Remove the old path in the slice
-   where its last supported use ends. Check for remaining non-deployment
-   consumers before removing any shared tooling or credential reference.
-   Apply the [last-use rule](../../AGENTS.md#contribution-protocol) and the
-   [closeout procedure](../context/WORK_CHECKLIST.md#resume-deliver-and-close).
+A maintainer pushes to `master` and needs the release to reach all three
+stacks safely, or fail without damage. Follow that release inward.
+
+1. **Release ordering and live stacks.** No automated test covers the
+   deployed release. Its evidence is the Actions runs in the Execution Log:
+   the cutover, the recovery rehearsal, the pruning release, and the
+   retirement release. The opt-in sandbox smoke exercises authenticated HTTP
+   write and readback, socket authorization, presence, pair-assignment
+   broadcast, disconnect, and reconnect against the deployed stack.
+2. **cloudFormationUpdate.** A code and runtime update runs the exact AWS
+   sequence: bucket lookup, content-hash upload, change set, review,
+   execute, and wait. Reviewed removals and replacements pass to AWS. A
+   refused execution stops before waiting for the stack. Review reports omit
+   property values even when AWS returns them. Lambda-reference changes and
+   the default-endpoint change both execute.
+   [`executes reviewed code and runtime updates on the existing stack`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationReleaseInputsTest.kt#L127) ·
+   [`passes reviewed resource removals and replacements to CloudFormation`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationReleaseInputsTest.kt#L167) ·
+   [`stops when AWS refuses to execute the reviewed change set`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationReleaseInputsTest.kt#L184) ·
+   [`reports every AWS reviewed change without exposing target values and executes the change set`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationReleaseInputsTest.kt#L96).
+3. **Lambda parameters.** Resolution follows the former precedence and keeps
+   empty strings. A missing required value names its key. An SSM access
+   failure propagates instead of falling back, while a parameter SSM reports
+   as absent is accepted.
+   [`resolves configuration in Framework order and preserves empty strings`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/LambdaParametersTest.kt#L18) ·
+   [`propagates an SSM access failure instead of applying the optional fallback`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/LambdaParametersTest.kt#L76) ·
+   [`accepts an absent parameter reported by SSM`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationReleaseInputsTest.kt#L16).
+4. **cloudFormationPackage.** Rendering the same release reproduces the
+   template. A new release rotates only the Lambda versions and the REST
+   deployment, and version hashes follow the archive bytes. Each stack keeps
+   its socket deployment identity. Every function exposes exactly the
+   `lambda-environment.json` keys as `NoEcho` parameters, and a secret never
+   appears in the template.
+   [`rendering the same release reproduces the template`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationTemplateTest.kt#L81) ·
+   [`a new release rotates only the Lambda versions and REST deployment`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationTemplateTest.kt#L88) ·
+   [`preserves the socket deployment identity for each existing stack`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationTemplateTest.kt#L39) ·
+   [`exposes the Lambda environment contract through secret-safe parameters`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationTemplateTest.kt#L125).
+5. **Version identity and pruning.** A configuration-only change renames
+   only the Lambda version resources. Pruning runs after the stack update
+   completes and deletes only unprotected versions outside the window.
+   [`changes only Lambda version identities when a resolved value changes`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationReleasePolicyTest.kt#L11) ·
+   [`prunes only published versions outside the rollback window and alias targets`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationReleasePolicyTest.kt#L32) ·
+   [`prunes only qualified unprotected versions after the stack updates`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CloudFormationReleaseInputsTest.kt#L198).
+
+## Outcome
+
+Coupling releases the server to all three existing stacks by direct
+CloudFormation update through the unchanged Gradle release and Actions
+workflow. Serverless Framework is gone from the release path and the
+repository.
+
+- **Shown.** Releases execute reviewed change sets on all three stacks.
+  Recovery through a forward release of a revert on `master` restored
+  observed behavior. The sandbox smoke covers authenticated data and socket
+  lifecycle. Pruning holds every function at twelve versions. The release
+  without Framework tasks is recorded in the Execution Log.
+- **Gap.** HTTP availability and socket reconnects during a deployment were
+  not compared with an ordinary Framework deployment. Framework release
+  durations (41–51 s) are the only baseline, and no disruption report has
+  appeared since the cutover.
+- **Owner cleanup.** The unused `SERVERLESS_ACCESS_KEY` GitHub secret and the
+  `/local/SERVERLESS_ACCESS_KEY` SSM parameter. The old Framework artifacts
+  under `serverless/` in each deployment bucket are no longer a recovery path.
+  Deleting them is optional.
+
+No follow-up card was opened.
 
 ## Recovery rehearsal
 
@@ -273,3 +381,19 @@ outside this scope.
   `serverless` service since the CPL-73 runner switch. Owner cleanup outside
   the repository: the unused `SERVERLESS_ACCESS_KEY` GitHub secret and the
   `/local/SERVERLESS_ACCESS_KEY` SSM parameter.
+- [Actions run 47916699842](https://github.com/robertfmurdock/Coupling/actions/runs/47916699842)
+  released `1.1.990` from `bf5629505` with no Framework tasks in the log.
+  All three stacks are `UPDATE_COMPLETE` and every `/api/health` endpoint
+  returned HTTP 200. The api functions stayed at 12 versions, so steady-state
+  pruning removed the version this release displaced. `:e2e:sandboxWebSocketSmoke`
+  passed again on this release.
+- Build-time check. The three `cloudFormationUpdate` tasks took 1 min 40 s
+  with steady-state pruning, against 48–90 s in earlier direct releases. The
+  one-time first prune took about 5 min. Both slices changed build logic,
+  which invalidated the build cache, so their check phases reran uncached
+  (about 12–13 min against about 4 min). Separately, `client:uploadToS3` has
+  taken 3–6 min per release since `679bc13f0` (CPL-81), up from 30 s.
+  CPL-74 did not cause that. It is reported to the maintainer.
+- Closed with the closeout review. The component map and test walkthrough
+  trace the delivery commits and the update, parameter, template, and policy
+  tests. No in-scope findings remained.

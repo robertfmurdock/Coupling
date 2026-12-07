@@ -71,7 +71,7 @@ Node 24 from one checked-in source. Representative probes establish the observed
 TLS capabilities and limitations recorded below. The exact deployed DynamoDB
 TLS group and signed callback replay remain unmeasured optional observations.
 Deployment simplification and its release verification remain with
-[CPL-74](../work/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
+[CPL-74](CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
 
 ## Execution log
 

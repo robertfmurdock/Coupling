@@ -11,7 +11,7 @@ dependencies in the wrapper. Preserve the local Gradle entry points, deployed
 handler exports, routes and configuration. This work follows
 [CPL-73](CPL-73-EXPRESS_DEFAULT_LOCAL_AND_TEST_RUNNER.md)
 and can ship independently of
-[CPL-74](../work/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
+[CPL-74](CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md).
 
 ## Feature flow
 
