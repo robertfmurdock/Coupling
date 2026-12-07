@@ -19,7 +19,7 @@ ordinary E2E coverage. Do not set timing budgets until variability is understood
 This continues [CPL-54](CPL-54-WEB_PERFORMANCE_MEASUREMENT_FOLLOWUP.md).
 Its Welcome lab baseline remains historical evidence, not field certification.
 [CPL-52](../work/CPL-52-WEB_CSP_HARDENING_FOLLOWUP.md) owns CSP independently.
-[CPL-66](../work/CPL-66-APPLICATION_LOG_PERFORMANCE_OBSERVABILITY.md) owns general runtime
+[CPL-66](CPL-66-APPLICATION_LOG_PERFORMANCE_OBSERVABILITY.md) owns general runtime
 command log quality. Neither card must finish first: reuse existing contracts or
 ship a necessary shared change with this card's complete slice and share evidence.
 [CPL-84](CPL-84-CLIENT_BUNDLE_STARTUP_AND_CACHE_REVIEW.md)

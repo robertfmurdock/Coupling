@@ -44,7 +44,7 @@ owners. Reuse CPL-1–4's structured schema and exact attribution, already deliv
 in [CPL-4](../work_completed/CPL-4-TEST_COMMAND_TEST_ATTRIBUTION_TASK_DONE.md).
 Do not retain the obsolete approximate-attribution prerequisite.
 
-[CPL-66](CPL-66-APPLICATION_LOG_PERFORMANCE_OBSERVABILITY.md) improves runtime
+[CPL-66](../work_completed/CPL-66-APPLICATION_LOG_PERFORMANCE_OBSERVABILITY.md) improves runtime
 observability beyond test logs. It is not a gate: deliver a required emitter fix
 here if necessary and share the committed contract/evidence.
 
