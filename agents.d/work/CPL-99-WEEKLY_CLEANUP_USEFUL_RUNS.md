@@ -72,15 +72,11 @@ request yet still remember settled candidates.
 
 ## Plan
 
-1. Shared `setup-coupling-build` composite action used by `main.yml` and the
-   weekly job; explicit build-cache push input.
-2. Independent focus and strategy rotations.
-3. Ledger branch replaces the in-repo history and logs; no history-only pull
-   requests.
-4. Symbol-reference dead-code candidates.
-5. Build-warnings strategy fed by the baseline build log.
-6. Agent gate: skip the agent when the run has no candidates.
-7. Sonnet model with a turn cap.
+1. After merge, dispatch the workflow on master and confirm the baseline
+   passes, the ledger branch is published, and the agent either runs with
+   candidates or is skipped. Needs a maintainer to dispatch.
+
+Delivered slices are recorded in the execution log.
 
 ## Execution Log
 
@@ -114,3 +110,8 @@ request yet still remember settled candidates.
   (`CANDIDATE_COUNT`, `AGENT_REQUIRED`); the CLI install and agent steps run
   only when it is true. Locally, dead-code for `sdk` gates off (0 candidates)
   while build-warnings (7) and boundary-check gate on.
+- 2026-12-08: Slice 7 — the agent runs on `us.anthropic.claude-sonnet-5-5`
+  (confirmed active in the account's Bedrock inference profiles) with a
+  40-turn cap. Haiku runs cost about $0.07 and only executed the TCR script.
+  Whether `LocalDevelopment` may invoke the Sonnet profile is unverified until
+  the dispatch run.

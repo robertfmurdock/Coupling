@@ -20,23 +20,25 @@ changes no code opens no pull request. Read it with
 - Trigger:
   - Weekly schedule (`0 15 * * 1`)
   - Manual (`workflow_dispatch`)
-- Pilot mode:
-  - Draft PRs only.
-  - Strict safety gates (`<= 5 files`, `<= 200 changed lines`, focus-area allowlist).
+- Opens a pull request labelled `cleanup` only when the agent changed code
+  within the safety gates (`MAX_CHANGED_FILES`, `MAX_CHANGED_LINES` in the
+  workflow env).
+- The agent runs only when `weeklyCleanupCandidates` writes
+  `AGENT_REQUIRED=true` to `build/weekly-cleanup/candidates.env`: list-based
+  strategies need at least one candidate; judgment strategies always run.
 
 ## Local Dry Run
 - `./gradlew :scripts:weekly-cleanup:weeklyCleanupPlan`
 - `./gradlew :scripts:weekly-cleanup:weeklyCleanupRestoreLedger`
 - `./gradlew :scripts:weekly-cleanup:weeklyCleanupRenderPrompt`
-- `BEDROCK_MODEL_ID=<model-id> ./scripts/weekly-cleanup/run-cleanup.sh`
+- `BEDROCK_INFERENCE_PROFILE_ID=<profile-id> CLEANUP_HISTORY_FILE=build/weekly-cleanup/ledger/cleanup-history.md ./scripts/weekly-cleanup/run-cleanup.sh`
 - `./gradlew :scripts:weekly-cleanup:weeklyCleanupEvaluate`
 
 ## Configuration
-- Required repository variable for live agent execution:
-  - `WEEKLY_CLEANUP_BEDROCK_MODEL_ID`
-    - Bedrock model id used by `scripts/weekly-cleanup/run-cleanup.sh`.
-    - Example: `anthropic.claude-3-5-sonnet-20241022-v2:0`
-    - Required. If not configured, workflow fails with a summary and does not open a PR.
+- Model: `BEDROCK_INFERENCE_PROFILE_ID` in the workflow
+  (`us.anthropic.claude-sonnet-5-5`), capped by `WEEKLY_CLEANUP_MAX_TURNS`.
+- Runner setup is shared with `main.yml` through
+  `.github/actions/setup-coupling-build`.
 - AWS auth:
   - Workflow uses GitHub OIDC with `aws-actions/configure-aws-credentials`.
   - Current role in workflow: `arn:aws:iam::174159267544:role/LocalDevelopment`.
@@ -56,4 +58,3 @@ over a full cycle. The rotation lives in `WeeklyCleanupPlanTask.kt`.
 ## Tuning
 - To tighten scope, lower the file/line limits in workflow env.
 - To change validation depth, update `focus -> Gradle task` mapping.
-- Promote from draft mode after pilot metrics meet threshold (merge rate, low churn, low regression rate).
