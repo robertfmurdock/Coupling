@@ -73,12 +73,15 @@ At closeout record:
   by contributors; do not count unattended waits as focused time. Sum concurrent
   contributors' active time as effort, not elapsed time.
 
-Use timestamps and session records where available, and reasonable rounded
-estimates otherwise. Label approximations, sources and material gaps; unknown
-time is not zero. Note major reasons actuals differed from the initial estimate,
-including scope changes, to make the record useful for future estimates. Do not
-backfill closed cards with invented measurements. On reopening, retain the prior
-record and separately estimate and record the additional work.
+Use timestamps, session records and commit history where available. When they
+are incomplete, give a best-effort rounded focused-time estimate or a broad
+range using the work and known activity as context; label it low confidence and
+say what may be missing. Exact tracking is not required. Use unknown only when
+there is too little basis even for a rough estimate, and do not treat it as zero.
+Note major reasons actuals differed from the initial estimate, including scope
+changes. Do not backfill closed cards with invented measurements. When a card
+reopens, update its totals to include the additional work; a rough estimate is
+fine when exact times are unavailable.
 
 Use existing contribution data as a comparison when relevant, with its boundaries
 identified. Digger groups commits by release, and Coupling's first-commit cycle

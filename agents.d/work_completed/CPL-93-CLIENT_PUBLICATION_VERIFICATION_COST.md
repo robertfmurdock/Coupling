@@ -19,8 +19,11 @@ available intervals are not calibrated forecasts.
 Started approximately 2026-12-07 16:30 EST (opening commit); closeout
 review completed approximately 2026-12-08 15:15 EST on local `master`. Elapsed
 calendar time is approximately 23 hours, including an overnight pause and other
-work. Focused time is unknown: the historical sessions do not provide enough
-continuous activity records to estimate it reliably. Push is not included.
+work. Focused time is roughly 2–4 hours (low confidence), based on the two
+implementation slices, recorded measurements and the closeout session; commit
+times and the log do not show all active work or waiting. The 2-hour estimate
+above covered only the final remaining work, not the full card. The closeout was
+pushed at approximately 15:15 EST on December 8, based on the push output.
 
 ## Goal and constraints
 
