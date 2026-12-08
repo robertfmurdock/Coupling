@@ -1,11 +1,11 @@
 {
   "dependencies": {
     "@auth0/auth0-react": "2.31.0",
-    "@continuous-excellence/ze-great-dashboard-aws": "0.32.3",
-    "@aws-sdk/client-apigatewaymanagementapi": "~3.1185.0",
-    "@aws-sdk/client-dynamodb": "3.1185.0",
-    "@aws-sdk/client-lambda": "~3.1185.0",
-    "@aws-sdk/lib-dynamodb": "3.1185.0",
+    "@continuous-excellence/ze-great-dashboard-aws": "0.33.0",
+    "@aws-sdk/client-apigatewaymanagementapi": "~3.1186.0",
+    "@aws-sdk/client-dynamodb": "3.1186.0",
+    "@aws-sdk/client-lambda": "~3.1186.0",
+    "@aws-sdk/lib-dynamodb": "3.1186.0",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/java-common": "^5.0.0",
     "@graphql-codegen/kotlin": "^5.0.0",
@@ -51,7 +51,7 @@
     "jwks-rsa": "4.1.0",
     "jwt-decode": "4.0.0",
     "lru-memoizer": "^3.0.0",
-    "marked": "^18.4.0",
+    "marked": "^18.4.1",
     "on-finished": "^2.4.2",
     "open": "^11.0.4",
     "parse5": "~8.1.1",
@@ -71,7 +71,7 @@
     "ulid": "3.0.2",
     "vite-plugin-html": "^3.2.2",
     "webpack": "5.113.0",
-    "webpack-cli": "^7.3.1",
+    "webpack-cli": "^7.3.3",
     "ws": "^8.23.1"
   }
 }

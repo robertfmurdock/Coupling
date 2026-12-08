@@ -28,7 +28,7 @@ slf4j-api = "org.slf4j:slf4j-api:2.0.20"
 # which the pinned Kotlin 2.4.21 compiler cannot read. Remove this pin when Kotlin is unpinned to 2.5+.
 # @pin
 testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.11"
-tools-bom = "com.zegreatrob.tools:tools-bom:3.9.10"
+tools-bom = "com.zegreatrob.tools:tools-bom:3.9.14"
 version-catalog-update-plugin = "nl.littlerobots.vcu:plugin:1.1.2"
 
 [plugins]
