@@ -48,6 +48,14 @@ contribution data. Adopt it in the owning guidance if the evidence supports it.
   be gathered mechanically; the added work is a planning pass over 13 open
   cards. The estimates remain low-confidence because comparable complete-card
   measurements are scarce.
+- **Actual:** started around 14:15 and completed around 14:40 -05:00 on
+  2026-12-08, with the closeout committed to `master`: about 30 min elapsed and
+  roughly 20–30 min focused. This is a coarse estimate from the session and
+  local Git history, excluding unattended checks where distinguishable. No
+  substantial inactive gap was identified. The earlier estimates were high:
+  the inventory was mechanical and the retrospective used coarse, partial
+  evidence rather than a full manual reconstruction of every session. A push
+  is not part of this record.
 
 ## Feature flow
 
@@ -78,10 +86,48 @@ guidance changes; it does not change Digger or Coupling's contribution metrics.
   focused and elapsed time, assumptions and meaningful uncertainty. It is
   labeled as a current estimate, not a historical initial estimate.
 
-## Plan
+## Outcome
 
-1. Review the estimates and the whole change for attribution, useful precision,
-   integration boundaries and remaining gaps, then close the retrospective.
+The [historical timing evidence](../research/work-card-timing-retrospective.md)
+indexes the 100 pre-existing cards, distinguishes partial observations from
+unknowns, and records a coarse focused-time estimate where session evidence
+supports one. The 13 other open cards have dated, low-confidence estimates of
+their remaining work. The [work-card guidance](../context/WORK_CHECKLIST.md#estimate-and-record-time)
+now records a start, integrates completion on `master`, and keeps elapsed and
+focused time separate. Its start-record commit gives future estimates a
+recoverable boundary.
+
+The historical evidence does not reconstruct a complete duration for most
+cards: old transcripts are incomplete, card work may span sessions or be
+unnamed, and release-level Digger contributions can combine cards. The ranges
+on open cards remain provisional rather than statistically calibrated.
+
+## Closeout Review
+
+**Component map.** The investigation used local session and prompt histories,
+Git history and `master` reflogs, and the existing Digger task. The new
+[evidence index](../research/work-card-timing-retrospective.md) carries their
+milestones and limitations; the existing work-card and closeout guidance owns
+the forward-looking convention; the 13 open cards carry estimates for their
+own remaining scope. The start-record and estimates extend existing cards and
+guidance rather than adding maintained tooling.
+
+**Evidence walkthrough.** Someone choosing a card can open its Time section
+to see a focused and elapsed range, the decision or wait that could change it,
+and a link to the historical evidence. For example, CPL-98's request, local
+integration and Gradle wait support a roughly 20-minute elapsed interval and a
+5–10-minute focused estimate; CPL-70's quiet session overlaps commits and
+therefore does not prove inactivity. The current Digger contribution confirms
+that its release grouping has a different boundary. Older entries without
+attributable records remain unknown.
+
+**Whole-change review.** Reviewed the complete guidance, index, and open-card
+estimates for attribution, integration boundaries, coarse units, preserved
+historical accounts and relevant comparisons. Simplified the precision and
+made start and closeout boundaries explicit; no production code or test changes
+were needed. The remaining evidence gaps are described in the outcome and
+index. Local Markdown links and the full `./gradlew check` cover the delivered
+documentation; they do not validate the estimates themselves.
 
 ## Execution Log
 
