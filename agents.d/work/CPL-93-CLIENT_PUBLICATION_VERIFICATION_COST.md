@@ -16,6 +16,9 @@ earlier remaining-work range is preserved in Git history.
 See the [timing evidence](../research/work-card-timing-retrospective.md); the
 available intervals are not calibrated forecasts.
 
+Resumed 2026-12-08 at approximately 15:05 EST to gather release evidence and
+complete the remaining review.
+
 ## Goal and constraints
 
 Reduce the release time of `:client:uploadToS3` while it keeps doing what
