@@ -2,16 +2,16 @@
 
 ## Time
 
-**Remaining-work estimate (2026-12-08; low confidence):** 4–10 hours focused;
-1–4 days elapsed, assuming prompt access and decisions. This is a current
-estimate, not an initial estimate. Assumes existing contribution data supports
-the required time buckets and the chart can reuse current graph infrastructure.
-Dual-axis scaling, moving averages and missing cycle times are unverified.
-CPL-27 took about 1¼ hours to its first integration and needed later work; this
-richer chart may take longer.
+**Revised remaining-work estimate (2026-12-08; low confidence): 1 day.** This is
+a current estimate, not an initial estimate. Assumes existing contribution data
+supports the required time buckets and the chart can reuse current graph
+infrastructure. Dual-axis scaling, moving averages and missing cycle times are
+unverified. CPL-27 took about 1¼ hours to its first integration and needed later
+work; this richer chart may take longer. The earlier remaining-work range is
+preserved in Git history.
 
-See the [timing evidence](../research/work-card-timing-retrospective.md);
-the available intervals are not calibrated forecasts.
+See the [timing evidence](../research/work-card-timing-retrospective.md); the
+available intervals are not calibrated forecasts.
 
 ## Goal
 Create a dual-axis line chart showing team throughput trends (contributions per time unit) alongside median cycle time to identify productivity patterns and correlate velocity with quality/speed.

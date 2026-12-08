@@ -4,17 +4,16 @@
 
 ## Time
 
-**Remaining-work estimate (2026-12-08; low confidence):** 8–24 hours or more
-focused; 3–10 days or more elapsed, assuming prompt access and decisions. This
+**Revised remaining-work estimate (2026-12-08; low confidence): 3 days.** This
 is a current estimate, not an initial estimate. Remaining scope is a
 measurement-led series of changes across SDK and possibly E2E tests. No reliable
 upper bound until the current logs identify the bottlenecks; a first measurement
-slice may take 1–3 focused hours. CPL-74’s roughly five-day request-to-closeout
+slice is estimated at 2 hours. CPL-74’s roughly five-day request-to-closeout
 interval illustrates that an investigation can span several days, but is not a
-direct cost model.
+direct cost model. The earlier remaining-work range is preserved in Git history.
 
-See the [timing evidence](../research/work-card-timing-retrospective.md);
-the available intervals are not calibrated forecasts.
+See the [timing evidence](../research/work-card-timing-retrospective.md); the
+available intervals are not calibrated forecasts.
 
 ## Goal and Constraints
 

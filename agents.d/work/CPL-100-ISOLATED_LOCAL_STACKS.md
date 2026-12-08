@@ -4,17 +4,17 @@
 
 ## Time
 
-**Remaining-work estimate (2026-12-08; low confidence):** 6–15 hours focused;
-2–6 days elapsed, assuming prompt access and decisions. This is a current
-estimate, not an initial estimate. Assumes two local stacks can share existing
-authentication configuration and an override can be threaded through the current
-Gradle, Compose, Caddy and test paths. Browser Auth0 origin behavior and
-simultaneous full checks are unverified and could add time. CPL-73’s short
+**Revised remaining-work estimate (2026-12-08; low confidence): 1 day.** This is
+a current estimate, not an initial estimate. Assumes two local stacks can share
+existing authentication configuration and an override can be threaded through
+the current Gradle, Compose, Caddy and test paths. Browser Auth0 origin behavior
+and simultaneous full checks are unverified and could add time. CPL-73’s short
 request-to-integration interval reused an established runner and is a
-lower-scope comparison.
+lower-scope comparison. The earlier remaining-work range is preserved in Git
+history.
 
-See the [timing evidence](../research/work-card-timing-retrospective.md);
-the available intervals are not calibrated forecasts.
+See the [timing evidence](../research/work-card-timing-retrospective.md); the
+available intervals are not calibrated forecasts.
 
 ## Goal and Constraints
 

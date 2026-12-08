@@ -4,16 +4,16 @@
 
 ## Time
 
-**Remaining-work estimate (2026-12-08; low confidence):** 4–10 hours focused;
-1–5 days elapsed, assuming prompt access and decisions. This is a current
-estimate, not an initial estimate. Assumes a bounded comparison and existing
-WDIO baseline, with no adoption work. The card requires maintainer agreement
-before code or an experimental port; approval wait and candidate compatibility
-surprises can extend elapsed time. CPL-77 is an investigation comparison with
-different dependencies.
+**Revised remaining-work estimate (2026-12-08; low confidence): 1 day.** This is
+a current estimate, not an initial estimate. Assumes a bounded comparison and
+existing WDIO baseline, with no adoption work. The card requires maintainer
+agreement before code or an experimental port; approval wait and candidate
+compatibility surprises can extend elapsed time. CPL-77 is an investigation
+comparison with different dependencies. The earlier remaining-work range is
+preserved in Git history.
 
-See the [timing evidence](../research/work-card-timing-retrospective.md);
-the available intervals are not calibrated forecasts.
+See the [timing evidence](../research/work-card-timing-retrospective.md); the
+available intervals are not calibrated forecasts.
 
 ## Goal and constraints
 

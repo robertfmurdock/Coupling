@@ -4,16 +4,16 @@
 
 ## Time
 
-**Remaining-work estimate (2026-12-08; low confidence):** 4–12 hours focused;
-1–5 days elapsed, assuming prompt access and decisions. This is a current
-estimate, not an initial estimate. Assumes local reproduction identifies an
-actionable request cost and the existing evidence suffices. Lambda-only
-behavior, access, or a decision on new instrumentation can add time and waiting.
-CPL-62’s continued investigation spanned about 17 elapsed hours, but began
-before that request and is not a full effort measure.
+**Revised remaining-work estimate (2026-12-08; low confidence): 1 day.** This is
+a current estimate, not an initial estimate. Assumes local reproduction
+identifies an actionable request cost and the existing evidence suffices.
+Lambda-only behavior, access, or a decision on new instrumentation can add time
+and waiting. CPL-62’s continued investigation spanned about 17 elapsed hours,
+but began before that request and is not a full effort measure. The earlier
+remaining-work range is preserved in Git history.
 
-See the [timing evidence](../research/work-card-timing-retrospective.md);
-the available intervals are not calibrated forecasts.
+See the [timing evidence](../research/work-card-timing-retrospective.md); the
+available intervals are not calibrated forecasts.
 
 ## Goal and constraints
 

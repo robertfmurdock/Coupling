@@ -18,12 +18,21 @@ with other contributors. Keep the ID and filename when moving the card.
 Before substantial investigation or implementation, add a **Time** section to
 the card and surface the estimate to the maintainer when deciding whether to
 start. A little discovery to understand scope is fine; include it in actuals.
-Estimate the card's total elapsed time from starting work to completion and
-focused time spent actively working, in the same units as the eventual actuals.
-Use ranges, state the scope, assumptions, likely waits and largest uncertainty,
-and cite comparable completed cards when available. If there is little evidence,
-say so rather than presenting the range as calibrated. Do not treat a range as a
-deadline or promise.
+Estimate the commitment using one of these sizes: **1 hour, 2 hours, 4 hours,
+1 day, 3 days, 5 days, 2 weeks, or 4 weeks**. One hour is the minimum, even
+when a task looks quicker. A day represents roughly 8 hours of focused work;
+five days is a working week. Focus generally cannot be sustained around the
+clock, so 8 focused hours usually imply at least a calendar day and 16 focused
+hours about two working days. Calendar time can be longer when work pauses,
+needs review or waits for external events.
+
+Choose a single size that represents the expected remaining commitment, not a
+promise or a deadline. State the scope, assumptions, likely waits and largest
+uncertainty, and cite comparable completed cards when available. If there is
+little evidence, say so rather than presenting the estimate as calibrated. If
+the scope may exceed four weeks or cannot be sized meaningfully, say so and size
+the next useful slice instead. These sizes apply to estimates; record actual
+focused and elapsed time in appropriate coarse units, even if under an hour.
 
 Keep the initial estimate unchanged for comparison. If scope or evidence changes
 materially, add a dated revised estimate and why, without replacing the original.
