@@ -31,6 +31,12 @@ contribution data. Adopt it in the owning guidance if the evidence supports it.
   1–3 elapsed days for a first pass across existing cards. This is speculative:
   session availability, the number of cards with usable evidence, and the
   effort to attribute overlapping sessions are unknown. Reassess after sampling.
+- **Work started:** 2026-12-08 around 14:15 -05:00, after the timing guidance
+  and this card were committed. Focused time and completion are not yet known.
+- **Revised estimate (2026-12-08):** roughly 4–8 focused hours and 1–3 elapsed
+  days. The 100-card inventory and manual session attribution make the initial
+  1–3 hour range optimistic; the available historical data may require another
+  revision.
 
 ## Feature flow
 
@@ -74,3 +80,29 @@ guidance changes; it does not change Digger or Coupling's contribution metrics.
 
 - 2026-12-08 — Opened to recover useful historical timing evidence and evaluate
   whether recording the start of work in a commit would improve future data.
+- 2026-12-08 — Began sampling. Local Codex session records are available, but a
+  text match for a card ID can be a later reference rather than work on that
+  card, so attribution requires examining the relevant session and timestamps.
+  For CPL-99, Git records the first card-tagged commit at 10:14:35 and the
+  closeout commit at 13:25:09 -05:00: an author-timestamp interval of
+  3 h 10 min 34 s, not a complete work or focused-time measurement. A matching
+  session runs from 09:37 to 11:04 -05:00, but its relationship to the full card
+  and any gaps needs closer inspection. CPL-98 has distinct planning and
+  implementation commits at 09:12:03 and 09:27:52 -05:00; the 15 min 49 s
+  between their author timestamps likewise excludes earlier work. Source: local
+  session records and `git log` for the card IDs. Next, sample their session
+  boundaries and an older card before choosing a record format and estimating
+  the remaining effort.
+- 2026-12-08 — Inventoried all 100 pre-existing cards in a separate
+  [historical timing index](../research/work-card-timing-retrospective.md),
+  preserving archived card snapshots. Git subject matching finds 41 cards;
+  older naming was inconsistent, and a subject mention is not proof of work.
+  Card-file history is available for every card but can contain broad moves or
+  later edits. CPL-98's session records a request before its planning and
+  implementation commits; even there, elapsed request-to-commit time does not
+  establish focused time. Rewritten commits can have different author and
+  committer times; preserve the distinction. Some imported transcripts stamp
+  historical messages at the import time, so those timestamps cannot establish
+  when work occurred.
+  Next, inspect attributable sessions and improve the index beyond milestones;
+  the baseline alone is not the retrospective's acceptance evidence.
