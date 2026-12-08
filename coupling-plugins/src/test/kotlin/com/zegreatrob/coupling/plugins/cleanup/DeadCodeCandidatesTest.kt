@@ -54,7 +54,7 @@ class DeadCodeCandidatesTest {
     }
 
     @Test
-    fun `entry points and exported declarations are not candidates`() {
+    fun `entry points, exported declarations and test classes are not candidates`() {
         val main = source("cli/Main.kt", "fun main() = Unit\n")
         val exported = source("client/Exported.kt", "@JsExport\nclass Exported\n")
         val test = source("server/UnusedTest.kt", "class UnusedTest\n")

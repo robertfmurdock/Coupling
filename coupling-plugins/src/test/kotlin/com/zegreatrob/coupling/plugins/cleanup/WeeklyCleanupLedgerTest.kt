@@ -48,6 +48,25 @@ class WeeklyCleanupLedgerTest {
     }
 
     @Test
+    fun `publishing again after a failed push delivers the earlier commit`() {
+        val clone = cloneRemote("first")
+        val ledger = ledgerFor(clone).apply { restore() }
+        ledger.historyFile.appendText("- Kept.kt: verified-anchor-or-variation — fast variation\n")
+        git(clone, "remote", "set-url", "--push", "origin", workspace.resolve("missing.git").path)
+        runCatching { ledger.publish("First attempt") }
+        git(clone, "remote", "set-url", "--push", "origin", remote.path)
+
+        val published = ledger.publish("Retry")
+
+        assertTrue(published)
+        git(clone, "fetch", "-q", "origin")
+        assertEquals(
+            ledger.historyFile.readText().trim(),
+            git(clone, "show", "origin/$WEEKLY_CLEANUP_LEDGER_BRANCH:$WEEKLY_CLEANUP_HISTORY_FILE_NAME"),
+        )
+    }
+
+    @Test
     fun `restoring again replaces a previous ledger worktree`() {
         val clone = cloneRemote("first")
         ledgerFor(clone).apply { restore() }.historyFile.appendText("- Draft.kt: queued — unpublished\n")

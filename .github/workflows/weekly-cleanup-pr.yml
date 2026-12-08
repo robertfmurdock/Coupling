@@ -29,6 +29,10 @@ on:
           - test-grooming
           - suggest-new-strategy
 
+concurrency:
+  group: weekly-cleanup
+  cancel-in-progress: false
+
 permissions:
   id-token: write
   contents: write
