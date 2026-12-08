@@ -56,6 +56,14 @@ failures caused by the agent's execution environment, see the
   and compiler/tooling surfaces) so issues are surfaced early in local and CI
   feedback loops.
 
+### Markdown Link Verification
+
+Run `./gradlew checkMarkdownLinks` for focused feedback. Root `check` also runs
+it. The task checks local link targets and heading anchors in tracked Markdown
+and skips external URLs. Stage new Markdown files before validating them.
+Gradle downloads the pinned Lychee archive on first use and verifies its
+checksum. The build configures archives for macOS and Linux on ARM64 and x86-64.
+
 ### Build Cache Policy
 
 - Keep build-cache reuse enabled for deterministic, input-complete tasks,

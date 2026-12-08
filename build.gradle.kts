@@ -1,6 +1,7 @@
 
 import com.avast.gradle.dockercompose.tasks.ComposeUp
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.zegreatrob.coupling.plugins.docs.CheckMarkdownLinks
 import com.zegreatrob.coupling.plugins.testlogging.readAttributionCoverage
 import com.zegreatrob.coupling.plugins.testlogging.registerTestLogCliTask
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameter
@@ -57,6 +58,52 @@ plugins.withType<YarnPlugin> {
         description = "Re-resolves every npm dependency to the newest version its declared range allows."
         dependsOn(discardYarnLock, "kotlinUpgradeYarnLock")
     }
+}
+
+val lycheeVersion = libs.versions.lychee.get()
+val lycheeDependency = configurations.dependencyScope("lycheeDependency")
+val lycheeArchive = configurations.resolvable("lycheeArchive") {
+    extendsFrom(lycheeDependency.get())
+}
+val lycheePlatform = providers.systemProperty("os.name").zip(providers.systemProperty("os.arch")) { os, architecture ->
+    when (os to architecture) {
+        "Mac OS X" to "aarch64" -> "aarch64-apple-darwin"
+        "Mac OS X" to "x86_64" -> "x86_64-apple-darwin"
+        "Linux" to "aarch64" -> "aarch64-unknown-linux-musl"
+        "Linux" to "amd64" -> "x86_64-unknown-linux-musl"
+        else -> throw GradleException("Lychee is not configured for $os ($architecture)")
+    }
+}
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = "Lychee GitHub releases"
+                url = uri("https://github.com/lycheeverse/lychee/releases/download")
+                patternLayout { artifact("lychee-v[revision]/[artifact]-[classifier].[ext]") }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeModule("lycheeverse", "lychee") }
+    }
+}
+
+dependencies {
+    addProvider(lycheeDependency.name, lycheePlatform.map { "lycheeverse:lychee:$lycheeVersion:$it@tar.gz" })
+}
+
+val checkMarkdownLinks = tasks.register<CheckMarkdownLinks>("checkMarkdownLinks") {
+    repositoryRoot.set(layout.projectDirectory)
+    archive.from(lycheeArchive)
+    archiveChecksum.set(lycheePlatform.map {
+        when (it) {
+            "aarch64-apple-darwin" -> "c9d3740ea2d891854d37116c9fba840f37b6e7c89d330e7db84ac333631c4977"
+            "x86_64-apple-darwin" -> "887503a9cff667d322b8d0892b40bf49976eb9507af8483220a3706cdad55978"
+            "aarch64-unknown-linux-musl" -> "5d0b0e3aeab240f41920c633a6eaf97599be6eedda034b36e858ede7dba5e535"
+            "x86_64-unknown-linux-musl" -> "73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5"
+            else -> error("Missing Lychee checksum for $it")
+        }
+    })
 }
 
 val collectDashboardResults = tasks.register<CollectJUnitCounts>("collectDashboardResults") {
@@ -225,6 +272,7 @@ tasks {
     }
 
     check {
+        dependsOn(checkMarkdownLinks)
         dependsOn(gradle.includedBuild("coupling-plugins").task(":test"))
         dependsOn(project.getTasksByName("check", true).filterNot { it.project == this.project })
         finalizedBy(validateTestJsonl)

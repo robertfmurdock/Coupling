@@ -64,7 +64,7 @@ About capture exercises the built index before publication.
   [production task input](../../client/build.gradle.kts#L191).
   [Vite](../../client/vite/vite.config.mjs#L101) reads
   `VITE_COUPLING_CLIENT_VERSION` for the existing
-  [HTML template](../../client/src/jsMain/resources/index.html#L54).
+  [HTML template](https://github.com/robertfmurdock/Coupling/blob/3c0e45642683409e792c0d815da2e37f95b6fce7/client/src/jsMain/resources/index.html#L54).
   The task checks the built index for the expected script when it runs.
   CPL-85 subsequently removed the extra cache opt-in because kfc already marks
   the task cacheable. [Version wiring](https://github.com/robertfmurdock/Coupling/commit/3c0e45642) ·

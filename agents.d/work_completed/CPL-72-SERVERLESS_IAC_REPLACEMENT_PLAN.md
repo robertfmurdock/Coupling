@@ -43,7 +43,7 @@ and application configuration contract as the migration baseline.
   pruning, and deployment. Map each responsibility to its future owner,
   including version gating, artifact retention, and deployment credentials.
 - **HTTP → API Gateway → Lambda.** The
-  [service declaration](../../server/serverless.yml) routes the root and proxy
+  [service declaration](https://github.com/robertfmurdock/Coupling/blob/b9e22626b98dd6e752f6ee5a5f69b4c66f5e7389/server/serverless.yml) routes the root and proxy
   requests to the existing API handler. Map the gateway, stage, permissions,
   outputs, and endpoint consumers so the migration preserves public routes and
   asset resolution.
