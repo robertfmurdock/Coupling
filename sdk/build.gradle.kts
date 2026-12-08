@@ -1,6 +1,7 @@
 @file:OptIn(ApolloExperimental::class)
 
 import com.apollographql.apollo.annotations.ApolloExperimental
+import com.zegreatrob.coupling.plugins.util.javaMajorVersion
 import com.zegreatrob.coupling.plugins.util.useSdkTestPasswords
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.gradle.api.tasks.testing.Test
@@ -128,7 +129,7 @@ tasks {
         dependsOn(installCert)
     }
     installCert {
-        jdkSelector = "25"
+        jdkSelector = javaMajorVersion().toString()
         dependsOn(":localExpressSmoke")
         certificatePath.set(
             providers.environmentVariable("HOME").map { "$it/caddy_data/caddy/pki/authorities/local/root.crt" },

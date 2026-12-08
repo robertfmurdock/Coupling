@@ -4,6 +4,7 @@ import com.zegreatrob.coupling.plugins.conventions.KotlinConventions
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
+import com.zegreatrob.coupling.plugins.util.javaMajorVersion
 
 plugins {
     kotlin("multiplatform")
@@ -17,7 +18,7 @@ version = "0.0.0"
 
 kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
-    KotlinConventions.applyStrictCompilation(this)
+    KotlinConventions.applyStrictCompilation(this, javaMajorVersion())
     compilerOptions {
         languageVersion.set(KotlinVersion.KOTLIN_2_3)
         apiVersion.set(KotlinVersion.KOTLIN_2_3)

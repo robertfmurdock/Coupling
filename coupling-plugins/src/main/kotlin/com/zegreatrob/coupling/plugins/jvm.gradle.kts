@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.plugins
 
 import com.zegreatrob.coupling.plugins.conventions.KotlinConventions
+import com.zegreatrob.coupling.plugins.util.javaMajorVersion
 
 plugins {
     kotlin("jvm")
@@ -14,7 +15,7 @@ plugins {
 version = "0.0.0"
 
 kotlin {
-    KotlinConventions.applyStrictCompilation(this)
+    KotlinConventions.applyStrictCompilation(this, javaMajorVersion())
     KotlinConventions.applyCommonOptIns(this)
 }
 

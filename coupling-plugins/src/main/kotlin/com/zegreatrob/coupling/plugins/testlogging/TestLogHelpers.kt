@@ -9,6 +9,7 @@ import org.gradle.api.tasks.TaskProvider
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
 import java.io.File
+import com.zegreatrob.coupling.plugins.util.javaMajorVersion
 
 data class AttributionCoverage(
     val inScope: Int,
@@ -42,7 +43,7 @@ fun Project.registerTestLogCliTask(
     strictFlags: List<String> = listOf("--strict"),
 ): TaskProvider<JavaExec> {
     val testLogToolsJavaLauncher = extensions.getByType(JavaToolchainService::class.java)
-        .launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) }
+        .launcherFor { languageVersion.set(JavaLanguageVersion.of(javaMajorVersion())) }
 
     return tasks.register(name, JavaExec::class.java) {
         group = "verification"

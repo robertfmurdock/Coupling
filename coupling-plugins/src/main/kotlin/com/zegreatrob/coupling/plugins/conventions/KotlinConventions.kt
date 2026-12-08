@@ -22,15 +22,15 @@ object KotlinConventions {
         }
     }
 
-    fun applyStrictCompilation(kotlinExtension: KotlinJvmProjectExtension) {
-        kotlinExtension.jvmToolchain(25)
+    fun applyStrictCompilation(kotlinExtension: KotlinJvmProjectExtension, javaVersion: Int) {
+        kotlinExtension.jvmToolchain(javaVersion)
         kotlinExtension.compilerOptions.apply {
             allWarningsAsErrors.set(true)
         }
     }
 
-    fun applyStrictCompilation(kotlinExtension: KotlinMultiplatformExtension) {
-        kotlinExtension.jvmToolchain(25)
+    fun applyStrictCompilation(kotlinExtension: KotlinMultiplatformExtension, javaVersion: Int) {
+        kotlinExtension.jvmToolchain(javaVersion)
         kotlinExtension.compilerOptions.apply {
             allWarningsAsErrors.set(true)
         }

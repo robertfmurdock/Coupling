@@ -19,6 +19,10 @@ for the affected area and record that fallback in the review.
 ## Source of Truth Conventions
 - Keep dependency versions in version catalog files unless an existing exception
   pattern already exists.
+- Keep the Java major version only in the root `.java-version`. Gradle reads it
+  through `javaMajorVersion()` (toolchains, launchers, the SDK certifier), and
+  GitHub Actions reads it through `setup-java`'s `java-version-file`. Change
+  that file to upgrade Java.
 - Keep shared build behavior in convention/plugin code; avoid duplicating the
   same task/dependency/configuration across module build files.
 - Keep module-specific behavior local to the owning module.

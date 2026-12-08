@@ -5,6 +5,7 @@ import com.zegreatrob.coupling.plugins.js.JsConstraintExtension
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
+import com.zegreatrob.coupling.plugins.util.javaMajorVersion
 
 plugins {
     kotlin("multiplatform")
@@ -19,7 +20,7 @@ plugins {
 }
 
 kotlin {
-    KotlinConventions.applyStrictCompilation(this)
+    KotlinConventions.applyStrictCompilation(this, javaMajorVersion())
     js {
         useEsModules()
         compilerOptions { target = "es2015" }

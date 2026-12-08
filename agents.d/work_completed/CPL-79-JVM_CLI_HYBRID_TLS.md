@@ -42,6 +42,12 @@ supports hybrid exchange. See the
   certifier selector puts the local Caddy CA into the JDK the SDK tests use.
   Leaving it at 22 made the SDK JVM tests fail PKIX validation against
   `https://localhost`.
+- **Java version source** (introduced): the root `.java-version` now holds the
+  major version. `javaMajorVersion()` in
+  [`JavaMajorVersion.kt`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/util/JavaMajorVersion.kt)
+  supplies it to the toolchain conventions, the test-log-tools launcher and the
+  certifier. The workflows use `java-version-file: .java-version`. A future
+  upgrade is a one-file change.
 - **TLS and the HTTP client** (reused unchanged): no TLS code or configuration
   was added. The default named groups of Corretto 25.0.5.1 and 27 put
   `X25519MLKEM768` first, and the existing client uses them.
@@ -131,4 +137,7 @@ Adjacent observations, recorded here and not fixed:
   `X25519MLKEM768`, so the startup check now tests for the hybrid group instead
   of Java 27. Moved the toolchain, test-log-tools launcher and CI `setup-java`
   to 25. Verified 22 fails at class load, 25 and 27 negotiate hybrid, and 25
-  with the group removed is refused. Closed after `./gradlew check`.
+  with the group removed is refused.
+- 2026-12-07. At the maintainer's request, put the Java major version in a single
+  root `.java-version` that Gradle and `setup-java` both read. Closed after
+  `./gradlew check`.
