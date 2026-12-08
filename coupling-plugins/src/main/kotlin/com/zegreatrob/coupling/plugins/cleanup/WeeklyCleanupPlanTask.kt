@@ -12,6 +12,25 @@ import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
 
+internal val WEEKLY_CLEANUP_FOCUSES = listOf(
+    "client/components",
+    "sdk",
+    "server/actionz",
+    "libraries/model",
+    "libraries/repository/core",
+    "e2e",
+)
+
+internal val WEEKLY_CLEANUP_STRATEGY_ROTATION =
+    listOf("dead-code", "dead-code", "dead-code", "boundary-check", "test-grooming", "suggest-new-strategy")
+
+internal data class WeeklyCleanupRotation(val focus: String, val strategy: String)
+
+internal fun weeklyCleanupRotation(week: Int) = WeeklyCleanupRotation(
+    focus = WEEKLY_CLEANUP_FOCUSES[week % WEEKLY_CLEANUP_FOCUSES.size],
+    strategy = WEEKLY_CLEANUP_STRATEGY_ROTATION[week / WEEKLY_CLEANUP_FOCUSES.size % WEEKLY_CLEANUP_STRATEGY_ROTATION.size],
+)
+
 abstract class WeeklyCleanupPlanTask : DefaultTask() {
     @get:OutputFile
     abstract val outputFilePath: Property<String>
@@ -37,7 +56,8 @@ abstract class WeeklyCleanupPlanTask : DefaultTask() {
         val resolvedFocusOverride = focusOverride.get().trim()
         val runDate = runDateOverride.get().trim().takeUnless { it.isBlank() }
             ?: LocalDate.now().toString()
-        val allowedStrategies = listOf("dead-code", "boundary-check", "test-grooming", "suggest-new-strategy")
+        val rotation = weeklyCleanupRotation(LocalDate.now().get(WeekFields.of(Locale.ROOT).weekOfWeekBasedYear()))
+        val allowedStrategies = WEEKLY_CLEANUP_STRATEGY_ROTATION.distinct()
         val resolvedStrategyOverride = strategyOverride.get().trim()
         val strategy = if (resolvedStrategyOverride.isNotBlank()) {
             require(allowedStrategies.contains(resolvedStrategyOverride)) {
@@ -45,26 +65,15 @@ abstract class WeeklyCleanupPlanTask : DefaultTask() {
             }
             resolvedStrategyOverride
         } else {
-            val week = LocalDate.now().get(WeekFields.of(Locale.ROOT).weekOfWeekBasedYear())
-            val strategyRotation = listOf("dead-code", "dead-code", "dead-code", "boundary-check", "test-grooming", "suggest-new-strategy")
-            strategyRotation[week % strategyRotation.size]
+            rotation.strategy
         }
-        val allowedFocuses = listOf(
-            "client/components",
-            "sdk",
-            "server/actionz",
-            "libraries/model",
-            "libraries/repository/core",
-            "e2e",
-        )
         val focus = if (resolvedFocusOverride.isNotBlank()) {
-            require(allowedFocuses.contains(resolvedFocusOverride)) {
-                "weeklyCleanupFocusOverride must be one of: ${allowedFocuses.joinToString(", ")}"
+            require(WEEKLY_CLEANUP_FOCUSES.contains(resolvedFocusOverride)) {
+                "weeklyCleanupFocusOverride must be one of: ${WEEKLY_CLEANUP_FOCUSES.joinToString(", ")}"
             }
             resolvedFocusOverride
         } else {
-            val week = LocalDate.now().get(WeekFields.of(Locale.ROOT).weekOfWeekBasedYear())
-            allowedFocuses[week % allowedFocuses.size]
+            rotation.focus
         }
         val moduleTask = when (focus) {
             "client/components" -> "./gradlew :client:components:check"

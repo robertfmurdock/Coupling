@@ -89,3 +89,5 @@ request yet still remember settled candidates.
   `.github/actions/setup-coupling-build`, which owns hosts, JDK, Gradle, Node,
   Caddy, Docker user IDs, the test secrets and remote build-cache settings.
   `GRADLE_BUILD_CACHE_PUSH` replaces the `GITHUB_REF` check for cache pushes.
+- 2026-12-08: Slice 2 — the strategy index is `week / 6`, so each six-week
+  block applies one strategy to every focus area.

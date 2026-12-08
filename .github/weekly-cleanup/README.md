@@ -40,7 +40,9 @@ This directory contains policy and operator notes for the scheduled cleanup PR w
 5. `libraries/repository/core`
 6. `e2e`
 
-Focus is selected by ISO week-of-year modulo rotation length.
+The week of the year selects the focus (`week % 6`). The strategy advances
+once every six weeks (`week / 6`), so every focus area receives every strategy
+over a full cycle. The rotation lives in `WeeklyCleanupPlanTask.kt`.
 
 ## Tuning
 - To tighten scope, lower the file/line limits in workflow env.
