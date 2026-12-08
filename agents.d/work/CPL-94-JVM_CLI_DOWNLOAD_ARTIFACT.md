@@ -60,8 +60,8 @@ plugin's empty `distTar` as `coupling-cli.tgz`. It was NO-SOURCE, so
 
 ## Plan
 
-1. **Confirm after the next release.** Record the 200 and the `--version`
-   check here, then run the closeout review and close.
+1. **Extend the bucket policy (maintainer, CloudShell).** Then run the
+   closeout review and close.
 
 Decision for the maintainer: CPL-81's bucket policy enforces create-only writes
 and denies deletes only for `coupling/*`. Extending its deny resources to
@@ -112,3 +112,11 @@ publisher's conditional put is the only guard.
   byte-identically, so a retried release reuses objects rather than conflicting.
   Risk: CI's Zulu 25 must offer `X25519MLKEM768`, or `verifyCliDownloads`
   fails CI through the CLI's startup check.
+- 2026-12-07 — Release `1.1.995`
+  ([run 47962902359](https://github.com/robertfmurdock/Coupling/actions/runs/47962902359))
+  ran `verifyCliDownloads` on CI's Zulu 25 and the write-once `uploadToS3`.
+  `/latest-cli?type=jvm` redirects to
+  `coupling-cli/1.1.995/coupling-cli.tgz`, which returns 200 as
+  `application/gzip`, and `type=js` also returns 200. The downloaded archive
+  prints `coupling-cli version 1.1.995` on Corretto 25.0.5.1 and negotiates
+  `X25519MLKEM768` with production. The user-visible outcome is confirmed.
