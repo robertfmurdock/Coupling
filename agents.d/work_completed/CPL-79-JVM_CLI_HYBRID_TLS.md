@@ -11,9 +11,9 @@ requires upgrading the entire Gradle build or every user's JVM.
 
 ## Feature flow
 
-JVM CLI launcher (Java 25 class files) → hybrid TLS capability check → existing
-CLI commands → existing SDK HTTP client → runtime default TLS → REST custom domain. The endpoint already
-supports hybrid exchange. See the
+JVM CLI launcher (Java 25 class files) → hybrid TLS capability check →
+existing CLI commands → existing SDK HTTP client → runtime default TLS → REST
+custom domain. The endpoint already supports hybrid exchange. See the
 [transport findings](../context/POST_QUANTUM_TRANSPORT.md).
 
 ### Component map
@@ -23,8 +23,7 @@ supports hybrid exchange. See the
   `requireSupportedRuntime()` reads the default `SSLContext`'s named groups.
   If `X25519MLKEM768` is missing, it prints the message from
   `unsupportedRuntimeMessage` (naming the running version) to stderr and exits
-  with status 1. The JS
-  actual in
+  with status 1. The JS actual in
   [`SupportedRuntime.js.kt`](../../cli/src/jsMain/kotlin/com/zegreatrob/coupling/cli/SupportedRuntime.js.kt)
   does nothing.
 - **CLI entry point** (changed in place):
@@ -69,6 +68,10 @@ supports hybrid exchange. See the
   Certificate checking was unchanged. Neither run mutated production data.
 - **Met.** The new `SupportedRuntimeTest` covers a runtime with and without
   the hybrid group. Existing CLI and SDK checks run under `./gradlew check`.
+  This passed locally on Java 25. It also passed in GitHub Actions
+  [Build run 47952179113](https://github.com/robertfmurdock/Coupling/actions/runs/47952179113)
+  for `5bbd2455a`, where `setup-java` read `.java-version` and installed Zulu
+  25.0.5.1, and Build + Release and Deploy Dashboard succeeded.
 - **Met.** The [CLI README](../../cli/README.md#jvm-runtime) documents the
   runtime requirement, the compatibility limits and how to verify the
   negotiated group.
@@ -89,13 +92,14 @@ observations.
 Test walkthrough. Someone running the JVM CLI gets post-quantum key exchange, or
 an explicit refusal that tells them what to install.
 
-- Real use: the sandbox handshake trace above shows hybrid negotiation on
-  Java 27 and the refusal on Java 22.
+- Real use: the sandbox handshake traces above show hybrid negotiation on
+  Java 25 LTS and 27. Java 25 with the hybrid group removed is refused at
+  startup, and Java 22 can't load the classes.
 - At the requirement boundary,
-  [`javaOlderThanHybridTlsDefaultIsRejectedWithItsVersion`](../../cli/src/jvmTest/kotlin/com/zegreatrob/coupling/cli/SupportedRuntimeTest.kt)
+  [`runtimeWithoutHybridTlsIsRejectedWithItsVersion`](../../cli/src/jvmTest/kotlin/com/zegreatrob/coupling/cli/SupportedRuntimeTest.kt)
   checks that a runtime without the hybrid group is rejected with a message
   naming the running version and both remedies.
-  [`javaWithHybridTlsDefaultIsAccepted`](../../cli/src/jvmTest/kotlin/com/zegreatrob/coupling/cli/SupportedRuntimeTest.kt)
+  [`runtimeOfferingHybridTlsIsAccepted`](../../cli/src/jvmTest/kotlin/com/zegreatrob/coupling/cli/SupportedRuntimeTest.kt)
   checks that a runtime offering the group passes.
 - No automated test covers the `exitProcess` wiring in `requireSupportedRuntime`.
   It was verified manually with the installed distribution.
@@ -139,5 +143,5 @@ Adjacent observations, recorded here and not fixed:
   to 25. Verified 22 fails at class load, 25 and 27 negotiate hybrid, and 25
   with the group removed is refused.
 - 2026-12-07. At the maintainer's request, put the Java major version in a single
-  root `.java-version` that Gradle and `setup-java` both read. Closed after
-  `./gradlew check`.
+  root `.java-version` that Gradle and `setup-java` both read. Confirmed by
+  the passing CI build, then closed.
