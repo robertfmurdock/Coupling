@@ -71,37 +71,11 @@ abstract class ClientPublicationTask : DefaultTask() {
         }
     }
 
-    private fun publishIndex(file: File, key: String) {
-        val error = ByteArrayOutputStream()
-        val command = listOf(
-            awsExecutable.get(), "s3api", "put-object", "--bucket", bucket.get(), "--key", key,
-            "--body", file.absolutePath, "--if-none-match", "*", "--content-type", contentType(file),
-        )
-        val result = execOperations.exec {
-            commandLine(command)
-            isIgnoreExitValue = true
-            standardOutput = ByteArrayOutputStream()
-            errorOutput = error
-        }
-        if (result.exitValue == 0) return
-        check(error.toString(Charsets.UTF_8.name()).contains("PreconditionFailed")) {
-            "Unable to publish immutable object $key: ${error.toString(Charsets.UTF_8.name())}"
-        }
-        check(existingMatches(file, key)) {
-            "Unable to publish immutable object $key: ${error.toString(Charsets.UTF_8.name())}"
-        }
-    }
+    private fun objects() = ImmutableS3Objects(execOperations, awsExecutable.get(), bucket.get(), temporaryDir)
 
-    private fun existingMatches(file: File, key: String): Boolean {
-        val existing = temporaryDir.resolve("existing-object")
-        val readResult = execOperations.exec {
-            commandLine(awsExecutable.get(), "s3api", "get-object", "--bucket", bucket.get(), "--key", key, existing.absolutePath)
-            isIgnoreExitValue = true
-            standardOutput = ByteArrayOutputStream()
-            errorOutput = ByteArrayOutputStream()
-        }
-        return readResult.exitValue == 0 && existing.readBytes().contentEquals(file.readBytes())
-    }
+    private fun publishIndex(file: File, key: String) = objects().put(file, key, contentType(file))
+
+    private fun existingMatches(file: File, key: String): Boolean = objects().existingMatches(file, key)
 }
 
 private fun contentType(file: File): String = when (file.extension.lowercase()) {

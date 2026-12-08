@@ -10,10 +10,15 @@ The installed JS CLI reads its package manifest version, independently of the
 working directory and `COUPLING_VERSION`. JVM distributions retain the generated
 application version.
 
-Each release uploads the archives collected by `:cli:s3CliDistributions` to
+Each release publishes the archives collected by `:cli:s3CliDistributions` to
 `s3://assets.zegreatrob.com/coupling-cli/<version>/`: the JVM distribution as
 `coupling-cli.tgz` and the `jsCliTar` distribution as `coupling-cli-js.tgz`. The
 website's `/latest-cli?type=jvm` and `?type=js` links redirect to them.
+`:cli:verifyCliDownloads` runs in `check` and before the upload. It requires
+exactly those two files, then extracts the JVM archive and checks that
+`bin/coupling --version` reports the build version on the build's Java toolchain.
+The upload is write-once, like the client's: identical bytes reuse a published
+object, and different bytes at a published version fail.
 
 ## JVM runtime
 

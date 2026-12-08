@@ -14,10 +14,15 @@ so the install instructions must say so.
 
 ## Feature flow
 
-Release (`:release` finalizedBy `:cli:uploadToS3`) → `:cli:s3CliDistributions`
+`check` runs `:cli:verifyCliDownloads` on `:cli:s3CliDistributions`, which
 syncs exactly the `jvmDistTar` (`coupling-cli.tgz`) and `jsCliTar`
-(`coupling-cli-js.tgz`) archives into `cli/build/s3-cli/` → `S3SyncTask` copies
-that directory to `s3://assets.zegreatrob.com/coupling-cli/<version>/` → user
+(`coupling-cli-js.tgz`) archives into `cli/build/s3-cli/`. It requires exactly
+those names and runs the extracted JVM `bin/coupling --version` on the Java 25
+toolchain → `:release` finalizedBy `:cli:uploadToS3`
+(`CliDownloadPublicationTask`) → each archive is put write-once at
+`s3://assets.zegreatrob.com/coupling-cli/<version>/<name>` through the
+`ImmutableS3Objects` helper shared with the client publisher
+([CPL-81](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md)) → user
 opens `https://coupling.zegreatrob.com/latest-cli?type=jvm` →
 [`CliRoute`](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/CliRoute.kt)
 redirects to `${CLI_URL}/coupling-cli.tgz` → user extracts it and runs
@@ -58,6 +63,12 @@ plugin's empty `distTar` as `coupling-cli.tgz`. It was NO-SOURCE, so
 1. **Confirm after the next release.** Record the 200 and the `--version`
    check here, then run the closeout review and close.
 
+Decision for the maintainer: CPL-81's bucket policy enforces create-only writes
+and denies deletes only for `coupling/*`. Extending its deny resources to
+`coupling-cli/*` would enforce the CLI publisher's write-once contract at the
+bucket too. Only the owner can change the bucket policy. Until then, the
+publisher's conditional put is the only guard.
+
 ## Execution Log
 
 - 2026-12-07 — Opened from the CPL-79 closeout observation that
@@ -77,3 +88,27 @@ plugin's empty `distTar` as `coupling-cli.tgz`. It was NO-SOURCE, so
   refusal message. The CLI README documents the S3 artifacts. Observation, not
   in scope: on Java 25 the launcher prints JNA restricted-method
   (`--enable-native-access`) warnings before output.
+- 2026-12-07 — Representative local check before release, with
+  `-Pversion=1.1.994-cpl94local` as CI passes it. `release --dry-run` resolves
+  `:cli:jvmDistTar` → `:cli:s3CliDistributions` → `:cli:uploadToS3` as
+  finalizers of `:release`. From the unpacked `coupling-cli.tgz` on Corretto
+  25.0.5.1, `--version` prints the build version. `party list` with a
+  well-formed unsigned token negotiates `X25519MLKEM768` with
+  `coupling.zegreatrob.com` and gets the server's GraphQL error back. Not
+  covered locally: an authenticated command, and the real S3 upload and
+  redirect, which the post-release check owns.
+- 2026-12-07 — Slice: guard against the same failure and adopt write-once
+  publication. The failure had been silent because nothing ran the published
+  archives before upload. `VerifyCliDownloadsTask` now fails `check` and the
+  upload unless the upload directory holds exactly the two names `CliRoute`
+  redirects to, and the extracted JVM CLI reports the build version on the
+  toolchain. With `jvmDistTar`'s name removed, it fails with
+  `found [cli-jvm.tgz, coupling-cli-js.tgz]`. At the maintainer's request,
+  publication follows CPL-81's write-once contract. `CliDownloadPublicationTask`
+  replaced `S3SyncTask`, which overwrote objects, and shares `ImmutableS3Objects`
+  with the client publisher. `S3SyncTask`, its command builder and
+  `DeploymentTaskCommandsTest` were removed. The CLI upload was their last
+  use, and `grep` finds no remaining reference. `jvmDistTar` repacks
+  byte-identically, so a retried release reuses objects rather than conflicting.
+  Risk: CI's Zulu 25 must offer `X25519MLKEM768`, or `verifyCliDownloads`
+  fails CI through the CLI's startup check.

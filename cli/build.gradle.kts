@@ -2,7 +2,9 @@
 
 // Kotlin/JS executable binary configuration still requires this opt-in.
 import com.zegreatrob.tools.tagger.ReleaseVersion
-import com.zegreatrob.coupling.plugins.deploy.S3SyncTask
+import com.zegreatrob.coupling.plugins.deploy.CliDownloadPublicationTask
+import com.zegreatrob.coupling.plugins.deploy.VerifyCliDownloadsTask
+import com.zegreatrob.coupling.plugins.util.javaMajorVersion
 import com.zegreatrob.coupling.plugins.js.NpmPackTask
 import com.zegreatrob.coupling.plugins.js.VerifyNpmPackageTask
 import com.zegreatrob.coupling.plugins.js.registerCliNpmPublication
@@ -163,14 +165,27 @@ tasks {
         from(jvmDistTar, jsCliTar)
         into(layout.buildDirectory.dir("s3-cli"))
     }
-    val uploadToS3 = register<S3SyncTask>("uploadToS3") {
+    val verifyCliDownloads = register<VerifyCliDownloadsTask>("verifyCliDownloads") {
+        group = "verification"
+        description = "Checks the CLI downloads are exactly the archives the website links to, and that the JVM CLI runs."
+        downloads.fileProvider(s3CliDistributions.map { it.destinationDir })
+        // The file names CliRoute redirects /latest-cli?type=jvm and ?type=js to.
+        expectedFiles.set(setOf("coupling-cli.tgz", "coupling-cli-js.tgz"))
+        jvmArchiveName.set("coupling-cli.tgz")
+        expectedVersion.set(project.version.toString())
+        javaLauncher.set(project.javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(javaMajorVersion())) })
+    }
+    check { dependsOn(verifyCliDownloads) }
+    val uploadToS3 = register<CliDownloadPublicationTask>("uploadToS3") {
         group = "deployment"
-        description = "Synchronizes the CLI distribution to S3."
+        description = "Publishes the CLI downloads write-once to S3."
+        dependsOn(verifyCliDownloads)
         if (("${rootProject.version}").run { contains("SNAPSHOT") || isBlank() }) {
             enabled = false
         }
         sourceDirectory.fileProvider(s3CliDistributions.map { it.destinationDir })
-        destination.set("s3://assets.zegreatrob.com/coupling-cli/${rootProject.version}")
+        bucket.set("assets.zegreatrob.com")
+        version.set(rootProject.version.toString())
     }
     rootProject
         .tasks
