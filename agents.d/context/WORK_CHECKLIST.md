@@ -40,11 +40,22 @@ authorization rules for commits and pushes. Use the recorded timestamp as the
 work boundary: a commit can be delayed or rewritten, and a release may include
 only part of a card's work.
 
-Record start and completion timestamps with time zone, and at closeout record:
+Record approximate start and completion times with dates and time zone, using
+coarse units suited to the work. Completion is no earlier
+than the card's accepted work being integrated onto `master`; work on a branch
+or an unintegrated commit is not done. Use the later acceptance or integration
+milestone when both are needed. Record a push separately when relevant, and use
+it as the endpoint when the card's acceptance requires it. Pushing still needs
+authorization. Record the approximate time and its source; if the integration
+time is unavailable, label the approximation rather than assuming a commit
+timestamp proves when `master` moved. Minute-level precision is not required.
+
+At closeout record:
 
 - **Elapsed:** the calendar duration between starting and completion, including
-  pauses, waiting and time away. Note substantial gaps between work sessions or
-  contributions that are unlikely to be active work or ordinary short breaks.
+  pauses, waiting and time away through that completion boundary. Note substantial
+  gaps between work sessions or contributions that are unlikely to be active
+  work or ordinary short breaks.
   Record their approximate duration and cause when known, such as a pause,
   blocker or time away; label uncertain causes and boundaries rather than
   guessing. Keep these gaps in elapsed time and exclude them from focused time.

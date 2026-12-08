@@ -12,7 +12,10 @@ Digger contribution data. Preserve the original account in archived cards.
 
 Distinguish observed timestamps and durations from estimates and unknowns. Name
 the evidence and endpoints for each measurement; a card's creation, first commit,
-last commit, release and closeout are different events. Do not invent an initial
+last commit, integration, release and closeout are different events. Work is
+not complete until it is integrated on `master`, and a push is a separate
+milestone unless acceptance requires it. Use coarse units rather than chasing
+minute-level precision. Do not invent an initial
 estimate, a work start, focused time, or a cause for an unexplained gap. Treat
 commit and release intervals as evidence, not automatically as card-level active
 time. Identify substantial gaps that are unlikely to be active work or ordinary
@@ -66,15 +69,8 @@ guidance changes; it does not change Digger or Coupling's contribution metrics.
 
 ## Plan
 
-1. Sample active and completed cards with different histories. Inspect available
-   session, Git and contribution evidence; agree on a lightweight record format,
-   confidence labels and attribution rules, and revise the estimate if needed.
-2. Apply the format across existing cards in independently deliverable batches.
-   Record attributable intervals, focused-time estimates where justified,
-   substantial gaps and explicit unknowns; preserve historical context.
-3. Review the resulting evidence for usefulness in future estimates and decide
-   whether a start-of-work commit improves measurement enough to become a norm.
-   Update the owning guidance if appropriate, then close out the retrospective.
+1. Review the whole change and its evidence for attribution, useful precision,
+   integration boundaries and remaining gaps, then close the retrospective.
 
 ## Execution Log
 
@@ -83,13 +79,11 @@ guidance changes; it does not change Digger or Coupling's contribution metrics.
 - 2026-12-08 — Began sampling. Local Codex session records are available, but a
   text match for a card ID can be a later reference rather than work on that
   card, so attribution requires examining the relevant session and timestamps.
-  For CPL-99, Git records the first card-tagged commit at 10:14:35 and the
-  closeout commit at 13:25:09 -05:00: an author-timestamp interval of
-  3 h 10 min 34 s, not a complete work or focused-time measurement. A matching
-  session runs from 09:37 to 11:04 -05:00, but its relationship to the full card
-  and any gaps needs closer inspection. CPL-98 has distinct planning and
-  implementation commits at 09:12:03 and 09:27:52 -05:00; the 15 min 49 s
-  between their author timestamps likewise excludes earlier work. Source: local
+  For CPL-99, the first card-tagged commit and closeout have author timestamps
+  roughly three hours apart, not a complete work or focused-time measurement.
+  A matching session was later found to concern another card. CPL-98's planning
+  and implementation commit author timestamps are about 15 min apart and
+  exclude earlier work. Source: local
   session records and `git log` for the card IDs. Next, sample their session
   boundaries and an older card before choosing a record format and estimating
   the remaining effort.
@@ -114,3 +108,16 @@ guidance changes; it does not change Digger or Coupling's contribution metrics.
   the boundary because rebases can change commit timestamps, and a separate
   release can split Digger's contribution interval. Normal commit checks and
   push authorization still apply.
+- 2026-12-08 — The maintainer clarified that completion requires integration
+  onto `master`, at minimum; push is a separate milestone unless required by
+  acceptance. Updated the time convention and use coarse units. Local master
+  reflog entries can show integration even when a commit was later rewritten;
+  preserve uncertainty when reflog or other integration evidence is missing.
+- 2026-12-08 — Used local `master` reflogs and earlier prompt history to recover
+  coarse request-to-closeout intervals for additional cards, including a
+  first local integration that was later rebased. CPL-98 supports a rough
+  focused-time estimate after excluding its long Gradle wait; most cards do not
+  have enough evidence for focused time. Generated Digger's current contribution
+  and confirmed it represents the release interval, not the complete card.
+  The index covers all 100 pre-existing cards, with explicit unknowns where
+  sources cannot support a duration. Next, review the whole change and close.
