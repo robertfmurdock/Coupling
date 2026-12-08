@@ -12,7 +12,8 @@ owns opening, planning and delivering a card.
 2. Check that any convention or invariant the work established now lives in its
    owning guidance document, not only on the card. Replace the remaining-work
    plan with a brief outcome and any remaining scope or linked follow-ups.
-   Preserve the Execution Log so the archived card still explains how the work
+   Complete the [time record](WORK_CHECKLIST.md#estimate-and-record-time) and
+   preserve the Execution Log so the archived card still explains how the work
    unfolded.
 3. Once the review and any resulting fixes are complete, move the card to
    `agents.d/work_completed/` and update inbound links. Verify [visual

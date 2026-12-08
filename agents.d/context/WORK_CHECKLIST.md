@@ -13,6 +13,51 @@ reopened card. Preserve the recorded protocol version on closed snapshots.
 Allocate above the highest number in `work/` and `work_completed/`; coordinate
 with other contributors. Keep the ID and filename when moving the card.
 
+## Estimate and Record Time
+
+Before substantial investigation or implementation, add a **Time** section to
+the card and surface the estimate to the maintainer when deciding whether to
+start. A little discovery to understand scope is fine; include it in actuals.
+Estimate the card's total elapsed time from starting work to completion and
+focused time spent actively working, in the same units as the eventual actuals.
+Use ranges, state the scope, assumptions, likely waits and largest uncertainty,
+and cite comparable completed cards when available. If there is little evidence,
+say so rather than presenting the range as calibrated. Do not treat a range as a
+deadline or promise.
+
+Keep the initial estimate unchanged for comparison. If scope or evidence changes
+materially, add a dated revised estimate and why, without replacing the original.
+When starting an existing card without an estimate, record one before substantial
+remaining work and label its scope and timing; do not invent a retrospective
+initial estimate.
+
+Record start and completion timestamps with time zone, and at closeout record:
+
+- **Elapsed:** the calendar duration between starting and completion, including
+  pauses, waiting and time away. Note substantial gaps between work sessions or
+  contributions that are unlikely to be active work or ordinary short breaks.
+  Record their approximate duration and cause when known, such as a pause,
+  blocker or time away; label uncertain causes and boundaries rather than
+  guessing. Keep these gaps in elapsed time and exclude them from focused time.
+- **Focused:** the approximate total active time spent on the card, including
+  investigation, implementation, review and validation. Include active work
+  by contributors; do not count unattended waits as focused time. Sum concurrent
+  contributors' active time as effort, not elapsed time.
+
+Use timestamps and session records where available, and reasonable rounded
+estimates otherwise. Label approximations, sources and material gaps; unknown
+time is not zero. Note major reasons actuals differed from the initial estimate,
+including scope changes, to make the record useful for future estimates. Do not
+backfill closed cards with invented measurements. On reopening, retain the prior
+record and separately estimate and record the additional work.
+
+Use existing contribution data as a comparison when relevant, with its boundaries
+identified. Digger groups commits by release, and Coupling's first-commit cycle
+time runs from the contribution's first commit to its tag (or, for an untagged
+current contribution, the save time). It can cover multiple cards and omits work
+before the first commit; it is neither card elapsed time nor focused effort. See
+[contribution data](ARCHITECTURE_CANONICAL.md#commit-subjects-and-contribution-data).
+
 ## Define Done and Plan the Slices
 
 - **Goal and constraints:** outcome, scope, and compatibility requirements.
