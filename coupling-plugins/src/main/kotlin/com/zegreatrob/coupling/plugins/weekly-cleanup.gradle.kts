@@ -28,6 +28,7 @@ val weeklyCleanupLogFilePath = weeklyCleanupDir.map { it.file("agent-log.md").as
 val weeklyCleanupLogSummaryFilePath = weeklyCleanupDir.map { it.file("agent-log-summary.md").asFile.absolutePath }
 val weeklyCleanupLedgerDirPath = weeklyCleanupDir.map { it.dir("ledger").asFile.absolutePath }
 val weeklyCleanupHistoryFilePath = weeklyCleanupLedgerDirPath.map { "$it/$WEEKLY_CLEANUP_HISTORY_FILE_NAME" }
+val weeklyCleanupBuildLogFilePath = weeklyCleanupDir.map { it.file("baseline-build.log").asFile.absolutePath }
 val weeklyCleanupRunId = providers.gradleProperty("weeklyCleanupRunId").orElse("")
 
 tasks {
@@ -41,6 +42,7 @@ tasks {
         maxChangedLines.set(maxChangedLinesProvider)
         strategyOverride.set(providers.gradleProperty("weeklyCleanupStrategyOverride").orElse(""))
         historyFilePath.set(weeklyCleanupHistoryFilePath)
+        buildLogFilePath.set(weeklyCleanupBuildLogFilePath)
     }
 
     register<WeeklyCleanupRestoreLedgerTask>("weeklyCleanupRestoreLedger") {

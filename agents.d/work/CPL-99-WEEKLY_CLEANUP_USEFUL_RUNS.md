@@ -100,3 +100,13 @@ request yet still remember settled candidates.
   every focus area on this revision, the finder lists nothing. Its one initial
   hit, `e2e/.../visual/CaptureFixture.kt`, is a `@Test` class without a `Test`
   suffix, so files containing `@Test` are now excluded too.
+- 2026-12-08: Work moved to its own worktree after a concurrent CPL-93
+  session committed onto this branch in the shared checkout; the CPL-99
+  commits were cherry-picked onto a fresh branch from master.
+- 2026-12-08: Slice 5 — `build-warnings` strategy. The baseline
+  `./gradlew check --warning-mode all` output is teed to
+  `build/weekly-cleanup/baseline-build.log` and parsed into id-keyed
+  candidates. A fresh local baseline lists the six Apollo unused-fragment
+  warnings and one webpack `express/lib/view.js` warning. The strategy
+  rotation drops the triple dead-code weighting, because the reference-based
+  finder currently lists nothing.

@@ -34,7 +34,7 @@ abstract class WeeklyCleanupCandidatesTask : DefaultTask() {
         val finalVerdicts = setOf(
             "verified-in-use", "deleted", "skipped",
             "test-grooming-deleted", "test-grooming-revert", "test-grooming-gap",
-            "test-grooming-move-candidate", "test-grooming-orphan", "verified-anchor-or-variation",
+            "test-grooming-move-candidate", "test-grooming-orphan", "verified-anchor-or-variation", "fixed",
         )
 
         fun settledBaseNames(): Set<String> {
@@ -70,49 +70,63 @@ abstract class WeeklyCleanupCandidatesTask : DefaultTask() {
             .filter { it.extension == "kt" }
             .filterNot { it.name in settledBaseNames }
             .toList()
-        val candidates: List<File>
+        val candidateLines: List<String>
         val candidateHeaders: List<String>
         val emptyMessage: String
 
-        if (strategy == "test-grooming") {
-            candidates = focusFiles.filter { it.isDiscoveredByTestRunner() }
-            candidateHeaders = listOf(
-                "# Weekly Cleanup Test-Grooming Candidates",
-                "# Focus: $focus",
-                "# Ranked by file size ascending",
-                "# All test files in focus area — evaluate for architectural placement",
-            )
-            emptyMessage = "(no test files found in focus area)"
-        } else {
-            candidates = deadCodeCandidates(focusFiles, kotlinSourceFiles(rootDir))
-            candidateHeaders = listOf(
-                "# Weekly Cleanup Dead-Code Candidates",
-                "# Focus: $focus",
-                "# Ranked by file size ascending (lowest blast radius first)",
-                "# Files whose non-private top-level declarations are not named in any other Kotlin source",
-            )
-            emptyMessage = "(no unreferenced files found in focus area)"
+        fun List<File>.bySizeAscending() = sortedBy { it.length() }
+            .map { "- ${it.relativeTo(rootDir).path} (${it.length()} bytes)" }
+
+        when (strategy) {
+            "test-grooming" -> {
+                candidateLines = focusFiles.filter { it.isDiscoveredByTestRunner() }.bySizeAscending()
+                candidateHeaders = listOf(
+                    "# Weekly Cleanup Test-Grooming Candidates",
+                    "# Focus: $focus",
+                    "# Ranked by file size ascending",
+                    "# All test files in focus area — evaluate for architectural placement",
+                )
+                emptyMessage = "(no test files found in focus area)"
+            }
+
+            "build-warnings" -> {
+                val buildLogPath = plan["BUILD_LOG_FILE"] ?: throw GradleException("Missing BUILD_LOG_FILE in plan file")
+                val buildLog = File(buildLogPath)
+                if (!buildLog.exists()) {
+                    throw GradleException("Baseline build log not found: $buildLogPath. Run ./gradlew check --warning-mode all and tee its output there first.")
+                }
+                candidateLines = buildWarningCandidates(buildLog.readLines(), rootDir.absolutePath)
+                    .filterNot { it.id in settledBaseNames }
+                    .map { "- ${it.id}: ${it.text}" }
+                candidateHeaders = listOf(
+                    "# Weekly Cleanup Build-Warning Candidates",
+                    "# Parsed from the baseline ./gradlew check --warning-mode all output",
+                    "# Warnings in generated sources are omitted",
+                )
+                emptyMessage = "(no build warnings found in the baseline build)"
+            }
+
+            else -> {
+                candidateLines = deadCodeCandidates(focusFiles, kotlinSourceFiles(rootDir)).bySizeAscending()
+                candidateHeaders = listOf(
+                    "# Weekly Cleanup Dead-Code Candidates",
+                    "# Focus: $focus",
+                    "# Ranked by file size ascending (lowest blast radius first)",
+                    "# Files whose non-private top-level declaration names occur in no other Kotlin source",
+                )
+                emptyMessage = "(no unreferenced files found in focus area)"
+            }
         }
 
-        val sorted = candidates
-            .map { it to it.length() }
-            .sortedBy { it.second }
-            .toList()
         val out = File(outputFilePath.get())
         out.parentFile.mkdirs()
         out.writeText(
             buildString {
                 candidateHeaders.forEach(::appendLine)
                 appendLine()
-                if (sorted.isEmpty()) {
-                    appendLine(emptyMessage)
-                } else {
-                    sorted.forEach { (file, size) ->
-                        appendLine("- ${file.relativeTo(rootDir).path} ($size bytes)")
-                    }
-                }
+                if (candidateLines.isEmpty()) appendLine(emptyMessage) else candidateLines.forEach(::appendLine)
             },
         )
-        logger.lifecycle("Wrote weekly cleanup candidates: ${out.absolutePath} (${sorted.size} candidates)")
+        logger.lifecycle("Wrote weekly cleanup candidates: ${out.absolutePath} (${candidateLines.size} candidates)")
     }
 }

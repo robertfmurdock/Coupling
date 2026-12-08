@@ -22,7 +22,7 @@ internal val WEEKLY_CLEANUP_FOCUSES = listOf(
 )
 
 internal val WEEKLY_CLEANUP_STRATEGY_ROTATION =
-    listOf("dead-code", "dead-code", "dead-code", "boundary-check", "test-grooming", "suggest-new-strategy")
+    listOf("dead-code", "build-warnings", "boundary-check", "test-grooming", "suggest-new-strategy")
 
 internal data class WeeklyCleanupRotation(val focus: String, val strategy: String)
 
@@ -52,6 +52,9 @@ abstract class WeeklyCleanupPlanTask : DefaultTask() {
 
     @get:Input
     abstract val historyFilePath: Property<String>
+
+    @get:Input
+    abstract val buildLogFilePath: Property<String>
 
     @TaskAction
     fun writePlan() {
@@ -100,6 +103,7 @@ abstract class WeeklyCleanupPlanTask : DefaultTask() {
                 appendLine("MAX_LINES=${maxChangedLines.get()}")
                 appendLine("STRATEGY=${shellQuote(strategy)}")
                 appendLine("HISTORY_FILE=${shellQuote(historyFilePath.get())}")
+                appendLine("BUILD_LOG_FILE=${shellQuote(buildLogFilePath.get())}")
             },
         )
         logger.lifecycle("Wrote weekly cleanup plan: ${out.absolutePath}")

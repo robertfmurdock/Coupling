@@ -24,6 +24,7 @@ on:
         options:
           - ""
           - dead-code
+          - build-warnings
           - boundary-check
           - test-grooming
           - suggest-new-strategy
@@ -81,6 +82,7 @@ jobs:
             echo "branch=${BRANCH}"
             echo "title=${TITLE}"
             echo "history_file=${HISTORY_FILE}"
+            echo "build_log_file=${BUILD_LOG_FILE}"
           } >> "$GITHUB_OUTPUT"
           {
             echo "## Weekly Cleanup Context"
@@ -105,13 +107,13 @@ jobs:
           CLEANUP_RUN_ID="${{ github.run_id }}-${{ github.run_attempt }}"
           sed -i "s/__CLEANUP_RUN_ID__/${CLEANUP_RUN_ID}/g" build/weekly-cleanup/prompt.md
           echo "prompt_file=build/weekly-cleanup/prompt.md" >> "$GITHUB_OUTPUT"
-      - name: Generate Candidate List
-        run: |
-          set -euo pipefail
-          ./gradlew :scripts:weekly-cleanup:weeklyCleanupCandidates
-
       - name: Initial Build
-        run: ./gradlew check
+        run: |
+          set -o pipefail
+          ./gradlew check --warning-mode all --console=plain 2>&1 | tee "${{ steps.focus.outputs.build_log_file }}"
+
+      - name: Generate Candidate List
+        run: ./gradlew :scripts:weekly-cleanup:weeklyCleanupCandidates
 
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code
