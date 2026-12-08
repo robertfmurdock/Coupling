@@ -118,3 +118,14 @@ Delivered slices are recorded in the execution log.
 - 2026-12-08: Removed `.github/weekly-cleanup/agent-prompt.md`, an unused
   copy of the prompt template that still pointed at the retired in-repo
   history. Its last use was the README file list.
+- 2026-12-08: Acceptance dispatch 1 ([run 48107514767](https://github.com/robertfmurdock/Coupling/actions/runs/48107514767),
+  `dead-code` on `sdk`) passed the baseline on CI, published the ledger and
+  reached Sonnet through `LocalDevelopment` (9 turns, $0.13). It opened
+  [#3512](https://github.com/robertfmurdock/Coupling/pull/3512), a
+  test-grooming deletion in `server/actionz`, so the overrides were lost.
+  Defect: the prompt, candidate, log-entry and ledger-publish tasks depended
+  on `weeklyCleanupPlan`, and later workflow steps invoked them without the
+  override properties, so the plan was re-derived from the rotation. It
+  predates this card. It escaped because no check ran two plan-consuming
+  invocations in sequence. `WeeklyCleanupPlanOverrideTest` now does, and
+  those tasks read the plan file instead of re-deriving it.

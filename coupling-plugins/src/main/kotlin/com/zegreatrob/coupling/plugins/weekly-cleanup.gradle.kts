@@ -33,7 +33,7 @@ val weeklyCleanupBuildLogFilePath = weeklyCleanupDir.map { it.file("baseline-bui
 val weeklyCleanupRunId = providers.gradleProperty("weeklyCleanupRunId").orElse("")
 
 tasks {
-    val weeklyCleanupPlan = register<WeeklyCleanupPlanTask>("weeklyCleanupPlan") {
+    register<WeeklyCleanupPlanTask>("weeklyCleanupPlan") {
         group = "automation"
         description = "Derives weekly cleanup focus and writes plan metadata for local/CI reuse."
         outputFilePath.set(weeklyCleanupPlanFilePath)
@@ -56,7 +56,6 @@ tasks {
     register<WeeklyCleanupPublishLedgerTask>("weeklyCleanupPublishLedger") {
         group = "automation"
         description = "Commits and pushes the weekly cleanup ledger worktree to its branch."
-        dependsOn(weeklyCleanupPlan)
         repositoryRoot.set(rootProject.layout.projectDirectory)
         ledgerDirPath.set(weeklyCleanupLedgerDirPath)
         planFilePath.set(weeklyCleanupPlanFilePath)
@@ -66,7 +65,6 @@ tasks {
     register<WeeklyCleanupRenderPromptTask>("weeklyCleanupRenderPrompt") {
         group = "automation"
         description = "Renders weekly cleanup prompt from harness template + strategy + computed plan."
-        dependsOn(weeklyCleanupPlan)
         templateFilePath.set(rootProject.file(".github/weekly-cleanup/agent-prompt-harness.md").absolutePath)
         planFilePath.set(weeklyCleanupPlanFilePath)
         outputFilePath.set(weeklyCleanupPromptFilePath)
@@ -77,7 +75,6 @@ tasks {
     register<WeeklyCleanupCandidatesTask>("weeklyCleanupCandidates") {
         group = "automation"
         description = "Produces a ranked candidate list for the weekly cleanup focus area (strategy-aware)."
-        dependsOn(weeklyCleanupPlan)
         planFilePath.set(weeklyCleanupPlanFilePath)
         outputFilePath.set(weeklyCleanupCandidatesFilePath)
         gateFilePath.set(weeklyCleanupGateFilePath)
@@ -112,7 +109,6 @@ tasks {
         group = "automation"
         description = "Writes the rendered agent log into the weekly cleanup ledger."
         dependsOn(weeklyCleanupRenderLog)
-        dependsOn(weeklyCleanupPlan)
         logFilePath.set(weeklyCleanupLogFilePath)
         planFilePath.set(weeklyCleanupPlanFilePath)
         runId.set(weeklyCleanupRunId)
