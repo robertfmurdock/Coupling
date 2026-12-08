@@ -18,7 +18,6 @@ plugins {
     id("com.zegreatrob.coupling.plugins.jstools")
     kotlin("plugin.serialization")
     alias(libs.plugins.apollo)
-    distribution
 }
 
 repositories {
@@ -114,7 +113,7 @@ tasks {
     withType<CreateStartScripts> {
         applicationName = "coupling"
     }
-    distTar {
+    val jvmDistTar = named<Tar>("jvmDistTar") {
         compression = Compression.GZIP
         archiveFileName.set("coupling-cli.tgz")
     }
@@ -127,10 +126,6 @@ tasks {
     }
     rootProject.tasks.withType<RootPackageJsonTask>().configureEach {
         mustRunAfter(copyWebpackConfig)
-    }
-
-    distTar {
-        duplicatesStrategy = DuplicatesStrategy.WARN
     }
 
     val jsCliTar = register<Tar>("jsCliTar") {
@@ -163,14 +158,18 @@ tasks {
     check { dependsOn(verifyNpmPackage) }
     project.registerCliNpmPublication(npmPack, verifyNpmPackage, isSnapshot())
 
+    val s3CliDistributions = register<Sync>("s3CliDistributions") {
+        description = "Collects the JVM and JS CLI archives published to S3."
+        from(jvmDistTar, jsCliTar)
+        into(layout.buildDirectory.dir("s3-cli"))
+    }
     val uploadToS3 = register<S3SyncTask>("uploadToS3") {
         group = "deployment"
         description = "Synchronizes the CLI distribution to S3."
-        dependsOn(jsCliTar, distTar)
         if (("${rootProject.version}").run { contains("SNAPSHOT") || isBlank() }) {
             enabled = false
         }
-        sourceDirectory.set(jsCliTar.flatMap { it.destinationDirectory })
+        sourceDirectory.fileProvider(s3CliDistributions.map { it.destinationDir })
         destination.set("s3://assets.zegreatrob.com/coupling-cli/${rootProject.version}")
     }
     rootProject

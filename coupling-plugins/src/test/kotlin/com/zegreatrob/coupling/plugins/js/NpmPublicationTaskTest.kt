@@ -158,7 +158,7 @@ class NpmPublicationTaskTest {
         withPublicationFixture { directory ->
             val result = runner(directory).withArguments("release", "--configuration-cache").build()
 
-            listOf(":release", ":deploy:prod:deploy", ":distTar", ":uploadToS3", ":jsPublish").forEach { path ->
+            listOf(":release", ":deploy:prod:deploy", ":jvmDistTar", ":uploadToS3", ":jsPublish").forEach { path ->
                 assertEquals(TaskOutcome.SUCCESS, result.task(path)?.outcome, result.output)
             }
             assertEquals(false, directory.resolve("commands.txt").readLines().any { it.startsWith("publish ") })
@@ -188,10 +188,10 @@ private fun publicationFixture(directory: File) {
         import com.zegreatrob.coupling.plugins.js.*
         plugins { id("com.zegreatrob.coupling.plugins.linter") }
         tasks.register("check")
-        tasks.register("distTar") { doLast { println("fixture:distTar") } }
+        tasks.register("jvmDistTar") { doLast { println("fixture:jvmDistTar") } }
         tasks.register("uploadToS3") { doLast { println("fixture:uploadToS3") } }
         tasks.register("release") {
-            dependsOn("distTar", ":deploy:prod:deploy")
+            dependsOn("jvmDistTar", ":deploy:prod:deploy")
             finalizedBy("publish", "uploadToS3")
             doLast { println("fixture:release") }
         }

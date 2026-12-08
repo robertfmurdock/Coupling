@@ -14,23 +14,19 @@ so the install instructions must say so.
 
 ## Feature flow
 
-Release (`:release` finalizedBy `:cli:uploadToS3`) → `S3SyncTask` copies
-`cli/build/distributions/` to
-`s3://assets.zegreatrob.com/coupling-cli/<version>/` → user opens
-`https://coupling.zegreatrob.com/latest-cli?type=jvm` →
+Release (`:release` finalizedBy `:cli:uploadToS3`) → `:cli:s3CliDistributions`
+syncs exactly the `jvmDistTar` (`coupling-cli.tgz`) and `jsCliTar`
+(`coupling-cli-js.tgz`) archives into `cli/build/s3-cli/` → `S3SyncTask` copies
+that directory to `s3://assets.zegreatrob.com/coupling-cli/<version>/` → user
+opens `https://coupling.zegreatrob.com/latest-cli?type=jvm` →
 [`CliRoute`](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/CliRoute.kt)
-redirects to `${CLI_URL}/coupling-cli.tgz` → user unpacks it and runs
-`bin/coupling`.
+redirects to `${CLI_URL}/coupling-cli.tgz` → user extracts it and runs
+`coupling-cli/bin/coupling` on Java 25+ with hybrid TLS.
 
-Where it breaks: [`cli/build.gradle.kts`](../../cli/build.gradle.kts) configures
-the plain `distribution` plugin's `distTar` as `coupling-cli.tgz` and makes
-`uploadToS3` depend on it. That `main` distribution has no contents, so
-`distTar` and `distZip` are NO-SOURCE and write nothing. The real JVM
-distribution comes from the Kotlin `jvm { binaries { executable } }` tasks
-(`jvmDistTar`, `installJvmDist`), and `uploadToS3` doesn't depend on them.
-`uploadToS3` uploads `jsCliTar`'s whole destination directory, so it publishes
-only `coupling-cli-js.tgz`, plus anything else that happens to be in that
-directory.
+Before this card, `cli/build.gradle.kts` named the plain `distribution`
+plugin's empty `distTar` as `coupling-cli.tgz`. It was NO-SOURCE, so
+`uploadToS3`, which synced `jsCliTar`'s destination directory, published only
+`coupling-cli-js.tgz`.
 
 ## Starting evidence (2026-12-07)
 
@@ -59,27 +55,25 @@ directory.
 
 ## Plan
 
-1. **Publish the JVM distribution under the redirect's name.** Make the Kotlin
-   JVM distribution produce a gzip-compressed `coupling-cli.tgz` in the
-   directory `uploadToS3` syncs, and wire `uploadToS3` to depend on it. Delete
-   the empty `distribution`-plugin configuration (`distTar`/`distZip` and
-   `installDist`), and the plugin itself if nothing else needs it. Check the
-   `:distTar` fixture in `NpmPublicationTaskTest` and keep the npm publication
-   ordering. Consider pointing `uploadToS3` at an explicit set of artifacts, so
-   stale files in `build/distributions` aren't published. Follow the
-   [Gradle playbook](../context/GRADLE_PLAYBOOK.md) and review with
-   `$gradle-best-practices`.
-2. **Update the install instructions.** Add the Java 25+ requirement to the
-   JVM section of `ContributionStart.md` and link the CLI README's JVM runtime
-   section if that fits.
-3. **Confirm after the next release.** Record the 200 and the `--version`
-   check here, then close.
-
-Decision for the maintainer, only if they want it: drop the JVM download
-instead of fixing it, and keep the JS and npm CLIs. The plan assumes the fix.
+1. **Confirm after the next release.** Record the 200 and the `--version`
+   check here, then run the closeout review and close.
 
 ## Execution Log
 
 - 2026-12-07 — Opened from the CPL-79 closeout observation that
   `:cli:installDist`/`distTar` have no sources. Production checks show the
   website's JVM download link is broken for every release sampled.
+- 2026-12-07 — Slice: the release publishes the JVM distribution. `jvmDistTar`
+  now writes gzip `coupling-cli.tgz`. A new `:cli:s3CliDistributions` `Sync`
+  collects only that archive and `coupling-cli-js.tgz`, and `uploadToS3` syncs
+  that directory, so stray files in `build/distributions` are no longer
+  published. The empty `distribution` plugin was removed along with its
+  `distTar`/`distZip`/`installDist` configuration. Its last use was that
+  misnamed `distTar`, and no CI, release or docs reference remained. The
+  `NpmPublicationTaskTest` ordering fixture now names `jvmDistTar`.
+  Locally, the unpacked `coupling-cli.tgz` prints `--version` on Corretto
+  25.0.5.1, and Java 22 fails with `UnsupportedClassVersionError`.
+  `ContributionStart.md` states the Java 25+/hybrid-TLS requirement and the
+  refusal message. The CLI README documents the S3 artifacts. Observation, not
+  in scope: on Java 25 the launcher prints JNA restricted-method
+  (`--enable-native-access`) warnings before output.

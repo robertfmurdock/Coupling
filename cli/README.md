@@ -8,8 +8,12 @@ before `:cli:publish` or `:cli:jsPublish`. Publication uses that exact tarball.
 
 The installed JS CLI reads its package manifest version, independently of the
 working directory and `COUPLING_VERSION`. JVM distributions retain the generated
-application version. The separate `jsCliTar` distribution and S3 upload remain
-unchanged.
+application version.
+
+Each release uploads the archives collected by `:cli:s3CliDistributions` to
+`s3://assets.zegreatrob.com/coupling-cli/<version>/`: the JVM distribution as
+`coupling-cli.tgz` and the `jsCliTar` distribution as `coupling-cli-js.tgz`. The
+website's `/latest-cli?type=jvm` and `?type=js` links redirect to them.
 
 ## JVM runtime
 

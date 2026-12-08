@@ -96,7 +96,11 @@ The latest version of this CLI is always available from the Coupling website in 
 
 ##### [JVM](https://coupling.zegreatrob.com/latest-cli?type=jvm)
 
-Click the link to download, unzip it, and add the bin directory to your path!
+Requires Java 25 or newer whose TLS supports hybrid post-quantum key exchange (`X25519MLKEM768`), such as Corretto
+25.0.5.1 or later. On a runtime without that support, the CLI exits with a message naming the running Java version.
+
+Click the link to download, extract it (`tar xzf coupling-cli.tgz`), and add the `coupling-cli/bin` directory to your
+path!
 
 ##### [JS](https://coupling.zegreatrob.com/latest-cli?type=js)
 
