@@ -69,3 +69,8 @@ Entries are appended by the cleanup agent after each run. Do not hand-edit.
 - Badge.kt: verified-in-use — simple enum, zero external imports
 - PairingRule.kt: verified-in-use — conversion enum, zero external imports
 - PairingRule.kt: verified-in-use — conversion enum, zero external imports
+
+## 2026-12-08 (run-47982995308-1) — server/actionz
+- PartyIdPinId.kt: verified-in-use — zero external imports
+- Active.kt: verified-in-use — zero external imports
+- UserGetSyntax.kt: verified-in-use — zero external imports
