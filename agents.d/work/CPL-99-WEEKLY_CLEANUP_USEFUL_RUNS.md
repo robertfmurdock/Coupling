@@ -72,11 +72,7 @@ request yet still remember settled candidates.
 
 ## Plan
 
-1. After merge, dispatch the workflow on master and confirm the baseline
-   passes, the ledger branch is published, and the agent either runs with
-   candidates or is skipped. Needs a maintainer to dispatch.
-
-Delivered slices are recorded in the execution log.
+1. Closeout review, then archive the card.
 
 ## Execution Log
 
@@ -140,3 +136,12 @@ Delivered slices are recorded in the execution log.
   reused configuration would hide Gradle deprecations the same way. The weekly
   baseline now runs without either cache. Runner minutes are free on this
   public repository.
+- 2026-12-08: Acceptance dispatch 4 ([run 48117412380](https://github.com/robertfmurdock/Coupling/actions/runs/48117412380),
+  `build-warnings`). The uncached baseline took 14 minutes and produced the
+  same 7 warning ids as the local run. The agent ran on Sonnet (5 turns,
+  $0.08) and recorded `skipped` for three Apollo unused-fragment warnings,
+  because `cli` and `e2e` use a subset of the fragments `sdk` owns. With no
+  code change, it opened no pull request, and the verdicts were published to
+  the ledger. Across dispatches 1, 2 and 4, every path ran on CI: baseline,
+  agent skipped, agent ran with no change, and agent ran with a pull request
+  ([#3512](https://github.com/robertfmurdock/Coupling/pull/3512)).
