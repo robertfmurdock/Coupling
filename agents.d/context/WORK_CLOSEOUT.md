@@ -6,29 +6,50 @@ owns opening, planning and delivering a card.
 
 ## Close the Card
 
-1. Once acceptance evidence is complete, review and refactor the whole change
-   before archiving, including earlier slices and their integration points.
-   Apply the relevant repository guidance and skills for the affected areas. Use
-   [architecture](ARCHITECTURE_CANONICAL.md) and [code
-   style](PLAYBOOK_CODE_STYLE.md) to check ownership, data flow, and unnecessary
-   complexity. Draft the [closeout review](#closeout-review) as part of this
-   pass. Complete the applicable [design and skill
-   reviews](WORK_CHECKLIST.md#design-and-skill-reviews) before archiving.
-2. Make warranted simplifications and fix in-scope gaps during closeout. Check
-   that any convention or invariant the work established now lives in its owning
-   guidance document, not only on the card. Keep small fixes with the current
-   card and use the normal slice and validation procedure for changes. Open a
-   follow-up card for a distinct outcome that warrants separate delivery.
-   Refresh the closeout review after any fixes. At closeout, replace the
-   remaining-work plan with a brief outcome and any remaining scope or linked
-   follow-ups. Preserve the Execution Log so the archived card still explains
-   how the work unfolded.
+1. Once acceptance evidence is complete, do the
+   [whole-change refactor pass](#whole-change-refactor-pass) and draft the
+   [closeout review](#closeout-review) alongside it.
+2. Check that any convention or invariant the work established now lives in its
+   owning guidance document, not only on the card. Replace the remaining-work
+   plan with a brief outcome and any remaining scope or linked follow-ups.
+   Preserve the Execution Log so the archived card still explains how the work
+   unfolded.
 3. Once the review and any resulting fixes are complete, move the card to
    `agents.d/work_completed/` and update inbound links. Verify [visual
    evidence](TESTING_BROWSER.md#record-visual-evidence) uploads, update the
    issue’s card link, and close the issue. For consolidation, move the
    superseded card there as a redirect to its active owner. Push or release only
    with user authorization.
+
+## Whole-Change Refactor Pass
+
+Reviews during each slice only see that slice. Before archiving, review the
+whole change as one diff, from the card's first commit to `HEAD`, including
+earlier slices and their integration points. Then refactor what it shows.
+
+- **Rerun every applicable skill and review on the whole diff**, even if it
+  already ran during a slice: `$testmints` and [Testing](TESTING.md) for tests,
+  `$gradle-best-practices` for build logic, Modern Web Guidance and the
+  [design review](WORK_CHECKLIST.md#design-and-skill-reviews) for UI, and your
+  harness's simplification and correctness reviews where available.
+- **Check the production design** against [architecture](ARCHITECTURE_CANONICAL.md)
+  and [code style](PLAYBOOK_CODE_STYLE.md) for ownership, data flow and
+  unnecessary complexity.
+- **Look for what only the whole change shows:** helpers, parameters or
+  abstractions a later slice made unnecessary; names or patterns that drifted
+  between slices; tests that now overlap or sit at the wrong boundary; and
+  temporary scaffolding, compatibility paths or wiring left behind.
+- **Fix in-scope findings** with the normal slice and validation procedure,
+  keeping small fixes with the current card. Open a follow-up card for a
+  distinct outcome that warrants separate delivery. Refresh the closeout review
+  after any fixes.
+- **Record what ran:** list which reviews ran on the whole diff and what they
+  changed, or that they found nothing, in the closeout review. Record
+  deliberate departures from repo conventions and any remaining gaps.
+
+Keep the pass proportionate. A one-slice card's pass can be brief, and finding
+nothing is a valid result. Don't manufacture refactors or widen scope to have
+something to report.
 
 When closing older cards, reconcile stale checklist items against subsequent
 delivery evidence. Do not replay completed work or keep a card open solely for
@@ -97,9 +118,6 @@ hard to follow, consider a focused refactor at that boundary. When an example
 buries the behavior or its assertions miss the claimed outcome, look first for
 a focused improvement to the existing test. When a test exposes a product
 contract gap, fix the behavior at its owning boundary and verify it there.
-Fix warranted in-scope findings before archiving and refresh the review after
-the fix. Record the reason for deliberate departures from repo conventions and
-any remaining gaps.
 
 ## Archived Cards and Reopening
 

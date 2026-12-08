@@ -57,7 +57,8 @@ implementers still read the relevant tests. Review test clarity and production
 design separately. Before archiving a card, use the
 [closeout review](agents.d/context/WORK_CLOSEOUT.md#closeout-review) to trace
 component provenance and walk through the feature with test examples. Resolve
-in-scope findings in the whole-card refactor pass.
+in-scope findings in the
+[whole-change refactor pass](agents.d/context/WORK_CLOSEOUT.md#whole-change-refactor-pass).
 
 ## Commands and Constraints
 

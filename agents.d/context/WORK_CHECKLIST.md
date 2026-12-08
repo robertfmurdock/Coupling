@@ -85,6 +85,8 @@ environment rollout steps or introduce environment-specific feature configuratio
   editing and check the rendered result against the applicable guidance.
   Use the corresponding repository playbooks and record decisions, accepted
   tradeoffs, or remaining gaps that affect delivery.
+- These reviews run again on the whole change at closeout; see the
+  [whole-change refactor pass](WORK_CLOSEOUT.md#whole-change-refactor-pass).
 
 ## Keep the Writing Focused
 
