@@ -55,7 +55,7 @@ when a separate context has a clear purpose and session permissions allow it.
 Hand off a compact brief, relevant paths, constraints, and expected results;
 implementers still read the relevant tests. Review test clarity and production
 design separately. Before archiving a card, use the
-[closeout review](agents.d/context/WORK_CHECKLIST.md#closeout-review) to trace
+[closeout review](agents.d/context/WORK_CLOSEOUT.md#closeout-review) to trace
 component provenance and walk through the feature with test examples. Resolve
 in-scope findings in the whole-card refactor pass.
 

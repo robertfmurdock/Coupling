@@ -50,7 +50,7 @@ full `./gradlew check` gate before committing.
 The capture task is opt-in and must execute when requested; do not reuse stale
 screenshots from the build cache. Declare configuration inputs and output ownership
 using existing Gradle conventions. Run browser tasks outside the sandbox with a
-fresh daemon. Link [work-card evidence guidance](../context/WORK_CHECKLIST.md#record-visual-evidence)
+fresh daemon. Link [work-card evidence guidance](../context/TESTING_BROWSER.md#record-visual-evidence)
 and update its pending-task note when the task ships.
 
 ## Design and ecosystem decisions

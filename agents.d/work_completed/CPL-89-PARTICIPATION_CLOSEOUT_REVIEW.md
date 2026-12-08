@@ -4,7 +4,7 @@
 
 ## Goal and constraints
 
-Apply the [closeout review](../context/WORK_CHECKLIST.md#closeout-review) to
+Apply the [closeout review](../context/WORK_CLOSEOUT.md#closeout-review) to
 [CPL-27 — Show contribution participation by player over time](../work_completed/CPL-27-viz-player-contribution-balance.md).
 Keep the component map and test walkthrough on this card and preserve CPL-27
 as the record of its original delivery. Fix concrete findings within the

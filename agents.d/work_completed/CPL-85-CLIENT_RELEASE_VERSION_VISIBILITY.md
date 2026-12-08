@@ -63,7 +63,7 @@ which reuses that frame, stays unchanged.
 - After the next normal release, `coupling/<version>/index.html` contains
   that version. This replaces the per-release check used for the finding above.
 - For the label: component test of the rendered version text, plus visual
-  evidence (see [Record Visual Evidence](../context/WORK_CHECKLIST.md#record-visual-evidence)).
+  evidence (see [Record Visual Evidence](../context/TESTING_BROWSER.md#record-visual-evidence)).
 
 **Visual evidence:** [#3501](https://github.com/robertfmurdock/Coupling/issues/3501)
 

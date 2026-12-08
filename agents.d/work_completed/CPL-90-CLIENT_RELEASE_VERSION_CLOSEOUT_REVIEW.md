@@ -4,7 +4,7 @@
 
 ## Goal and constraints
 
-Apply the [closeout review](../context/WORK_CHECKLIST.md#closeout-review) to
+Apply the [closeout review](../context/WORK_CLOSEOUT.md#closeout-review) to
 [CPL-85 — Show the running client release version](CPL-85-CLIENT_RELEASE_VERSION_VISIBILITY.md).
 Keep the component map and test walkthrough here and preserve the original
 delivery record. Resolve findings within the existing version contract.

@@ -2,7 +2,7 @@
 
 Read with [Testing](TESTING.md) when a change touches rendered UI, client
 interaction or accessibility, browser or E2E suites, or browser performance, or
-when a browser test fails to start. Testing owns the general test-first and
+when a browser test fails to start, or when a change is visible. Testing owns the general test-first and
 boundary rules; this document owns choosing the UI suite, what browser evidence
 establishes, and browser harness diagnostics.
 
@@ -178,3 +178,27 @@ browser runners honor `WDIO_CHROME_BINARY`.
 ```sh
 fish -lc 'env WDIO_CHROME_BINARY="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ./gradlew :e2e:jsNodeDiagnosticsBrowserTest --rerun'
 ```
+
+## Record Visual Evidence
+
+Capture affected states before visual edits. For a confirmed visual change, open
+one GitHub issue with the card ID and card link, then link it under **Visual
+evidence** on the card. Reuse that issue for every visual slice. No visible change
+means no evidence issue or screenshot pair is required.
+
+Use `gh` to create, update, and close issues. Upload labeled captures with the
+CLI’s attachment support, for example:
+
+```sh
+gh issue comment <issue-number> --body 'Implementation: <commit-sha>' \
+  --attach './before.png#Before — desktop' \
+  --attach './after.png#After — desktop'
+```
+
+Record the source revision in the evidence issue when it identifies what was
+captured. Record actual image and viewport dimensions. A requested window size
+does not prove the viewport size. Match viewport, theme, and sample data
+where practical; disclose differences. Add clips when motion or timing matters.
+Verify uploaded attachments before closing the issue. Use the opt-in
+[`captureVisualEvidence` task](../../e2e/visual-evidence/README.md) for named local
+fixtures, labeled PNGs and manifests with measured viewport/image dimensions.

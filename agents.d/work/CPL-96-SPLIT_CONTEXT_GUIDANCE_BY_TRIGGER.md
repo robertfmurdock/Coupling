@@ -36,11 +36,7 @@ contextual document.
 
 ## Plan
 
-1. **Work cards.** Move resume-and-close steps 5–7, the closeout review, and
-   archiving and reopening into `WORK_CLOSEOUT.md`. Move visual evidence next
-   to browser testing. Tighten "Prefer Existing Delivery Evidence", and replace
-   restatements of the AGENTS.md protocol with links.
-2. **Gradle.** Move sandboxed daemons, AWS SSO and daemon diagnosis into an
+1. **Gradle.** Move sandboxed daemons, AWS SSO and daemon diagnosis into an
    agent-environment troubleshooting document. Move "Tooling Purpose and
    Lifetime" to a general home outside the Gradle playbook.
 
@@ -48,10 +44,10 @@ contextual document.
 
 - 2026-12-07 — Opened at the maintainer's request after the CPL-94
   retrospective, which promoted several rules into these documents.
-- 2026-12-07 — Slice: testing split. `TESTING.md` (2,497 → 754 words) keeps
+- 2026-12-07 — Slice: testing split. `TESTING.md` (2,497 → 825 words) keeps
   intent, resuming, boundaries, TestMints discipline, test design and focused
   contexts. UI suite choice, browser evidence, production composition and
-  browser diagnostics moved to `TESTING_BROWSER.md` (1,250). The local
+  browser diagnostics moved to `TESTING_BROWSER.md` (1,366). The local
   integration environment is about the SDK, SSM and the local stack, not the
   browser, so it got its own `TESTING_LOCAL_ENVIRONMENT.md` (408). Two
   general paragraphs, about consolidating broader checks and verifying
@@ -61,3 +57,18 @@ contextual document.
   link check over every tracked `*.md` found no new broken links. The only
   three, a deleted file cited by an archived card and two app routes, were
   broken before the move.
+- 2026-12-07 — Slice: work-card split. `WORK_CHECKLIST.md` (3,127 → about
+  1,860 words) keeps opening, planning, writing, reviews, cross-card
+  coordination, evidence and delivery. Whole-change review, the closing steps,
+  reconciling older cards, the closeout review, and archiving and reopening
+  moved to `WORK_CLOSEOUT.md` (about 1,050). Visual evidence moved to
+  `TESTING_BROWSER.md`, next to the design review that triggers it.
+  "Prefer Existing Delivery Evidence" was rewritten into one paragraph per
+  concern. It now also holds the provisioning and tooling limits from
+  planning, and the acceptance bullet links to it instead of restating it.
+  Delivery steps 2–3 now link to the AGENTS.md slice protocol instead of
+  restating it. A line-by-line comparison was used to confirm that every
+  rewritten rule survived. It caught three lost in the first draft (try
+  alternatives before adding logs, record the health observation, investigation
+  ideas aren't closure requirements), which were restored. Inbound anchors,
+  including `#resume-deliver-and-close` in archived cards, still resolve.

@@ -4,7 +4,7 @@
 
 ## Goal and constraints
 
-Apply the [closeout review](../context/WORK_CHECKLIST.md#closeout-review) to
+Apply the [closeout review](../context/WORK_CLOSEOUT.md#closeout-review) to
 [CPL-86 — Reuse authenticated fixture ownership](../work_completed/CPL-86-AUTHENTICATED_FIXTURE_REUSE.md).
 Produce a worked example on this card that explains how a capture owns its
 fixture through cleanup and how a route reports that its action is usable.

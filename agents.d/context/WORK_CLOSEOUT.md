@@ -1,0 +1,115 @@
+# Closing a Work Card
+
+Read when a card's acceptance evidence is complete, when reviewing or closing an
+older card, or when reopening an archived one. [Work cards](WORK_CHECKLIST.md)
+owns opening, planning and delivering a card.
+
+## Close the Card
+
+1. Once acceptance evidence is complete, review and refactor the whole change
+   before archiving, including earlier slices and their integration points.
+   Apply the relevant repository guidance and skills for the affected areas. Use
+   [architecture](ARCHITECTURE_CANONICAL.md) and [code
+   style](PLAYBOOK_CODE_STYLE.md) to check ownership, data flow, and unnecessary
+   complexity. Draft the [closeout review](#closeout-review) as part of this
+   pass. Complete the applicable [design and skill
+   reviews](WORK_CHECKLIST.md#design-and-skill-reviews) before archiving.
+2. Make warranted simplifications and fix in-scope gaps during closeout. Check
+   that any convention or invariant the work established now lives in its owning
+   guidance document, not only on the card. Keep small fixes with the current
+   card and use the normal slice and validation procedure for changes. Open a
+   follow-up card for a distinct outcome that warrants separate delivery.
+   Refresh the closeout review after any fixes. At closeout, replace the
+   remaining-work plan with a brief outcome and any remaining scope or linked
+   follow-ups. Preserve the Execution Log so the archived card still explains
+   how the work unfolded.
+3. Once the review and any resulting fixes are complete, move the card to
+   `agents.d/work_completed/` and update inbound links. Verify [visual
+   evidence](TESTING_BROWSER.md#record-visual-evidence) uploads, update the
+   issue’s card link, and close the issue. For consolidation, move the
+   superseded card there as a redirect to its active owner. Push or release only
+   with user authorization.
+
+When closing older cards, reconcile stale checklist items against subsequent
+delivery evidence. Do not replay completed work or keep a card open solely for
+obsolete plans or administrative steps. Record the evidence or explicit owner
+disposition and archive the card; leave historical gaps labeled accurately.
+These closeout rules do not replace the full-check gate for new implementation
+slices or authorize pushing or releasing.
+
+## Closeout Review
+
+Use the same [architectural layer names](ARCHITECTURE_CANONICAL.md) and
+outside-in order in both the final Feature Flow and the test walkthrough. A
+typical mutation may pass through Client → SDK → GraphQL → Command → Repository.
+Show the layers the operation actually uses. Keep the review proportionate to
+the change.
+
+For work that isn't a feature path, use these stage sequences in place of
+application layers, in the same outside-in order:
+
+| Work | Stages |
+| --- | --- |
+| Build, packaging and release | Trigger (`check`, `release`) → build task → verification → publication → consumer (download route, registry, deployment) |
+| CI and automation | Event → workflow job → Gradle entry point → side effect or gate result |
+| Infrastructure and policy | Change owner → applied resource → enforced behavior → readback |
+| Refactor | Caller → changed boundary → collaborators, plus the tests showing behavior held |
+| Investigation | Question → evidence source → measurement → finding → decision or follow-up |
+
+For a refactor or investigation, the test walkthrough becomes an evidence
+walkthrough: the check or measurement behind each claim.
+
+- **Component map.** Expand the Feature Flow with the meaningful components
+  added or materially changed by the card. Say what the card introduced,
+  extracted from existing code, or changed in place. Identify reused components
+  wherever they explain a handoff. Use the delivery commits and shipped diff
+  to establish provenance, especially when reviewing past work. Link to the
+  code and name each component's responsibility and its callers, triggers, or
+  collaborators. Describe what each handoff carries. Review changes off the
+  main path for reachability as well.
+- **Visual overview.** Use a small diagram when it makes the main path easier
+  to see. Keep the main stages and handoffs in the diagram and put supporting
+  branches and provenance detail in the linked bullets. When provenance helps
+  readers scan the diagram, use a simple distinction such as rounded boxes
+  for introduced components and square boxes for extended components. Explain
+  the distinction in a short legend and use labels or shapes alongside any
+  color.
+- **Test walkthrough.** Open with what someone can accomplish or learn from
+  the feature. Start with the outermost available test of ordinary use and
+  carry one question or task inward through the layers. Aim for one short
+  bullet per handoff. Lead with the caller's intent, say what the assertion
+  proves, and link to the exact named test. Keep setup details and literal
+  expected values only where they explain the behavior. Include consequential
+  empty, limited, or failure cases where they arise in the story. Read the
+  assertions while drafting so each example supports the behavior attributed
+  to it.
+
+While drafting, verify that meaningful additions have a supported use, decisions
+live at the boundaries the repo assigns them to, and test assertions support the
+behavior the card claims. If the map or walkthrough is hard to reconcile with
+the code, trace the handoff or read the test from setup through verification.
+Check whether the write-up needs correction or whether the code obscures a
+responsibility the reader needs to understand. Use
+[code style](PLAYBOOK_CODE_STYLE.md), [Testing](TESTING.md), and
+`$testmints` when installed to assess naming, boundaries, test phases, and
+assertions. If production code obscures ownership or makes a handoff needlessly
+hard to follow, consider a focused refactor at that boundary. When an example
+buries the behavior or its assertions miss the claimed outcome, look first for
+a focused improvement to the existing test. When a test exposes a product
+contract gap, fix the behavior at its owning boundary and verify it there.
+Fix warranted in-scope findings before archiving and refresh the review after
+the fix. Record the reason for deliberate departures from repo conventions and
+any remaining gaps.
+
+## Archived Cards and Reopening
+
+Treat a closed card as a snapshot of the work at closeout. Repair links when
+files move while preserving the original account. Give distinct later work its
+own card and link it back to the archived card.
+
+Reopen the card when work continues directly after closeout, such as when the
+maintainer requests another refactor pass or exploration of a closely related
+idea. A maintainer may also explicitly reopen a card later. Move a reopened card
+back to `agents.d/work/`, update inbound links, and record why it reopened in the
+Execution Log. When it closes again, refresh the outcome, component map, and
+test walkthrough to reflect what shipped.

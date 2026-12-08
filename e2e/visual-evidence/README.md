@@ -88,7 +88,7 @@ After a forced process kill or host crash, inspect for orphaned browser processe
 
 ## Upload explicitly
 
-Follow the [work-card evidence procedure](../../agents.d/context/WORK_CHECKLIST.md#record-visual-evidence):
+Follow the [work-card evidence procedure](../../agents.d/context/TESTING_BROWSER.md#record-visual-evidence):
 
 ```sh
 gh issue comment <issue-number> --body 'Implementation: <commit-sha>; viewport/PNG: 390x844; scale 1' \

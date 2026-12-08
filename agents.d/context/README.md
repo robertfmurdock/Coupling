@@ -10,7 +10,7 @@ available before any build runs; edit Markdown directly without regeneration.
 | --- | --- | --- |
 | [Architecture](ARCHITECTURE_CANONICAL.md) | Ownership or cross-module design | Module boundaries and system-specific paths |
 | [Testing](TESTING.md) | Behavior changes or test edits | Test-first development, TestMints, scenario design |
-| [Browser and UI testing](TESTING_BROWSER.md) | Rendered UI, client interaction or accessibility, browser/E2E suites, browser performance, or a browser that fails to start | UI suite choice, browser evidence, E2E diagnostics |
+| [Browser and UI testing](TESTING_BROWSER.md) | Rendered UI, client interaction or accessibility, browser/E2E suites, browser performance, or a browser that fails to start | UI suite choice, browser and visual evidence, E2E diagnostics |
 | [Local integration environment](TESTING_LOCAL_ENVIRONMENT.md) | Endpoint, SDK integration or E2E tests, `:server:start`, or their credentials | Local stack, test-account passwords, SSM access |
 | [Production style](PLAYBOOK_CODE_STYLE.md) | Production source edits | Kotlin design, formatting, and interop conventions |
 | [Examples](FEW_SHOT_CODE_STYLE.md) | A production style decision needs illustration | Illustrative patterns; verify against current code |
@@ -18,6 +18,7 @@ available before any build runs; edit Markdown directly without regeneration.
 | [Gradle](GRADLE_PLAYBOOK.md) | Build/dependency/automation edits or build failures | Build conventions, cache policy, AWS diagnosis |
 | [GitHub Actions](GITHUB_ACTIONS_PLAYBOOK.md) | Workflow edits | CI orchestration and safety gates |
 | [Work cards](WORK_CHECKLIST.md) | Multi-commit work or handoffs | Safe slice planning and durable progress |
+| [Closing a work card](WORK_CLOSEOUT.md) | A card's acceptance evidence is complete, or closing or reopening an older card | Whole-change review, closeout review, archiving and reopening |
 | [Owner values and domain philosophy](PERSONA.md) | Product language, collaboration metrics, visualizations, recommendations, or competing design choices | Product philosophy, team agency, collaboration, and decision preferences |
 | [Contribution visualizations](CONTRIBUTION_VISUALIZATIONS.md) | Contribution visualization work | Feature-specific design context |
 | [Post-quantum transport](POST_QUANTUM_TRANSPORT.md) | TLS/runtime or cryptographic migration work | Observed capabilities, limitations, provider ownership and feasible follow-up |
