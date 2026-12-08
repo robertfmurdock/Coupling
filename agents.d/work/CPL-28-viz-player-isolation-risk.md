@@ -1,5 +1,17 @@
 # CPL-28 — Add Player Isolation Risk Matrix Visualization
 
+## Time
+
+**Remaining-work estimate (2026-12-08; low confidence):** 6–15 hours focused;
+2–6 days elapsed, assuming prompt access and decisions. This is a current
+estimate, not an initial estimate. Assumes the existing data can establish
+unique partners and recent new pairings. The risk formula, edge cases and
+responsible interpretation need validation; a missing historical data path could
+increase the estimate. CPL-27 is only a partial visualization comparison.
+
+See the [timing evidence](../research/work-card-timing-retrospective.md);
+the available intervals are not calibrated forecasts.
+
 ## Goal
 Create a scatter plot or bubble chart identifying players at risk of knowledge silos based on their pairing patterns. Helps coaches prioritize who needs pairing attention.
 

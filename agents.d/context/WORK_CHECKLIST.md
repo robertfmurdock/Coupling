@@ -41,8 +41,8 @@ work boundary: a commit can be delayed or rewritten, and a release may include
 only part of a card's work.
 
 Record approximate start and completion times with dates and time zone, using
-coarse units suited to the work. Completion is no earlier
-than the card's accepted work being integrated onto `master`; work on a branch
+coarse units suited to the work. Completion is no earlier than the card's
+accepted work being integrated onto `master`; work on a branch
 or an unintegrated commit is not done. Use the later acceptance or integration
 milestone when both are needed. Record a push separately when relevant, and use
 it as the endpoint when the card's acceptance requires it. Pushing still needs

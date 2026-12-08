@@ -2,6 +2,19 @@
 
 **Work card protocol: 3**
 
+## Time
+
+**Remaining-work estimate (2026-12-08; low confidence):** 2–5 hours focused; 1–4
+days elapsed, assuming prompt access and decisions. This is a current estimate,
+not an initial estimate. Assumes the existing middleware and endpoint tests can
+own the malformed-token fix without changing valid-token behavior. Socket
+behavior, error-handler design and post-deployment probes may expand the work;
+release authorization and deployment wait are not bounded. CPL-98’s 20-minute
+integrated slice is materially smaller than this endpoint and deployment change.
+
+See the [timing evidence](../research/work-card-timing-retrospective.md);
+the available intervals are not calibrated forecasts.
+
 ## Goal and constraints
 
 When a request carries a bearer token that can't be decoded as a JWT, the API

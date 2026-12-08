@@ -2,6 +2,19 @@
 
 **Work card protocol: 2**
 
+## Time
+
+**Remaining-work estimate (2026-12-08; low confidence):** 3–8 hours focused; 1–5
+days elapsed, assuming prompt access and decisions. This is a current estimate,
+not an initial estimate. Assumes certificate chains and provider documentation
+are accessible and the assessment can use existing infrastructure. Provider
+confirmation, permissions or policy changes may add an unbounded wait. CPL-77’s
+roughly 4½-hour request-to-closeout interval is an adjacent transport
+investigation, not a direct estimate of this assessment.
+
+See the [timing evidence](../research/work-card-timing-retrospective.md);
+the available intervals are not calibrated forecasts.
+
 ## Goal and constraints
 
 Determine whether Coupling’s supported browser endpoints will remain trusted

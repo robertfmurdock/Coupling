@@ -1,5 +1,18 @@
 # CPL-25 — Add Pair Strength Network Graph Visualization
 
+## Time
+
+**Remaining-work estimate (2026-12-08; low confidence):** 8–20 hours focused;
+2–7 days elapsed, assuming prompt access and decisions. This is a current
+estimate, not an initial estimate. Assumes suitable pairing and contribution
+history is accessible and an existing graph approach can support interaction.
+Data availability, graph-library choice, large-team performance and
+accessibility may expand scope. CPL-27 is a partial visualization comparison,
+not a validated estimate for an interactive network.
+
+See the [timing evidence](../research/work-card-timing-retrospective.md);
+the available intervals are not calibrated forecasts.
+
 ## Goal
 Create a force-directed network graph visualizing the collaboration network, showing strong vs weak pairing connections to help coaches see the overall team connectivity at a glance.
 

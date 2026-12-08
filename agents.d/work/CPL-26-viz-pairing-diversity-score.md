@@ -1,5 +1,17 @@
 # CPL-26 — Add Pairing Diversity Score Over Time Visualization
 
+## Time
+
+**Remaining-work estimate (2026-12-08; low confidence):** 6–15 hours focused;
+2–6 days elapsed, assuming prompt access and decisions. This is a current
+estimate, not an initial estimate. Assumes historical pairing data can be
+obtained without a major new data path. The score and reference threshold need
+product and mathematical validation, and missing history may require cross-layer
+changes. CPL-27 is only a partial visualization comparison.
+
+See the [timing evidence](../research/work-card-timing-retrospective.md);
+the available intervals are not calibrated forecasts.
+
 ## Goal
 Create a line graph tracking how well the team maintains diverse pairing over time compared to ideal rotation patterns. Helps coaches see if the team is maintaining healthy rotation or drifting toward pairing silos.
 

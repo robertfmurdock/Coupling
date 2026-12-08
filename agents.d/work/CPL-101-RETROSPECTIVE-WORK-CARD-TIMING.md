@@ -9,6 +9,8 @@ future estimates can draw on evidence. Cover active and completed cards that
 predate the [time-recording convention](../context/WORK_CHECKLIST.md#estimate-and-record-time),
 using available session records, card history, card-tagged commits and relevant
 Digger contribution data. Preserve the original account in archived cards.
+Use the findings to add current remaining-work estimates to the other open
+cards, without reconstructing their original estimates.
 
 Distinguish observed timestamps and durations from estimates and unknowns. Name
 the evidence and endpoints for each measurement; a card's creation, first commit,
@@ -40,6 +42,12 @@ contribution data. Adopt it in the owning guidance if the evidence supports it.
   days. The 100-card inventory and manual session attribution make the initial
   1–3 hour range optimistic; the available historical data may require another
   revision.
+- **Revised estimate (2026-12-08, expanded scope):** roughly 1–2 focused hours
+  total and less than a day to 2 days elapsed, assuming timely access. The
+  retrospective was faster than the prior estimate because the inventory could
+  be gathered mechanically; the added work is a planning pass over 13 open
+  cards. The estimates remain low-confidence because comparable complete-card
+  measurements are scarce.
 
 ## Feature flow
 
@@ -66,10 +74,13 @@ guidance changes; it does not change Digger or Coupling's contribution metrics.
   focused-time definitions. No retrospective initial estimate is invented.
 - The start-of-work commit idea has a recorded decision and rationale; any new
   convention lives in its authoritative guidance.
+- Each other open card has a dated estimate for its remaining scope, with
+  focused and elapsed time, assumptions and meaningful uncertainty. It is
+  labeled as a current estimate, not a historical initial estimate.
 
 ## Plan
 
-1. Review the whole change and its evidence for attribution, useful precision,
+1. Review the estimates and the whole change for attribution, useful precision,
    integration boundaries and remaining gaps, then close the retrospective.
 
 ## Execution Log
@@ -121,3 +132,11 @@ guidance changes; it does not change Digger or Coupling's contribution metrics.
   and confirmed it represents the release interval, not the complete card.
   The index covers all 100 pre-existing cards, with explicit unknowns where
   sources cannot support a duration. Next, review the whole change and close.
+- 2026-12-08 — The maintainer expanded the scope to estimate remaining work on
+  the other open cards using the retrospective as context. These estimates
+  describe current remaining scope; they are not reconstructed initial estimates.
+- 2026-12-08 — Added low-confidence focused and elapsed ranges to the 13 other
+  open cards, with per-card assumptions, expected decisions and applicable
+  historical context. The available measurements are mostly partial intervals,
+  so they do not yet calibrate those ranges. Open-ended waits and optional
+  publication work are identified rather than hidden in a precise deadline.

@@ -2,6 +2,20 @@
 
 **Work card protocol: 3**
 
+## Time
+
+**Remaining-work estimate (2026-12-08; low confidence):** 1–4 hours focused; 1–7
+days elapsed, assuming prompt access and decisions. This is a current estimate,
+not an initial estimate. The SDK-based implementation is already recorded on the
+card; estimate covers remaining release timing, asset-load and same-version
+retry evidence, review and any small follow-up. Several releases, push/release
+authorization and access may add an unbounded wait; a missed performance target
+could require more implementation. CPL-81’s request-to-archive interval was
+about 1½ hours, excluding prior work.
+
+See the [timing evidence](../research/work-card-timing-retrospective.md);
+the available intervals are not calibrated forecasts.
+
 ## Goal and constraints
 
 Reduce the release time of `:client:uploadToS3` while it keeps doing what

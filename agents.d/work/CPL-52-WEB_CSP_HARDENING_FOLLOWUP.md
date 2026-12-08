@@ -2,6 +2,19 @@
 
 **Work card protocol: 2**
 
+## Time
+
+**Remaining-work estimate (2026-12-08; low confidence):** 8–20 hours or more
+focused; 3–10 days or more elapsed, assuming prompt access and decisions. This
+is a current estimate, not an initial estimate. Remaining work spans policy
+design, multiple authenticated and public flows, browser verification and
+enforcement. Compatibility failures or deployment observation can extend this;
+the first trusted-script slice may take 2–5 focused hours. CPL-74 took roughly
+five days request to closeout, but is not a close CSP comparison.
+
+See the [timing evidence](../research/work-card-timing-retrospective.md);
+the available intervals are not calibrated forecasts.
+
 ## Goal and Ownership
 
 Implement and safely enforce a Content Security Policy for the Coupling web

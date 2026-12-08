@@ -2,6 +2,19 @@
 
 **Work card protocol: 3**
 
+## Time
+
+**Remaining-work estimate (2026-12-08; low confidence):** 3–8 hours focused; 1–4
+days elapsed, assuming prompt access and decisions. This is a current estimate,
+not an initial estimate. Remaining required scope is migrating the client to the
+public contract and removing the last compatibility transport. The optional npm
+packaging and publication work is excluded and could add 3–8 focused hours plus
+an authorization and publication wait. This is a low-confidence cross-layer
+estimate; CPL-98’s short build-wiring slice is a lower-scope comparison.
+
+See the [timing evidence](../research/work-card-timing-retrospective.md);
+the available intervals are not calibrated forecasts.
+
 ## Goal and constraints
 
 Make the client's `lookupCdnUrls` task invoke the public `cdn-lookup` command
