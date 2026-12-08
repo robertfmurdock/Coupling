@@ -23,6 +23,7 @@ val weeklyCleanupPlanFilePath = weeklyCleanupDir.map { it.file("plan.env").asFil
 val weeklyCleanupPromptFilePath = weeklyCleanupDir.map { it.file("prompt.md").asFile.absolutePath }
 val weeklyCleanupEvalFilePath = weeklyCleanupDir.map { it.file("evaluation.env").asFile.absolutePath }
 val weeklyCleanupCandidatesFilePath = weeklyCleanupDir.map { it.file("candidates.md").asFile.absolutePath }
+val weeklyCleanupGateFilePath = weeklyCleanupDir.map { it.file("candidates.env").asFile.absolutePath }
 val weeklyCleanupJsonlFilePath = weeklyCleanupDir.map { it.file("agent-stream.jsonl").asFile.absolutePath }
 val weeklyCleanupLogFilePath = weeklyCleanupDir.map { it.file("agent-log.md").asFile.absolutePath }
 val weeklyCleanupLogSummaryFilePath = weeklyCleanupDir.map { it.file("agent-log-summary.md").asFile.absolutePath }
@@ -79,6 +80,7 @@ tasks {
         dependsOn(weeklyCleanupPlan)
         planFilePath.set(weeklyCleanupPlanFilePath)
         outputFilePath.set(weeklyCleanupCandidatesFilePath)
+        gateFilePath.set(weeklyCleanupGateFilePath)
         historyFilePath.set(weeklyCleanupHistoryFilePath)
         repositoryRoot.set(rootProject.layout.projectDirectory)
     }

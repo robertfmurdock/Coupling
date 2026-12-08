@@ -21,6 +21,9 @@ abstract class WeeklyCleanupCandidatesTask : DefaultTask() {
     abstract val historyFilePath: Property<String>
 
     @get:Internal
+    abstract val gateFilePath: Property<String>
+
+    @get:Internal
     abstract val repositoryRoot: DirectoryProperty
 
     @TaskAction
@@ -127,6 +130,14 @@ abstract class WeeklyCleanupCandidatesTask : DefaultTask() {
                 if (candidateLines.isEmpty()) appendLine(emptyMessage) else candidateLines.forEach(::appendLine)
             },
         )
+        val agentRequired = weeklyCleanupAgentRequired(strategy, candidateLines.size)
+        File(gateFilePath.get()).writeText(
+            buildString {
+                appendLine("CANDIDATE_COUNT=${candidateLines.size}")
+                appendLine("AGENT_REQUIRED=$agentRequired")
+            },
+        )
+        logger.lifecycle("Weekly cleanup agent required: $agentRequired ($strategy)")
         logger.lifecycle("Wrote weekly cleanup candidates: ${out.absolutePath} (${candidateLines.size} candidates)")
     }
 }

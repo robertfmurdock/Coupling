@@ -113,13 +113,23 @@ jobs:
           ./gradlew check --warning-mode all --console=plain 2>&1 | tee "${{ steps.focus.outputs.build_log_file }}"
 
       - name: Generate Candidate List
-        run: ./gradlew :scripts:weekly-cleanup:weeklyCleanupCandidates
+        id: candidates
+        run: |
+          set -euo pipefail
+          ./gradlew :scripts:weekly-cleanup:weeklyCleanupCandidates
+          cat build/weekly-cleanup/candidates.env >> "$GITHUB_OUTPUT"
+          {
+            echo "## Candidates"
+            cat build/weekly-cleanup/candidates.env
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install Claude Code CLI
+        if: steps.candidates.outputs.AGENT_REQUIRED == 'true'
         run: npm install -g @anthropic-ai/claude-code
 
       - name: Run Cleanup Agent Command
         id: agent
+        if: steps.candidates.outputs.AGENT_REQUIRED == 'true'
         env:
           CLEANUP_FOCUS: ${{ steps.focus.outputs.focus }}
           CLEANUP_DATE: ${{ steps.focus.outputs.run_date }}
@@ -274,6 +284,7 @@ jobs:
         run: |
           {
             echo "## Final Status"
+            echo "- Agent required: ${{ steps.candidates.outputs.AGENT_REQUIRED || 'n/a' }} (${{ steps.candidates.outputs.CANDIDATE_COUNT || '0' }} candidates)"
             echo "- Agent command configured: ${{ steps.agent.outputs.command_configured || 'false' }}"
             echo "- Changes detected: ${{ steps.changes.outputs.has_changes || 'false' }}"
             echo "- Safety gates passed: ${{ steps.gates.outputs.gate_ok || 'n/a' }}"

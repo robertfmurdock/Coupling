@@ -110,3 +110,7 @@ request yet still remember settled candidates.
   warnings and one webpack `express/lib/view.js` warning. The strategy
   rotation drops the triple dead-code weighting, because the reference-based
   finder currently lists nothing.
+- 2026-12-08: Slice 6 — `weeklyCleanupCandidates` writes `candidates.env`
+  (`CANDIDATE_COUNT`, `AGENT_REQUIRED`); the CLI install and agent steps run
+  only when it is true. Locally, dead-code for `sdk` gates off (0 candidates)
+  while build-warnings (7) and boundary-check gate on.
