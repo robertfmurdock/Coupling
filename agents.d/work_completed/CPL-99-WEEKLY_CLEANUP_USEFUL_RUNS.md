@@ -70,9 +70,17 @@ request yet still remember settled candidates.
   publishes the ledger. This needs a maintainer to dispatch the workflow after
   the change lands.
 
-## Plan
+## Outcome
 
-1. Closeout review, then archive the card.
+Weekly cleanup runs now pass their baseline, choose deterministic candidates
+that are actually unreferenced or actually warned about, skip the agent when
+there is nothing to do, and open a pull request only for a code change.
+Verdicts persist on the `weekly-cleanup-ledger` branch. Conventions live in
+the [weekly cleanup README](../../.github/weekly-cleanup/README.md), the
+[GitHub Actions playbook](../context/GITHUB_ACTIONS_PLAYBOOK.md#shared-runner-setup)
+and [Testing](../context/TESTING.md#choosing-a-test-boundary). Follow-up:
+[CPL-100](../work/CPL-100-ISOLATED_LOCAL_STACKS.md) for running concurrent
+local stacks.
 
 ## Execution Log
 
@@ -159,3 +167,118 @@ request yet still remember settled candidates.
   source positions; root-level generated warnings are filtered; the
   candidates task reads the history path from the plan; and the override
   test asserts what the candidates step produced.
+
+## Closeout Review
+
+Stages follow the CI and automation sequence: event → workflow job → Gradle
+entry point → side effect or gate result.
+
+```
+schedule / dispatch ─▶ (setup-coupling-build) ─▶ [weeklyCleanupPlan] ─▶ (weeklyCleanupRestoreLedger)
+   ─▶ baseline check, no caches ─▶ [weeklyCleanupCandidates] ─▶ (agent gate)
+   ─▶ Claude Code on Sonnet ─▶ [weeklyCleanupEvaluate] ─▶ PR ─▶ (weeklyCleanupPublishLedger)
+```
+
+Rounded parentheses mark components this card introduced; square brackets mark
+existing components it changed.
+
+### Component map
+
+- **Event and job.** The [weekly workflow](../../.github/workflows/weekly-cleanup-pr.yml)
+  is changed: it runs one job at a time (`concurrency: weekly-cleanup`), tees
+  an uncached `./gradlew check --warning-mode all` into the baseline log, and
+  runs the agent only when `candidates.env` sets `AGENT_REQUIRED=true`.
+- **Runner setup.** [setup-coupling-build](../../.github/actions/setup-coupling-build/action.yml)
+  is introduced, extracted from `main.yml`. It provides hosts, JDK, Gradle,
+  Node, Caddy and Docker IDs, test secrets and remote build-cache settings to
+  both `main.yml` and the weekly job. Its `gradle-build-cache-push` input feeds
+  `GRADLE_BUILD_CACHE_PUSH`, which [settings](../../settings.gradle.kts) reads
+  in place of the `GITHUB_REF` check.
+- **Plan.** [WeeklyCleanupPlanTask](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/cleanup/WeeklyCleanupPlanTask.kt)
+  is changed. `weeklyCleanupRotation` is extracted from it and pairs `week % 6`
+  focus with a `week / 6` strategy. The plan file also carries the history and
+  baseline-log paths, and later tasks read that file instead of re-deriving it.
+- **Ledger.** [WeeklyCleanupLedger](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/cleanup/WeeklyCleanupLedger.kt)
+  and [its tasks](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/cleanup/WeeklyCleanupLedgerTasks.kt)
+  are introduced. Restore checks the branch out as a worktree under
+  `build/weekly-cleanup/ledger`, or starts an orphan branch. Publish commits
+  and pushes whenever the ledger is ahead of the branch. The prompt,
+  [tcr-delete](../utilities/tcr-delete.sh) (`CLEANUP_HISTORY_FILE`) and the
+  log-entry task write into that worktree, replacing the in-repo history and
+  logs.
+- **Candidates.** [WeeklyCleanupCandidatesTask](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/cleanup/WeeklyCleanupCandidatesTask.kt)
+  is changed. It dispatches by strategy to the introduced
+  [dead-code finder](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/cleanup/DeadCodeCandidates.kt)
+  (a file whose non-private top-level names occur in no other Kotlin source)
+  or [build-warning parser](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/cleanup/BuildWarningCandidates.kt)
+  (position-independent ids). It filters settled ledger keys and writes
+  `candidates.md` plus the
+  [agent gate](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/cleanup/WeeklyCleanupAgentGate.kt)
+  decision.
+- **Agent.** [run-cleanup.sh](../../scripts/weekly-cleanup/run-cleanup.sh) is
+  changed: it uses `us.anthropic.claude-sonnet-5-5` with 40 turns, and
+  redacts known secret values from the stream. The
+  [harness prompt](../../.github/weekly-cleanup/agent-prompt-harness.md) and
+  strategies ([build-warnings](../context/agent-strategy-build-warnings.md)
+  introduced, [test-grooming](../context/agent-strategy-test-grooming.md)
+  rewritten) receive the ledger path, and the prompt requires truthful command
+  reporting.
+- **Gate result.** `weeklyCleanupEvaluate` now sees only code changes. The
+  PR body states that its `Build` check owns validation.
+
+### Test walkthrough
+
+A maintainer can dispatch the workflow and learn, at no agent cost when
+nothing qualifies, whether the codebase has an actionable cleanup.
+
+- Dispatching with overrides keeps them for every step:
+  [`later steps keep the strategy and focus chosen when the plan was derived`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/cleanup/WeeklyCleanupPlanOverrideTest.kt)
+  runs the plan and then the candidates task in a TestKit build. It shows the
+  candidates use the overridden focus. On CI, dispatch 2 showed the same thing.
+- Over a cycle, every focus area gets every strategy:
+  [`every focus area receives every strategy within one full cycle`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/cleanup/WeeklyCleanupRotationTest.kt).
+- Prior verdicts carry into the next run:
+  [`published verdicts are restored by a later run`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/cleanup/WeeklyCleanupLedgerTest.kt)
+  round-trips history and logs through a bare remote, and
+  `publishing again after a failed push delivers the earlier commit` covers
+  the retry. Unpublished drafts are discarded on restore.
+- Dead-code candidates are really unreferenced:
+  [`a declaration used from the same package without an import is not a candidate`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/cleanup/DeadCodeCandidatesTest.kt)
+  and `an extension function used by its function name is not a candidate`
+  reproduce two of the old finder's false positives (`PartyIdPinId.kt`,
+  `UserGetSyntax.kt`). `a file whose public declarations are referenced
+  nowhere else is a candidate` is the positive case. Entry points, JS exports
+  and `@Test` classes are excluded.
+- Warnings become stable candidates:
+  [`compiler, Gradle deprecation and webpack warnings become candidates once each`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/cleanup/BuildWarningCandidatesTest.kt)
+  uses lines taken from a real CI log, `a source warning keeps its id when its
+  line moves` covers settlement, and generated sources are filtered.
+- An empty list costs nothing:
+  [`candidate-list strategies need the agent only when the list has candidates`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/cleanup/WeeklyCleanupAgentGateTest.kt).
+  On CI, dispatch 2 skipped the agent and dispatch 4 ran it on 7 warnings.
+- The environment: the shared runner setup has no local test. Its evidence is
+  the passing master `Build` and the weekly baselines on CI, the first since
+  July.
+
+### Reviews on the whole diff
+
+- An independent correctness and simplification review found eight issues.
+  Fixed: the ledger push race and retry, multi-line secret export, secret
+  exposure in published logs, position-dependent warning ids, unfiltered
+  root-level generated warnings, an override test that did not observe its
+  claim, two sources for the history path, and a stale prompt line. Kept:
+  `WEEKLY_CLEANUP_CANDIDATE_LIST_STRATEGIES`, used by the gate test to show
+  that every rotated strategy has a gate decision.
+- Testmints review: the dead-code test name did not match its cases, so it was
+  renamed. The ledger's empty-start test also passes on a stub, so it is kept
+  as a starting-state case; the round-trip test carries the evidence.
+- Gradle best-practices review (task and testing categories):
+  `weeklyCleanupWriteLogEntry` keeps `dependsOn(weeklyCleanupRenderLog)`.
+  Wiring the log as an input file would fail the build when the agent was
+  skipped and no log exists. This is a deliberate departure. No other findings.
+- Deliberate departure: the ledger publish uses `git push --no-verify`, because
+  the repository pre-push hook runs `./gradlew check` from a worktree that
+  holds no build.
+- Remaining gaps: the maintainer verdict keeping `PartyContributorQueryTest` is
+  committed in the local ledger worktree but not yet pushed. Secret redaction
+  covers known values in the stream only, not paraphrased or encoded forms.
