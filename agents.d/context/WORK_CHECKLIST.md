@@ -74,9 +74,10 @@ At closeout record:
   contributors' active time as effort, not elapsed time.
 
 Use timestamps, session records and commit history where available. When they
-are incomplete, give a best-effort rounded focused-time estimate or a broad
-range using the work and known activity as context; label it low confidence and
-say what may be missing. Exact tracking is not required. Use unknown only when
+are incomplete, give a best-effort rounded focused-time estimate using the work
+and known activity as context. Approximation is expected; mention uncertainty
+only when a specific gap materially affects the number. Use a range when it
+communicates more than a single number. Use unknown only when
 there is too little basis even for a rough estimate, and do not treat it as zero.
 Note major reasons actuals differed from the initial estimate, including scope
 changes. Do not backfill closed cards with invented measurements. When a card
