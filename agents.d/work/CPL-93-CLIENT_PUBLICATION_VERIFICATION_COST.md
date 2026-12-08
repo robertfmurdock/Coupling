@@ -93,9 +93,10 @@ This card ends at that task and does not change the release order.
 
 ## Plan
 
-**Next:** obtain authorization for a same-version production retry, then record
-its result and complete the whole-change closeout review. The release timings
-below meet the performance target; the live retry remains an acceptance gap.
+**Next:** recover the original distribution for a same-version production retry,
+or decide how to obtain equivalent evidence, then complete the whole-change
+closeout review. The release timings below meet the performance target; the live
+retry remains an acceptance gap.
 
 1. **Measure the phases.** Time the copy and the verification of a
    production build locally, using read-only `head-object` calls against the
@@ -124,6 +125,12 @@ below meet the performance target; the live retry remains an acceptance gap.
 
 ## Execution Log
 
+- 2026-12-08 — The maintainer authorized a production retry. Rebuilding the
+  1.1.1011 tag with `-Pversion=1.1.1011` succeeded, but its index differed
+  from the S3-published index and referenced different hashed assets. The
+  release run retained CI evidence and test output, not the client distribution.
+  No publication was attempted: the rebuilt payload would not establish a
+  retry of the original bytes and could add unrelated shared objects.
 - 2026-12-08 — Subsequent successful releases measured copy and verification
   at 3 s and 1 s ([run 48102873469](https://github.com/robertfmurdock/Coupling/actions/runs/48102873469)),
   4 s and 3 s ([run 48103674494](https://github.com/robertfmurdock/Coupling/actions/runs/48103674494)),
