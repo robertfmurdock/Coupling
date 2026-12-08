@@ -8,7 +8,7 @@
 is a current estimate, not an initial estimate. Remaining required scope is
 migrating the client to the public contract and removing the last compatibility
 transport. The optional npm packaging and publication work is excluded and would
-be a separate commitment plus an authorization and publication wait. This is a
+need a separate estimate plus an authorization and publication wait. This is a
 low-confidence cross-layer estimate; CPL-98’s short build-wiring slice is a
 lower-scope comparison. The earlier remaining-work range is preserved in Git
 history.

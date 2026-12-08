@@ -18,7 +18,7 @@ with other contributors. Keep the ID and filename when moving the card.
 Before substantial investigation or implementation, add a **Time** section to
 the card and surface the estimate to the maintainer when deciding whether to
 start. A little discovery to understand scope is fine; include it in actuals.
-Estimate the commitment using one of these sizes: **1 hour, 2 hours, 4 hours,
+Use one of these estimate sizes: **1 hour, 2 hours, 4 hours,
 1 day, 3 days, 5 days, 2 weeks, or 4 weeks**. One hour is the minimum, even
 when a task looks quicker. A day represents roughly 8 hours of focused work;
 five days is a working week. Focus generally cannot be sustained around the
@@ -26,7 +26,7 @@ clock, so 8 focused hours usually imply at least a calendar day and 16 focused
 hours about two working days. Calendar time can be longer when work pauses,
 needs review or waits for external events.
 
-Choose a single size that represents the expected remaining commitment, not a
+Choose a single size that represents the expected remaining work, not a
 promise or a deadline. State the scope, assumptions, likely waits and largest
 uncertainty, and cite comparable completed cards when available. If there is
 little evidence, say so rather than presenting the estimate as calibrated. If
