@@ -1,6 +1,5 @@
 package com.zegreatrob.coupling.plugins.deploy
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
@@ -10,8 +9,16 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
-import java.io.ByteArrayOutputStream
+import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider
+import software.amazon.awssdk.core.sync.ResponseTransformer
+import software.amazon.awssdk.regions.Region
+import software.amazon.awssdk.services.s3.S3Client
+import software.amazon.awssdk.services.s3.S3Configuration
+import software.amazon.awssdk.services.s3.model.ChecksumMode
+import software.amazon.awssdk.services.s3.model.GetObjectRequest
+import software.amazon.awssdk.services.s3.model.HeadObjectRequest
 import java.io.File
+import java.net.URI
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.concurrent.Callable
@@ -36,8 +43,16 @@ abstract class ClientPublicationTask : DefaultTask() {
     @get:Input
     abstract val awsExecutable: Property<String>
 
+    @get:Input
+    abstract val awsRegion: Property<String>
+
+    @get:Input
+    @get:org.gradle.api.tasks.Optional
+    abstract val s3Endpoint: Property<String>
+
     init {
         awsExecutable.convention("aws")
+        awsRegion.convention("us-east-1")
     }
 
     @TaskAction
@@ -57,32 +72,36 @@ abstract class ClientPublicationTask : DefaultTask() {
         }
         logger.lifecycle("Client asset copy: ${elapsedSeconds(copyStarted)} s")
         val verificationStarted = System.nanoTime()
-        val executor = Executors.newFixedThreadPool(8)
-        try {
-            val checks = assets.walkTopDown().filter { it.isFile }.sortedBy { it.relativeTo(assets).path }.map { asset ->
-                Callable { verifyAsset(objects, asset, "coupling/shared/assets/${asset.relativeTo(assets).invariantSeparatorsPath}") }
-            }.toList()
-            executor.invokeAll(checks).forEach { it.get() }
-        } finally {
-            executor.shutdown()
+        S3Client.builder().region(Region.of(awsRegion.get())).serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build()).credentialsProvider(DefaultCredentialsProvider.builder().build()).apply {
+            if (s3Endpoint.isPresent) endpointOverride(URI.create(s3Endpoint.get()))
+        }.build().use { s3 ->
+            val executor = Executors.newFixedThreadPool(8)
+            try {
+                val checks = assets.walkTopDown().filter { it.isFile }.sortedBy { it.relativeTo(assets).path }.map { asset ->
+                    Callable { verifyAsset(s3, asset, "coupling/shared/assets/${asset.relativeTo(assets).invariantSeparatorsPath}") }
+                }.toList()
+                executor.invokeAll(checks).forEach { it.get() }
+            } finally {
+                executor.shutdown()
+            }
         }
         logger.lifecycle("Client asset verification: ${elapsedSeconds(verificationStarted)} s")
         objects.put(index, "coupling/${version.get()}/index.html", contentType(index))
     }
 
-    private fun verifyAsset(objects: ImmutableS3Objects, file: File, key: String) {
-        val output = ByteArrayOutputStream()
-        execOperations.exec {
-            commandLine(awsExecutable.get(), "s3api", "head-object", "--bucket", bucket.get(), "--key", key, "--checksum-mode", "ENABLED", "--output", "json")
-            standardOutput = output
-        }
-        val metadata = ObjectMapper().readTree(output.toString(Charsets.UTF_8.name()))
+    private fun verifyAsset(s3: S3Client, file: File, key: String) {
+        val metadata = s3.headObject(HeadObjectRequest.builder().bucket(bucket.get()).key(key).checksumMode(ChecksumMode.ENABLED).build())
         val expected = Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(file.readBytes()))
-        val actual = metadata.path("ChecksumSHA256").asText()
-        val matches = actual == expected || (actual.contains('-') && objects.existingMatches(file, key))
-        check(matches && metadata.path("CacheControl").asText() == "public, max-age=31536000, immutable") {
+        val actual = metadata.checksumSHA256()
+        val matches = actual == expected || (actual?.contains('-') == true && existingMatches(s3, file, key))
+        check(matches && metadata.cacheControl() == "public, max-age=31536000, immutable") {
             "Unable to verify immutable object $key: checksum or cache metadata differs"
         }
+    }
+
+    private fun existingMatches(s3: S3Client, file: File, key: String): Boolean {
+        val request = GetObjectRequest.builder().bucket(bucket.get()).key(key).build()
+        return s3.getObject(request, ResponseTransformer.toBytes()).asByteArray().contentEquals(file.readBytes())
     }
 }
 

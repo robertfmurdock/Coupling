@@ -31,10 +31,10 @@ as the behavioral contract.
 :client:jsBrowserProductionVite → dist/js/production/{index.html, assets/*}
   → :client:uploadToS3 (ClientPublicationTask)
       1. aws s3 cp --recursive --no-overwrite assets → coupling/shared/assets/
-      2. for each asset (sequentially):
-           aws s3api head-object --checksum-mode ENABLED     ← one process per asset
+      2. for each asset (eight checks at a time):
+           AWS SDK S3 HeadObject with checksum mode ENABLED
            compare SHA256 + Cache-Control
-           (composite checksum → aws s3api get-object + byte compare)
+           (composite checksum → SDK GetObject + byte comparison)
       3. aws s3api put-object --if-none-match * → coupling/<version>/index.html
   → :deploy:<stage>:cloudFormationUpdate …
 ```
@@ -103,6 +103,25 @@ This card ends at that task and does not change the release order.
 
 ## Execution Log
 
+- 2026-12-08 — Release `1.1.1005` in [Build run 48088535102](https://github.com/robertfmurdock/Coupling/actions/runs/48088535102)
+  succeeded. `:client:uploadToS3` logged 3 s for copying and 79 s for asset
+  verification, then published the versioned index. This exceeded the
+  under-1-minute target. The same-version retry and post-release asset-load
+  check remain unverified.
+- 2026-12-08 — After the maintainer's approval recorded on this card, moved
+  verification to AWS SDK for Java S3 `HeadObject`, still bounded to eight
+  concurrent checks. Composite checksums use SDK `GetObject` and byte
+  comparison. Uploads retain the CLI's `--no-overwrite` and checksum options;
+  the versioned index retains its conditional create. Added the SDK dependency
+  to the plugin's own catalog. TestKit now uses a local HTTP S3 fixture and
+  checks concurrent requests, checksum mismatch, metadata, composite fallback,
+  retry, and index safety. Focused publication tests pass.
+- 2026-12-08 — An initial local `./gradlew check --max-workers=2` run failed
+  at `:sdk:jsNodeTest` with local-service failures. The maintainer reran the
+  full check successfully before this commit. The separate plugin check reports
+  pre-existing import-order lint errors in `TestLogHelpers.kt`,
+  `jstools.gradle.kts`, and `mp.gradle.kts`. No release has measured the new
+  SDK implementation yet.
 - 2026-12-08 — Read-only local comparison against already-published S3
   objects: 30 matching assets took 16.41 s with sequential `head-object`
   processes and 2.93 s with eight concurrent processes. The local production

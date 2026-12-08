@@ -39,6 +39,7 @@ dependencies {
     implementation("com.zegreatrob.tools:digger-plugin")
     implementation(kotlin("gradle-plugin", libs.versions.kotlin.get()))
     implementation(libs.jackson.databind)
+    implementation(libs.aws.sdk.s3)
     implementation(libs.kfc.gradle.plugin)
     implementation(libs.version.catalog.update.plugin)
     implementation(libs.log4j.core)

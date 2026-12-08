@@ -1,9 +1,13 @@
 package com.zegreatrob.coupling.plugins.deploy
 
+import com.sun.net.httpserver.HttpServer
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.setup
 import org.gradle.testkit.runner.GradleRunner
+import java.net.InetSocketAddress
 import java.nio.file.Files
+import java.security.MessageDigest
+import java.util.Base64
 import kotlin.test.Test
 
 class ClientPublicationTest {
@@ -11,12 +15,12 @@ class ClientPublicationTest {
     fun `asset verification runs concurrently before publishing the index`() = setup(World()) {
         prepare()
         asset.parentFile.resolve("second.js").writeText("asset two")
-        directory.resolve("require-concurrent-heads").writeText("")
     } exercise {
         publish().build()
     } verify { result ->
         publishedIndex.readText().assertIsEqualTo(index.readText())
         publishedAsset.parentFile.resolve("second.js").readText().assertIsEqualTo("asset two")
+        (maxConcurrentS3Requests.get() > 1).assertIsEqualTo(true)
         result.output.contains("Client asset copy:").assertIsEqualTo(true)
         result.output.contains("Client asset verification:").assertIsEqualTo(true)
     }
@@ -26,7 +30,6 @@ class ClientPublicationTest {
         prepare()
         asset.parentFile.resolve("second.js").writeText("asset two")
         directory.resolve("composite").writeText("")
-        directory.resolve("require-concurrent-downloads").writeText("")
     } exercise {
         publish().build()
     } verify {
@@ -55,7 +58,7 @@ class ClientPublicationTest {
     } verify {
         publishedIndex.readText().assertIsEqualTo(index.readText())
         publishedAsset.readText().assertIsEqualTo(asset.readText())
-        commands().none { it.startsWith("s3api get-object") && it.contains("shared/assets/") }.assertIsEqualTo(true)
+        s3GetCount.get().assertIsEqualTo(0)
     }
 
     @Test
@@ -67,14 +70,13 @@ class ClientPublicationTest {
     } exercise {
         publish().build()
     } verify {
-        commands().any { it.startsWith("s3api get-object") && it.contains("shared/assets/app-123.js") }.assertIsEqualTo(true)
+        s3GetCount.get().assertIsEqualTo(1)
     }
 
     @Test
     fun `asset conflict stops publication before writing the index`() = setup(World()) {
         prepare()
         asset.parentFile.resolve("second.js").writeText("asset two")
-        directory.resolve("require-concurrent-heads").writeText("")
         publishedIndex.writeText("existing index")
         publishedAsset.writeText("different asset")
     } exercise {
@@ -113,9 +115,52 @@ class ClientPublicationTest {
         val asset = directory.resolve("client/assets/app-123.js")
         val publishedIndex = directory.resolve("objects/coupling/$version/index.html")
         val publishedAsset = directory.resolve("objects/coupling/shared/assets/app-123.js")
+        private var s3Server: HttpServer? = null
+        val s3GetCount = java.util.concurrent.atomic.AtomicInteger()
+        val activeS3Requests = java.util.concurrent.atomic.AtomicInteger()
+        val maxConcurrentS3Requests = java.util.concurrent.atomic.AtomicInteger()
+        val s3Endpoint: String get() = "http://127.0.0.1:${s3Server?.address?.port}"
 
         fun prepare() {
             directory.resolve("settings.gradle.kts").writeText("rootProject.name = \"publication-fixture\"")
+            asset.parentFile.mkdirs()
+            asset.writeText("asset one")
+            index.writeText("new index")
+            publishedIndex.parentFile.mkdirs()
+            publishedAsset.parentFile.mkdirs()
+            writeFakeAws(directory)
+            s3Server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+                executor = java.util.concurrent.Executors.newCachedThreadPool()
+                createContext("/") { exchange ->
+                    val active = activeS3Requests.incrementAndGet()
+                    maxConcurrentS3Requests.updateAndGet { current -> maxOf(current, active) }
+                    val key = exchange.requestURI.path.removePrefix("/bucket/")
+                    val objectFile = directory.resolve("objects/$key")
+                    when (exchange.requestMethod) {
+                        "HEAD" -> if (objectFile.isFile) {
+                            val checksum = Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(objectFile.readBytes()))
+                            exchange.responseHeaders.add("x-amz-checksum-sha256", if (directory.resolve("composite").exists()) "$checksum-2" else checksum)
+                            exchange.responseHeaders.add("Cache-Control", "public, max-age=31536000, immutable")
+                            Thread.sleep(100)
+                            exchange.sendResponseHeaders(200, -1)
+                        } else {
+                            exchange.sendResponseHeaders(404, -1)
+                        }
+
+                        "GET" -> if (objectFile.isFile) {
+                            s3GetCount.incrementAndGet()
+                            val bytes = objectFile.readBytes()
+                            exchange.sendResponseHeaders(200, bytes.size.toLong())
+                            exchange.responseBody.use { it.write(bytes) }
+                        } else {
+                            exchange.sendResponseHeaders(404, -1)
+                        }
+                    }
+                    exchange.close()
+                    activeS3Requests.decrementAndGet()
+                }
+                start()
+            }
             directory.resolve("build.gradle.kts").writeText(
                 """
                 import com.zegreatrob.coupling.plugins.deploy.ClientPublicationTask
@@ -125,23 +170,21 @@ class ClientPublicationTest {
                     bucket.set("bucket")
                     version.set("$version")
                     awsExecutable.set(layout.projectDirectory.file("aws").asFile.absolutePath)
+                    awsRegion.set("us-east-1")
+                    s3Endpoint.set("$s3Endpoint")
                 }
                 """.trimIndent(),
             )
-            asset.parentFile.mkdirs()
-            asset.writeText("asset one")
-            index.writeText("new index")
-            publishedIndex.parentFile.mkdirs()
-            publishedAsset.parentFile.mkdirs()
-            writeFakeAws(directory)
         }
 
         fun publish(): GradleRunner = GradleRunner.create().withProjectDir(directory).withPluginClasspath()
+            .withEnvironment(mapOf("AWS_ACCESS_KEY_ID" to "test", "AWS_SECRET_ACCESS_KEY" to "test", "AWS_EC2_METADATA_DISABLED" to "true"))
             .withArguments("publishClient")
 
         fun commands(): List<String> = directory.resolve("commands").readLines()
 
         override fun close() {
+            s3Server?.stop(0)
             directory.deleteRecursively()
         }
     }
