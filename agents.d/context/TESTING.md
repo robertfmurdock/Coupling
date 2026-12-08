@@ -54,7 +54,9 @@ call the migration party repository's `load()` against local DynamoDB and verify
 the returned party and persisted changes before wiring in catalog selection.
 
 When adding lower-level coverage, consolidate redundant broader checks while
-preserving distinct integration evidence. Assert actual selection/state when that
+preserving distinct integration evidence. Resolve any overlap the same way:
+trim the broader check and keep the cheaper one. A variation stays at the
+broader level only when it shows a problem only through the integration. Assert actual selection/state when that
 is the claim; an option’s existence does not prove it is selected.
 
 Find reusable patterns with `rg --files`. Verify behavior, not source text or

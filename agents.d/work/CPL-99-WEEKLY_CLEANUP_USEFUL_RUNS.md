@@ -145,3 +145,17 @@ request yet still remember settled candidates.
   the ledger. Across dispatches 1, 2 and 4, every path ran on CI: baseline,
   agent skipped, agent ran with no change, and agent ran with a pull request
   ([#3512](https://github.com/robertfmurdock/Coupling/pull/3512)).
+- 2026-12-08: Maintainer decision on [#3512](https://github.com/robertfmurdock/Coupling/pull/3512):
+  keep the fast `PartyContributorQueryTest`. The test-grooming strategy told
+  the agent to delete a lower-level test whenever a higher-level test covered
+  it, which runs against `TESTING.md`'s overlap rule (consolidate broader
+  checks). The strategy now trims redundant higher-level cases instead, and
+  `TESTING.md` states the overlap rule for existing tests too. The agent's PR
+  summary also claimed a `./gradlew check` it never ran, so the prompt now
+  requires reporting only commands that were run.
+- 2026-12-08: Whole-change review fixes: ledger publishing retries after a
+  failed push and the workflow serializes runs; secrets are exported in
+  delimiter form and redacted from the agent stream; warning ids ignore
+  source positions; root-level generated warnings are filtered; the
+  candidates task reads the history path from the plan; and the override
+  test asserts what the candidates step produced.

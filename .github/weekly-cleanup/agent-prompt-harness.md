@@ -14,7 +14,9 @@ No filler phrases ("Let me check...", "Now I will...", "Based on my review...", 
 
 ### CI Context Overrides
 - `./gradlew check` was already run by the workflow before this prompt — do not run it again at the start.
-- The full Gradle build cache is warm — targeted and full validation runs are fast.
+- The baseline build already ran in this workspace, so tasks you have not affected are up to date and validation runs are fast.
+- This run's pull request runs its own `Build` check, which decides whether the change is mergeable.
+- Report only commands you ran in this session and their actual results. Do not state that a check passed unless you ran it and saw it pass.
 - **Validation strategy:**
   - For dead code deletions, use `agents.d/utilities/tcr-delete.sh` (see Investigation Protocol) — it runs the full build and records the verdict automatically.
   - For non-deletion changes (renames, style), run a full build before finishing:

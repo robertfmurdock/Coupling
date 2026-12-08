@@ -11,59 +11,71 @@ A pre-computed list of test files in the focus area is available at
 `__CANDIDATES_FILE__`. Read it first and use it as your starting point.
 Pick candidates from this list — do not scan for test files from scratch.
 
+#### Direction of the Ratchet
+
+This applies the overlap rule in `TESTING.md`. Keep the important check at the
+highest affected level and handle variations at the cheapest level that can
+observe them. Higher-level tests stay coarse:
+they prove the wiring and the behavior that only appears through the
+integration. Detail moves down; it never moves up.
+
+- **Never delete a lower-level test because a higher-level test also covers
+  it.** A fast, focused test that duplicates a slow one is the one to keep.
+- A variation stays at the higher level only when it exhibits a problem there
+  and nowhere cheaper, such as serialization, wiring, authorization or
+  cross-boundary behavior.
+
 #### Discovery Heuristic (apply to each candidate)
 
 1. **What boundary does this test verify?**
    Internal logic, module API, cross-module composition, GraphQL contract, or e2e behavior.
 
-2. **Is there a higher-level test that verifies the same primary behavioral property?**
-   If yes, cite it by full file path and test function name.
+2. **For a higher-level test case:** does a cheaper test already prove the same
+   variation, and does another case in the same higher-level test still prove
+   the wiring? Cite both by full file path and test name.
 
-3. **Does the candidate add variations, edge cases, or permutations not present
-   in the higher-level coverage?**
-   If yes → `verified-anchor-or-variation`. Stop.
+3. **For a lower-level test:** is there a variation that only a higher-level
+   test covers, which this level could observe? Cite the higher-level case.
 
-4. A candidate is actionable **only when** (2) is answered with a concrete
-   citation AND (3) is answered "no."
+#### Written Justification Required Before Any Edit
 
-#### Written Justification Required Before Any Deletion
+Before removing a higher-level test case, write:
 
-Before invoking `tcr-delete.sh`, write:
+1. The variation the case checks.
+2. The cheaper test that proves the same variation (full path, test name).
+3. The remaining higher-level case that still proves the wiring.
+4. Why the variation does not depend on the integration to show a problem.
 
-1. What behavioral intent this test verifies.
-2. The specific file(s) covering that intent at a higher level (full path, test name).
-3. Why the candidate adds no variation or edge case not in the cited coverage.
-4. How this aligns with the confidence-anchor strategy.
-
-If any of the four cannot be answered concretely, record the candidate as
-`test-grooming-gap` or `test-grooming-ambiguous` and stop.
+If any of the four cannot be answered concretely, record the verdict below
+without editing.
 
 #### Action Paths
 
-- **Redundant lower-level test (concrete higher-level anchor exists, no unique variation):**
-  Write the four-point justification, then use `tcr-delete.sh`. If build fails,
-  record `test-grooming-revert`.
-- **Under-integrated anchor (behavior crosses boundary, no higher-level test exists):**
-  Record `test-grooming-gap` — do not delete; note the missing higher-level test.
-- **Over-integrated unit test (integration harness for pure-logic test):**
-  Record `test-grooming-move-candidate` with target level noted. Do not move unless
-  the move is trivially mechanical within this run.
-- **Orphaned variation (confidence anchor was removed):**
-  Record `test-grooming-orphan` with the missing anchor noted.
-- **Confidence anchor or variation (adds unique edge cases):**
-  Record `verified-anchor-or-variation`. Retain.
+- **Redundant higher-level variation (cheaper proof and a remaining wiring
+  case both exist):** remove that one higher-level test case and run
+  `./gradlew check -q --console=plain 2>&1 | tail -100`. Record
+  `test-grooming-push-down`. Restore the case with `git checkout -- <file>` if
+  the check fails, and record `test-grooming-revert`.
+- **Variation only covered at a higher level but observable lower:** record
+  `test-grooming-move-candidate` naming the higher-level case and the target
+  test. Do not write the new test in this run.
+- **Under-integrated anchor (behavior crosses a boundary, no higher-level test
+  exists):** record `test-grooming-gap`.
+- **Orphaned variation (its confidence anchor was removed):** record
+  `test-grooming-orphan` with the missing anchor noted.
+- **Correctly placed:** record `verified-anchor-or-variation`.
 
 #### History Verdicts
 
 Append to `__HISTORY_FILE__` immediately after each verdict:
 
 ```
-- <TestFile.kt>: test-grooming-deleted — redundant; <PrimaryTestFile.kt> covers same behavior at <level>
-- <TestFile.kt>: test-grooming-revert — deletion attempted; build failed; behavioral gap confirmed
-- <TestFile.kt>: test-grooming-gap — no higher-level anchor exists; deletion would remove coverage
-- <TestFile.kt>: test-grooming-move-candidate — over-integrated; target level: <unit|integration|e2e>
+- <TestFile.kt>: test-grooming-push-down — removed <case>; <CheaperTest.kt> <test> covers it, <case> keeps the wiring
+- <TestFile.kt>: test-grooming-revert — removal attempted; build failed; case restored
+- <TestFile.kt>: test-grooming-move-candidate — <case> could move to <target test or level>
+- <TestFile.kt>: test-grooming-gap — no higher-level anchor exists
 - <TestFile.kt>: test-grooming-orphan — variation test; its confidence anchor is missing
-- <TestFile.kt>: verified-anchor-or-variation — adds edge cases not covered at higher level; retain
+- <TestFile.kt>: verified-anchor-or-variation — correctly placed; retain
 ```
 
 #### False-Positive Guards
@@ -76,6 +88,6 @@ Append to `__HISTORY_FILE__` immediately after each verdict:
 #### Scope
 
 - Maximum candidates evaluated **this session**: **3**.
-- Do not delete confidence-anchor tests — only redundant lower-level duplicates.
+- Remove at most one higher-level test case per run. Never delete a whole test file.
 - Do not attempt test moves across `client/` ↔ `server/` boundaries.
 - Do not modify test assertions.

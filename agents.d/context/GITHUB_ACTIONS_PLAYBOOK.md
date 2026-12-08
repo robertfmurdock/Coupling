@@ -21,6 +21,14 @@ Use this playbook when adding or changing GitHub Actions workflows.
   - If a declared safety gate fails, fail the step/job with a non-zero exit code.
   - Use `GITHUB_STEP_SUMMARY` for diagnostics, but never as a substitute for failing the run.
 
+## Shared Runner Setup
+- A job that runs the full `./gradlew check` prepares its runner with
+  `.github/actions/setup-coupling-build`. Add environment the build needs there,
+  not in one workflow, so every such job keeps the same hosts, toolchains,
+  secrets and build-cache settings.
+- Pass `gradle-build-cache-push: true` only for jobs whose AWS role can write
+  to the remote build cache.
+
 ## Configuration Values
 - Define each configuration value (limits, thresholds, names) in exactly one place.
 - For automation that generates both a plan and a rendered artifact (e.g. prompt templates),
