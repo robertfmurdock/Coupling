@@ -62,6 +62,8 @@ runs:
           echo "GRADLE_BUILD_CACHE_REGION=us-east-1"
           echo "GRADLE_BUILD_CACHE_BUCKET=${GRADLE_BUILD_CACHE_BUCKET}"
           echo "GRADLE_BUILD_CACHE_PUSH=${GRADLE_BUILD_CACHE_PUSH}"
-          echo "AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}"
-          echo "COUPLING_E2E_TEST_PASSWORD=${COUPLING_E2E_TEST_PASSWORD}"
+          for name in AUTH0_CLIENT_SECRET COUPLING_E2E_TEST_PASSWORD; do
+            delimiter="EOF_$(openssl rand -hex 16)"
+            printf '%s<<%s\n%s\n%s\n' "$name" "$delimiter" "${!name}" "$delimiter"
+          done
         } >> "$GITHUB_ENV"

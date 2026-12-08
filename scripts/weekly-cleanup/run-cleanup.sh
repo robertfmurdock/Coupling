@@ -53,6 +53,10 @@ CLAUDE_CODE_USE_BEDROCK=1 \
 pipeline_exits=("${PIPESTATUS[@]}")
 set -e
 
+# The stream is published as an artifact and rendered into the public ledger.
+perl -pi -e 'BEGIN { @secrets = grep { length } @ENV{qw(AUTH0_CLIENT_SECRET COUPLING_E2E_TEST_PASSWORD AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN)} }
+  for my $secret (@secrets) { s/\Q$secret\E/[REDACTED]/g }' "$STREAM"
+
 claude_exit="${pipeline_exits[0]}"
 jq_exit="${pipeline_exits[2]}"
 echo "Pipeline exit codes — claude: ${claude_exit}, jq: ${jq_exit}" >&2
