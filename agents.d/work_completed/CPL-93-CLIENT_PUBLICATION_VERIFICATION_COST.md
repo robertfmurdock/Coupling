@@ -16,8 +16,11 @@ earlier remaining-work range is preserved in Git history.
 See the [timing evidence](../research/work-card-timing-retrospective.md); the
 available intervals are not calibrated forecasts.
 
-Resumed 2026-12-08 at approximately 15:05 EST to gather release evidence and
-complete the remaining review.
+Started approximately 2026-12-07 16:30 EST (opening commit); closeout
+review completed approximately 2026-12-08 15:15 EST on local `master`. Elapsed
+calendar time is approximately 23 hours, including an overnight pause and other
+work. Focused time is unknown: the historical sessions do not provide enough
+continuous activity records to estimate it reliably. Push is not included.
 
 ## Goal and constraints
 
@@ -88,43 +91,55 @@ This card ends at that task and does not change the release order.
   download, composite checksum by bytes, asset conflict stopping before the
   index, and index conflict preservation. Any new verification path has its
   own scenario, including a mismatch that must still fail.
-- A real release publishes, the site loads its assets, and a retry of the
-  same version succeeds.
+- Successful releases and the TestKit retry scenario establish publication and
+  retry behavior; a direct production retry is not required. The live entry
+  JavaScript was retrieved successfully, without a browser execution check.
 
-## Plan
+## Outcome and closeout review
 
-**Next:** recover the original distribution for a same-version production retry,
-or decide how to obtain equivalent evidence, then complete the whole-change
-closeout review. The release timings below meet the performance target; the live
-retry remains an acceptance gap.
+The SDK verifies shared assets concurrently before conditional index publication.
+Three subsequent releases took 4–7 s for copying and verification combined,
+meeting the under-one-minute goal. An identical retry is covered at the task
+boundary; a real same-version retry was not performed. The maintainer accepted
+existing delivery and test evidence as proportionate to the objective.
 
-1. **Measure the phases.** Time the copy and the verification of a
-   production build locally, using read-only `head-object` calls against the
-   published shared prefix. Confirm whether per-asset CLI processes dominate.
-   If they do not, revise this plan with what does.
-2. **Prototype the candidates and compare them.** Measure each against the
-   same asset set and keep the numbers here:
-   - The existing `head-object` checks, run concurrently with a bound.
-   - A single process doing all checks, for example the AWS CLI batched by
-     a small script, or an in-process AWS SDK client. The maintainer has
-     approved experimenting with the AWS SDK.
-   - A paginated `list-objects-v2` to find the assets that already existed,
-     with checksum calls kept for new or ambiguous objects. A listing returns
-     no SHA256 values, so it cannot replace verification by itself.
+### Component map and test walkthrough
 
-   Keep prototypes temporary, under the
-   [tooling lifetime guidance](../context/TOOLING_LIFETIME.md).
-3. **Ship the best option that needs no new dependency.** Bounded concurrency
-   is the likely choice. Keep the existing `ClientPublicationTest` scenarios
-   passing and add one for each new path, including a mismatch that must
-   still fail. Record before and after timings from a real release.
-4. **Decision, only if needed.** If step 3 misses the under-1-minute target and
-   the measurements favor an in-process AWS SDK or another new dependency in
-   build logic, bring the numbers and the trade-off to the maintainer before
-   adding it. Otherwise close the card after step 3.
+`release` → `:client:uploadToS3` → shared asset copy → SDK verification →
+conditional versioned index → deployed site.
+
+- The existing [client release wiring](../../client/build.gradle.kts) supplies
+  the production distribution to [ClientPublicationTask](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTask.kt).
+  CPL-93 added phase timings and bounded parallel verification, first through
+  the CLI and then through the S3 SDK. The existing copy still creates shared
+  assets without overwriting them.
+- The task checks each object's checksum and cache metadata, downloading bytes
+  for composite checksums, before reusing [ImmutableS3Objects](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/ImmutableS3Objects.kt)
+  to conditionally publish the versioned index. Its catalog now supplies the
+  S3 SDK to the plugin build.
+- [ClientPublicationTest](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt)
+  exercises the task using TestKit, a fake CLI and an HTTP S3 fixture. Its
+  concurrency scenario observes overlapping requests and published output;
+  retry and composite scenarios exercise matching bytes; asset and index
+  conflict scenarios show that publication stops without replacing existing
+  content. These fixtures are not a production AWS retry.
+- Successful releases exercise the deployed path and report phase durations.
+  The live site's entry JavaScript returned HTTP 200; browser execution was not
+  separately checked.
+
+The whole-change review covered production ownership and data flow, test
+assertions using Testmints and the repository testing guidance, and the changed
+Gradle task and dependency against the applicable Gradle best-practices guidance.
+The task uses declared inputs and TestKit, and the SDK version is catalogued.
+No in-scope refactor was identified. Historical full-check and focused-test
+results are recorded below; no production code changed during closeout.
 
 ## Execution Log
 
+- 2026-12-08 — The maintainer accepted release measurements and the existing
+  task-level retry and conflict tests as proportionate evidence. A production
+  retry and browser execution check are not required for this performance
+  change; neither is claimed as having occurred.
 - 2026-12-08 — The maintainer authorized a production retry. Rebuilding the
   1.1.1011 tag with `-Pversion=1.1.1011` succeeded, but its index differed
   from the S3-published index and referenced different hashed assets. The
