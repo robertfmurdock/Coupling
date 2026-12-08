@@ -122,7 +122,7 @@ Adjacent observations, now owned by follow-up cards:
   They have no sources (`installDist` reported NO-SOURCE). The usable JVM
   install is `:cli:installJvmDist`, so a stale `build/install/cli-jvm` from an
   earlier run can look current. The website's JVM download is broken as a result.
-  [CPL-94](../work/CPL-94-JVM_CLI_DOWNLOAD_ARTIFACT.md) owns the fix.
+  [CPL-94](CPL-94-JVM_CLI_DOWNLOAD_ARTIFACT.md) owns the fix.
 - The sandbox API returned HTTP 500, not 401, for an invalid bearer token on
   every runtime.
   [CPL-95](../work/CPL-95-INVALID_TOKEN_UNAUTHORIZED_RESPONSE.md) owns the fix.
