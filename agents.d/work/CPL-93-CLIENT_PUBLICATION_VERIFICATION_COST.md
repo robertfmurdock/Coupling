@@ -93,6 +93,10 @@ This card ends at that task and does not change the release order.
 
 ## Plan
 
+**Next:** obtain authorization for a same-version production retry, then record
+its result and complete the whole-change closeout review. The release timings
+below meet the performance target; the live retry remains an acceptance gap.
+
 1. **Measure the phases.** Time the copy and the verification of a
    production build locally, using read-only `head-object` calls against the
    published shared prefix. Confirm whether per-asset CLI processes dominate.
@@ -120,6 +124,13 @@ This card ends at that task and does not change the release order.
 
 ## Execution Log
 
+- 2026-12-08 — Subsequent successful releases measured copy and verification
+  at 3 s and 1 s ([run 48102873469](https://github.com/robertfmurdock/Coupling/actions/runs/48102873469)),
+  4 s and 3 s ([run 48103674494](https://github.com/robertfmurdock/Coupling/actions/runs/48103674494)),
+  and 3 s and 2 s ([run 48130299008](https://github.com/robertfmurdock/Coupling/actions/runs/48130299008)).
+  On the same day the public site served version 1.1.1011 and its referenced
+  entry JavaScript returned HTTP 200. This checks retrieval of that asset,
+  not browser execution or a same-version publication retry.
 - 2026-12-08 — Release `1.1.1005` in [Build run 48088535102](https://github.com/robertfmurdock/Coupling/actions/runs/48088535102)
   succeeded. `:client:uploadToS3` logged 3 s for copying and 79 s for asset
   verification, then published the versioned index. This exceeded the
