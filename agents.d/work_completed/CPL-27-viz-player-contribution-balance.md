@@ -108,7 +108,7 @@ date. One daily aggregate supplies the stacked chart, tooltip and values table.
 - The maintainer accepted the native keyboard, zoom, and browser accessibility
   evidence for closeout. Direct VoiceOver confirmation was best effort and
   spoken output remains unverified. Follow the repository's
-  [browser interaction evidence guidance](../context/TESTING.md#browser-interaction-evidence).
+  [browser interaction evidence guidance](../context/TESTING_BROWSER.md#browser-interaction-evidence).
 
 - A second whole-change review covered the tests, production design and the
   rendered design separately. Unit tests now cover the omission handoff from the

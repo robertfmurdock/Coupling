@@ -241,7 +241,7 @@ keep measured byte/request changes separate from timing claims.
 ### AWS Parameters and Provisioning
 
 Local Express startup and tests use the Stripe and test-account parameters
-described in [Testing](TESTING.md#local-integration-environment).
+described in [Testing](TESTING_LOCAL_ENVIRONMENT.md).
 
 Use the configured AWS identity with `ssm:GetParameters` and key decryption access.
 If a required resource cannot be provisioned through the existing deployment,
@@ -296,7 +296,7 @@ tests) from assertion failures after a browser session starts. A completed brows
 suite with a navigation/assertion failure is not evidence to repeat sandbox
 diagnosis. Record the actual failure and investigate its boundary.
 For crashes in downloaded Chrome after an outside-sandbox run, see
-[Chrome for Testing startup failures](TESTING.md#chrome-for-testing-startup-failures).
+[Chrome for Testing startup failures](TESTING_BROWSER.md#chrome-for-testing-startup-failures).
 
 ## Change Coupling Rules
 - Keep build logic updates and required consumer updates in one change set.

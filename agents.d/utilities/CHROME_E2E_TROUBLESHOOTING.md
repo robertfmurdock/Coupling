@@ -1,6 +1,6 @@
 # Chrome for Testing E2E Troubleshooting Guide
 
-Start with [Chrome for Testing startup failures](../context/TESTING.md#chrome-for-testing-startup-failures)
+Start with [Chrome for Testing startup failures](../context/TESTING_BROWSER.md#chrome-for-testing-startup-failures)
 to confirm the failing version and refresh only that browser download.
 
 ## Problem Summary

@@ -96,11 +96,11 @@ Local Build Troubleshooting
 ---------------------------
 
 Start the local Express stack with `./gradlew :server:start`. See the
-[local integration environment](agents.d/context/TESTING.md#local-integration-environment)
+[local integration environment](agents.d/context/TESTING_LOCAL_ENVIRONMENT.md)
 for Docker, certificate, and AWS setup.
 
 If a local build fails with `tab crashed` or `session not created` before the
-browser tests start, see [Chrome for Testing recovery](agents.d/context/TESTING.md#chrome-for-testing-startup-failures).
+browser tests start, see [Chrome for Testing recovery](agents.d/context/TESTING_BROWSER.md#chrome-for-testing-startup-failures).
 
 AI Agent Guidance
 ------------------

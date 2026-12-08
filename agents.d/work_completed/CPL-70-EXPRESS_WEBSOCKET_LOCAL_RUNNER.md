@@ -91,7 +91,7 @@ Follow the shared
 
 [CPL-73](CPL-73-EXPRESS_DEFAULT_LOCAL_AND_TEST_RUNNER.md) promoted Express to
 the default and removed the experimental commands. See the
-[local integration environment](../context/TESTING.md#local-integration-environment)
+[local integration environment](../context/TESTING_LOCAL_ENVIRONMENT.md)
 for current startup and test instructions.
 
 ## HTTP baseline evidence

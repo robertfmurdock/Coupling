@@ -10,6 +10,8 @@ available before any build runs; edit Markdown directly without regeneration.
 | --- | --- | --- |
 | [Architecture](ARCHITECTURE_CANONICAL.md) | Ownership or cross-module design | Module boundaries and system-specific paths |
 | [Testing](TESTING.md) | Behavior changes or test edits | Test-first development, TestMints, scenario design |
+| [Browser and UI testing](TESTING_BROWSER.md) | Rendered UI, client interaction or accessibility, browser/E2E suites, browser performance, or a browser that fails to start | UI suite choice, browser evidence, E2E diagnostics |
+| [Local integration environment](TESTING_LOCAL_ENVIRONMENT.md) | Endpoint, SDK integration or E2E tests, `:server:start`, or their credentials | Local stack, test-account passwords, SSM access |
 | [Production style](PLAYBOOK_CODE_STYLE.md) | Production source edits | Kotlin design, formatting, and interop conventions |
 | [Examples](FEW_SHOT_CODE_STYLE.md) | A production style decision needs illustration | Illustrative patterns; verify against current code |
 | [GraphQL](PLAYBOOK_GRAPHQL.md) | Schema, operation, or mutation changes | Cross-layer synchronization and validation recipe |

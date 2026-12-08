@@ -38,7 +38,7 @@ come from shell exports locally and GitHub Actions secrets in CI; the separate
 E2E password already comes from SSM.
 
 [CPL-45](../work_completed/CPL-45-E2E_PASSWORD_SSM.md) describes the earlier E2E migration. Its status
-is historical; inspect current code and [Testing](../context/TESTING.md#local-integration-environment)
+is historical; inspect current code and [Testing](../context/TESTING_LOCAL_ENVIRONMENT.md)
 for the implemented behavior rather than replaying that work.
 
 ## Ownership and discovery
