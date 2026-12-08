@@ -189,7 +189,7 @@ Evidence needs don't justify provisioning temporary external resources or new
 maintained tooling. Use existing capabilities first. Strictly necessary
 infrastructure needs a concrete task requirement and explicit authorization. For
 proposed scripts, harnesses or automation, apply [tooling purpose and
-lifetime](GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime): state the recurring
+lifetime](TOOLING_LIFETIME.md): state the recurring
 need and owner, or keep the experiment temporary and keep its findings.
 
 Adding production logs and waiting for real traffic is a last resort. Try

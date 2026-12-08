@@ -93,7 +93,7 @@ under the migration strategy. It is outside this card and is not a completion ga
   scoped policy change and the evidence above, not future migration capabilities
   or legacy permission retirement.
 
-Reuse existing tasks and application paths under [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
+Reuse existing tasks and application paths under [tooling purpose and lifetime](../context/TOOLING_LIFETIME.md).
 Do not create a fixture framework or AWS resources solely to produce evidence.
 
 ## Current State

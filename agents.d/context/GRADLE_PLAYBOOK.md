@@ -7,6 +7,11 @@ Use `$gradle-best-practices` when reviewing or changing Gradle build logic.
 If the skill is unavailable, consult the official Gradle best-practices guide
 for the affected area and record that fallback in the review.
 
+Before retaining scripts, harnesses or automation, apply
+[Tooling Purpose and Lifetime](TOOLING_LIFETIME.md). For Gradle, AWS or browser
+failures caused by the agent's execution environment, see the
+[agent execution environment](AGENT_ENVIRONMENT.md).
+
 ## Scope Classification
 - Classify the change before editing:
   - Root build logic (`build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`)
@@ -31,36 +36,6 @@ for the affected area and record that fallback in the review.
   automation subproject (for example under `scripts/`).
 - Add root-level tasks only when they are true cross-repo orchestration entry
   points that must coordinate multiple modules.
-
-## Tooling Purpose and Lifetime
-
-Treat committed tooling as maintained product code: it adds dependencies,
-execution paths, tests and future work. Before adding or expanding a tool, name
-its recurring user/workflow, the gap in existing capabilities, its owning module
-and its supported contract. An investigation, a work-card evidence requirement,
-or wrapping a script in a Gradle task does not by itself justify permanent code.
-
-- Reuse existing application paths, test suites, Gradle tasks and external tools
-  first. Extend the owner of the behavior rather than creating a parallel runner,
-  configuration path, fixture framework or reporting subsystem.
-- Keep one-off probes and experimental scripts in temporary locations outside
-  tracked source. Retain concise findings, sanitized evidence, conditions and
-  limitations. Remove experimental source and wiring before the slice is committed;
-  do not archive executable source in research directories for hypothetical reuse.
-- Promote an experiment to maintained tooling only when the recurring need is
-  concrete and within the agreed scope. Describe its users, owner, invocation,
-  inputs/outputs, side effects, cleanup and maintenance cost in the slice design.
-  If that changes the task's scope materially, resolve it with the owner first.
-- For retained repository automation, use Gradle as the execution and dependency
-  model, with logic in the appropriate module and established project language
-  and conventions. A Gradle wrapper around an ad hoc program does not establish
-  reuse, ownership or correctness; apply the task conventions below as well.
-- Test application behavior at its existing owning boundary. Add tests of a tool
-  when that tool's supported behavior is itself an intended maintained deliverable;
-  proving a new probe works is not progress on the application's contract.
-- Remove superseded tooling and its exclusive tests, dependencies and wiring.
-  Passing tests and dormant/opt-in status do not establish ongoing value. In work
-  cards, distinguish historical experiments from current implementation instructions.
 
 ## Task and Automation Conventions
 - Express repository automation as Gradle tasks executed via `./gradlew`.
@@ -237,66 +212,6 @@ fewer CDN requests alone does not establish a smaller delivered payload. Inspect
 emitted consumers and surviving peer/external URLs as well as source references.
 Use the [performance harness](../../e2e/performance/README.md) where applicable;
 keep measured byte/request changes separate from timing claims.
-
-### AWS Parameters and Provisioning
-
-Local Express startup and tests use the Stripe and test-account parameters
-described in [Testing](TESTING_LOCAL_ENVIRONMENT.md).
-
-Use the configured AWS identity with `ssm:GetParameters` and key decryption access.
-If a required resource cannot be provisioned through the existing deployment,
-prepare exact CloudShell commands for the owner. Do not change AWS profiles or
-copy credentials into tracked files, task inputs or logs. Remote GitHub secret
-deletion and shell-profile edits are separate owner cleanup.
-
-### AWS SSO and Gradle Daemons
-
-- Before treating an AWS failure as an expired login, verify the active shell
-  with `aws sts get-caller-identity`.
-- If that succeeds but Gradle reports it cannot start `aws`, stop the daemon
-  with `./gradlew --stop` and retry once. Gradle daemons retain the environment
-  from when they started, including `PATH` and AWS profile variables.
-- If the identity check reports missing or expired SSO credentials, ask the
-  repository owner to run `aws sso login`; do not modify AWS profiles or try to
-  bypass the configured credentials.
-
-### Browser Tests and Sandboxed Daemons
-
-Chrome launched by Gradle inherits the daemon's execution restrictions. On this
-macOS agent host, browser startup has failed inside the sandbox and succeeded
-outside it. Do not spend an initial run rediscovering this restriction.
-
-- Run Gradle outside the agent sandbox from the first attempt, including focused
-  Node/JVM tasks: they can otherwise start a sandboxed daemon that a later browser
-  task reuses. Use the execution tool's outside-sandbox mode and existing matching
-  permissions (such as `gradle-docker`) without asking for redundant confirmation.
-  For `exec_command`, use `sandbox_permissions = "require_escalated"`; the active
-  execution policy determines whether additional approval is actually needed.
-- Reuse daemons started outside the sandbox. Do not routinely add `--no-daemon`:
-  browser tests require an unsandboxed daemon, not a fresh or single-use daemon.
-- If a daemon was accidentally started inside the sandbox, run `./gradlew --stop`
-  outside the sandbox before retrying browser-bearing tasks, then run normally.
-  If provenance is unknown, establish it or stop idle daemons once before the
-  browser run. Avoid stopping another contributor's active build.
-- On this machine, pass `./gradlew <tasks and options>` directly to the
-  execution tool, with the repository as its working directory. If your
-  harness approves commands by matching their text (for example, Codex's saved
-  command rules), shell redirection (`>`, `2>&1`), pipelines (including `tee`),
-  and shell wrappers can prevent the existing `./gradlew` approval from
-  matching and trigger a new approval prompt. For long runs, pass `--console=plain`, use a short
-  initial yield, poll the returned session ID, and inspect Gradle's reports
-  for detailed results.
-  If an environment wrapper is required, reuse a matching existing approval.
-- If outside-sandbox execution is denied, report that blocker. Do not retry the
-  same sandboxed browser launch, weaken tests, disable Chrome's own sandbox, or
-  change global agent permissions to work around it.
-
-Distinguish startup failures (`session not created`, Chrome exits before any
-tests) from assertion failures after a browser session starts. A completed browser
-suite with a navigation/assertion failure is not evidence to repeat sandbox
-diagnosis. Record the actual failure and investigate its boundary.
-For crashes in downloaded Chrome after an outside-sandbox run, see
-[Chrome for Testing startup failures](TESTING_BROWSER.md#chrome-for-testing-startup-failures).
 
 ## Change Coupling Rules
 - Keep build logic updates and required consumer updates in one change set.

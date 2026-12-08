@@ -15,7 +15,9 @@ available before any build runs; edit Markdown directly without regeneration.
 | [Production style](PLAYBOOK_CODE_STYLE.md) | Production source edits | Kotlin design, formatting, and interop conventions |
 | [Examples](FEW_SHOT_CODE_STYLE.md) | A production style decision needs illustration | Illustrative patterns; verify against current code |
 | [GraphQL](PLAYBOOK_GRAPHQL.md) | Schema, operation, or mutation changes | Cross-layer synchronization and validation recipe |
-| [Gradle](GRADLE_PLAYBOOK.md) | Build/dependency/automation edits or build failures | Build conventions, cache policy, AWS diagnosis |
+| [Gradle](GRADLE_PLAYBOOK.md) | Build/dependency/automation edits or build failures | Build conventions, task wiring, cache policy |
+| [Agent execution environment](AGENT_ENVIRONMENT.md) | A task needs AWS access or resources, or a Gradle, AWS or browser command fails in a way the change didn't cause | AWS parameters and provisioning, SSO and daemon diagnosis, sandboxed browser runs |
+| [Tooling purpose and lifetime](TOOLING_LIFETIME.md) | Adding, expanding or retaining a script, harness, fixture framework or automation | When tooling is justified, temporary experiments, removal |
 | [GitHub Actions](GITHUB_ACTIONS_PLAYBOOK.md) | Workflow edits | CI orchestration and safety gates |
 | [Work cards](WORK_CHECKLIST.md) | Multi-commit work or handoffs | Safe slice planning and durable progress |
 | [Closing a work card](WORK_CLOSEOUT.md) | A card's acceptance evidence is complete, or closing or reopening an older card | Whole-change review, closeout review, archiving and reopening |

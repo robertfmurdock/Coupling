@@ -45,7 +45,7 @@ existing prerelease flag; test the features enabled by both flag states. Follow
 - Use existing server response tests and the normal application browser suite.
   Add tests alongside application behavior, not a separate CSP observation tool,
   synthetic instrument suite or reporting subsystem. Follow
-  [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
+  [tooling purpose and lifetime](../context/TOOLING_LIFETIME.md).
 - No new report receiver, deployed collection service, AWS resources, gateway
   methods, roles, log groups or feature flags. Field telemetry is not a prerequisite.
   Do not restore the discarded manual-production-edit experiment workflow.

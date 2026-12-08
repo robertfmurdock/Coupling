@@ -1,7 +1,7 @@
 # Welcome lab baseline
 
 Run directly outside the agent sandbox. On this machine, follow the
-[Gradle execution guidance](../../agents.d/context/GRADLE_PLAYBOOK.md#browser-tests-and-sandboxed-daemons).
+[Gradle execution guidance](../../agents.d/context/AGENT_ENVIRONMENT.md#browser-tests-and-sandboxed-daemons).
 
 ```sh
 ./gradlew :e2e:measureWelcomePerformance

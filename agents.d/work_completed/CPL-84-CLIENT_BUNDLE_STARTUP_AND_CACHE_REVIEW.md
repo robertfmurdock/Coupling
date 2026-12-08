@@ -19,7 +19,7 @@ about those flows and do not block the Welcome and cross-release cache review.
 Preserve UI behavior, dynamic import behavior, release selection, and
 [CPL-81’s write-once asset contract](CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md).
 Use existing build and browser capabilities with read-only release access.
-Apply the [tooling lifetime guidance](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime)
+Apply the [tooling lifetime guidance](../context/TOOLING_LIFETIME.md)
 if a recurring analysis need emerges.
 
 ## Feature flow

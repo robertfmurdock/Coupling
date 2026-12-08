@@ -42,7 +42,7 @@ from SSM using the configured AWS identity.
 Local and CI identities need `ssm:GetParameters` on the named parameters and
 decryption access to their encryption key. Missing/blank parameters fail with the
 parameter name; AWS lookup failures ask you to check credentials and access.
-Follow the [AWS diagnosis](GRADLE_PLAYBOOK.md#aws-sso-and-gradle-daemons) before
+Follow the [AWS diagnosis](AGENT_ENVIRONMENT.md#aws-sso-and-gradle-daemons) before
 changing profiles or authentication behavior. If lookup succeeds but SDK tests
 receive HTTP 401, verify that the named parameter belongs to the correct test
 account. Do not print passwords, copy them into files, or substitute the E2E

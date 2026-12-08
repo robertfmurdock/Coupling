@@ -48,7 +48,7 @@ Do not retain the obsolete approximate-attribution prerequisite.
 observability beyond test logs. It is not a gate: deliver a required emitter fix
 here if necessary and share the committed contract/evidence.
 
-Follow [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
+Follow [tooling purpose and lifetime](../context/TOOLING_LIFETIME.md).
 The existing shell harness and its invocations below are historical evidence,
 not instructions to expand it. Use ordinary Gradle tasks and standard queries;
 retain automation only for a demonstrated recurring need, with an owner and

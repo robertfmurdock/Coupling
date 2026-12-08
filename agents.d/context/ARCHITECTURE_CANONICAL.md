@@ -196,7 +196,7 @@ behavior, controlled cache comparisons or actual network bytes. Retain findings
 and limitations, and feed reusable signals back into application observability
 where useful. New collection infrastructure or maintained tooling needs a concrete
 recurring use and clear ownership; follow
-[tooling purpose and lifetime](GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
+[tooling purpose and lifetime](TOOLING_LIFETIME.md).
 
 ## Existing Utilities
 

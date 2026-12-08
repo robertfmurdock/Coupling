@@ -122,7 +122,7 @@ launches a browser. The browser fixture deliberately
 injects failures and writes its expected evidence under
 `e2e/build/reports/browser-diagnostics-fixture/`, even when its assertions pass.
 Run browser-bearing tasks outside the sandbox with a daemon started outside it,
-following the Gradle playbook. Capture ownership, limits, and redaction live in
+following the [agent execution environment](AGENT_ENVIRONMENT.md#browser-tests-and-sandboxed-daemons). Capture ownership, limits, and redaction live in
 `e2e/diagnostics/browser-diagnostics.mjs`.
 
 The fixture owns ChromeDriver before requesting a session and stops it even when
@@ -140,7 +140,7 @@ for the full-suite gate.
 
 If `:e2e:jsNodeDiagnosticsBrowserTest` or `:e2e:e2eRun` reports `tab crashed` or
 `session not created` on `POST /session`, first confirm Gradle ran outside the
-agent sandbox and used a daemon started outside it, following the Gradle playbook.
+agent sandbox and used a daemon started outside it, following the [agent execution environment](AGENT_ENVIRONMENT.md#browser-tests-and-sandboxed-daemons).
 On macOS, look for matching
 `Google Chrome for Testing*.ips` reports in `~/Library/Logs/DiagnosticReports/`.
 The WebDriver error or test output gives the browser version. For the diagnostic

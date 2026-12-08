@@ -91,7 +91,7 @@ This card ends at that task and does not change the release order.
      no SHA256 values, so it cannot replace verification by itself.
 
    Keep prototypes temporary, under the
-   [tooling lifetime guidance](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
+   [tooling lifetime guidance](../context/TOOLING_LIFETIME.md).
 3. **Ship the best option that needs no new dependency.** Bounded concurrency
    is the likely choice. Keep the existing `ClientPublicationTest` scenarios
    passing and add one for each new path, including a mismatch that must

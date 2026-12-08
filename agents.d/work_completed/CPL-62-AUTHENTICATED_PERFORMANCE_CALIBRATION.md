@@ -72,7 +72,7 @@ Browser tooling remains appropriate for evidence logs cannot establish: cold/war
 cache control, rendering metrics, protocol bytes, generated imports and first-use
 loading behavior. Reuse `e2e/performance/` and ordinary application tests. Do not
 create a parallel recorder, observer framework, fixture system or experiment runner.
-Apply [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
+Apply [tooling purpose and lifetime](../context/TOOLING_LIFETIME.md).
 
 ## Acceptance Evidence
 

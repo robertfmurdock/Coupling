@@ -53,7 +53,7 @@ before/after pairs.
 
 The task builds and starts the local stack and requires the normal E2E network
 access. Agents must run it outside the sandbox; see the
-[Gradle playbook](../../agents.d/context/GRADLE_PLAYBOOK.md#browser-tests-and-sandboxed-daemons).
+[agent execution environment](../../agents.d/context/AGENT_ENVIRONMENT.md#browser-tests-and-sandboxed-daemons).
 Use `-PcaptureViewport=390x844` for narrow evidence and `-PcaptureLabel=After` for
 the matching later capture. Defaults are `contribution-overview`, `Capture`, and
 `1280x900`. Viewport dimensions must be integers from 1 to 8192; unsupported sizes

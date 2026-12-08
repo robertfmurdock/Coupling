@@ -74,16 +74,17 @@ in-scope findings in the whole-card refactor pass.
   session output for logs.
 - Run Gradle outside the agent sandbox using existing execution permissions and
   reuse daemons started outside it. Stop accidentally sandboxed daemons before
-  browser runs; follow [browser execution guidance](agents.d/context/GRADLE_PLAYBOOK.md#browser-tests-and-sandboxed-daemons).
+  browser runs; follow [browser execution guidance](agents.d/context/AGENT_ENVIRONMENT.md#browser-tests-and-sandboxed-daemons).
 - Before retaining investigation or automation code, apply the
-  [tooling purpose and lifetime guidance](agents.d/context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
+  [tooling purpose and lifetime guidance](agents.d/context/TOOLING_LIFETIME.md).
 - Reuse established capabilities; keep changes scoped and consistent with local
   patterns. Investigate intentional-looking overrides before changing them.
 - For GraphQL changes, keep schema, server, SDK, and tests synchronized. Deprecated
   APIs delegate through canonical command/mutation paths. Use
   `agents.d/utilities/graphql-ref-scan.sh <pattern>` for discovery, not verification.
 - Do not modify or bypass configured AWS profiles. For AWS/Gradle failures, follow
-  the credential and daemon diagnosis in the Gradle playbook.
+  the credential and daemon diagnosis in the
+  [agent execution environment](agents.d/context/AGENT_ENVIRONMENT.md).
 
 ## Task-Based Guidance
 
@@ -112,6 +113,8 @@ Load the documents relevant to the work, not the entire context directory:
   that gap and consult current authoritative web-platform documentation.
 - [GraphQL](agents.d/context/PLAYBOOK_GRAPHQL.md): schema, operations, and mutation routing.
 - [Gradle](agents.d/context/GRADLE_PLAYBOOK.md): build logic, dependencies, automation, or build failures.
+  For failures from the agent's sandbox, daemons or AWS credentials, use the
+  [agent execution environment](agents.d/context/AGENT_ENVIRONMENT.md).
   Use `$gradle-best-practices` when reviewing or changing Gradle build logic.
 - [GitHub Actions](agents.d/context/GITHUB_ACTIONS_PLAYBOOK.md): workflow changes.
 - [Context index](agents.d/context/README.md): further task-specific references.

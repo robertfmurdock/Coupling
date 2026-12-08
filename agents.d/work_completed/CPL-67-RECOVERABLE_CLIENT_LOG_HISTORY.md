@@ -17,7 +17,7 @@ central telemetry, cross-device history, guaranteed crash durability or automati
 upload. No backend ingestion, vendor SDK or general log-viewer product is implied.
 
 Follow the [observability principle](../context/ARCHITECTURE_CANONICAL.md#observability)
-and [tooling purpose and lifetime](../context/GRADLE_PLAYBOOK.md#tooling-purpose-and-lifetime).
+and [tooling purpose and lifetime](../context/TOOLING_LIFETIME.md).
 The recurring consumer is a user/developer recovering recent client activity for
 investigation. This is application functionality, not a new measurement runner.
 
