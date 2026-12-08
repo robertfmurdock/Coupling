@@ -77,7 +77,7 @@ abstract class WeeklyCleanupRenderLogSummaryTask : WeeklyCleanupLogTask() {
 
         if (truncated) {
             lines += ""
-            lines += "_(truncated — see full log in `.github/weekly-cleanup/logs/`)_"
+            lines += "_(truncated — see the full log on the `$WEEKLY_CLEANUP_LEDGER_BRANCH` branch)_"
         }
 
         val out = File(outputFilePath.get())

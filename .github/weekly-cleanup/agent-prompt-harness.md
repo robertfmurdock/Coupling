@@ -30,15 +30,15 @@ No filler phrases ("Let me check...", "Now I will...", "Based on my review...", 
 Read the repository-root `AGENTS.md` and the architecture guidance in
 `agents.d/context/ARCHITECTURE_CANONICAL.md`. Load testing, production style, or
 Gradle guidance only when the selected cleanup needs it. Read
-`.github/weekly-cleanup/cleanup-history.md` — skip candidates listed as
+`__HISTORY_FILE__` — skip candidates listed as
 `verified-in-use`; investigate `queued` candidates first. Repository layout and
 modules are available directly from `settings.gradle.kts`; no generated context
 files or bootstrap task are required.
 
 ### Turn Budget and History Priority
-**The cleanup-history.md entry is the primary deliverable of every run.** A run that records "no safe target found" is a success. A run that exhausts all turns without writing history is a failure.
+**The cleanup history entry is the primary deliverable of every run.** A run that records "no safe target found" is a success. A run that exhausts all turns without writing history is a failure.
 
-- **Write to `.github/weekly-cleanup/cleanup-history.md` immediately after each candidate verdict** — do not defer to the end.
+- **Write to `__HISTORY_FILE__` immediately after each candidate verdict** — do not defer to the end.
 - **When you identify a new candidate, immediately write it as `queued` in history before investigating it.** This guarantees forward state even if the run is truncated.
 - After evaluating **3 candidates** in this session without finding a safe deletion target, stop. Count only candidates you actually run `tcr-delete.sh` on now — do not count entries already in history when this session started. Any remaining identified candidates are already in history as `queued`.
 - If at any point you find yourself unsure how many turns remain, treat it as "low" — write history and stop rather than continue searching.
@@ -46,7 +46,7 @@ files or bootstrap task are required.
 __STRATEGY_CONTENT__
 
 ### Cleanup History
-The TCR delete script writes history automatically for `deleted` and `verified-in-use` verdicts. For other verdicts, append manually to `.github/weekly-cleanup/cleanup-history.md` immediately after the verdict is reached — do not defer to the end:
+The TCR delete script writes history automatically for `deleted` and `verified-in-use` verdicts. For other verdicts, append manually to `__HISTORY_FILE__` immediately after the verdict is reached — do not defer to the end:
 
 ```
 ## __RUN_DATE__ (run-__CLEANUP_RUN_ID__) — __FOCUS_AREA__

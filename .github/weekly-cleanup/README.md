@@ -7,6 +7,14 @@ This directory contains policy and operator notes for the scheduled cleanup PR w
 - `agent-prompt.md`: standalone prompt reference.
 - Shared contribution guidance: [AGENTS.md](../../AGENTS.md); no bootstrap step is needed.
 
+## Ledger
+Candidate verdicts (`cleanup-history.md`) and rendered agent logs (`logs/`) live
+on the `weekly-cleanup-ledger` branch, not on `master`. Each run checks the
+branch out into `build/weekly-cleanup/ledger` with `weeklyCleanupRestoreLedger`
+and pushes new verdicts with `weeklyCleanupPublishLedger`, so a run that
+changes no code opens no pull request. Read it with
+`git fetch origin weekly-cleanup-ledger && git show FETCH_HEAD:cleanup-history.md`.
+
 ## Workflow
 - Workflow file: `.github/workflows/weekly-cleanup-pr.yml`
 - Trigger:
@@ -18,6 +26,7 @@ This directory contains policy and operator notes for the scheduled cleanup PR w
 
 ## Local Dry Run
 - `./gradlew :scripts:weekly-cleanup:weeklyCleanupPlan`
+- `./gradlew :scripts:weekly-cleanup:weeklyCleanupRestoreLedger`
 - `./gradlew :scripts:weekly-cleanup:weeklyCleanupRenderPrompt`
 - `BEDROCK_MODEL_ID=<model-id> ./scripts/weekly-cleanup/run-cleanup.sh`
 - `./gradlew :scripts:weekly-cleanup:weeklyCleanupEvaluate`

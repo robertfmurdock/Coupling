@@ -14,7 +14,7 @@ This strategy identifies code that violates the module ownership rules defined i
    - **SDK violations:** dispatcher mappings with silent fallback behavior that masks schema/contract drift.
    - **Test placement violations:** tests that verify internals at the wrong architectural level (e.g., a
      high-level behavioral test placed at unit level, or a cross-boundary concern tested only internally).
-3. For each candidate violation, record it as `queued` in cleanup-history.md before investigating it.
+3. For each candidate violation, record it as `queued` in the cleanup history before investigating it.
 
 #### Investigation
 

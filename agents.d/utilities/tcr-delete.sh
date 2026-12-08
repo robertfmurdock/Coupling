@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # TCR-style delete: remove FILE, run full build, revert + record verdict automatically.
-# Usage: ./scripts/weekly-cleanup/tcr-delete.sh <file> [reason]
+# Usage: CLEANUP_HISTORY_FILE=<history.md> agents.d/utilities/tcr-delete.sh <file> [reason]
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
@@ -13,8 +13,7 @@ REASON="${2:-}"
 DATE="${CLEANUP_DATE:-$(date +%Y-%m-%d)}"
 FOCUS="${CLEANUP_FOCUS:-unknown}"
 RUN_ID="${CLEANUP_RUN_ID:-}"
-ROOT_DIR="$(git rev-parse --show-toplevel)"
-HISTORY="${ROOT_DIR}/.github/weekly-cleanup/cleanup-history.md"
+HISTORY="${CLEANUP_HISTORY_FILE:?Set CLEANUP_HISTORY_FILE to the weekly cleanup ledger history file}"
 
 if [[ ! -f "$FILE" ]]; then
     echo "File not found: $FILE" >&2

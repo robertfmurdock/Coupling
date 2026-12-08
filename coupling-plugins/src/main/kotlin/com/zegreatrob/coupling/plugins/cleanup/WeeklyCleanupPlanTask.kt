@@ -50,6 +50,9 @@ abstract class WeeklyCleanupPlanTask : DefaultTask() {
     @get:Input
     abstract val strategyOverride: Property<String>
 
+    @get:Input
+    abstract val historyFilePath: Property<String>
+
     @TaskAction
     fun writePlan() {
         fun shellQuote(value: String): String = "'${value.replace("'", "'\"'\"'")}'"
@@ -96,6 +99,7 @@ abstract class WeeklyCleanupPlanTask : DefaultTask() {
                 appendLine("MAX_FILES=${maxChangedFiles.get()}")
                 appendLine("MAX_LINES=${maxChangedLines.get()}")
                 appendLine("STRATEGY=${shellQuote(strategy)}")
+                appendLine("HISTORY_FILE=${shellQuote(historyFilePath.get())}")
             },
         )
         logger.lifecycle("Wrote weekly cleanup plan: ${out.absolutePath}")

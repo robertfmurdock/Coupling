@@ -80,12 +80,22 @@ jobs:
             echo "run_date=${RUN_DATE}"
             echo "branch=${BRANCH}"
             echo "title=${TITLE}"
+            echo "history_file=${HISTORY_FILE}"
           } >> "$GITHUB_OUTPUT"
           {
             echo "## Weekly Cleanup Context"
             echo "- Focus: ${FOCUS}"
             echo "- Branch: ${BRANCH}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Configure Git Author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Restore Cleanup Ledger
+        id: ledger
+        run: ./gradlew :scripts:weekly-cleanup:weeklyCleanupRestoreLedger
 
       - name: Prepare Prompt
         id: prompt
@@ -113,6 +123,7 @@ jobs:
           CLEANUP_DATE: ${{ steps.focus.outputs.run_date }}
           CLEANUP_RUN_ID: "${{ github.run_id }}-${{ github.run_attempt }}"
           CLEANUP_PROMPT_FILE: ${{ steps.prompt.outputs.prompt_file }}
+          CLEANUP_HISTORY_FILE: ${{ steps.focus.outputs.history_file }}
           BEDROCK_INFERENCE_PROFILE_ID: "us.anthropic.claude-haiku-4-5-20251001-v1:0"
           WEEKLY_CLEANUP_MAX_TURNS: "60"
           AWS_REGION: "us-east-1"
@@ -168,14 +179,8 @@ jobs:
         continue-on-error: true
         run: ./gradlew formatKotlin
 
-      - name: Configure Git Author
-        if: steps.agent.outputs.command_configured == 'true' && steps.changes.outputs.has_changes == 'true' && steps.gates.outputs.gate_ok == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
       - name: Write Log Entry
-        if: steps.agent.outputs.command_configured == 'true' && steps.changes.outputs.has_changes == 'true' && steps.gates.outputs.gate_ok == 'true'
+        if: always() && steps.ledger.outcome == 'success'
         run: ./gradlew :scripts:weekly-cleanup:weeklyCleanupWriteLogEntry -PweeklyCleanupRunId="${{ github.run_id }}"
 
       - name: Extract Cleanup Results
@@ -183,7 +188,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          history_file=".github/weekly-cleanup/cleanup-history.md"
+          history_file="${{ steps.focus.outputs.history_file }}"
           if [ -f "$history_file" ]; then
             {
               echo 'history_tail<<EOF'
@@ -239,6 +244,10 @@ jobs:
             ${{ steps.results.outputs.agent_log_summary }}
 
             </details>
+
+      - name: Publish Cleanup Ledger
+        if: always() && steps.ledger.outcome == 'success'
+        run: ./gradlew :scripts:weekly-cleanup:weeklyCleanupPublishLedger -PweeklyCleanupRunId="${{ github.run_id }}"
 
       - name: Upload Agent Stream Log
         if: always()

@@ -55,7 +55,7 @@ If any of the four cannot be answered concretely, record the candidate as
 
 #### History Verdicts
 
-Append to `.github/weekly-cleanup/cleanup-history.md` immediately after each verdict:
+Append to `__HISTORY_FILE__` immediately after each verdict:
 
 ```
 - <TestFile.kt>: test-grooming-deleted — redundant; <PrimaryTestFile.kt> covers same behavior at <level>

@@ -19,9 +19,6 @@ abstract class WeeklyCleanupRenderPromptTask : DefaultTask() {
     abstract val outputFilePath: Property<String>
 
     @get:Internal
-    abstract val historyFilePath: Property<String>
-
-    @get:Internal
     abstract val candidatesFilePath: Property<String>
 
     @get:Internal
@@ -36,7 +33,8 @@ abstract class WeeklyCleanupRenderPromptTask : DefaultTask() {
         val maxFiles = plan["MAX_FILES"] ?: throw GradleException("Missing MAX_FILES in plan file")
         val maxLines = plan["MAX_LINES"] ?: throw GradleException("Missing MAX_LINES in plan file")
         val strategy = plan["STRATEGY"] ?: "dead-code"
-        val historyFile = File(historyFilePath.get())
+        val historyFilePath = plan["HISTORY_FILE"] ?: throw GradleException("Missing HISTORY_FILE in plan file")
+        val historyFile = File(historyFilePath)
         val queuedEntries = if (historyFile.exists()) {
             historyFile.readLines().filter { it.trimStart().startsWith("- ") && it.contains(": queued") }.takeLast(10)
         } else {
@@ -65,6 +63,7 @@ abstract class WeeklyCleanupRenderPromptTask : DefaultTask() {
             .replace("__MAX_LINES__", maxLines)
             .replace("__QUEUED_CANDIDATES__", queuedSection)
             .replace("__CANDIDATES_FILE__", candidatesFilePath.get())
+            .replace("__HISTORY_FILE__", historyFilePath)
         val out = File(outputFilePath.get())
         out.parentFile.mkdirs()
         out.writeText(rendered)

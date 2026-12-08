@@ -11,7 +11,7 @@ and to propose one new strategy that a future agent run could act on systematica
    - `agents.d/context/TESTING.md`
    - `agents.d/context/agent-strategy-dead-code.md`
    - `agents.d/context/agent-strategy-boundary-check.md`
-   - `.github/weekly-cleanup/cleanup-history.md` — look for patterns in `queued` and `verified-in-use`
+   - `__HISTORY_FILE__` — look for patterns in `queued` and `verified-in-use`
      verdicts that suggest a recurring problem type not addressed by existing strategies.
 2. Scan the focus module for recurring structural patterns that are not covered by `dead-code` or
    `boundary-check`:
@@ -37,13 +37,13 @@ The work card must describe:
 - **What it detects**: the violation pattern, with at least one concrete example from the current focus module
 - **Discovery heuristic**: how a future agent would find instances (grep pattern, structural scan, etc.)
 - **Action path**: what the agent does upon finding an instance (rename, delete, move, annotate)
-- **History verdict shape**: the exact string format for cleanup-history.md entries
+- **History verdict shape**: the exact string format for cleanup history entries
 - **False-positive risks**: conditions where the heuristic fires but no action should be taken, and how to distinguish them
 - **Scope guards**: any file/line limits or off-limits boundaries specific to this strategy
 
 #### History Entry
 
-After creating the work card, append to `.github/weekly-cleanup/cleanup-history.md`:
+After creating the work card, append to `__HISTORY_FILE__`:
 
 ```
 ## __RUN_DATE__ — __FOCUS_AREA__

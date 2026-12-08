@@ -91,3 +91,7 @@ request yet still remember settled candidates.
   `GRADLE_BUILD_CACHE_PUSH` replaces the `GITHUB_REF` check for cache pushes.
 - 2026-12-08: Slice 2 — the strategy index is `week / 6`, so each six-week
   block applies one strategy to every focus area.
+- 2026-12-08: Slice 3 — verdicts and agent logs move to the
+  `weekly-cleanup-ledger` branch. It starts empty: the old zero-import
+  verdicts do not apply to the symbol-based finder, and they remain in git
+  history. `tcr-delete.sh` now requires `CLEANUP_HISTORY_FILE`.
