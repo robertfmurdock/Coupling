@@ -129,3 +129,6 @@ Delivered slices are recorded in the execution log.
   predates this card. It escaped because no check ran two plan-consuming
   invocations in sequence. `WeeklyCleanupPlanOverrideTest` now does, and
   those tasks read the plan file instead of re-deriving it.
+- 2026-12-08: Decision — the cleanup pull request's own `Build` check owns
+  validation of the agent's change. The workflow does not run a post-agent
+  `./gradlew check`, and the PR body and run summary no longer claim one.

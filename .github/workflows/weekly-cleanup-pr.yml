@@ -244,8 +244,9 @@ jobs:
             - Constrained to one focus area in weekly rotation.
             - Follows `AGENTS.md` and its task-specific guidance.
 
-            ## Validation Commands and Results
-            - `./gradlew check` (pre-agent green verification + post-agent full validation)
+            ## Validation
+            - The baseline `./gradlew check` passed before the agent ran.
+            - This pull request's `Build` check runs the full `./gradlew check` on the change and decides whether it is mergeable.
 
             ## Risk and Rollback
             - Risk: low-to-moderate; cleanup-only scope with hard safety gates.
@@ -288,5 +289,5 @@ jobs:
             echo "- Agent command configured: ${{ steps.agent.outputs.command_configured || 'false' }}"
             echo "- Changes detected: ${{ steps.changes.outputs.has_changes || 'false' }}"
             echo "- Safety gates passed: ${{ steps.gates.outputs.gate_ok || 'n/a' }}"
-            echo "- Full validation: ./gradlew check"
+            echo "- Baseline: ./gradlew check passed before the agent ran; a cleanup PR's Build check validates the change"
           } >> "$GITHUB_STEP_SUMMARY"
