@@ -207,7 +207,8 @@ Design notes and accepted gaps:
   [Architecture: Published release artifacts](../context/ARCHITECTURE_CANONICAL.md#published-release-artifacts).
 
 Adjacent observation, not in scope: on Java 25 the JVM launcher prints JNA
-restricted-method (`--enable-native-access`) warnings before output.
+restricted-method (`--enable-native-access`) warnings before output. Fixed in
+[CPL-97](CPL-97-JVM_CLI_NATIVE_ACCESS.md).
 
 ## Execution Log
 
