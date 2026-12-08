@@ -33,13 +33,17 @@ internal class ImmutableS3Objects(
     }
 
     fun existingMatches(file: File, key: String): Boolean {
-        val existing = scratchDirectory.resolve("existing-object")
-        val readResult = execOperations.exec {
-            commandLine(awsExecutable, "s3api", "get-object", "--bucket", bucket, "--key", key, existing.absolutePath)
-            isIgnoreExitValue = true
-            standardOutput = ByteArrayOutputStream()
-            errorOutput = ByteArrayOutputStream()
+        val existing = kotlin.io.path.createTempFile(scratchDirectory.toPath(), "existing-object-", ".tmp").toFile()
+        try {
+            val readResult = execOperations.exec {
+                commandLine(awsExecutable, "s3api", "get-object", "--bucket", bucket, "--key", key, existing.absolutePath)
+                isIgnoreExitValue = true
+                standardOutput = ByteArrayOutputStream()
+                errorOutput = ByteArrayOutputStream()
+            }
+            return readResult.exitValue == 0 && existing.readBytes().contentEquals(file.readBytes())
+        } finally {
+            existing.delete()
         }
-        return readResult.exitValue == 0 && existing.readBytes().contentEquals(file.readBytes())
     }
 }

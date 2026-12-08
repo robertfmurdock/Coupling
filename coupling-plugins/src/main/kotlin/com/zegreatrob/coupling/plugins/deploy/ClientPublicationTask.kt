@@ -14,6 +14,9 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
 import java.util.Base64
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 abstract class ClientPublicationTask : DefaultTask() {
@@ -45,15 +48,25 @@ abstract class ClientPublicationTask : DefaultTask() {
         val index = source.resolve("index.html")
         require(index.isFile) { "Client build has no index.html" }
         val objects = ImmutableS3Objects(execOperations, awsExecutable.get(), bucket.get(), temporaryDir)
+        val copyStarted = System.nanoTime()
         execOperations.exec {
             commandLine(
                 awsExecutable.get(), "s3", "cp", "--recursive", assets.absolutePath, "s3://${bucket.get()}/coupling/shared/assets/",
                 "--no-overwrite", "--checksum-algorithm", "SHA256", "--cache-control", "public, max-age=31536000, immutable",
             )
         }
-        assets.walkTopDown().filter { it.isFile }.sortedBy { it.relativeTo(assets).path }.forEach { asset ->
-            verifyAsset(objects, asset, "coupling/shared/assets/${asset.relativeTo(assets).invariantSeparatorsPath}")
+        logger.lifecycle("Client asset copy: ${elapsedSeconds(copyStarted)} s")
+        val verificationStarted = System.nanoTime()
+        val executor = Executors.newFixedThreadPool(8)
+        try {
+            val checks = assets.walkTopDown().filter { it.isFile }.sortedBy { it.relativeTo(assets).path }.map { asset ->
+                Callable { verifyAsset(objects, asset, "coupling/shared/assets/${asset.relativeTo(assets).invariantSeparatorsPath}") }
+            }.toList()
+            executor.invokeAll(checks).forEach { it.get() }
+        } finally {
+            executor.shutdown()
         }
+        logger.lifecycle("Client asset verification: ${elapsedSeconds(verificationStarted)} s")
         objects.put(index, "coupling/${version.get()}/index.html", contentType(index))
     }
 
@@ -72,6 +85,8 @@ abstract class ClientPublicationTask : DefaultTask() {
         }
     }
 }
+
+private fun elapsedSeconds(started: Long): Long = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - started)
 
 private fun contentType(file: File): String = when (file.extension.lowercase()) {
     "js", "mjs" -> "text/javascript"

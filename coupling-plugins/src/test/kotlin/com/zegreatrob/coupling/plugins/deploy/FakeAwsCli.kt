@@ -38,11 +38,29 @@ internal fun writeFakeAws(directory: File) {
                     object="${directory.absolutePath}/objects/${'$'}key"
                     case "${'$'}operation" in
                       put-object) [ ! -e "${directory.absolutePath}/deny-put" ] || { echo "An error occurred (AccessDenied) when calling the PutObject operation" >&2; exit 1; }; [ "${'$'}conditional" = false ] || [ ! -e "${'$'}object" ] || { echo PreconditionFailed >&2; exit 1; }; mkdir -p "${'$'}(dirname "${'$'}object")"; cp "${'$'}body" "${'$'}object" ;;
-                      get-object) cp "${'$'}object" "${'$'}output" ;;
-                      head-object) checksum=${'$'}(openssl dgst -sha256 -binary "${'$'}object" | openssl base64 -A); [ ! -e "${directory.absolutePath}/composite" ] || checksum="${'$'}checksum-2"; printf '{"ChecksumSHA256":"%s","CacheControl":"public, max-age=31536000, immutable"}' "${'$'}checksum" ;;
+                      get-object) cp "${'$'}object" "${'$'}output"
+                      if [ -e "${directory.absolutePath}/require-concurrent-downloads" ]; then
+                        mkdir -p "${directory.absolutePath}/downloads"
+                        touch "${directory.absolutePath}/downloads/${'$'}(basename "${'$'}key")"
+                        count=0
+                        while [ "${'$'}(ls "${directory.absolutePath}/downloads" | wc -l)" -lt 2 ]; do
+                          count=${'$'}((count + 1)); [ "${'$'}count" -lt 50 ] || exit 43
+                          sleep 0.1
+                        done
+                      fi ;;
+                      head-object) if [ -e "${directory.absolutePath}/require-concurrent-heads" ]; then
+                        mkdir -p "${directory.absolutePath}/heads"
+                        touch "${directory.absolutePath}/heads/${'$'}(basename "${'$'}key")"
+                        count=0
+                        while [ "${'$'}(ls "${directory.absolutePath}/heads" | wc -l)" -lt 2 ]; do
+                          count=${'$'}((count + 1)); [ "${'$'}count" -lt 50 ] || exit 43
+                          sleep 0.1
+                        done
+                      fi
+                      checksum=${'$'}(openssl dgst -sha256 -binary "${'$'}object" | openssl base64 -A); [ ! -e "${directory.absolutePath}/composite" ] || checksum="${'$'}checksum-2"; printf '{"ChecksumSHA256":"%s","CacheControl":"public, max-age=31536000, immutable"}' "${'$'}checksum" ;;
                       *) exit 42 ;;
                     esac
-                    """.trimIndent(),
+            """.trimIndent(),
         )
         setExecutable(true)
     }

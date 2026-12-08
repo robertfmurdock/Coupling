@@ -1,13 +1,38 @@
 package com.zegreatrob.coupling.plugins.deploy
 
+import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.setup
 import org.gradle.testkit.runner.GradleRunner
 import java.nio.file.Files
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class ClientPublicationTest {
+    @Test
+    fun `asset verification runs concurrently before publishing the index`() = setup(World()) {
+        prepare()
+        asset.parentFile.resolve("second.js").writeText("asset two")
+        directory.resolve("require-concurrent-heads").writeText("")
+    } exercise {
+        publish().build()
+    } verify { result ->
+        publishedIndex.readText().assertIsEqualTo(index.readText())
+        publishedAsset.parentFile.resolve("second.js").readText().assertIsEqualTo("asset two")
+        result.output.contains("Client asset copy:").assertIsEqualTo(true)
+        result.output.contains("Client asset verification:").assertIsEqualTo(true)
+    }
+
+    @Test
+    fun `concurrent composite checks compare each asset with its own downloaded bytes`() = setup(World()) {
+        prepare()
+        asset.parentFile.resolve("second.js").writeText("asset two")
+        directory.resolve("composite").writeText("")
+        directory.resolve("require-concurrent-downloads").writeText("")
+    } exercise {
+        publish().build()
+    } verify {
+        publishedIndex.readText().assertIsEqualTo(index.readText())
+    }
+
     @Test
     fun `index conflict preserves the published index`() = setup(World()) {
         prepare()
@@ -15,9 +40,9 @@ class ClientPublicationTest {
     } exercise {
         publish().buildAndFail()
     } verify { result ->
-        assertTrue(result.output.contains("Unable to publish immutable object coupling/$version/index.html"), result.output)
-        assertEquals("existing index", publishedIndex.readText(), result.output)
-        assertEquals("asset one", publishedAsset.readText())
+        result.output.contains("Unable to publish immutable object coupling/$version/index.html").assertIsEqualTo(true)
+        publishedIndex.readText().assertIsEqualTo("existing index")
+        publishedAsset.readText().assertIsEqualTo("asset one")
     }
 
     @Test
@@ -28,9 +53,9 @@ class ClientPublicationTest {
     } exercise {
         publish().build()
     } verify {
-        assertEquals(index.readText(), publishedIndex.readText())
-        assertEquals(asset.readText(), publishedAsset.readText())
-        assertTrue(commands().none { it.startsWith("s3api get-object") && it.contains("shared/assets/") })
+        publishedIndex.readText().assertIsEqualTo(index.readText())
+        publishedAsset.readText().assertIsEqualTo(asset.readText())
+        commands().none { it.startsWith("s3api get-object") && it.contains("shared/assets/") }.assertIsEqualTo(true)
     }
 
     @Test
@@ -42,21 +67,23 @@ class ClientPublicationTest {
     } exercise {
         publish().build()
     } verify {
-        assertTrue(commands().any { it.startsWith("s3api get-object") && it.contains("shared/assets/app-123.js") })
+        commands().any { it.startsWith("s3api get-object") && it.contains("shared/assets/app-123.js") }.assertIsEqualTo(true)
     }
 
     @Test
     fun `asset conflict stops publication before writing the index`() = setup(World()) {
         prepare()
+        asset.parentFile.resolve("second.js").writeText("asset two")
+        directory.resolve("require-concurrent-heads").writeText("")
         publishedIndex.writeText("existing index")
         publishedAsset.writeText("different asset")
     } exercise {
         publish().buildAndFail()
     } verify { result ->
-        assertTrue(result.output.contains("Unable to verify immutable object coupling/shared/assets/app-123.js"), result.output)
-        assertEquals("different asset", publishedAsset.readText())
-        assertEquals("existing index", publishedIndex.readText())
-        assertTrue(commands().none { it.startsWith("s3api put-object") })
+        result.output.contains("Unable to verify immutable object coupling/shared/assets/app-123.js").assertIsEqualTo(true)
+        publishedAsset.readText().assertIsEqualTo("different asset")
+        publishedIndex.readText().assertIsEqualTo("existing index")
+        commands().none { it.startsWith("s3api put-object") }.assertIsEqualTo(true)
     }
 
     @Test
@@ -71,13 +98,13 @@ class ClientPublicationTest {
     } exercise {
         publish().build()
     } verify {
-        assertEquals("old asset", directory.resolve("objects/coupling/shared/assets/app-456.js").readText())
-        assertEquals("old index", directory.resolve("objects/coupling/1.2.3/index.html").readText())
-        assertEquals(asset.readText(), publishedAsset.readText())
-        assertEquals(index.readText(), publishedIndex.readText())
+        directory.resolve("objects/coupling/shared/assets/app-456.js").readText().assertIsEqualTo("old asset")
+        directory.resolve("objects/coupling/1.2.3/index.html").readText().assertIsEqualTo("old index")
+        publishedAsset.readText().assertIsEqualTo(asset.readText())
+        publishedIndex.readText().assertIsEqualTo(index.readText())
         val commands = commands()
-        assertTrue(commands.any { it.startsWith("s3 cp --recursive ") && it.contains("public, max-age=31536000, immutable") })
-        assertTrue(commands.none { it.contains("coupling/$version/index.html") && it.contains("--cache-control") })
+        commands.any { it.startsWith("s3 cp --recursive ") && it.contains("public, max-age=31536000, immutable") }.assertIsEqualTo(true)
+        commands.none { it.contains("coupling/$version/index.html") && it.contains("--cache-control") }.assertIsEqualTo(true)
     }
 
     private class World(val version: String = "1.2.3") : AutoCloseable {

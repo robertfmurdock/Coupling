@@ -53,6 +53,7 @@ dependencies {
 
     testImplementation(kotlin("test"))
     testImplementation("com.zegreatrob.testmints:standard")
+    testImplementation("com.zegreatrob.testmints:minassert")
     testImplementation(gradleTestKit())
 
     constraints {

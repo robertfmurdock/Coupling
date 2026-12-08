@@ -103,6 +103,30 @@ This card ends at that task and does not change the release order.
 
 ## Execution Log
 
+- 2026-12-08 — Read-only local comparison against already-published S3
+  objects: 30 matching assets took 16.41 s with sequential `head-object`
+  processes and 2.93 s with eight concurrent processes. The local production
+  build has 158 assets present in the shared prefix; the sample did not measure
+  recursive copy, checksum comparison, or the full release. The existing
+  composite-checksum fallback uses one scratch filename, so concurrent checks
+  must isolate downloads before parallel verification can be safe.
+- 2026-12-08 — Repeated the read-only `head-object` comparison over all 158
+  matching assets from that same local build: sequential calls took 89.98 s;
+  eight concurrent calls took 13.44 s. Both passes used checksum-enabled heads
+  against the published shared prefix. These timings exclude checksum parsing,
+  byte fallback, and upload, and are not release measurements.
+- 2026-12-08 — A temporary Python boto3 1.44.20 prototype queried the same
+  158 matching assets with checksum-enabled heads: 10.68 s sequentially and
+  1.49 s with eight concurrent calls, after client creation and listing. Client
+  creation plus a paginated prefix listing took 2.48 s. These figures use a
+  different SDK and runtime from Gradle and exclude parsing, fallback and copy;
+  the listing alone cannot verify SHA256 or cache metadata. No dependency was
+  added to the build.
+- 2026-12-08 — Implemented bounded eight-way CLI verification with a separate
+  temporary download per composite checksum and copy/verification phase timing.
+  Publication still waits for all verification to succeed before writing the
+  index. Release timing, a real publication, and a same-version retry remain
+  outstanding; the read-only timings above do not establish the release target.
 - 2026-12-07 — Opened from the CPL-74 build-time review. Starting evidence
   comes from Actions logs, a local production build, and read-only S3 calls.
 - 2026-12-07 — Plan revised after maintainer review. Measurement,
