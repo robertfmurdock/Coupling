@@ -76,7 +76,7 @@ buildCache {
             bucket = buildCacheBucket
             prefix = "gradle-build-cache/"
             lookupDefaultAwsCredentials = true
-            isPush = System.getenv("GITHUB_REF") == "refs/heads/master"
+            isPush = System.getenv("GRADLE_BUILD_CACHE_PUSH") == "true"
         }
     }
 }

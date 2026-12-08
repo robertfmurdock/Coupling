@@ -44,23 +44,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
+      - name: Set up Coupling build
+        uses: ./.github/actions/setup-coupling-build
         with:
-          node-version-file: .node-version
-          cache: 'yarn'
-          cache-dependency-path: kotlin-js-store/yarn.lock
-
-      - name: Set up JDK
-        uses: actions/setup-java@v5
-        with:
-          distribution: "zulu"
-          java-version-file: .java-version
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: true
+          auth0-client-secret: ${{ secrets.AUTH0_CLIENT_SECRET }}
+          e2e-test-password: ${{ secrets.COUPLING_E2E_TEST_PASSWORD }}
+          gradle-build-cache-bucket: ${{ vars.GRADLE_BUILD_CACHE_BUCKET }}
+          gradle-build-cache-push: false
+          gradle-cache-read-only: true
+          gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Configure AWS credentials (Local)
         uses: aws-actions/configure-aws-credentials@v6
@@ -108,12 +100,6 @@ jobs:
           set -euo pipefail
           ./gradlew :scripts:weekly-cleanup:weeklyCleanupCandidates
 
-      - name: Create Caddy Directory to avoid permissions problems
-        run: mkdir -p ~/caddy_data
-      - name: Setup users for Docker
-        run: |-
-          echo "UID=$(id -u)" >> $GITHUB_ENV &&
-          echo "GID=$(id -g)" >> $GITHUB_ENV
       - name: Initial Build
         run: ./gradlew check
 

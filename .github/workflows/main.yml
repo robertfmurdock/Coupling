@@ -15,31 +15,21 @@ jobs:
       group: ${{ github.ref }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
     env:
-      AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
-      COUPLING_E2E_TEST_PASSWORD: ${{ secrets.COUPLING_E2E_TEST_PASSWORD }}
-      COUPLING_IN_MEMORY: "true"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GRADLE_BUILD_CACHE_BUCKET: ${{ vars.GRADLE_BUILD_CACHE_BUCKET }}
-      GRADLE_BUILD_CACHE_REGION: us-east-1
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.head_ref || github.ref }}
-      - run: echo '127.0.0.1 static.localhost cli.localhost socket.localhost' | sudo tee -a /etc/hosts
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+      - name: Set up Coupling build
+        uses: ./.github/actions/setup-coupling-build
         with:
-          distribution: 'zulu'
-          java-version-file: .java-version
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
+          auth0-client-secret: ${{ secrets.AUTH0_CLIENT_SECRET }}
+          e2e-test-password: ${{ secrets.COUPLING_E2E_TEST_PASSWORD }}
+          gradle-build-cache-bucket: ${{ vars.GRADLE_BUILD_CACHE_BUCKET }}
+          gradle-build-cache-push: ${{ github.ref == 'refs/heads/master' }}
+          gradle-cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+          gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - name: Validate NPM Token
         run: |
           npm install -g npm@latest
@@ -56,25 +46,10 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::174159267544:role/LocalDevelopment
           aws-region: us-east-1
-      - name: Add home environment variable
-        run: echo "HOME=$(echo ~)" >> $GITHUB_ENV
-      - name: Create Caddy Directory to avoid permissions problems
-        run: mkdir -p ~/caddy_data
-      - name: Setup users for Docker
-        run: |-
-          echo "UID=$(id -u)" >> $GITHUB_ENV &&
-          echo "GID=$(id -g)" >> $GITHUB_ENV
       - name: Set Up Git User
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "6215634+robertfmurdock@users.noreply.github.com"
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: 'yarn'
-          cache-dependency-path: |
-            kotlin-js-store/yarn.lock
       - name: Generate Version 🧮
         run: ./gradlew calculateVersion -PexportToGithub=true --scan
       - name: Build + Release Coupling

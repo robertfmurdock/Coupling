@@ -1,0 +1,67 @@
+name: Set up Coupling build
+description: Prepares a runner to execute the full Coupling `./gradlew check`.
+
+inputs:
+  auth0-client-secret:
+    description: Auth0 client secret used by SDK and e2e test logins.
+    required: true
+  e2e-test-password:
+    description: Password for the e2e connection test user.
+    required: true
+  gradle-build-cache-bucket:
+    description: S3 bucket for the remote Gradle build cache.
+    required: true
+  gradle-build-cache-push:
+    description: Whether this build may write to the remote Gradle build cache.
+    required: true
+  gradle-cache-read-only:
+    description: Whether the GitHub Actions Gradle cache is read-only for this build.
+    required: true
+  gradle-encryption-key:
+    description: Key that encrypts the configuration cache stored in the GitHub Actions cache.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve local service hosts
+      shell: bash
+      run: echo '127.0.0.1 static.localhost cli.localhost socket.localhost' | sudo tee -a /etc/hosts
+    - name: Set up JDK
+      uses: actions/setup-java@v5
+      with:
+        distribution: zulu
+        java-version-file: .java-version
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-read-only: ${{ inputs.gradle-cache-read-only }}
+        cache-encryption-key: ${{ inputs.gradle-encryption-key }}
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: .node-version
+        cache: yarn
+        cache-dependency-path: kotlin-js-store/yarn.lock
+    - name: Create Caddy directory
+      shell: bash
+      run: mkdir -p ~/caddy_data
+    - name: Export build environment
+      shell: bash
+      env:
+        AUTH0_CLIENT_SECRET: ${{ inputs.auth0-client-secret }}
+        COUPLING_E2E_TEST_PASSWORD: ${{ inputs.e2e-test-password }}
+        GRADLE_BUILD_CACHE_BUCKET: ${{ inputs.gradle-build-cache-bucket }}
+        GRADLE_BUILD_CACHE_PUSH: ${{ inputs.gradle-build-cache-push }}
+      run: |
+        {
+          echo "HOME=$(echo ~)"
+          echo "UID=$(id -u)"
+          echo "GID=$(id -g)"
+          echo "COUPLING_IN_MEMORY=true"
+          echo "GRADLE_BUILD_CACHE_REGION=us-east-1"
+          echo "GRADLE_BUILD_CACHE_BUCKET=${GRADLE_BUILD_CACHE_BUCKET}"
+          echo "GRADLE_BUILD_CACHE_PUSH=${GRADLE_BUILD_CACHE_PUSH}"
+          echo "AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}"
+          echo "COUPLING_E2E_TEST_PASSWORD=${COUPLING_E2E_TEST_PASSWORD}"
+        } >> "$GITHUB_ENV"

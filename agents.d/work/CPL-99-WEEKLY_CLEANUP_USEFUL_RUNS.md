@@ -1,0 +1,91 @@
+# CPL-99 — Make weekly cleanup runs produce real cleanups
+
+**Work card protocol: 3**
+
+## Goal and Constraints
+
+The weekly cleanup workflow has opened no code-changing pull request since it
+started. From late July to late November 2026 nearly every run failed at the
+baseline `./gradlew check`. Runs that reached the agent spent their turns on
+zero-import candidates, and every one was `verified-in-use`. Each pull request
+the workflow opened contained only its own history and log files.
+
+Make each run either propose a real cleanup or end without spending agent tokens.
+
+- The full `./gradlew check` stays mandatory for the baseline and for every
+  validation. Do not narrow it.
+- Agent spend stays small: skip the agent when the run has no deterministic
+  candidates, and cap turns.
+- Keep CI build-environment setup in one place shared by `main.yml` and the
+  weekly workflow so they cannot drift again.
+
+## Findings
+
+- The weekly job lacked environment that `main.yml` provides: the
+  `*.localhost` hosts entries, `HOME`, `AUTH0_CLIENT_SECRET`,
+  `COUPLING_E2E_TEST_PASSWORD`, `COUPLING_IN_MEMORY` and the S3 build cache.
+  Its e2e tests could not log in, and without the remote cache its baseline
+  took about 15 minutes.
+- Pushes to the S3 build cache are enabled whenever `GITHUB_REF` is master.
+  Scheduled weekly runs are on master but assume the read-only
+  `LocalDevelopment` role, so whether to push must be declared explicitly.
+- `hasNoImportReferences` searched for `import <FileName>`. Kotlin files in the
+  same package need no import, and extension functions are imported by their
+  function name, not the file name, so the search never identified dead code.
+- The focus and strategy rotations were both indexed by `week % 6`. Each focus
+  area always got the same strategy, and `libraries/repository/core`, which
+  has no tests, always got test-grooming.
+- Kotlin compiler warnings are errors in every convention plugin, so a warning
+  source finds mostly Gradle deprecations, Apollo, and webpack warnings.
+  Generated sources are excluded. The six Apollo unused-fragment warnings come
+  from `cli` and `e2e` using a subset of the fragments that `sdk` owns.
+
+## Feature Flow
+
+```
+schedule / workflow_dispatch
+  └─ setup-coupling-build (composite action, shared with main.yml)
+  └─ weeklyCleanupPlan            focus + strategy (independent rotations)
+  └─ weeklyCleanupRestoreLedger   ledger branch → build/weekly-cleanup/ledger
+  └─ ./gradlew check --warning-mode all  → baseline-build.log   (mandatory)
+  └─ weeklyCleanupCandidates      strategy-specific deterministic candidates
+       dead-code: files whose top-level declarations are unreferenced elsewhere
+       build-warnings: warnings parsed from baseline-build.log
+       → candidates.md + candidates.env (AGENT_REQUIRED)
+  └─ AGENT_REQUIRED=true → Claude Code (Sonnet, capped turns) edits the tree
+  └─ weeklyCleanupEvaluate        code diff only → gates → PR
+  └─ weeklyCleanupPublishLedger   verdicts + agent log → ledger branch
+```
+
+The ledger (verdict history and agent logs) lives on the
+`weekly-cleanup-ledger` branch so runs without code changes open no pull
+request yet still remember settled candidates.
+
+## Acceptance Evidence
+
+- Unit tests for rotation independence, the symbol-reference candidate finder,
+  the build-warning parser and the agent gate.
+- A `workflow_dispatch` run on master after merge passes the baseline, and
+  either opens a pull request with a code change or skips the agent and
+  publishes the ledger. This needs a maintainer to dispatch the workflow after
+  the change lands.
+
+## Plan
+
+1. Shared `setup-coupling-build` composite action used by `main.yml` and the
+   weekly job; explicit build-cache push input.
+2. Independent focus and strategy rotations.
+3. Ledger branch replaces the in-repo history and logs; no history-only pull
+   requests.
+4. Symbol-reference dead-code candidates.
+5. Build-warnings strategy fed by the baseline build log.
+6. Agent gate: skip the agent when the run has no candidates.
+7. Sonnet model with a turn cap.
+
+## Execution Log
+
+- 2026-12-08: Card opened after reviewing workflow history (see Findings).
+- 2026-12-08: Slice 1 — `main.yml` and the weekly job share
+  `.github/actions/setup-coupling-build`, which owns hosts, JDK, Gradle, Node,
+  Caddy, Docker user IDs, the test secrets and remote build-cache settings.
+  `GRADLE_BUILD_CACHE_PUSH` replaces the `GITHUB_REF` check for cache pushes.
