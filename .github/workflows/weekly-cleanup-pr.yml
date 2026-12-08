@@ -110,7 +110,8 @@ jobs:
       - name: Initial Build
         run: |
           set -o pipefail
-          ./gradlew check --warning-mode all --console=plain 2>&1 | tee "${{ steps.focus.outputs.build_log_file }}"
+          # Cached task outputs and configuration replay without re-emitting their warnings.
+          ./gradlew check --warning-mode all --no-build-cache --no-configuration-cache --console=plain 2>&1 | tee "${{ steps.focus.outputs.build_log_file }}"
 
       - name: Generate Candidate List
         id: candidates

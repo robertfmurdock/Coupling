@@ -132,3 +132,11 @@ Delivered slices are recorded in the execution log.
 - 2026-12-08: Decision — the cleanup pull request's own `Build` check owns
   validation of the agent's change. The workflow does not run a post-agent
   `./gradlew check`, and the PR body and run summary no longer claim one.
+- 2026-12-08: Acceptance dispatch 2 ([run 48112859248](https://github.com/robertfmurdock/Coupling/actions/runs/48112859248),
+  `dead-code` on `sdk`) kept its overrides, found 0 candidates and skipped the
+  agent, gates and pull request. Dispatch 3 ([run 48115386190](https://github.com/robertfmurdock/Coupling/actions/runs/48115386190),
+  `build-warnings`) also found 0. With slice 1's remote build cache, the
+  Apollo and webpack tasks restored from cache and printed no warnings, and
+  reused configuration would hide Gradle deprecations the same way. The weekly
+  baseline now runs without either cache. Runner minutes are free on this
+  public repository.

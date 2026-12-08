@@ -1,6 +1,6 @@
 ### Build-Warning Cleanup
-The workflow ran the mandatory `./gradlew check --warning-mode all` before this
-session and parsed its warnings into `__CANDIDATES_FILE__`. Each entry has a
+The workflow ran the mandatory `./gradlew check --warning-mode all` without the
+build or configuration cache before this session and parsed its warnings into `__CANDIDATES_FILE__`. Each entry has a
 stable id (`warning-xxxxxxxx`) followed by the warning text. Warnings in
 generated sources are already omitted, and ids with a recent verdict in the
 history are filtered out.
