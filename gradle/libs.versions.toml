@@ -32,16 +32,16 @@ slf4j-simple = "org.slf4j:slf4j-simple:2.0.20"
 # which the pinned Kotlin 2.4.21 compiler cannot read. Remove this pin when Kotlin is unpinned to 2.5+.
 # @pin
 testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.11"
-tools-bom = "com.zegreatrob.tools:tools-bom:3.9.10"
+tools-bom = "com.zegreatrob.tools:tools-bom:3.9.14"
 
 [plugins]
 apollo = "com.apollographql.apollo:5.2.0"
 distribution-sha = "com.github.sghill.distribution-sha:0.4.0"
 gradle-docker-compose = "com.avast.gradle.docker-compose:0.17.21"
 seskar = "io.github.turansky.seskar:4.70.0"
-tools-certifier = "com.zegreatrob.tools.certifier:3.9.10"
-tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:3.9.10"
-tools-digger = "com.zegreatrob.tools.digger:3.9.10"
+tools-certifier = "com.zegreatrob.tools.certifier:3.9.14"
+tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:3.9.14"
+tools-digger = "com.zegreatrob.tools.digger:3.9.14"
 version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
 
 [versions]
