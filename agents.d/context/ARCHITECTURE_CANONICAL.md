@@ -116,7 +116,7 @@ and all deletes under `coupling/*` and `coupling-cli/*`, and preserves
 CloudFront's read grant. The maintainer owns the policy and changes it
 through CloudShell. A new published prefix needs its deny resources extended
 before it ships. History: [CPL-81](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md),
-[CPL-94](../work_completed/CPL-94-JVM_CLI_DOWNLOAD_ARTIFACT.md).
+[CPL-94](../work/CPL-94-JVM_CLI_DOWNLOAD_ARTIFACT.md).
 
 ### Commit subjects and contribution data
 

@@ -110,7 +110,9 @@ write-once under `coupling-cli/<version>/`.
 
 ## Plan
 
-Complete.
+1. **Whole-change refactor pass** over the card's cumulative diff, following
+   [Closing a Work Card](../context/WORK_CLOSEOUT.md#whole-change-refactor-pass).
+   Then refresh the closeout review and close.
 
 ## Closeout review
 
@@ -218,3 +220,32 @@ restricted-method (`--enable-native-access`) warnings before output.
   `GetObject` grant unchanged and the create-only and delete denials covering
   `coupling/*` and `coupling-cli/*`. No write attempt was made solely for
   testing. Completed the closeout review, then closed.
+- 2026-12-07 — Reopened. The closeout skipped the whole-change refactor pass:
+  `$gradle-best-practices` and `$testmints` never ran on the whole change, and
+  the closeout review gave no sign of it. The card wasn't actually done, so
+  the pass belongs here rather than on a follow-up card. The closeout guidance
+  now makes the pass its own step, with a record of what ran.
+- 2026-12-07 — Commit convention, prompted by this card's commits. Card commits
+  used bare `CPL-N …` subjects by habit; 113 of the last 300 did. No guidance
+  required it, and digger never recorded them. Its default story ID pattern,
+  `\[(?<storyId>.*?)\]`, needs brackets and matches anywhere in the message.
+  The 1,782 historical story IDs were the automation subject tags
+  `create-pull-request` and `update-deps`, plus body noise: `bot` from
+  `dependabot[bot]` trailers and package names from Dependabot's Markdown
+  links. Tagger can write its defaults with `generate-settings-file`, but
+  digger has no settings file, so the pattern can only be set per build.
+  Filed [ze-great-tools#410](https://github.com/robertfmurdock/ze-great-tools/issues/410).
+  The maintainer chose bracketed subjects with Coupling's own pattern, and
+  counts the two dependency-update streams as story IDs. The root build sets
+  `^\[(?<storyId>CPL-\d+|update-deps|create-pull-request)\]`. AGENTS.md
+  states the convention, and its home is
+  [Architecture: Commit subjects and contribution data](../context/ARCHITECTURE_CANONICAL.md#commit-subjects-and-contribution-data).
+  On the full history, the pattern records 1,706 story IDs, all from the two
+  automation streams, with no body matches. A throwaway repository confirmed
+  that a `[CPL-7]` subject is captured and a `[CPL-3]` mention in the body is
+  not. Data already uploaded to Coupling is unchanged, because CI uploads only
+  the current contribution. While verifying, found that `allContributionData`
+  stays UP-TO-DATE after new commits and pattern changes: its settings are
+  `@Internal`, and the task is cacheable. Filed
+  [ze-great-tools#411](https://github.com/robertfmurdock/ze-great-tools/issues/411).
+  CI's `currentContributionData` reruns every time, so it isn't affected.
