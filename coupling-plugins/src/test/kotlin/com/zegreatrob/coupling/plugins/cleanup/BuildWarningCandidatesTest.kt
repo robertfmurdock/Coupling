@@ -35,6 +35,7 @@ class BuildWarningCandidatesTest {
     fun `warnings in generated sources are not candidates`() {
         val log = listOf(
             "w: file://$root/libraries/json/build/generated/codegen/Types.kt:818:33 Unchecked cast of 'Any?' to 'List<String>'.",
+            "w: file://$root/build/generated/Root.kt:4:1 Unchecked cast of 'Any?' to 'Int'.",
         )
 
         assertEquals(emptyList(), buildWarningCandidates(log, root))
@@ -48,5 +49,14 @@ class BuildWarningCandidatesTest {
 
         assertEquals(first.id, again.id)
         assertNotEquals(first.id, other.id)
+    }
+
+    @Test
+    fun `a source warning keeps its id when its line moves`() {
+        val before = buildWarningCandidates(listOf("w: file://$root/sdk/src/Sdk.kt:3:5 'oldCall' is deprecated."), root).single()
+        val after = buildWarningCandidates(listOf("w: file://$root/sdk/src/Sdk.kt:9:5 'oldCall' is deprecated."), root).single()
+
+        assertEquals(before.id, after.id)
+        assertEquals("w: sdk/src/Sdk.kt:9:5 'oldCall' is deprecated.", after.text)
     }
 }

@@ -18,9 +18,6 @@ abstract class WeeklyCleanupCandidatesTask : DefaultTask() {
     abstract val outputFilePath: Property<String>
 
     @get:Internal
-    abstract val historyFilePath: Property<String>
-
-    @get:Internal
     abstract val gateFilePath: Property<String>
 
     @get:Internal
@@ -37,13 +34,11 @@ abstract class WeeklyCleanupCandidatesTask : DefaultTask() {
         val finalVerdicts = setOf(
             "verified-in-use", "deleted", "skipped",
             "test-grooming-deleted", "test-grooming-revert", "test-grooming-gap",
-            "test-grooming-move-candidate", "test-grooming-orphan", "verified-anchor-or-variation", "fixed",
+            "test-grooming-move-candidate", "test-grooming-orphan", "test-grooming-push-down", "verified-anchor-or-variation", "fixed",
         )
 
         fun settledBaseNames(): Set<String> {
-            val resolvedHistoryPath = historyFilePath.get()
-            if (resolvedHistoryPath.isBlank()) return emptySet()
-            val historyFile = File(resolvedHistoryPath)
+            val historyFile = File(plan["HISTORY_FILE"] ?: throw GradleException("Missing HISTORY_FILE in plan file"))
             if (!historyFile.exists()) return emptySet()
             val cutoff = LocalDate.now().minusMonths(3)
             val sectionDateRegex = Regex("""^## (\d{4}-\d{2}-\d{2})""")

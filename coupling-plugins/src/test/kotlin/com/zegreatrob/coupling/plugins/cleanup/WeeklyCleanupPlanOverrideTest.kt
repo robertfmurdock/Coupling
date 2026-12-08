@@ -25,8 +25,9 @@ class WeeklyCleanupPlanOverrideTest {
 
         gradle("weeklyCleanupCandidates")
 
-        val plan = project.resolve("build/weekly-cleanup/plan.env").readText()
-        assertTrue("STRATEGY='$override'" in plan && "FOCUS='$focus'" in plan, plan)
+        val candidates = project.resolve("build/weekly-cleanup/candidates.md").readText()
+        assertTrue("# Focus: $focus" in candidates, candidates)
+        assertTrue(project.resolve("build/weekly-cleanup/plan.env").readText().contains("STRATEGY='$override'"))
     }
 
     private fun gradle(vararg arguments: String) {

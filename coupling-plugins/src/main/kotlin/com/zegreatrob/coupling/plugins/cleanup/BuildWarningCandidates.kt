@@ -6,14 +6,16 @@ internal data class BuildWarning(val id: String, val text: String)
 
 private val ansiEscape = Regex("""\u001B\[[0-9;]*m""")
 
+private val sourcePosition = Regex(""":\d+:\d+\b| \d+:\d+-\d+\b""")
+
 internal fun buildWarningCandidates(logLines: List<String>, repositoryRoot: String): List<BuildWarning> = logLines
     .asSequence()
     .map { it.replace(ansiEscape, "").trim() }
     .filter(::isBuildWarning)
-    .map { it.replace("file://${repositoryRoot.trimEnd('/')}/", "") }
     .filterNot { it.startsWith("w: ") && "/build/" in it }
+    .map { it.replace("file://${repositoryRoot.trimEnd('/')}/", "") }
     .distinct()
-    .map { BuildWarning(id = warningId(it), text = it) }
+    .map { BuildWarning(id = warningId(it.replace(sourcePosition, "")), text = it) }
     .toList()
 
 private fun isBuildWarning(line: String) = line.startsWith("w: ") ||

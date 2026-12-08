@@ -78,7 +78,6 @@ tasks {
         planFilePath.set(weeklyCleanupPlanFilePath)
         outputFilePath.set(weeklyCleanupCandidatesFilePath)
         gateFilePath.set(weeklyCleanupGateFilePath)
-        historyFilePath.set(weeklyCleanupHistoryFilePath)
         repositoryRoot.set(rootProject.layout.projectDirectory)
     }
 
