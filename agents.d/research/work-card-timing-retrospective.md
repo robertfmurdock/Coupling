@@ -123,20 +123,117 @@ been assessed for each row. Archived accounts remain unchanged.
   09:28:35 committer timestamp. Request to implementation author timestamp is
   approximately 18 min 27 s, not focused time or proof of completion. Source: session
   `01a255f7-346f-79f1-9f05-14db01d089d7` and the linked Git commits above.
-- **CPL-99:** First subject match to card-file closeout commit has author
-  timestamps 3 h 10 min 34 s apart (10:14:35–13:25:09 -05:00 on 2026-12-08).
-  Their committer timestamps span 2 h 19 min 17 s (11:05:52–13:25:09). Neither
-  interval establishes actual card duration or focused time. A session search also found an
-  incidental mention in a session about another card; the match alone does not
-  establish attribution. Further session inspection is needed.
+- **CPL-99:** The original Claude session
+  `ce30c9a2-a1a1-4382-8d20-27e2b2ab914e` records a request to investigate the
+  weekly cleanup job at 2026-12-08 10:04:01 -05:00 and authorization to proceed
+  at 10:08:23. The card closeout commit has a 13:25:09 committer timestamp.
+  These define observed request-to-closeout and authorization-to-closeout
+  intervals of about 3 h 21 min and 3 h 17 min, respectively; neither establishes
+  focused time or excludes overlapping work. First subject match to closeout has
+  author timestamps 3 h 10 min 34 s apart, but committer timestamps only
+  2 h 19 min 17 s apart. A Codex session about another card mentions CPL-99
+  incidentally; that match alone does not establish attribution.
+- **CPL-94:** Original Claude session
+  `39e0a9ca-193d-493b-aebf-bea2bb072d68` records a work request at 2026-12-07
+  19:48:02 -05:00; the first closeout commit is at 21:05:21, about 1 h 17 min
+  later. A further request at 21:44:08 led to a reopened-card commit and work
+  through at least the 21:56:02 implementation commit. There is a 27 min gap
+  between session messages at 20:29:41 and 20:56:55, ending in a background-task
+  notification; its cause and any work outside the session are unknown. These
+  intervals do not establish focused time or a final end for the reopened work.
+- **CPL-75, CPL-76 and CPL-27:** Three Codex sessions each contain an explicit
+  request to work on the named card followed by a recorded turn completion:
+  approximately 13 min for CPL-75 (session
+  `01a23d3b-5e56-7f50-9ec6-c2d98af0904a`, 2026-12-03 13:47–14:00 -05:00),
+  8 min for CPL-76 (`01a23ede-a1cb-72b1-9ea6-9a3be53006ce`, 2026-12-03
+  21:26–21:34), and 59 min for CPL-27
+  (`01a23efc-6a4a-7c31-bb20-2fb3be0f6b93`, 2026-12-03 22:00–22:59). These
+  are individual agent-turn elapsed intervals, which may include waits. They
+  are neither total card duration nor focused effort; work can continue in
+  later turns or sessions. For CPL-75 the first
+  [closeout commit](https://github.com/robertfmurdock/Coupling/commit/7067ce2d8)
+  followed its request by about 13 min; later commits continued the work. For
+  CPL-76, the [closeout commit](https://github.com/robertfmurdock/Coupling/commit/601a6c90c)
+  followed its request by about 30 min. The session's first turn ended about
+  8 min after the request and subsequent turns occurred before closeout; the
+  intervening time and focused effort are not established by turn boundaries.
+  CPL-27's [first closeout](https://github.com/robertfmurdock/Coupling/commit/b4d370636)
+  followed its request by about 1 h 12 min; further work followed the next day.
 - **CPL-70:** Session `01a22d0c-feae-7d32-a7f5-45ba27a2ad3d` records a turn
   completing at 2026-12-01 11:15:27 -05:00 and another starting at 14:48:26,
   a gap of about 3 h 33 min in that session. Git records CPL-70 commits during
   the gap, so this is not evidence that card work stopped. The session also has
   overlapping `task_started` events, so summing turn durations without resolving
   interruptions would double-count. Total focused time remains unknown.
+- **CPL-69 and CPL-73:** The direct requests below precede commits that place
+  the respective cards in `work_completed`: CPL-69's continuation request to
+  [closeout](https://github.com/robertfmurdock/Coupling/commit/0e1d37c0d) is
+  about 17 min on 2026-11-30, and CPL-73's request to
+  [closeout](https://github.com/robertfmurdock/Coupling/commit/817e0426e) is
+  about 15 min on 2026-12-02. These are observed request-to-commit intervals;
+  earlier work, intervening waits and total focused time remain unknown.
+- **CPL-77:** The direct request at 09:00 on 2026-12-03 to the
+  [closeout commit](https://github.com/robertfmurdock/Coupling/commit/c8e63de6d)
+  at 13:32 -05:00 spans about 4 h 33 min. The card was refined after that
+  closeout; the interval is not total focused time.
+- **CPL-62:** The 2026-12-04 16:23 -05:00 request was a request to continue
+  existing work. The [closeout commit](https://github.com/robertfmurdock/Coupling/commit/16a1693e0)
+  at 09:20 the next day follows about 16 h 57 min later. The last card-ID
+  subject match before midnight and the next match are about 9 h 35 min apart
+  overnight. That is a gap in matching commits, not proof of inactivity: other
+  work may be uncommitted, untagged or in another session. Focused time and the
+  original start are unknown.
+- **CPL-81 and CPL-85:** On 2026-12-04, the CPL-81 request at 14:19 -05:00
+  preceded the [archive commit](https://github.com/robertfmurdock/Coupling/commit/2c7137c57)
+  at 15:51 by about 1 h 31 min. The CPL-85 request at 18:05 preceded the
+  [closeout commit](https://github.com/robertfmurdock/Coupling/commit/4f19f89da)
+  at 19:53 by about 1 h 48 min; subsequent commits changed CPL-85 again. Neither
+  interval establishes the original start or focused effort.
+- **CPL-89:** A request to continue the work at 10:52 on 2026-12-07 preceded
+  its [closeout commit](https://github.com/robertfmurdock/Coupling/commit/a963b456a)
+  at 10:56 -05:00 by about 4 min. This is only the final continuation, not
+  the duration of the card.
+- **CPL-74:** Codex session `01a2378e-fbd7-71d1-8978-3cd48f249743` records a
+  request to work on the card at 2026-12-02 11:22 -05:00. The
+  [closeout commit](https://github.com/robertfmurdock/Coupling/commit/b2c98343f)
+  is at 16:23 on December 7, about 5 days 5 hours later. Card-ID subject matches
+  include a gap from December 5 at 09:42 to December 7 at 15:16, but do not
+  establish whether other work occurred in that period. The request need not be
+  the first work, and focused time is unknown.
+- **CPL-79:** Claude session `ed8373f1-b63d-4054-89ec-fe0eccc377f7` records
+  a request at 18:30 on 2026-12-07; the card's first
+  [archive commit](https://github.com/robertfmurdock/Coupling/commit/d0b943199)
+  is at 18:51 -05:00, about 21 min later. Later commits continued the work and
+  recorded release evidence. The interval does not establish focused effort.
 
 Some imported transcripts assign their import time to multiple historical
 messages. Inspect timestamps and provenance before using a session as timing
 evidence; neither a card-ID text match nor a whole-session span establishes
 that work was active throughout.
+
+## Direct requests in local sessions
+
+These timestamped requests explicitly name a card and ask to start or continue
+work. They help locate relevant evidence, but may be resumptions and do not by
+themselves establish when work began or finished. Times are UTC. The search
+covered available Codex and Claude project session files; it excluded imported
+Codex messages with multiple user messages stamped in the same second. It is
+not exhaustive: requests can describe a task without naming its card, as the
+CPL-98 and CPL-99 samples demonstrate. Session IDs identify local records;
+session contents are not published here.
+
+| Card | Request timestamp | Source | Session ID |
+| --- | --- | --- | --- |
+| CPL-27 | 2026-12-04 03:00:00 | Codex | `01a23efc-6a4a-7c31-bb20-2fb3be0f6b93` |
+| CPL-27 | 2026-12-04 16:12:53 | Claude | `9c79485b-f4b3-48d4-9ba1-26bf2ed8d2d9` |
+| CPL-62 | 2026-12-04 21:23:38 | Codex | `01a242f0-c8a8-7ca0-84fe-273d9eeb91eb` |
+| CPL-69 | 2026-11-30 15:22:55 | Codex | `01a22d0c-feae-7d32-a7f5-45ba27a2ad3d` |
+| CPL-73 | 2026-12-02 14:57:50 | Codex | `01a23742-d4a1-7312-bc1f-502d129dca18` |
+| CPL-75 | 2026-12-03 18:47:29 | Codex | `01a23d3b-5e56-7f50-9ec6-c2d98af0904a` |
+| CPL-76 | 2026-12-04 02:26:22 | Codex | `01a23ede-a1cb-72b1-9ea6-9a3be53006ce` |
+| CPL-77 | 2026-12-03 14:00:02 | Codex | `01a23c34-6b5f-7333-aea8-499a49b1f5a6` |
+| CPL-81 | 2026-12-04 19:19:50 | Codex | `01a2427f-70c8-75b1-ad1b-d0dd2da26d0c` |
+| CPL-85 | 2026-12-04 23:05:30 | Claude | `9687fb23-ce90-47ac-babd-63fa832d7af8` |
+| CPL-89 | 2026-12-07 15:52:38 | Codex | `01a25117-17e0-7250-a0d9-9e944cedd5e9` |
+| CPL-93 | 2026-12-08 14:38:40 | Codex | `01a25616-52da-7a33-9f19-0f8c5e5a3fba` |
+| CPL-94 | 2026-12-08 00:48:02 | Claude | `39e0a9ca-193d-493b-aebf-bea2bb072d68` |

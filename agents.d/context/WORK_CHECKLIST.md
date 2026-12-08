@@ -31,6 +31,15 @@ When starting an existing card without an estimate, record one before substantia
 remaining work and label its scope and timing; do not invent a retrospective
 initial estimate.
 
+When substantial work starts, record the start timestamp in the Time section and
+commit that card update before substantial implementation. A newly opened card
+can include its estimate and start in that commit; for a previously planned
+card, use an update to the existing card. This gives the start record its own
+history, including if later work pauses. Follow the normal validation and
+authorization rules for commits and pushes. Use the recorded timestamp as the
+work boundary: a commit can be delayed or rewritten, and a release may include
+only part of a card's work.
+
 Record start and completion timestamps with time zone, and at closeout record:
 
 - **Elapsed:** the calendar duration between starting and completion, including

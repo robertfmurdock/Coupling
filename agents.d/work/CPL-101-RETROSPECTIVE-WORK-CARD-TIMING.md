@@ -106,3 +106,11 @@ guidance changes; it does not change Digger or Coupling's contribution metrics.
   when work occurred.
   Next, inspect attributable sessions and improve the index beyond milestones;
   the baseline alone is not the retrospective's acceptance evidence.
+- 2026-12-08 — Recovered original Claude timestamps for CPL-94 and CPL-99,
+  including requests and closeout commits, and added further session-backed
+  examples. A CPL-70 session gap overlaps card-tagged commits, demonstrating
+  that a quiet session alone is not an inactive-card interval. Adopted a
+  start-record commit in the work-card guidance: the timestamp on the card owns
+  the boundary because rebases can change commit timestamps, and a separate
+  release can split Digger's contribution interval. Normal commit checks and
+  push authorization still apply.
