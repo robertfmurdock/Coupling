@@ -14,11 +14,14 @@ Each release publishes the archives collected by `:cli:s3CliDistributions` to
 `s3://assets.zegreatrob.com/coupling-cli/<version>/`: the JVM distribution as
 `coupling-cli.tgz` and the `jsCliTar` distribution as `coupling-cli-js.tgz`. The
 website's `/latest-cli?type=jvm` and `?type=js` links redirect to them.
-`:cli:verifyCliDownloads` runs in `check` and before the upload. It requires
-exactly those two files, then extracts the JVM archive and checks that
-`bin/coupling --version` reports the build version on the build's Java toolchain.
-The upload is write-once, like the client's: identical bytes reuse a published
-object, and different bytes at a published version fail.
+`:cli:verifyCliDownloads` runs in `check`. It requires exactly those two files,
+then extracts the JVM archive and checks that `bin/coupling --version` reports
+the build version on the build's Java toolchain. It records each verified
+archive's SHA-256, and stays up to date until the archives change. The upload
+takes that record as input and refuses archives whose bytes differ from it. The
+upload is write-once, like the client's: identical bytes reuse a published
+object, and different bytes at a published version fail. The local stack's
+`cli.localhost` serves the same `build/s3-cli` directory.
 
 ## JVM runtime
 

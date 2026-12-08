@@ -38,8 +38,9 @@ plugin's empty `distTar` as `coupling-cli.tgz`. It was NO-SOURCE, so
 ```text
 check ──▶ ( s3CliDistributions ) ──▶ ( verifyCliDownloads )
                                            │ exact names + JVM --version
+                                           │ writes verified-cli-downloads.txt (sha256 + name)
 release ──finalizedBy──▶ [ uploadToS3 = ( CliDownloadPublicationTask ) ]
-                                           │ put-object --if-none-match *
+                                           │ bytes match the record, then put-object --if-none-match *
                                   ( ImmutableS3Objects ) ◀── [ ClientPublicationTask ]
                                            │
              S3 coupling-cli/<version>/ (bucket policy denies overwrite/delete)
@@ -54,22 +55,27 @@ Rounded `( )` = introduced by this card; square `[ ]` = existing, changed or reu
   `distribution` plugin's `distTar`, which was removed with the plugin.
 - [`s3CliDistributions`](../../cli/build.gradle.kts) (introduced `Sync`): the
   exact upload set, `jvmDistTar` plus `jsCliTar`. Both the verifier and the
-  publisher read this directory.
+  publisher read this directory, and the local stack's `cli.localhost` serves it.
 - [`VerifyCliDownloadsTask`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/VerifyCliDownloadsTask.kt)
   (introduced; registered as `:cli:verifyCliDownloads`, triggered by `check`
-  and `uploadToS3`): requires exactly the names `CliRoute` redirects to, then
-  extracts the JVM archive and checks `bin/coupling --version` against the
-  build version on the `.java-version` toolchain.
+  and by `uploadToS3`'s input): requires exactly the names `CliRoute`
+  redirects to. It then extracts the JVM archive and checks
+  `bin/coupling --version` against the build version on the `.java-version`
+  toolchain. It writes a record of the verified bytes. It's cacheable, so it
+  stays up to date until the archives change.
 - [`CliDownloadPublicationTask`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/CliDownloadPublicationTask.kt)
-  (introduced; `:cli:uploadToS3`, finalizer of `:release`): writes each archive
-  to `coupling-cli/<version>/<name>` as `application/gzip`. It replaced
+  (introduced; `:cli:uploadToS3`, finalizer of `:release`): takes the
+  verifier's record as input and refuses archives whose bytes differ from it,
+  then writes each archive to `coupling-cli/<version>/<name>` as
+  `application/gzip`. It replaced
   `S3SyncTask`, which overwrote objects and was removed with its last use.
 - [`ImmutableS3Objects`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/ImmutableS3Objects.kt)
   (extracted from `ClientPublicationTask`): conditional put; on
   `PreconditionFailed` it compares the existing bytes, reusing identical bytes
   and failing on different ones.
   [`ClientPublicationTask`](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTask.kt)
-  now delegates its index put and byte comparison to it.
+  creates one per publication and uses it for the index put and the byte
+  comparison.
 - Bucket policy (maintainer-owned, outside the repo): CPL-81's three deny
   statements now also cover `coupling-cli/*`.
 - [`CliRoute`](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/CliRoute.kt)
@@ -110,9 +116,7 @@ write-once under `coupling-cli/<version>/`.
 
 ## Plan
 
-1. **Whole-change refactor pass** over the card's cumulative diff, following
-   [Closing a Work Card](../context/WORK_CLOSEOUT.md#whole-change-refactor-pass).
-   Then refresh the closeout review and close.
+Complete.
 
 ## Closeout review
 
@@ -123,11 +127,15 @@ already published.
 - Real use: release `1.1.995`'s link returned 200, and the downloaded CLI ran
   and negotiated hybrid TLS with production (see the execution log).
 - Before upload,
-  [`downloads pass when both archives are present and the JVM CLI reports the build version`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/VerifyCliDownloadsTaskTest.kt)
-  runs the extracted launcher. Its stand-in exits unless `JAVA_HOME` points at
-  a Java runtime, so the pass also proves the toolchain is handed over.
+  [`downloads that run and report the build version are recorded as verified`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/VerifyCliDownloadsTaskTest.kt)
+  runs the extracted launcher and checks the record it writes. Its stand-in
+  exits unless `JAVA_HOME` points at a Java runtime, so the pass also proves
+  the toolchain is handed over.
   [`downloads fail when the JVM archive the website redirects to is missing`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/VerifyCliDownloadsTaskTest.kt)
-  is the original failure.
+  is the original failure, and
+  [`downloads fail when an unexpected file would be published`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/VerifyCliDownloadsTaskTest.kt)
+  holds the "exactly" side. A stray file would otherwise be published
+  write-once and never removed.
   [`downloads fail when the JVM CLI does not report the build version`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/VerifyCliDownloadsTaskTest.kt)
   catches a stale or mispackaged archive. With `jvmDistTar`'s name removed,
   the real `:cli:verifyCliDownloads` failed the same way.
@@ -138,7 +146,12 @@ already published.
   [`retrying a release with identical downloads reuses the published objects`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CliDownloadPublicationTest.kt)
   and
   [`a different download at a published version fails and keeps the published object`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CliDownloadPublicationTest.kt)
-  cover the write-once contract. They run against the shared
+  cover the write-once contract.
+  [`a rejected put fails even when the published bytes match, unless it is a precondition failure`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CliDownloadPublicationTest.kt)
+  keeps real S3 errors such as AccessDenied from being taken as a reusable
+  retry. Changing the helper's `&&` to `||` fails it.
+  [`a download that differs from the verified bytes is not published`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/CliDownloadPublicationTest.kt)
+  holds the verifier-to-publisher handoff. These scenarios run against the shared
   [fake AWS CLI](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/FakeAwsCli.kt),
   which honours `--if-none-match`. The unchanged
   [`ClientPublicationTest`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt)
@@ -146,6 +159,38 @@ already published.
 - The release ordering fixture in
   [`NpmPublicationTaskTest`](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/js/NpmPublicationTaskTest.kt)
   now names `jvmDistTar`.
+
+Whole-change refactor pass, run on `297cdea95..56bdfb20f` after the card was
+reopened:
+
+- `$gradle-best-practices`, scoped to the changed wiring and task classes. It
+  found `avoid_depends_on`: `uploadToS3` used `dependsOn(verifyCliDownloads)`
+  as a pure gate. The verifier now writes a record of the verified bytes,
+  which the publisher takes as input and checks. That is real data flow, and
+  `check` stops rerunning the JVM CLI when nothing changed. It also found
+  `dont_hardcode_task_names` on `named<Tar>("jvmDistTar")`. Accepted: the
+  Kotlin plugin exposes no constant or DSL for that task.
+- `$testmints`. `VerifyCliDownloadsTaskTest` moved to setup/exercise/verify,
+  like its sibling. The "exactly these files" contract gained its missing
+  stray-file case. The publication scenarios were already strong against
+  plausible regressions. Assertions stay with `kotlin.test`, which is this
+  module's pattern; minassert is not a dependency here.
+- An independent correctness and simplification review found no bugs. Fixed:
+  - the missing case for a rejected put that isn't a precondition failure;
+  - `ClientPublicationTask` built a new helper per call, and had one-line
+    wrappers, now removed;
+  - the `--version` output is decoded as UTF-8;
+  - an inherited `JAVA_OPTS` no longer reaches the checked CLI;
+  - local `cli.localhost` now serves `build/s3-cli` instead of
+    `build/distributions`.
+
+  Declined: a shared base class for the two publishers, which would be
+  speculative with two users; adding the get-object error to the conflict
+  message, a nit about message clarity only; and checking that
+  `jvmArchiveName` is in `expectedFiles`, which the exact-set check already
+  enforces.
+- Architecture and code style: ownership and data flow match the published
+  release artifacts convention, which now names the verification record.
 
 Design notes and accepted gaps:
 
@@ -249,3 +294,10 @@ restricted-method (`--enable-native-access`) warnings before output.
   `@Internal`, and the task is cacheable. Filed
   [ze-great-tools#411](https://github.com/robertfmurdock/ze-great-tools/issues/411).
   CI's `currentContributionData` reruns every time, so it isn't affected.
+- 2026-12-07 — Slice: whole-change refactor pass (see the closeout review).
+  Publication now takes the verifier's record of verified bytes instead of
+  using `dependsOn`, and the verifier is cacheable. Verified locally: a
+  second `:cli:verifyCliDownloads` run is UP-TO-DATE. `:cli:uploadToS3 --dry-run`
+  still pulls in verification through its input, and the `release` graph still
+  runs verification before `:release` and upload after it. Completed the
+  closeout review, then closed.

@@ -47,6 +47,30 @@ class CliDownloadPublicationTest {
         assertEquals("previously published jvm", publishedJvm.readText())
     }
 
+    @Test
+    fun `a download that differs from the verified bytes is not published`() = setup(World()) {
+        prepare()
+        directory.resolve("downloads/coupling-cli.tgz").writeText("replaced after verification")
+    } exercise {
+        publish().buildAndFail()
+    } verify { result ->
+        assertTrue(result.output.contains("CLI downloads differ from the verified downloads"), result.output)
+        assertTrue(commands().none { it.startsWith("s3api put-object") })
+    }
+
+    @Test
+    fun `a rejected put fails even when the published bytes match, unless it is a precondition failure`() = setup(World()) {
+        prepare()
+        publishedJvm.writeText("jvm archive")
+        publishedJs.writeText("js archive")
+        directory.resolve("deny-put").writeText("")
+    } exercise {
+        publish().buildAndFail()
+    } verify { result ->
+        assertTrue(result.output.contains("Unable to publish immutable object coupling-cli/$version/coupling-cli-js.tgz"), result.output)
+        assertTrue(result.output.contains("AccessDenied"), result.output)
+    }
+
     private class World(val version: String = "1.2.3") : AutoCloseable {
         val directory = Files.createTempDirectory("cli-download-publication-test").toFile().canonicalFile
         val objects = directory.resolve("objects")
@@ -64,12 +88,14 @@ class CliDownloadPublicationTest {
                     bucket.set("bucket")
                     version.set("$version")
                     awsExecutable.set(layout.projectDirectory.file("aws").asFile.absolutePath)
+                    verifiedDownloads.set(layout.projectDirectory.file("verified-cli-downloads.txt"))
                 }
                 """.trimIndent(),
             )
             directory.resolve("downloads").mkdirs()
             directory.resolve("downloads/coupling-cli.tgz").writeText("jvm archive")
             directory.resolve("downloads/coupling-cli-js.tgz").writeText("js archive")
+            directory.resolve("verified-cli-downloads.txt").writeText(cliDownloadsRecord(directory.resolve("downloads")))
             publishedJvm.parentFile.mkdirs()
             writeFakeAws(directory)
         }
@@ -77,7 +103,7 @@ class CliDownloadPublicationTest {
         fun publish(): GradleRunner = GradleRunner.create().withProjectDir(directory).withPluginClasspath()
             .withArguments("publishCliDownloads")
 
-        fun commands(): List<String> = directory.resolve("commands").readLines()
+        fun commands(): List<String> = directory.resolve("commands").takeIf { it.exists() }?.readLines().orEmpty()
 
         override fun close() {
             directory.deleteRecursively()

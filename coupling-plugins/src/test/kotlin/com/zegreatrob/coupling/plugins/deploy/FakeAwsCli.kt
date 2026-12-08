@@ -4,6 +4,7 @@ import java.io.File
 
 // A local stand-in for the AWS CLI that stores S3 objects under `objects/` and records each invocation in `commands`.
 // It honours `put-object --if-none-match "*"` and requires create-only, SHA-256 `s3 cp --recursive` uploads.
+// A `deny-put` file makes every put-object fail with AccessDenied.
 internal fun writeFakeAws(directory: File) {
     directory.resolve("aws").apply {
         writeText(
@@ -36,7 +37,7 @@ internal fun writeFakeAws(directory: File) {
                     done
                     object="${directory.absolutePath}/objects/${'$'}key"
                     case "${'$'}operation" in
-                      put-object) [ "${'$'}conditional" = false ] || [ ! -e "${'$'}object" ] || { echo PreconditionFailed >&2; exit 1; }; mkdir -p "${'$'}(dirname "${'$'}object")"; cp "${'$'}body" "${'$'}object" ;;
+                      put-object) [ ! -e "${directory.absolutePath}/deny-put" ] || { echo "An error occurred (AccessDenied) when calling the PutObject operation" >&2; exit 1; }; [ "${'$'}conditional" = false ] || [ ! -e "${'$'}object" ] || { echo PreconditionFailed >&2; exit 1; }; mkdir -p "${'$'}(dirname "${'$'}object")"; cp "${'$'}body" "${'$'}object" ;;
                       get-object) cp "${'$'}object" "${'$'}output" ;;
                       head-object) checksum=${'$'}(openssl dgst -sha256 -binary "${'$'}object" | openssl base64 -A); [ ! -e "${directory.absolutePath}/composite" ] || checksum="${'$'}checksum-2"; printf '{"ChecksumSHA256":"%s","CacheControl":"public, max-age=31536000, immutable"}' "${'$'}checksum" ;;
                       *) exit 42 ;;

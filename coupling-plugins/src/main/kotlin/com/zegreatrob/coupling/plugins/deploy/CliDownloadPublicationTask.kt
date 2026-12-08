@@ -2,16 +2,21 @@ package com.zegreatrob.coupling.plugins.deploy
 
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
 import javax.inject.Inject
 
-/** Publishes each CLI download archive write-once to `coupling-cli/<version>/<name>`. */
+/**
+ * Publishes each CLI download archive write-once to `coupling-cli/<version>/<name>`, only if the archives are the ones
+ * [VerifyCliDownloadsTask] recorded as verified.
+ */
 abstract class CliDownloadPublicationTask : DefaultTask() {
     @get:Inject
     abstract val execOperations: ExecOperations
@@ -29,14 +34,22 @@ abstract class CliDownloadPublicationTask : DefaultTask() {
     @get:Input
     abstract val awsExecutable: Property<String>
 
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val verifiedDownloads: RegularFileProperty
+
     init {
         awsExecutable.convention("aws")
     }
 
     @TaskAction
     fun publish() {
+        val downloads = sourceDirectory.get().asFile
+        check(cliDownloadsRecord(downloads) == verifiedDownloads.get().asFile.readText()) {
+            "CLI downloads differ from the verified downloads; run verifyCliDownloads on these archives before publishing"
+        }
         val objects = ImmutableS3Objects(execOperations, awsExecutable.get(), bucket.get(), temporaryDir)
-        sourceDirectory.get().asFile.listFiles().orEmpty().filter { it.isFile }.sortedBy { it.name }.forEach { archive ->
+        downloads.listFiles().orEmpty().filter { it.isFile }.sortedBy { it.name }.forEach { archive ->
             objects.put(archive, "coupling-cli/${version.get()}/${archive.name}", "application/gzip")
         }
     }

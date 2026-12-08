@@ -174,18 +174,19 @@ tasks {
         jvmArchiveName.set("coupling-cli.tgz")
         expectedVersion.set(project.version.toString())
         javaLauncher.set(project.javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(javaMajorVersion())) })
+        verifiedDownloads.set(layout.buildDirectory.file("verified-cli-downloads.txt"))
     }
     check { dependsOn(verifyCliDownloads) }
     val uploadToS3 = register<CliDownloadPublicationTask>("uploadToS3") {
         group = "deployment"
         description = "Publishes the CLI downloads write-once to S3."
-        dependsOn(verifyCliDownloads)
         if (("${rootProject.version}").run { contains("SNAPSHOT") || isBlank() }) {
             enabled = false
         }
         sourceDirectory.fileProvider(s3CliDistributions.map { it.destinationDir })
         bucket.set("assets.zegreatrob.com")
         version.set(rootProject.version.toString())
+        verifiedDownloads.set(verifyCliDownloads.flatMap { it.verifiedDownloads })
     }
     rootProject
         .tasks

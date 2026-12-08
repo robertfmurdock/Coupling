@@ -2,25 +2,30 @@ package com.zegreatrob.coupling.plugins.deploy
 
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.Nested
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.jvm.toolchain.JavaLauncher
 import org.gradle.process.ExecOperations
-import org.gradle.work.DisableCachingByDefault
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.security.MessageDigest
 import javax.inject.Inject
 
 /**
  * Checks the CLI downloads a release uploads: exactly the expected archives, with a JVM CLI that runs and reports the
- * build version on the given Java runtime.
+ * build version on the given Java runtime. Writes the [cliDownloadsRecord] of what it verified, which publication
+ * requires.
  */
-@DisableCachingByDefault(because = "Runs the packaged CLI; the check is cheap and has no outputs to reuse.")
+@CacheableTask
 abstract class VerifyCliDownloadsTask : DefaultTask() {
     @get:Inject
     abstract val execOperations: ExecOperations
@@ -41,6 +46,9 @@ abstract class VerifyCliDownloadsTask : DefaultTask() {
     @get:Nested
     abstract val javaLauncher: Property<JavaLauncher>
 
+    @get:OutputFile
+    abstract val verifiedDownloads: RegularFileProperty
+
     @TaskAction
     fun verify() {
         val downloadsDirectory = downloads.get().asFile
@@ -58,13 +66,24 @@ abstract class VerifyCliDownloadsTask : DefaultTask() {
 
         val output = ByteArrayOutputStream()
         execOperations.exec {
-            environment = environment.filterKeys { !it.startsWith("COUPLING_") }
+            environment = environment.filterKeys { !it.startsWith("COUPLING_") && it != "JAVA_OPTS" }
             environment("JAVA_HOME", javaLauncher.get().metadata.installationPath.asFile.absolutePath)
             commandLine(launcher.absolutePath, "--version")
             standardOutput = output
         }
-        val reported = output.toString().trim()
+        val reported = output.toString(Charsets.UTF_8.name()).trim()
         val expectedOutput = "coupling-cli version ${expectedVersion.get()}"
         check(reported == expectedOutput) { "JVM CLI download must report $expectedOutput, got: $reported" }
+
+        verifiedDownloads.get().asFile.writeText(cliDownloadsRecord(downloadsDirectory))
     }
 }
+
+/** One `<sha256>  <name>` line per file in [directory], sorted by name. */
+internal fun cliDownloadsRecord(directory: File): String = directory.listFiles().orEmpty()
+    .filter { it.isFile }
+    .sortedBy { it.name }
+    .joinToString("") { file ->
+        val digest = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+        "$digest  ${file.name}\n"
+    }

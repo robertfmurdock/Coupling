@@ -107,8 +107,9 @@ bytes forever:
 Release publishers in `coupling-plugins` (`ClientPublicationTask`,
 `CliDownloadPublicationTask`) share `ImmutableS3Objects` for the conditional
 put and the byte comparison on conflict. Add any new published artifact
-through it. Give the artifact a verification task that `check` runs and its
-publication depends on. Test publishers against the local AWS CLI substitute
+through it. Give the artifact a verification task that `check` runs and that
+writes a record of the bytes it verified. Its publication takes that record as
+an input and refuses bytes that don't match it. Test publishers against the local AWS CLI substitute
 (`FakeAwsCli.kt`); tests never write to S3.
 
 The bucket policy enforces the same contract. It denies non-create-only puts
@@ -116,7 +117,7 @@ and all deletes under `coupling/*` and `coupling-cli/*`, and preserves
 CloudFront's read grant. The maintainer owns the policy and changes it
 through CloudShell. A new published prefix needs its deny resources extended
 before it ships. History: [CPL-81](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md),
-[CPL-94](../work/CPL-94-JVM_CLI_DOWNLOAD_ARTIFACT.md).
+[CPL-94](../work_completed/CPL-94-JVM_CLI_DOWNLOAD_ARTIFACT.md).
 
 ### Commit subjects and contribution data
 

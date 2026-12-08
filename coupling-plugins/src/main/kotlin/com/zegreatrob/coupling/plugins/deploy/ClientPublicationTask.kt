@@ -44,6 +44,7 @@ abstract class ClientPublicationTask : DefaultTask() {
         require(assets.isDirectory) { "Client build has no assets directory" }
         val index = source.resolve("index.html")
         require(index.isFile) { "Client build has no index.html" }
+        val objects = ImmutableS3Objects(execOperations, awsExecutable.get(), bucket.get(), temporaryDir)
         execOperations.exec {
             commandLine(
                 awsExecutable.get(), "s3", "cp", "--recursive", assets.absolutePath, "s3://${bucket.get()}/coupling/shared/assets/",
@@ -51,12 +52,12 @@ abstract class ClientPublicationTask : DefaultTask() {
             )
         }
         assets.walkTopDown().filter { it.isFile }.sortedBy { it.relativeTo(assets).path }.forEach { asset ->
-            verifyAsset(asset, "coupling/shared/assets/${asset.relativeTo(assets).invariantSeparatorsPath}")
+            verifyAsset(objects, asset, "coupling/shared/assets/${asset.relativeTo(assets).invariantSeparatorsPath}")
         }
-        publishIndex(index, "coupling/${version.get()}/index.html")
+        objects.put(index, "coupling/${version.get()}/index.html", contentType(index))
     }
 
-    private fun verifyAsset(file: File, key: String) {
+    private fun verifyAsset(objects: ImmutableS3Objects, file: File, key: String) {
         val output = ByteArrayOutputStream()
         execOperations.exec {
             commandLine(awsExecutable.get(), "s3api", "head-object", "--bucket", bucket.get(), "--key", key, "--checksum-mode", "ENABLED", "--output", "json")
@@ -65,17 +66,11 @@ abstract class ClientPublicationTask : DefaultTask() {
         val metadata = ObjectMapper().readTree(output.toString(Charsets.UTF_8.name()))
         val expected = Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(file.readBytes()))
         val actual = metadata.path("ChecksumSHA256").asText()
-        val matches = actual == expected || (actual.contains('-') && existingMatches(file, key))
+        val matches = actual == expected || (actual.contains('-') && objects.existingMatches(file, key))
         check(matches && metadata.path("CacheControl").asText() == "public, max-age=31536000, immutable") {
             "Unable to verify immutable object $key: checksum or cache metadata differs"
         }
     }
-
-    private fun objects() = ImmutableS3Objects(execOperations, awsExecutable.get(), bucket.get(), temporaryDir)
-
-    private fun publishIndex(file: File, key: String) = objects().put(file, key, contentType(file))
-
-    private fun existingMatches(file: File, key: String): Boolean = objects().existingMatches(file, key)
 }
 
 private fun contentType(file: File): String = when (file.extension.lowercase()) {

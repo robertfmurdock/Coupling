@@ -28,7 +28,7 @@ static.localhost {
 }
 
 cli.localhost {
-    root * /cli/build/distributions
+    root * /cli/build/s3-cli
     file_server browse
     header Access-Control-Allow-Origin "https://localhost"
 }
