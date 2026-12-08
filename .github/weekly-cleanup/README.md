@@ -4,7 +4,6 @@ This directory contains policy and operator notes for the scheduled cleanup PR w
 
 ## Files
 - `agent-prompt-harness.md`: active template rendered with the selected strategy.
-- `agent-prompt.md`: standalone prompt reference.
 - Shared contribution guidance: [AGENTS.md](../../AGENTS.md); no bootstrap step is needed.
 
 ## Ledger

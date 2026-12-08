@@ -115,3 +115,6 @@ Delivered slices are recorded in the execution log.
   40-turn cap. Haiku runs cost about $0.07 and only executed the TCR script.
   Whether `LocalDevelopment` may invoke the Sonnet profile is unverified until
   the dispatch run.
+- 2026-12-08: Removed `.github/weekly-cleanup/agent-prompt.md`, an unused
+  copy of the prompt template that still pointed at the retired in-repo
+  history. Its last use was the README file list.
