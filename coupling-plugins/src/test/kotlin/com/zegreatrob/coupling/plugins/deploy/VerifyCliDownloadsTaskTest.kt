@@ -69,6 +69,26 @@ class VerifyCliDownloadsTaskTest {
         )
     }
 
+    @Test
+    fun `downloads fail when the JVM CLI writes warnings to stderr`() = setup(World()) {
+        prepare()
+        writeJvmCli(
+            downloads.resolve("coupling-cli.tgz"),
+            reportedVersion = "1.2.3",
+            stderr = "WARNING: A restricted method in java.lang.System has been called",
+        )
+        downloads.resolve("coupling-cli-js.tgz").writeText("js")
+    } exercise {
+        verify().buildAndFail()
+    } verify { result ->
+        assertTrue(
+            result.output.contains(
+                "JVM CLI download must not write to stderr, got: WARNING: A restricted method in java.lang.System has been called",
+            ),
+            result.output,
+        )
+    }
+
     private class World : AutoCloseable {
         val directory = Files.createTempDirectory("cli-downloads-test").toFile().canonicalFile
         val downloads = directory.resolve("downloads")
@@ -108,10 +128,11 @@ class VerifyCliDownloadsTaskTest {
 }
 
 // The stand-in launcher requires JAVA_HOME, as the real start script uses it to choose the runtime.
-private fun writeJvmCli(file: File, reportedVersion: String) {
+private fun writeJvmCli(file: File, reportedVersion: String, stderr: String? = null) {
     val launcher = """
         #!/bin/sh
         [ -x "${'$'}JAVA_HOME/bin/java" ] || { echo "JAVA_HOME not set to a Java runtime" >&2; exit 3; }
+        ${stderr?.let { "echo '$it' >&2" } ?: ""}
         echo "coupling-cli version $reportedVersion"
     """.trimIndent()
     TarArchiveOutputStream(GZIPOutputStream(file.outputStream())).use { tar ->

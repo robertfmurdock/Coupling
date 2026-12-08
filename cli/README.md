@@ -16,7 +16,7 @@ Each release publishes the archives collected by `:cli:s3CliDistributions` to
 website's `/latest-cli?type=jvm` and `?type=js` links redirect to them.
 `:cli:verifyCliDownloads` runs in `check`. It requires exactly those two files,
 then extracts the JVM archive and checks that `bin/coupling --version` reports
-the build version on the build's Java toolchain. It records each verified
+the build version on the build's Java toolchain and writes nothing to stderr. It records each verified
 archive's SHA-256, and stays up to date until the archives change. The upload
 takes that record as input and refuses archives whose bytes differ from it. The
 upload is write-once, like the client's: identical bytes reuse a published
@@ -32,6 +32,12 @@ runtime's default TLS offers hybrid post-quantum key exchange
 (`X25519MLKEM768`), which Coupling's API domains accept. If it doesn't, the CLI
 exits with a message naming the running version. The check covers the whole CLI,
 including `--help` and `--version`.
+
+The start script passes `--enable-native-access=ALL-UNNAMED`. JNA loads
+native libraries for Mordant's terminal detection and `ksafe`'s keychain, and
+since Java 24 that is a restricted method. Without the flag, every command
+prints JVM warnings, and a future Java that denies native access by default
+would break both.
 
 The CLI checks for the TLS group, not a version number, because support arrived
 through backports. Corretto 25.0.5.1 LTS and Corretto 27 negotiate it, while

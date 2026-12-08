@@ -22,7 +22,7 @@ import javax.inject.Inject
 
 /**
  * Checks the CLI downloads a release uploads: exactly the expected archives, with a JVM CLI that runs and reports the
- * build version on the given Java runtime. Writes the [cliDownloadsRecord] of what it verified, which publication
+ * build version on the given Java runtime without writing to stderr. Writes the [cliDownloadsRecord] of what it verified, which publication
  * requires.
  */
 @CacheableTask
@@ -65,15 +65,19 @@ abstract class VerifyCliDownloadsTask : DefaultTask() {
         check(launcher != null && launcher.canExecute()) { "JVM CLI download must contain one root directory with bin/coupling" }
 
         val output = ByteArrayOutputStream()
+        val errors = ByteArrayOutputStream()
         execOperations.exec {
             environment = environment.filterKeys { !it.startsWith("COUPLING_") && it != "JAVA_OPTS" }
             environment("JAVA_HOME", javaLauncher.get().metadata.installationPath.asFile.absolutePath)
             commandLine(launcher.absolutePath, "--version")
             standardOutput = output
+            errorOutput = errors
         }
         val reported = output.toString(Charsets.UTF_8.name()).trim()
         val expectedOutput = "coupling-cli version ${expectedVersion.get()}"
         check(reported == expectedOutput) { "JVM CLI download must report $expectedOutput, got: $reported" }
+        val warnings = errors.toString(Charsets.UTF_8.name()).trim()
+        check(warnings.isEmpty()) { "JVM CLI download must not write to stderr, got: $warnings" }
 
         verifiedDownloads.get().asFile.writeText(cliDownloadsRecord(downloadsDirectory))
     }

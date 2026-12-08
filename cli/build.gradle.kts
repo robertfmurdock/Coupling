@@ -114,6 +114,8 @@ tasks {
     }
     withType<CreateStartScripts> {
         applicationName = "coupling"
+        // JNA, used by Mordant's terminal detection and ksafe's keychain, loads native libraries.
+        defaultJvmOpts = listOf("--enable-native-access=ALL-UNNAMED")
     }
     val jvmDistTar = named<Tar>("jvmDistTar") {
         compression = Compression.GZIP
