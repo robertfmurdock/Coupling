@@ -95,3 +95,8 @@ request yet still remember settled candidates.
   `weekly-cleanup-ledger` branch. It starts empty: the old zero-import
   verdicts do not apply to the symbol-based finder, and they remain in git
   history. `tcr-delete.sh` now requires `CLEANUP_HISTORY_FILE`.
+- 2026-12-08: Slice 4 — dead-code candidates are files whose non-private
+  top-level declaration names occur in no other Kotlin source. Run against
+  every focus area on this revision, the finder lists nothing. Its one initial
+  hit, `e2e/.../visual/CaptureFixture.kt`, is a `@Test` class without a `Test`
+  suffix, so files containing `@Test` are now excluded too.

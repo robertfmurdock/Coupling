@@ -7,16 +7,10 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
-import org.gradle.process.ExecOperations
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.LocalDate
-import javax.inject.Inject
 
 abstract class WeeklyCleanupCandidatesTask : DefaultTask() {
-    @get:Inject
-    abstract val execOperations: ExecOperations
-
     @get:Internal
     abstract val planFilePath: Property<String>
 
@@ -71,26 +65,17 @@ abstract class WeeklyCleanupCandidatesTask : DefaultTask() {
 
         fun File.isDiscoveredByTestRunner() = nameWithoutExtension.endsWith("Test")
 
-        fun hasNoImportReferences(file: File): Boolean {
-            val stdout = ByteArrayOutputStream()
-            execOperations.exec {
-                commandLine(
-                    "bash",
-                    "-c",
-                    "grep -rl --include='*.kt' 'import.*\\b${file.nameWithoutExtension}\\b' '${rootDir.absolutePath}' 2>/dev/null || true",
-                )
-                standardOutput = stdout
-                isIgnoreExitValue = true
-            }
-            return stdout.toString().trim().lines().none { it.isNotBlank() && it != file.absolutePath }
-        }
-
-        val candidateFilter: (File) -> Boolean
+        val settledBaseNames = settledBaseNames()
+        val focusFiles = kotlinSourceFiles(focusDir)
+            .filter { it.extension == "kt" }
+            .filterNot { it.name in settledBaseNames }
+            .toList()
+        val candidates: List<File>
         val candidateHeaders: List<String>
         val emptyMessage: String
 
         if (strategy == "test-grooming") {
-            candidateFilter = { it.isDiscoveredByTestRunner() }
+            candidates = focusFiles.filter { it.isDiscoveredByTestRunner() }
             candidateHeaders = listOf(
                 "# Weekly Cleanup Test-Grooming Candidates",
                 "# Focus: $focus",
@@ -99,21 +84,17 @@ abstract class WeeklyCleanupCandidatesTask : DefaultTask() {
             )
             emptyMessage = "(no test files found in focus area)"
         } else {
-            candidateFilter = { !it.isDiscoveredByTestRunner() && hasNoImportReferences(it) }
+            candidates = deadCodeCandidates(focusFiles, kotlinSourceFiles(rootDir))
             candidateHeaders = listOf(
                 "# Weekly Cleanup Dead-Code Candidates",
                 "# Focus: $focus",
                 "# Ranked by file size ascending (lowest blast radius first)",
-                "# Files with zero import references outside their own file",
+                "# Files whose non-private top-level declarations are not named in any other Kotlin source",
             )
-            emptyMessage = "(no zero-import candidates found in focus area)"
+            emptyMessage = "(no unreferenced files found in focus area)"
         }
 
-        val settledBaseNames = settledBaseNames()
-        val sorted = focusDir.walkTopDown()
-            .filter { it.isFile && it.extension == "kt" }
-            .filterNot { it.name in settledBaseNames }
-            .filter(candidateFilter)
+        val sorted = candidates
             .map { it to it.length() }
             .sortedBy { it.second }
             .toList()
