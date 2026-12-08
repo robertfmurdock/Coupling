@@ -137,6 +137,11 @@ tagger {
     githubReleaseEnabled.set(true)
 }
 
+digger {
+    // Anchored to the subject because commit bodies carry bracketed text, such as `dependabot[bot]` trailers.
+    storyIdRegex.set(Regex("^\\[(?<storyId>CPL-\\d+|update-deps|create-pull-request)\\]"))
+}
+
 val testLogToolsRunner = configurations.create("testLogToolsRunner") {
     isCanBeResolved = true
     isCanBeConsumed = false

@@ -118,6 +118,32 @@ through CloudShell. A new published prefix needs its deny resources extended
 before it ships. History: [CPL-81](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md),
 [CPL-94](../work_completed/CPL-94-JVM_CLI_DOWNLOAD_ARTIFACT.md).
 
+### Commit subjects and contribution data
+
+Each release uploads digger's current contribution, everything since the
+previous version tag, to Coupling. Digger reads the contribution's story ID from
+commit messages using the root `digger { storyIdRegex }`:
+
+```text
+^\[(?<storyId>CPL-\d+|update-deps|create-pull-request)\]
+```
+
+- Card work starts its subject with the card in brackets: `[CPL-94] …`. A bare
+  `CPL-94 …` subject, or a card mentioned in the body, is not recorded.
+- `[update-deps]` and `[create-pull-request]` are the subject tags of the
+  automated dependency-update workflows. They act as story IDs for those
+  streams.
+- The `^` anchor matters. Digger matches the pattern against the whole message,
+  and Dependabot bodies contain bracketed text, such as `dependabot[bot]`
+  trailers and Markdown links, that would otherwise be recorded.
+- Use one card per commit. A release that carries commits from more than one
+  story records them together in one contribution.
+
+Tagger's semver markers (`[major]`, `[minor]`, `[patch]`, `[none]`) are
+separate and keep their defaults. Move the pattern to a settings file once
+digger supports one
+([ze-great-tools#410](https://github.com/robertfmurdock/ze-great-tools/issues/410)).
+
 ## GraphQL Locations
 
 Design APIs to be broadly easy to use, discoverable, and informative. Authorized

@@ -6,7 +6,9 @@ client, backend services, and shared libraries.
 ## Contribution Protocol
 
 Deliver meaningful features as small, independently releasable test-plus-
-implementation commits. Each commit must pass the full test suite and be safe to
+implementation commits. Start each commit subject for card work with its card in
+brackets, for example `[CPL-94] Publish the JVM CLI download`. Use one card per
+commit; see [commit subjects](agents.d/context/ARCHITECTURE_CANONICAL.md#commit-subjects-and-contribution-data). Each commit must pass the full test suite and be safe to
 push and release; it must remain useful and safe if subsequent work stops.
 Treat successful validation as a commit gate; do not repeat routine test-pass
 results or counts in work cards or tracked logs. Record durable findings, actual
