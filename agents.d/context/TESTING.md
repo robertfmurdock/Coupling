@@ -12,6 +12,9 @@ solution, refactor with tests green, and commit tests with implementation.
 Test at the behavior’s owning boundary. Anchor confidence at the highest affected
 level, with variations below it. Preserve existing constraints; do not invent
 failing tests for documentation, mechanical edits, or behavior-preserving refactors.
+Build, packaging and release wiring that changes an artifact users or deployments
+consume is behavior. Its owning boundary is usually a verification task on that
+artifact, run by `check`, as `verifyNpmPackage` and `verifyCliDownloads` are.
 
 ### Resuming an Inherited Implementation
 

@@ -41,6 +41,8 @@ complete slice before committing. Commit passing tests and implementation togeth
 before starting the next slice. Preserve existing behavior unless intentionally
 changed, and include required cross-layer changes in the same commit. Do not invent
 failing tests for documentation, mechanical edits, or behavior-preserving refactors.
+Build, packaging and release wiring that changes what ships is behavior, not a
+mechanical edit.
 Report validation results and gaps; do not call an unverified slice release-safe.
 Pushing and releasing require the user's authorization.
 

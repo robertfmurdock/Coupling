@@ -85,6 +85,39 @@ template and the local Express Compose image. The build-tool Node pin in
 `.node-version` is independent. The Lambda handlers keep their
 `serverless-http` adapter and exported names.
 
+### Published release artifacts
+
+Everything a release publishes to `assets.zegreatrob.com` is write-once:
+the client (`coupling/<version>/index.html`, `coupling/shared/assets/`) and the
+CLI downloads (`coupling-cli/<version>/`). A key is created once and keeps its
+bytes forever:
+
+- Publish with a create-only write (`--if-none-match "*"`, or
+  `aws s3 cp --no-overwrite` with a SHA-256 checksum for bulk assets). Never
+  use `aws s3 sync` or other overwriting uploads.
+- A retry with identical bytes reuses the object. Different bytes at a
+  published key fail publication and leave the published object unchanged.
+  The client publisher also verifies its assets before it writes the index
+  that selects them.
+- Never delete published objects, including old version prefixes that
+  rollbacks rely on.
+- Versioned keys hold release-specific files. Content-hashed names under
+  `coupling/shared/` hold files that are reused across releases.
+
+Release publishers in `coupling-plugins` (`ClientPublicationTask`,
+`CliDownloadPublicationTask`) share `ImmutableS3Objects` for the conditional
+put and the byte comparison on conflict. Add any new published artifact
+through it. Give the artifact a verification task that `check` runs and its
+publication depends on. Test publishers against the local AWS CLI substitute
+(`FakeAwsCli.kt`); tests never write to S3.
+
+The bucket policy enforces the same contract. It denies non-create-only puts
+and all deletes under `coupling/*` and `coupling-cli/*`, and preserves
+CloudFront's read grant. The maintainer owns the policy and changes it
+through CloudShell. A new published prefix needs its deny resources extended
+before it ships. History: [CPL-81](../work_completed/CPL-81-SHARED_IMMUTABLE_CLIENT_ASSETS.md),
+[CPL-94](../work_completed/CPL-94-JVM_CLI_DOWNLOAD_ARTIFACT.md).
+
 ## GraphQL Locations
 
 Design APIs to be broadly easy to use, discoverable, and informative. Authorized

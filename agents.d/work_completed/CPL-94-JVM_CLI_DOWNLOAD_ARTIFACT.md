@@ -156,6 +156,8 @@ Design notes and accepted gaps:
   there would block releases rather than ship a CLI that refuses to start.
 - The real S3 upload and bucket policy behaviour are release observations; no
   S3 writes were made as tests.
+- The write-once publication convention now lives in
+  [Architecture: Published release artifacts](../context/ARCHITECTURE_CANONICAL.md#published-release-artifacts).
 
 Adjacent observation, not in scope: on Java 25 the JVM launcher prints JNA
 restricted-method (`--enable-native-access`) warnings before output.

@@ -27,6 +27,12 @@ with other contributors. Keep the ID and filename when moving the card.
   proportionate to the requested change and its risks; direct production proof
   is not automatically required when existing tests, configuration, provider
   guarantees and delivery results sufficiently establish the outcome.
+  For a defect, also state how it escaped detection and name the one automated
+  check that will now catch it at the owning boundary. Prefer extending an
+  existing test or verification task. If normal delivery would already catch a
+  recurrence, say so instead of adding a check. One guard for the failure that
+  actually happened is enough; don't add guards for related failures nobody
+  has observed.
 - **Plan:** keep a brief, ordered list of remaining independently releasable
   slices and decisions. Each slice must be useful and safe to merge into
   `master` and deploy even if work stops there. Put the next action first and
@@ -47,6 +53,10 @@ refresh the flow and plan as affected and log the reason as it happens. Use the
 application's architectural vocabulary and bring the relevant part of the flow to
 the pre-test design discussion. Before tests, state the current slice's behavior,
 owner, design, independent release value, test scenarios and expected failure.
+
+Before designing at a boundary, read the guidance document that owns it (see the
+[context index](README.md)) for conventions that govern it. Archived cards
+explain past decisions but are not current instructions.
 
 Plan around the existing operation when it can own the behavior. For each API
 addition, name its caller and the contract that caller needs. See
@@ -94,6 +104,10 @@ works. Include the product contract, relevant findings, consequential decisions,
 delivery slices, evidence and concrete blockers or next actions. Scale detail to
 the work; a small feature does not need an exhaustive implementation manual.
 
+Record decisions and their reasons on the card, but never conventions. A rule
+later work must follow belongs in its owning guidance document, per
+[Maintaining Guidance](README.md#maintaining-guidance). The card links to it.
+
 Omit commentary about writing or reviewing the card: what was rewritten, which
 standards were consulted, why headings or filenames were retained, or how the
 proposal was modernized. Record the resulting decision and its reason when they
@@ -105,6 +119,9 @@ Include an exact revision in a card or tracked log only when it helps reproduce
 evidence or explains a decision that depends on that revision. Use the evidence
 issue or run when it already holds that information. Skip follow-up commits
 whose sole purpose is to add the SHA of a commit that already contains the work.
+Card-only commits that record evidence, decisions or closeout are normal. Push
+them like any other commit; releases are cheap, so don't hold or batch them to
+avoid triggering one.
 Keep each contract or evidence requirement in one place; avoid repeating it in
 the goal, plan and acceptance list. Keep execution log entries focused on
 outcomes, decisions and evidence that matter to the story. Omit routine activity,
@@ -175,6 +192,13 @@ Use only the signals relevant to the change: a build-only refactor need not
 acquire a deployment requirement. Never infer a passing build or live site
 merely from elapsed time.
 
+When a local check stands in for release evidence, make it representative:
+use the inputs CI passes (such as `-Pversion`), resolve the task graph CI runs
+rather than a focused one, and exercise the artifact the way its consumer does
+(extract and run it, install the package). This is the minimum for evidence
+you are already claiming. It does not call for more checks, and it does not
+replace the post-release observation when one is required.
+
 Define additional acceptance checks only for outcomes those signals cannot
 establish, such as authorization boundaries, data correctness, accessibility,
 visual behavior or measured performance. Name that gap concretely. A live site
@@ -235,7 +259,9 @@ fixtures, labeled PNGs and manifests with measured viewport/image dimensions.
    unnecessary complexity. Draft the [closeout review](#closeout-review) as
    part of this pass. Complete the applicable
    [design and skill reviews](#design-and-skill-reviews) before archiving.
-6. Make warranted simplifications and fix in-scope gaps during closeout. Keep
+6. Make warranted simplifications and fix in-scope gaps during closeout.
+   Check that any convention or invariant the work established now lives in
+   its owning guidance document, not only on the card. Keep
    small fixes with the current card and use the normal slice and validation
    procedure for changes. Open a follow-up card for a distinct outcome that
    warrants separate delivery. Refresh the closeout review after any fixes.
@@ -255,6 +281,20 @@ outside-in order in both the final Feature Flow and the test walkthrough. A
 typical mutation may pass through Client → SDK → GraphQL → Command → Repository.
 Show the layers the operation actually uses. Keep the review proportionate to
 the change.
+
+For work that isn't a feature path, use these stage sequences in place of
+application layers, in the same outside-in order:
+
+| Work | Stages |
+| --- | --- |
+| Build, packaging and release | Trigger (`check`, `release`) → build task → verification → publication → consumer (download route, registry, deployment) |
+| CI and automation | Event → workflow job → Gradle entry point → side effect or gate result |
+| Infrastructure and policy | Change owner → applied resource → enforced behavior → readback |
+| Refactor | Caller → changed boundary → collaborators, plus the tests showing behavior held |
+| Investigation | Question → evidence source → measurement → finding → decision or follow-up |
+
+For a refactor or investigation, the test walkthrough becomes an evidence
+walkthrough: the check or measurement behind each claim.
 
 - **Component map.** Expand the Feature Flow with the meaningful components
   added or materially changed by the card. Say what the card introduced,

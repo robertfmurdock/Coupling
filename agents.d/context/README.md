@@ -27,9 +27,13 @@ their troubleshooting notes live in `agents.d/utilities/`.
 ## Maintaining Guidance
 
 Keep each rule in one authoritative home; link to specialist guidance rather than
-copying it. Add durable repository knowledge and decisions, not generic engineering
-recipes or transcripts. Update active consumers when a reference changes. Historical
-work cards and cleanup logs record past decisions and are not current instructions.
+copying it. A work card is never that home. When card work establishes a convention
+or invariant that later work must follow, add it to the guidance document that owns
+the area in the same change, and link to it from the card. If no document fits, add
+one to the table above. Add durable repository knowledge and decisions, not generic
+engineering recipes or transcripts. Update active consumers when a reference
+changes. Historical work cards and cleanup logs record past decisions and are not
+current instructions.
 
 The design follows [OpenAI's guidance on task-relevant context](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)
 and [Anthropic's guidance on concise repository instructions](https://code.claude.com/docs/en/best-practices).
