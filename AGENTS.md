@@ -25,6 +25,15 @@ layers, abstractions, configuration, and generalized machinery when a real use
 case requires them, unless waiting would materially increase the cost or risk of
 addressing that need.
 
+Build the simplest solution that addresses the observed problem. Added
+complexity has a cost: do not add classification, filtering, or special-case
+handling to optimize rare cases unless that cost is justified. Accept small,
+bounded inefficiencies, such as an extra retry or a redundant run, over
+machinery that brings its own failure modes. Ask about narrowing or elaborating
+the simple version only when its costs feel substantially impactful; most are
+not worth a question. Frame such questions neutrally ("Is the general version
+OK, or should this cover only X?"), not as a downside of the simple version.
+
 Remove a library, tool, or system in the same slice that removes its last
 supported use. Check remaining consumers across development, tests, CI, and
 release, and remove obsolete declarations, wiring, and documentation with it.
