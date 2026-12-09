@@ -22,6 +22,12 @@ import kotlin.math.floor
 object TestLogin : BrowserSyntax {
 
     suspend fun login(afterLogin: suspend () -> Unit = { PartyListPage.waitForPage() }) {
+        setAuth0CacheInLocalStorage(auth0Storage())
+        WebdriverBrowser.setUrl("")
+        afterLogin()
+    }
+
+    internal suspend fun auth0Storage(): Json {
         val client = HttpClient(createE2eKtorEngine()) {
             install(ContentNegotiation) {
                 json()
@@ -68,26 +74,17 @@ object TestLogin : BrowserSyntax {
             ),
         )
 
-        setAuth0CacheInLocalStorage(key, auth0Cache, idCacheKey, auth0IdCache)
-        WebdriverBrowser.setUrl("")
-        afterLogin()
+        return json(
+            "cacheKey" to key,
+            "auth0Cache" to auth0Cache,
+            "idCacheKey" to idCacheKey,
+            "auth0IdCache" to auth0IdCache,
+        )
     }
 
-    private suspend fun setAuth0CacheInLocalStorage(
-        cacheKey: String,
-        auth0Cache: Json,
-        idCacheKey: String,
-        auth0IdCache: Json,
-    ) {
+    private suspend fun setAuth0CacheInLocalStorage(storage: Json) {
         @Suppress("UNUSED_VARIABLE")
-        val storageStuff = JSON.stringify(
-            json(
-                "cacheKey" to cacheKey,
-                "auth0Cache" to auth0Cache,
-                "idCacheKey" to idCacheKey,
-                "auth0IdCache" to auth0IdCache,
-            ),
-        )
+        val storageStuff = JSON.stringify(storage)
 
         js(
             """

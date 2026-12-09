@@ -1,10 +1,18 @@
 # CPL-88 — Assess JSMints Playwright as a replacement for WDIO
 
-**Work card protocol: 2**
+**Work card protocol: 3**
 
 ## Time
 
-**Assessment resumed:** 2026-12-09, about 3:30 p.m. EST.
+**Started:** 2026-12-07, about 10:20 a.m. EST, based on the planning commit.
+**Completed:** 2026-12-09, about 6:30 p.m. EST, based on local integration.
+
+**Elapsed:** About two days and eight hours. The card waited between the initial
+plan and the December 9 implementation session, with a further pause before
+closeout that afternoon. The earlier work boundaries are approximate.
+
+**Focused:** About 30–60 minutes of active investigation, pilot work, and
+closeout. The initial planning effort is harder to estimate from Git history.
 
 **Revised remaining-work estimate (2026-12-08; low confidence): 1 day.** This is
 a current estimate, not an initial estimate. Assumes a bounded comparison and
@@ -115,27 +123,16 @@ regression for cases where a change in browser semantics could weaken them.
 Retire the WDIO suite only once the mapping is complete and the replacement
 coverage runs in the normal local and CI checks.
 
-## Plan
+## Outcome
 
-1. **Review this card with the maintainer.** Code changes wait for agreement.
-2. **Check the installed baseline and released candidate.** Compare Coupling's
-   `6.14.41` BOM and WDIO integration with the published Playwright library and
-   plugin. Verify artifact alignment and inspect the matching JSMints source
-   and consumer fixture. Use the existing WDIO task and available CI evidence.
-   Start the case mapping, rank compatibility gaps, and select a small
-   authenticated scenario with a shared page helper, Node-side setup, and a
-   browser behavior whose semantics differ between the tools.
-3. **Run a bounded comparison if the source review supports it.** Exercise
-   shared registration for that scenario on `master` with separate runner
-   invocations. Keep Playwright opt-in and verify ordinary `check` does not
-   schedule its tasks. Run sequentially against the same local app and existing
-   AWS/Auth0 fixture access, with a fresh disposable party per run. Keep the
-   experiment out of the normal build. If credentials or browser prerequisites
-   block a required run, record the missing evidence before drawing conclusions.
-   Probe a second behavior only if it could change the recommendation.
-4. **Record the decision and supporting evidence here.** If the recommendation
-   is to adopt, outline the first independently releasable migration slice and
-   identify which consumers must migrate before removing WDIO.
+Keep WDIO in ordinary `check` and retain the opt-in pilot on `master`.
+Revisit migration when authenticated traces can be shared with credentials
+removed and the browser warning policy and CI reporting have a verified
+replacement. The richer trace is a concrete debugging improvement, but its
+current output cannot replace the sanitized WDIO bundle. Candidate CI
+installation, touch interactions, and the remaining per-case mapping are
+still open. Visual evidence capture and welcome performance measurements
+continue to rely on WDIO or WebDriver and need their own adoption decision.
 
 ## Execution Log
 
@@ -236,3 +233,77 @@ and report both values in the Gradle result. The test output named a local
 trace ZIP with browser commands, network events and screenshots. The health
 endpoint uses no Auth0 state. Authenticated trace contents and WDIO comparison
 remain to be verified.
+
+### Authenticated comparison
+
+- Run `./gradlew :e2e:playwrightRun` for the Playwright smoke and both shared
+  authenticated cases. Run
+  `./gradlew -PcouplingPlaywrightPilot :e2e:e2eRun --tests InThePilot` for the
+  same shared cases under WDIO. A successful filtered Playwright command can
+  discover zero tests, so confirm the intended names in its Gradle XML.
+- The shared registration adds the empty retired-player list alongside the
+  original four-player example. Both runners discovered both cases without a
+  runner edit for the new case. Each run creates and deletes its own party.
+  Both verify the exact ordered names and the party card text. The Playwright
+  case checks that a fresh context has no prior Auth0 ID cache.
+- Both tasks rejected the same deliberately wrong list, which added the active
+  player. Both reports showed the expected and actual names. Playwright's stack
+  identified the shared Kotlin assertion. Its trace showed the retired page,
+  DOM snapshots, screenshots, browser console, and network events. The WDIO
+  HTML and XML reports had the assertion message, and Coupling's completed
+  BiDi diagnostic bundle included browser events, page state, and a screenshot.
+- Playwright's string overload for page evaluation did not call the supplied
+  browser function, which initially left the app signed out. The function
+  overload executed the shared Auth0 cache seed. The pilot still compiles the
+  existing browser support directory and its WDIO bindings along with the
+  Playwright adapter. These dependencies need a separate review before removal.
+  A one-off Kotlin/JS incremental linker failure after introducing the new
+  classpath cleared after rerunning the executable link task.
+- The authenticated trace contained both the cache-seeding token arguments
+  and a bearer authorization header. The pilot disables trace retention for
+  its authenticated cases. The unauthenticated smoke retains traces, and the
+  temporary authenticated probe archives were removed after inspection.
+
+| Headless browser sample | Browser fixture setup, including login | SDK setup | Navigate and read |
+| --- | ---: | ---: | ---: |
+| Playwright Chromium, first case | 2.30 s | 0.67 s | 0.27 s |
+| Playwright Chromium, second case | 1.56 s | 0.32 s | 0.25 s |
+| WDIO Chrome, first case | 1.97 s | 0.62 s | 0.15 s |
+| WDIO Chrome, second case | 1.38 s | 0.31 s | 0.12 s |
+
+Both used the same local Express instance and Auth0 account, with separate
+disposable parties. The Playwright sample used bundled Chromium and traced
+both cases. WDIO starts Chrome before the test timing and uses in-app
+navigation after login, while Playwright loads the retired route directly.
+The second case also has fewer SDK commands. These are smoke measurements and
+provide no suite-wide performance or reliability conclusion.
+
+## Closeout Review
+
+- **Question → evidence source.** The [E2E build](../../e2e/build.gradle.kts)
+  adds the published runner as an explicit entry point and removes its
+  automatic dependency from ordinary `check`. The ordinary run keeps all
+  existing WDIO coverage. The
+  [HTTPS smoke](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightPilotSmokeTest.kt)
+  measures whether the candidate can use the existing Express and Caddy
+  stack and whether its failure report identifies an HTTP mismatch.
+- **Measurement.** The
+  [shared retired-player test](../../e2e/src/retiredPlayersPilot/kotlin/com/zegreatrob/coupling/e2e/test/RetiredPlayersPilotTest.kt)
+  uses the existing SDK and disposable-party fixture. Its
+  [WDIO](../../e2e/src/wdioPilot/kotlin/com/zegreatrob/coupling/e2e/test/WdioRetiredPlayersPilot.kt)
+  and
+  [Playwright](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightRetiredPlayersPilot.kt)
+  adapters each return the same observed party title and ordered cards. The
+  empty case checks missing cards. The deliberate failure checks that an
+  active name cannot satisfy the shared assertion. The Playwright adapter
+  checks for an empty Auth0 ID cache in every new context.
+- **Finding → decision.** The probe showed why traces are worth revisiting.
+  The retained authenticated pilot omits them because the raw archive
+  captured credentials. The opt-in wiring and shared test remain executable
+  for revisiting diagnostic parity without changing the default gate.
+
+The whole-change review covered Testmints phases and assertions, module-local
+Gradle wiring and task selection, and browser data handling using Modern Web
+Guidance. Application code and browser UI behavior were outside the change.
+The review aligned the HTTPS smoke assertion with the repository's Testmints
+convention. Candidate CI execution and suite-wide parity remain unverified.

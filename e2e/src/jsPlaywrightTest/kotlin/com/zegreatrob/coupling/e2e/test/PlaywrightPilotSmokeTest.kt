@@ -1,9 +1,9 @@
 package com.zegreatrob.coupling.e2e.test
 
+import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.wrapper.playwright.playwrightSetup
 import kotlinx.coroutines.await
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class PlaywrightPilotSmokeTest {
     @Test
@@ -11,7 +11,7 @@ class PlaywrightPilotSmokeTest {
         val response = native.goto("/api/health").await()
         response.asDynamic().status() as Int
     } verify { status ->
-        assertEquals("https://localhost/api/health", url)
-        assertEquals(200, status)
+        url.assertIsEqualTo("https://localhost/api/health")
+        status.assertIsEqualTo(200)
     }
 }

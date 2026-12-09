@@ -17,6 +17,8 @@ plugins {
     alias(libs.plugins.apollo)
 }
 
+val includeWdioPilot = providers.gradleProperty("couplingPlaywrightPilot").isPresent
+
 kotlin {
     // Share helper directories, not source sets across independent compilation trees.
     sourceSets.named("jsTest") {
@@ -24,6 +26,12 @@ kotlin {
     }
     sourceSets.named("jsE2eTest") {
         kotlin.srcDir("src/browserTestSupport/kotlin")
+        if (includeWdioPilot) {
+            kotlin.srcDirs("src/retiredPlayersPilot/kotlin", "src/wdioPilot/kotlin")
+        }
+    }
+    sourceSets.named("jsPlaywrightTest") {
+        kotlin.srcDirs("src/browserTestSupport/kotlin", "src/retiredPlayersPilot/kotlin")
     }
     js {
         useCommonJs()
@@ -123,6 +131,7 @@ dependencies {
         "jsTestImplementation",
         "jsDiagnosticsBrowserTestImplementation",
         "jsE2eTestImplementation",
+        "jsPlaywrightTestImplementation",
         "jsVisualEvidenceImplementation",
         "jsSandboxSmokeImplementation",
     ).forEach { supportImplementation ->
@@ -134,7 +143,12 @@ dependencies {
     }
     clientConfiguration(project(":client"))
     appConfiguration(project(":server"))
-    listOf("jsE2eTestImplementation", "jsVisualEvidenceImplementation", "jsSandboxSmokeImplementation").forEach { supportImplementation ->
+    listOf(
+        "jsE2eTestImplementation",
+        "jsPlaywrightTestImplementation",
+        "jsVisualEvidenceImplementation",
+        "jsSandboxSmokeImplementation",
+    ).forEach { supportImplementation ->
         add(supportImplementation, platform(project(":libraries:dependency-bom")))
         add(supportImplementation, project(":sdk"))
         add(supportImplementation, "com.zegreatrob.jsmints:wdio")
@@ -151,7 +165,6 @@ dependencies {
     jsE2eTestImplementation(project(":libraries:test-logging"))
     jsE2eTestImplementation(project(":libraries:stub-model"))
     jsE2eTestImplementation(npmConstrained("fs-extra"))
-    jsPlaywrightTestImplementation(platform(project(":libraries:dependency-bom")))
     jsPlaywrightTestImplementation("com.zegreatrob.jsmints:playwright")
 }
 
@@ -164,8 +177,12 @@ tasks.named("check") {
     // The plugin adds its run to check. Keep the assessment opt-in.
     setDependsOn(dependsOn.filterNot { it == playwrightPilot })
 }
-tasks.named("jsNodePlaywrightTest") {
+tasks.named<KotlinJsTest>("jsNodePlaywrightTest") {
     dependsOn(rootProject.tasks.named("localExpressSmoke"))
+    val testPassword = providers.fetchAwsSsmParameter("/local/COUPLING_E2E_TEST_PASSWORD")
+    val caddyCa = providers.environmentVariable("HOME").map { "$it/caddy_data/caddy/pki/authorities/local/root.crt" }
+    environment("NODE_EXTRA_CA_CERTS", caddyCa.get())
+    doFirst { environment("COUPLING_E2E_TEST_PASSWORD", testPassword.get()) }
 }
 
 wdioTest {
