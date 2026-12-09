@@ -4,6 +4,8 @@
 
 ## Time
 
+**Assessment resumed:** 2026-12-09, about 3:30 p.m. EST.
+
 **Revised remaining-work estimate (2026-12-08; low confidence): 1 day.** This is
 a current estimate, not an initial estimate. Assumes a bounded comparison and
 existing WDIO baseline, with no adoption work. The card requires maintainer
@@ -34,9 +36,10 @@ evidence. Adoption requires a separate decision.
   HTML reporter, and Coupling diagnostics and test logging.
 - **Candidate** — A separate JSMints `playwrightRun` task runs the same selected
   Kotlin scenario through Kotlin/JS Node and Mocha against the same app and
-  fixtures. The wrapper drives a Chromium page in a browser context and
-  produces Gradle results and a trace when a test fails inside the browser
-  fixture. Compare the developer experience of both routes.
+  fixtures. The pilot runs only when explicitly enabled on `master`. The
+  wrapper drives a Chromium page in a browser context and produces Gradle
+  results and a trace when a test fails inside the browser fixture. Compare
+  the developer experience of both routes.
 - **Related consumers** — Browser diagnostic checks, `captureVisualEvidence`,
   and `measureWelcomePerformance` also use WDIO or WebDriver. Inventory their
   contracts and identify what could migrate, what needs an explicit replacement,
@@ -123,8 +126,9 @@ coverage runs in the normal local and CI checks.
    authenticated scenario with a shared page helper, Node-side setup, and a
    browser behavior whose semantics differ between the tools.
 3. **Run a bounded comparison if the source review supports it.** Exercise
-   shared registration for that scenario in an isolated worktree with separate
-   runner invocations. Run sequentially against the same local app and existing
+   shared registration for that scenario on `master` with separate runner
+   invocations. Keep Playwright opt-in and verify ordinary `check` does not
+   schedule its tasks. Run sequentially against the same local app and existing
    AWS/Auth0 fixture access, with a fresh disposable party per run. Keep the
    experiment out of the normal build. If credentials or browser prerequisites
    block a required run, record the missing evidence before drawing conclusions.
@@ -156,7 +160,7 @@ coverage runs in the normal local and CI checks.
   visible to the test account. Share the scenario and assertions with separate
   fixture entry points. Reuse disposable party setup and scope Playwright
   login and assertions to the traced context. The plugin automatically adds
-  its run to `check`, so keep the experiment isolated.
+  its run to `check`, so gate the plugin behind the pilot opt-in.
   [WDIO bootstrap](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/E2eSetup.kt) ·
   [JSMints plugin at 6.14.41](https://github.com/robertfmurdock/jsmints/blob/6.14.41/plugins/plugins/src/main/kotlin/com/zegreatrob/jsmints/plugins/playwrighttest.gradle.kts)
 - The maintainer already sees better Playwright reports as a benefit. CI
@@ -175,3 +179,43 @@ coverage runs in the normal local and CI checks.
   the required diagnostic signals with trace contents before retiring it.
   [Performance measurement contract](../../e2e/performance/README.md) ·
   [Diagnostics collector](../../e2e/diagnostics/browser-diagnostics.mjs)
+- Matched the published Maven Central Playwright module and Gradle Plugin
+  Portal marker to Coupling's JSMints BOM at 6.14.41. Published metadata
+  also aligns the Kotlin Gradle plugin and JS library with Coupling at 2.4.21.
+  The GitHub release tag resolves to `6feb6dd459e57d4775f7b3b7d156cfb9658dac`.
+  The tagged JSMints consumer fixture exercises CommonJS through the source
+  composite, so Coupling still needs a smoke run against the published artifacts.
+  [Library metadata](https://repo.maven.apache.org/maven2/com/zegreatrob/jsmints/playwright/6.14.41/playwright-6.14.41.module) ·
+  [Plugin marker](https://plugins.gradle.org/plugin/com.zegreatrob.jsmints.plugins.playwrighttest/6.14.41) ·
+  [Tagged consumer guide](https://github.com/robertfmurdock/jsmints/blob/6.14.41/PLAYWRIGHT-DESIGN.md)
+- The existing local WDIO XML report from December 9 lists 66 executed cases
+  (59 browser scenarios and seven Node fixture/policy checks), with zero
+  failures or reported skips. Four older drag/drop cases in
+  `PrepareToSpinPageE2ETest` have commented-out test annotations and are
+  outside the discovered set. This is a baseline snapshot. Full per-case
+  mapping, including any parameter variants, remains a rollout requirement.
+  The matching dependency update CI build also ran `:e2e:e2eRun` and passed.
+  [CI baseline](https://github.com/robertfmurdock/Coupling/actions/runs/48344148346)
+
+### Compatibility findings from the tagged source
+
+| Contract | Evidence and remaining Coupling check |
+| --- | --- |
+| Query matching and readiness | The JSMints fixture exercises immediate, optional, and bounded queries, including duplicate matches and ordered collections. Verify the Coupling selectors and wait conditions because Playwright and Testing Library normalize and match names differently. |
+| Auth0 and session isolation | The plugin reuses the browser by default and the fixture creates a fresh context per scenario. Verify Auth0 login, session-storage settings and cleanup in that context. Keep the account-wide WDIO cleanup out of the pilot and use an owned disposable party per run. |
+| Local HTTPS | Native context options allow a browser-only local TLS exception. Node-side fixture calls need their own trust setup. The upstream public HTTPS check is evidence for Node fetch with ordinary certificate verification. |
+| Downloads and dialogs | The bindings expose native handles for operations beyond the typed wrapper. The client-log export case checks reload persistence and the UI download status. Preserve those assertions and verify native download events where file behavior is part of the contract. Handle the spin dialog explicitly where WDIO dismisses it. |
+| Touch drag/drop | WDIO sends a touch pointer sequence. A Playwright replacement needs a real touch sequence with equivalent movement and drop effects. This is a coverage gate for the two active touch cases. |
+| Filtering and reporting | The underlying Kotlin Mocha test task owns discovery, filters and standard reports. Verify shared test registration and selective runs in Coupling. Traces cover failures inside the browser fixture. Check startup failures, browser warning policy and dashboard event collection separately. Inspect whether Auth0 cache seeding or authenticated requests appear in the trace before enabling CI uploads. |
+| Browser provisioning | The plugin installs engines through the resolved npm CLI. Linux system dependencies need explicit provisioning. Verify both local installation and CI caching and upload before adopting. |
+
+The first pilot candidate is `showsTheRetiredPlayers`. Keep the SDK setup
+(four players, three retired) and both assertions (exact retired-player
+names in order and matching party name). The shared page operations should
+open the retired-player route and read the cards and party title. Each runner
+must wait for the list to be ready before reading it. Both runners should
+fail the same list assertion when an active player's name is included in the
+expected list. Retain the existing WDIO coverage during the experiment.
+
+The maintainer chose to run the reversible pilot on `master` with the
+Playwright task excluded from ordinary `check`.
