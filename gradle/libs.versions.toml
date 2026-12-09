@@ -40,7 +40,7 @@ distribution-sha = "com.github.sghill.distribution-sha:0.4.0"
 gradle-docker-compose = "com.avast.gradle.docker-compose:0.17.21"
 seskar = "io.github.turansky.seskar:4.70.0"
 tools-certifier = "com.zegreatrob.tools.certifier:3.9.14"
-tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:3.9.14"
+tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:4.0.0"
 tools-digger = "com.zegreatrob.tools.digger:3.9.14"
 version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
 
