@@ -69,6 +69,11 @@ in-scope findings in the
   temporary wrapper. Extend the existing entry point when the workflow will
   recur, and put repeatable repository automation in Gradle tasks. Ordinary
   file/search/git tools remain appropriate for investigation and editing.
+- Work and commit in the main checkout on `master`. Do not create separate Git
+  worktrees or branches unless the owner asks: a fresh worktree has no build
+  outputs, so its first `./gradlew check` rebuilds the whole repository, and it
+  splits the slice from the owner's working tree. If the owner's uncommitted
+  changes overlap the slice, ask how to handle them before validating.
 - Focused validation: `./gradlew :module:task`. Full suite and completion gate:
   `./gradlew check`. Use `./gradlew test` or `./gradlew build` when the task needs them.
 - If your harness approves commands by matching their text (for example,

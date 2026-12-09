@@ -61,8 +61,9 @@ failures caused by the agent's execution environment, see the
 Run `./gradlew checkMarkdownLinks` for focused feedback. Root `check` also runs
 it. The task checks local link targets and heading anchors in tracked Markdown
 and skips external URLs. Stage new Markdown files before validating them.
-Gradle downloads the pinned Lychee archive on first use and verifies its
-checksum. The build configures archives for macOS and Linux on ARM64 and x86-64.
+The `scripts:markdown-links` project owns the task and runs
+`remark-validate-links` from the shared node modules. Its versions live in the
+js-dependencies `package.json`, so `ncuUpgrade` updates them.
 
 ### Build Cache Policy
 

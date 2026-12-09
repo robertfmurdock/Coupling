@@ -45,8 +45,6 @@ tools-digger = "com.zegreatrob.tools.digger:3.9.14"
 version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
 
 [versions]
-# Update the archive checksums in the root build with this version.
-lychee = "0.24.2"
 apollo-adapters = "0.8.0"
 kotlinx = "1.11.0"
 kotools = "5.2.0"
