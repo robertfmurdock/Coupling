@@ -219,3 +219,20 @@ expected list. Retain the existing WDIO coverage during the experiment.
 
 The maintainer chose to run the reversible pilot on `master` with the
 Playwright task excluded from ordinary `check`.
+
+### Published runner smoke
+
+Run the opt-in pilot with `./gradlew :e2e:playwrightRun`. To filter
+a case, use the underlying task, for example
+`./gradlew :e2e:jsNodePlaywrightTest --tests '*opensTheLocalExpressHealthEndpointOverHttps*'`.
+The published 6.14.41 plugin and library resolved with Playwright 1.65.1.
+Chromium reached the local Express health endpoint through Caddy. The pilot
+browser context accepts the local HTTPS certificate. The normal check still
+schedules WDIO and linting, and resolves the shared npm lock without running
+the Playwright browser installer or test task.
+
+Expecting HTTP 201 instead of 200 made the selected Kotlin assertion fail
+and report both values in the Gradle result. The test output named a local
+trace ZIP with browser commands, network events and screenshots. The health
+endpoint uses no Auth0 state. Authenticated trace contents and WDIO comparison
+remain to be verified.

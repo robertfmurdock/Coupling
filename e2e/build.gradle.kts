@@ -13,6 +13,7 @@ plugins {
     kotlin("plugin.serialization")
     id("com.zegreatrob.coupling.plugins.jstools")
     id("com.zegreatrob.jsmints.plugins.wdiotest")
+    id("com.zegreatrob.jsmints.plugins.playwrighttest")
     alias(libs.plugins.apollo)
 }
 
@@ -150,6 +151,21 @@ dependencies {
     jsE2eTestImplementation(project(":libraries:test-logging"))
     jsE2eTestImplementation(project(":libraries:stub-model"))
     jsE2eTestImplementation(npmConstrained("fs-extra"))
+    jsPlaywrightTestImplementation(platform(project(":libraries:dependency-bom")))
+    jsPlaywrightTestImplementation("com.zegreatrob.jsmints:playwright")
+}
+
+playwrightTest {
+    baseUrl.set("https://localhost/")
+}
+
+val playwrightPilot = tasks.named("playwrightRun")
+tasks.named("check") {
+    // The plugin adds its run to check. Keep the assessment opt-in.
+    setDependsOn(dependsOn.filterNot { it == playwrightPilot })
+}
+tasks.named("jsNodePlaywrightTest") {
+    dependsOn(rootProject.tasks.named("localExpressSmoke"))
 }
 
 wdioTest {
