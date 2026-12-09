@@ -73,6 +73,11 @@ in-scope findings in the
 
 ## Commands and Constraints
 
+- For open work cards and their estimates, run
+  `./gradlew -q :scripts:work-cards:listOpenWorkCards`. See the
+  [work-card checklist](agents.d/context/WORK_CHECKLIST.md#estimate-and-record-time)
+  for the estimate format.
+
 - Use `./gradlew` directly for build and validation so its existing approval can
   apply. Look for an existing task, fixture, or reusable script before writing a
   temporary wrapper. Extend the existing entry point when the workflow will

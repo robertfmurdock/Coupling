@@ -15,6 +15,13 @@ with other contributors. Keep the ID and filename when moving the card.
 
 ## Estimate and Record Time
 
+Run `./gradlew -q :scripts:work-cards:listOpenWorkCards` to list open cards
+with their estimates and file paths. In the Time section, put each card-level
+estimate on its own line, using a label such as
+`**Initial estimate (2026-12-09):** 2 hours.` or
+`**Revised remaining-work estimate (2026-12-10; low confidence): 1 day.**`.
+Append revisions in order so the report can show the last recorded estimate.
+
 Before substantial investigation or implementation, add a **Time** section to
 the card and surface the estimate to the maintainer when deciding whether to
 start. A little discovery to understand scope is fine; include it in actuals.
