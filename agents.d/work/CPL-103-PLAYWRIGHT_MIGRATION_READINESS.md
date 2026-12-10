@@ -37,7 +37,8 @@ tracks fixture-level tracing controls for the first slice.
 
 ## Slices and acceptance evidence
 
-1. **Make authenticated traces safe to share.** Use the existing authenticated
+1. **Make authenticated traces safe to share.** Done; see the Execution Log.
+   Use the existing authenticated
    retired-player case to compare the candidate artifact with the sanitized
    WDIO bundle. Exercise a deliberate failure with synthetic credential
    sentinels in evaluated arguments, request headers, cookies, URLs, and
@@ -80,3 +81,34 @@ WebDriver consumers with their own replacement decisions.
   can still carry credentials, so slice 1 still needs a sanitized artifact.
   [Upstream change](https://github.com/robertfmurdock/jsmints/commit/a4ec823ff) ·
   [Runtime controls issue](https://github.com/robertfmurdock/jsmints/issues/1408)
+- Coupling cannot use that API yet. JSMints 6.14.42 and later require
+  Kotlin 2.5, and Coupling keeps Kotlin at 2.4.21 while
+  [KT-92360](https://youtrack.jetbrains.com/issue/KT-92360) remains open.
+  Upgrading also turns Apollo's `@Serializable(with)` warnings into errors in
+  `:client`. The maintainer chose to keep JSMints 6.14.41 and control the
+  recording through the native Playwright context. Switch to the typed
+  `page.context` tracing once Kotlin is unpinned.
+- Slice 1 landed. The authenticated pilot disables JSMints tracing and starts
+  a native recording after Auth0 seeding and the Party List check. On failure,
+  `withShareableTrace` stops the recording into a temporary staging directory.
+  It redacts credential headers and cookie values in the network log and
+  replaces the known tokens in every entry. Only the sanitized archive is
+  written to JSMints' trace directory, and the staging directory is always
+  deleted. A retention failure is attached to the test failure, and no
+  archive is left behind.
+  [Shareable trace](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTrace.kt) ·
+  [Sentinel and failure tests](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTraceTest.kt)
+- Evidence from real browser runs. The sentinel test puts a known value in an
+  evaluated argument, a URL and a request body, and puts unknown values in an
+  extra authorization header and a cookie. The retained archive contains none
+  of them. It keeps the console marker, both network requests and DOM
+  snapshots. Disabling header redaction made only the header and cookie
+  sentinels fail. In a deliberate authenticated retired-player failure, the
+  trace omitted the cache-seeding call and every JWT-shaped value. The
+  GraphQL request's authorization header was redacted. The archive kept the
+  retired page snapshots, screencast frames, browser console and network
+  statuses. The Gradle result names the trace path. Compared with the WDIO
+  bundle's sanitized event list, page state and one screenshot, the trace adds
+  actions, DOM snapshots over time and complete network metadata. The
+  assertion message remains only in the Gradle result. CI upload of the trace
+  directory belongs to slice 2.

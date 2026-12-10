@@ -166,6 +166,7 @@ dependencies {
     jsE2eTestImplementation(project(":libraries:stub-model"))
     jsE2eTestImplementation(npmConstrained("fs-extra"))
     jsPlaywrightTestImplementation("com.zegreatrob.jsmints:playwright")
+    jsPlaywrightTestImplementation(npmConstrained("jszip"))
 }
 
 playwrightTest {
