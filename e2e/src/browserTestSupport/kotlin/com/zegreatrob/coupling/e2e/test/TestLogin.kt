@@ -21,13 +21,17 @@ import kotlin.math.floor
 
 object TestLogin : BrowserSyntax {
 
+    internal val runCredentials = E2eRunCredentials { requestAuth0Storage() }
+
     suspend fun login(afterLogin: suspend () -> Unit = { PartyListPage.waitForPage() }) {
         setAuth0CacheInLocalStorage(auth0Storage())
         WebdriverBrowser.setUrl("")
         afterLogin()
     }
 
-    internal suspend fun auth0Storage(): Json {
+    internal suspend fun auth0Storage(): Json = runCredentials.auth0Storage()
+
+    private suspend fun requestAuth0Storage(): Json {
         val client = HttpClient(createE2eKtorEngine()) {
             install(ContentNegotiation) {
                 json()
@@ -49,7 +53,9 @@ object TestLogin : BrowserSyntax {
                 append("client_secret", clientSecret)
             },
         ).body<JsonObject>()
-        val accessToken = result["access_token"]!!.jsonPrimitive.content
+        val accessToken = checkNotNull(result["access_token"]) {
+            "Auth0 token request failed: ${result["error"]?.jsonPrimitive?.content ?: "missing access token"}"
+        }.jsonPrimitive.content
         val idToken = result["id_token"]!!.jsonPrimitive.content
         val expiresIn = result["expires_in"]!!.jsonPrimitive.int
 

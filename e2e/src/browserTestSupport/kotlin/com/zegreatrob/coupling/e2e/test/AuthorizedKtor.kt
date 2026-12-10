@@ -22,12 +22,8 @@ const val PRIMARY_AUTHORIZED_USERNAME = "couplingtestuser.e2e@gmail.com"
 val primaryTestPassword = Process.getEnv("COUPLING_E2E_TEST_PASSWORD") ?: ""
 
 val primaryAuthorizedSdkDeferred by lazyDeferred {
-    authorizedKtorCouplingSdk(PRIMARY_AUTHORIZED_USERNAME, primaryTestPassword)
+    authorizedSdk(TestLogin.runCredentials.accessToken())
 }
-
-private suspend fun authorizedKtorCouplingSdk(username: String, password: String) = authorizedSdk(
-    generateAccessToken(username, password),
-)
 
 suspend fun authorizedKtorCouplingSdk() = primaryAuthorizedSdkDeferred.await()
 
