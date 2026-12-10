@@ -50,6 +50,7 @@ internal fun readRetiredPlayersInPilot(
                     page.getByText("Retired Players", exact = true)
                         .findOne("Retired Players title", timeoutMillis = 5_000)
                         .waitForVisible(timeoutMillis = 5_000)
+                    page.native.evaluate(js("() => console.warn('CI experiment warning')").unsafeCast<() -> Unit>()).await()
                     val cards = page.locator("[data-player-id]")
                     val party = page.locator("[data-party-id]").findOne("party card", timeoutMillis = 5_000)
                     val playerNames = cards.native.asDynamic().allInnerTexts().unsafeCast<Promise<Array<String>>>().await()
