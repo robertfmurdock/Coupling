@@ -26,23 +26,51 @@ internal suspend fun <T> withShareableTrace(
     block: suspend () -> T,
 ): T {
     if (tracePath == null) return block()
-    // Native tracing: JSMints 6.14.41 cannot delay its recording. Once Kotlin is unpinned, upgrade JSMints and
-    // replace these calls with 6.17.0's page.context.startTracing() and stopTracing(path). Keep JSMints' own
-    // failure retention off, since it would write the raw archive to the uploadable trace directory.
-    val tracing = page.native.asDynamic().context().tracing
-    tracing.start(json("screenshots" to true, "snapshots" to true)).unsafeCast<Promise<Unit>>().await()
+    val recording = ShareableTraceRecording.start(page, secrets, tracePath, stagingParent)
     val result = try {
         block()
     } catch (failure: Throwable) {
         withContext(NonCancellable) {
-            runCatching { retainShareableTrace(tracing, secrets.filter(String::isNotBlank), tracePath, stagingParent) }
-                .onSuccess { println("Playwright trace: $tracePath") }
-                .exceptionOrNull()?.let(failure::addSuppressed)
+            runCatching { recording.finish(failed = true) }.exceptionOrNull()?.let(failure::addSuppressed)
         }
         throw failure
     }
-    tracing.stop().unsafeCast<Promise<Unit>>().await()
+    recording.finish(failed = false)
     return result
+}
+
+/** A trace recording on [page]'s context whose retention is decided once the outcome is known. */
+internal class ShareableTraceRecording private constructor(
+    private val tracing: dynamic,
+    private val secrets: List<String>,
+    private val tracePath: String,
+    private val stagingParent: String,
+) {
+    /** Retains a sanitized archive at the trace path if [failed]; otherwise discards the recording. */
+    suspend fun finish(failed: Boolean) {
+        if (failed) {
+            retainShareableTrace(tracing, secrets, tracePath, stagingParent)
+            println("Playwright trace: $tracePath")
+        } else {
+            tracing.stop().unsafeCast<Promise<Unit>>().await()
+        }
+    }
+
+    companion object {
+        suspend fun start(
+            page: Page,
+            secrets: Set<String>,
+            tracePath: String,
+            stagingParent: String = TraceOs.tmpdir(),
+        ): ShareableTraceRecording {
+            // Native tracing: JSMints 6.14.41 cannot delay its recording. Once Kotlin is unpinned, upgrade JSMints
+            // and replace these calls with 6.17.0's page.context.startTracing() and stopTracing(path). Keep JSMints'
+            // own failure retention off, since it would write the raw archive to the uploadable trace directory.
+            val tracing = page.native.asDynamic().context().tracing
+            tracing.start(json("screenshots" to true, "snapshots" to true)).unsafeCast<Promise<Unit>>().await()
+            return ShareableTraceRecording(tracing, secrets.filter(String::isNotBlank), tracePath, stagingParent)
+        }
+    }
 }
 
 private suspend fun retainShareableTrace(tracing: dynamic, secrets: List<String>, tracePath: String, stagingParent: String) {

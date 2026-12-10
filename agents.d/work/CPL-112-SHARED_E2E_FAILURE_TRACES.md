@@ -50,3 +50,29 @@ sanitizes it and writes the archive. Otherwise it discards the recording.
    diagnostics bundle covers the shared test.
 
 ## Execution Log
+- Slice 1. `ShareableTraceRecording` splits starting a recording from
+  deciding whether to keep it. `withAuthenticatedPage` starts one recording
+  per Mocha test; a test that calls it twice keeps the first recording. A
+  root `afterEach` registered with the shared page reads
+  `currentTest.state`. If the test failed, it keeps a sanitized archive;
+  otherwise it discards the recording. `withShareableTrace` now sits on the
+  same recording and behaves as before.
+  [Trace recording](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTrace.kt) ·
+  [Retention hook](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightAuthenticatedPage.kt)
+- Evidence:
+  - A full passing run of all 25 Playwright cases left no archive.
+  - A deliberate failure in `willShowAllPlayers`, run alone so the hook was
+    registered during the failing test itself, left one archive. It contains
+    no JWT-shaped values, and its one authorization header is `[redacted]`.
+    It also has the roster snapshots, the player page request and the closing
+    `about:blank` reset, so the recording now spans the assertions and the
+    page reset.
+  - The same failure among the 12 player configuration cases left exactly one
+    archive, and the other 11 passed.
+  - `ShareableTraceTest` passes. The Gradle output names the archive path.
+- Trade-off: a retention failure inside the hook is printed, not attached to
+  the test failure, because Testmints has already reported that failure. A
+  hook that throws would also abort the rest of the run.
+- WDIO needed no change. The same deliberate failure wrote a diagnostics
+  bundle (event JSON and screenshot) for the shared test, including the
+  player page URL, because WDIO captures it from a runner-level hook.

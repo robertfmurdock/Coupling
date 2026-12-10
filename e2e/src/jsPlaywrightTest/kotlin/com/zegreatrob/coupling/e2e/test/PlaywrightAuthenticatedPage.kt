@@ -16,19 +16,23 @@ import kotlinx.coroutines.withContext
 import kotlin.js.Promise
 
 /**
- * Runs [test] on the run's signed-in page under the WDIO browser log policy, retaining a shareable trace if it fails.
- * Tests share the page, so browser state carries over. Each test's listeners are removed and the page is sent to
- * about:blank afterwards, so later activity is not attributed to the next test.
+ * Runs [test] on the run's signed-in page under the WDIO browser log policy. Tests share the page, so browser state
+ * carries over. Each test's listeners are removed and the page is sent to about:blank afterwards, so later activity is
+ * not attributed to the next test.
+ *
+ * The test's trace keeps recording until Mocha's afterEach hook, which retains a shareable archive if the test failed.
+ * Testmints reports a template's verify failure only after its wrapper returns, so [test] cannot decide retention.
  */
 internal suspend fun <T> withAuthenticatedPage(test: suspend (Page) -> T): T {
     val run = signedInRun.await()
     val page = run.page
+    if (currentRecording == null) {
+        currentRecording = configuredTracePath()?.let { ShareableTraceRecording.start(page, run.tokens, it) }
+    }
     val browserLog = BrowserLogPolicy.listen(page)
     var failure: Throwable? = null
     try {
-        return withShareableTrace(page, run.tokens, configuredTracePath()) {
-            withTestDiagnostics({ browserLog.check() }) { test(page) }
-        }
+        return withTestDiagnostics({ browserLog.check() }) { test(page) }
     } catch (problem: Throwable) {
         failure = problem
         throw problem
@@ -44,6 +48,14 @@ internal suspend fun <T> withAuthenticatedPage(test: suspend (Page) -> T): T {
 
 private class SignedInRun(val page: Page, val tokens: Set<String>)
 
+private var currentRecording: ShareableTraceRecording? = null
+
+private val afterEachWithOutcome: (handler: (failed: Boolean) -> Promise<Unit>) -> Unit = js(
+    """(function(handler) {
+        globalThis.afterEach(function() { return handler(this.currentTest.state === 'failed'); });
+    })""",
+)
+
 private val signedInRun: Deferred<SignedInRun> by lazy {
     val ready = CompletableDeferred<SignedInRun>()
     val runEnded = CompletableDeferred<Unit>()
@@ -57,6 +69,15 @@ private val signedInRun: Deferred<SignedInRun> by lazy {
     }
     val afterAll = js("globalThis.after").unsafeCast<((() -> Promise<Unit>) -> Unit)?>()
     checkNotNull(afterAll) { "The shared signed-in page closes in Mocha's after hook" }
+    afterEachWithOutcome { failed ->
+        CoroutineScope(Dispatchers.Default).promise {
+            val recording = currentRecording ?: return@promise
+            currentRecording = null
+            // A failing hook would abort the rest of the run, so a retention failure is reported instead.
+            runCatching { recording.finish(failed) }
+                .onFailure { println("Playwright trace retention failed: ${it.stackTraceToString()}") }
+        }
+    }
     afterAll {
         CoroutineScope(Dispatchers.Default).promise {
             runEnded.complete(Unit)
