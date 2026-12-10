@@ -21,14 +21,26 @@ import kotlin.test.Test
 internal class PlayerConfigContext(
     val sdk: ActionCannon<CouplingSdkDispatcher>,
     val party: PartyDetails,
-    val browser: PlayerConfigBrowser,
+    val browser: E2eBrowser,
 ) {
-    val player = configPlayer("morgan", "Morgan")
     val currentPairsPath get() = "/${party.id.value}/pairAssignments/current/"
 
-    suspend fun savePlayers(vararg players: Player = arrayOf(player)) {
+    suspend fun savePlayers(vararg players: Player) {
         players.forEach { sdk.fire(SavePlayerCommand(party.id, it)) }
     }
+
+    suspend fun openPlayerConfig(player: Player) = openPlayerConfig(player.id.value.toString())
+
+    suspend fun openNewPlayerConfig() = openPlayerConfig("new")
+
+    private suspend fun openPlayerConfig(playerPath: String): PlayerConfigView {
+        browser.goTo("/${party.id.value}/player/$playerPath")
+        browser.waitForText("Player Configuration")
+        return browser.readPlayerConfig()
+    }
+
+    /** A save finishes when the reloaded roster shows the name. If it never does, the assertion reports what is shown. */
+    suspend fun awaitRosterIncludes(name: String) = waitUntil(6_000) { name in browser.readPlayerConfig().rosterNames }
 }
 
 private fun configPlayer(id: String, name: String) = defaultPlayer.copy(
@@ -36,8 +48,10 @@ private fun configPlayer(id: String, name: String) = defaultPlayer.copy(
     name = name,
 )
 
-private fun partyConfiguredAs(template: PartyDetails) = asyncTestTemplate<PlayerConfigBrowser> { test ->
-    drivePlayerConfig { browser -> test(browser) }.await()
+private val morgan = configPlayer("morgan", "Morgan")
+
+private fun partyConfiguredAs(template: PartyDetails) = asyncTestTemplate<E2eBrowser> { test ->
+    withE2eBrowser { browser -> test(browser) }.await()
 }.extend<PlayerConfigContext> { browser, test ->
     val sdk = sdk()
     sdk.withDisposableParty(template) { party -> test(PlayerConfigContext(sdk, party, browser)) }
@@ -56,11 +70,12 @@ class PlayerConfigPageE2ETest {
 
     @Test
     fun newPlayerWillAlwaysBeUnique() = plainParty {
-        browser.goToNew(party.id)
+        openNewPlayerConfig()
     } exercise {
         listOf("Avery", "Blake", "Casey").forEach { name ->
-            browser.enterName(name)
-            browser.save(expectedRosterName = name)
+            browser.textbox("Name").fill(name)
+            browser.button("Save").click()
+            awaitRosterIncludes(name)
         }
     } verify {
         sdk.fire(GqlQuery(PartyPlayersDetailsQuery(party.id)))
@@ -68,86 +83,89 @@ class PlayerConfigPageE2ETest {
             .assertIsEqualTo(listOf("Avery", "Blake", "Casey"))
     }
 
-    class WithOnePartyOnePlayer {
-        private val partyWithPlayerOnTheirConfigPage = plainParty.extend<PlayerConfigContext>(
+    class WithMorganOnTheirConfigPage {
+        private val morganOnTheirConfigPage = plainParty.extend<PlayerConfigContext>(
             sharedSetup = { context ->
                 context.apply {
-                    savePlayers()
-                    browser.goTo(party.id, player.id)
+                    savePlayers(morgan)
+                    openPlayerConfig(morgan)
                 }
             },
         )
 
         @Test
-        fun whenNothingHasChangedWillNotAlertOnLeaving() = partyWithPlayerOnTheirConfigPage() exercise {
-            browser.leaveThroughPartyCard()
-        } verify { departure ->
-            departure.assertIsEqualTo(Departure(currentPairsPath, dialogs = emptyList()))
+        fun whenNothingHasChangedWillNotAlertOnLeaving() = morganOnTheirConfigPage() exercise {
+            browser.navigateBy { browser.element("[data-party-id]").click() }
+        } verify { navigation ->
+            navigation.assertIsEqualTo(Navigation(currentPairsPath, dialogs = emptyList()))
         }
 
         @Test
-        fun whenNameIsChangedWillGetAlertOnLeaving() = partyWithPlayerOnTheirConfigPage {
-            browser.enterName(RENAMED)
+        fun whenNameIsChangedWillGetAlertOnLeaving() = morganOnTheirConfigPage {
+            browser.textbox("Name").fill(RENAMED)
         } exercise {
-            browser.leaveThroughPartyCard()
-        } verify { departure ->
-            departure.assertIsEqualTo(Departure(currentPairsPath, dialogs = listOf(UNSAVED_DATA_PROMPT)))
+            browser.navigateBy { browser.element("[data-party-id]").click() }
+        } verify { navigation ->
+            navigation.assertIsEqualTo(Navigation(currentPairsPath, dialogs = listOf(UNSAVED_DATA_PROMPT)))
         }
 
         @Test
-        fun whenNameIsChangedThenSaveWillNotGetAlertOnLeaving() = partyWithPlayerOnTheirConfigPage {
-            browser.enterName(RENAMED)
-            browser.save(expectedRosterName = RENAMED)
+        fun whenNameIsChangedThenSaveWillNotGetAlertOnLeaving() = morganOnTheirConfigPage {
+            browser.textbox("Name").fill(RENAMED)
+            browser.button("Save").click()
+            awaitRosterIncludes(RENAMED)
         } exercise {
-            browser.leaveThroughPartyCard()
-        } verify { departure ->
-            (departure to browser.goTo(party.id, player.id).name)
-                .assertIsEqualTo(Departure(currentPairsPath, dialogs = emptyList()) to RENAMED)
+            browser.navigateBy { browser.element("[data-party-id]").click() }
+        } verify { navigation ->
+            navigation.assertIsEqualTo(Navigation(currentPairsPath, dialogs = emptyList()))
+            openPlayerConfig(morgan).name.assertIsEqualTo(RENAMED)
         }
 
         @Test
-        fun savingWithNoNameWillShowDefaultName() = partyWithPlayerOnTheirConfigPage {
-            browser.enterName("")
-            browser.save(expectedRosterName = "Unknown")
+        fun savingWithNoNameWillShowDefaultName() = morganOnTheirConfigPage {
+            browser.textbox("Name").fill("")
+            browser.button("Save").click()
+            awaitRosterIncludes("Unknown")
         } exercise {
-            browser.leaveThroughPartyCard()
-        } verify { departure ->
-            (departure to browser.goTo(party.id, player.id).cardName)
-                .assertIsEqualTo(Departure(currentPairsPath, dialogs = emptyList()) to "Unknown")
+            browser.navigateBy { browser.element("[data-party-id]").click() }
+        } verify { navigation ->
+            navigation.assertIsEqualTo(Navigation(currentPairsPath, dialogs = emptyList()))
+            openPlayerConfig(morgan).cardName.assertIsEqualTo("Unknown")
         }
 
         @Test
-        fun whenRetireIsClickedWillAlertAndOnAcceptRedirect() = partyWithPlayerOnTheirConfigPage() exercise {
-            browser.retire()
-        } verify { departure ->
-            departure.assertIsEqualTo(
-                Departure(currentPairsPath, dialogs = listOf("Are you sure you want to delete this player?")),
+        fun whenRetireIsClickedWillAlertAndOnAcceptRedirect() = morganOnTheirConfigPage() exercise {
+            browser.navigateBy { browser.button("Retire").click() }
+        } verify { navigation ->
+            navigation.assertIsEqualTo(
+                Navigation(currentPairsPath, dialogs = listOf("Are you sure you want to delete this player?")),
             )
-        }
-
-        @Test
-        fun whenPartyDoesNotHaveBadgingEnabledWillNotShowBadgeSelector() = plainParty {
-            savePlayers()
-        } exercise {
-            browser.goTo(party.id, player.id)
-        } verify { view ->
-            view.badgeOptions.assertIsEqualTo(emptyList())
         }
     }
 
     class WithPartyWithManyPlayers {
+        private val rosterOfFive = listOf("Ash", "Blair", "Cam", "Drew", "Eden")
+            .map { name -> configPlayer(name.lowercase(), name) }
+
         @Test
         fun willShowAllPlayers() = plainParty {
-            savePlayers(*rosterOfFive)
+            savePlayers(*rosterOfFive.toTypedArray())
         } exercise {
-            browser.goTo(party.id, rosterOfFive.first().id)
+            openPlayerConfig(rosterOfFive.first())
         } verify { view ->
             view.rosterNames.assertIsEqualTo(rosterOfFive.map(Player::name))
         }
+    }
 
-        private val rosterOfFive = listOf("Ash", "Blair", "Cam", "Drew", "Eden")
-            .map { name -> configPlayer(name.lowercase(), name) }
-            .toTypedArray()
+    class WhenPartyHasBadgingDisabled {
+        @Test
+        fun willNotShowBadgeSelector() = plainParty {
+            savePlayers(morgan)
+        } exercise {
+            openPlayerConfig(morgan)
+        } verify { view ->
+            view.badgeOptions.assertIsEqualTo(emptyList())
+        }
     }
 
     class WhenPartyHasBadgingEnabled {
@@ -163,12 +181,13 @@ class PlayerConfigPageE2ETest {
 
         @Test
         fun willRememberBadgeSelection() = badgeParty {
-            savePlayers(player.copy(avatarType = null))
-            browser.goTo(party.id, player.id)
+            savePlayers(morgan)
+            openPlayerConfig(morgan)
         } exercise {
-            browser.selectBadge("Badge 2")
-            browser.save(expectedRosterName = player.name)
-            browser.goTo(party.id, player.id)
+            browser.select("Badge").selectOption("Badge 2")
+            browser.button("Save").click()
+            awaitRosterIncludes(morgan.name)
+            openPlayerConfig(morgan)
         } verify { view ->
             view.selectedBadge.assertIsEqualTo("Badge 2")
         }
@@ -177,36 +196,38 @@ class PlayerConfigPageE2ETest {
     class WhenPartyHasCallSignsEnabled {
         @Test
         fun adjectiveAndNounCanBeSaved() = callSignParty {
-            savePlayers()
-            browser.goTo(party.id, player.id)
+            savePlayers(morgan)
+            openPlayerConfig(morgan)
         } exercise {
-            browser.enterCallSign(adjective = "Superior", noun = "Spider-Man")
-            browser.save(expectedRosterName = player.name)
+            browser.combobox("Call-Sign Adjective").fill("Superior")
+            browser.combobox("Call-Sign Noun").fill("Spider-Man")
+            browser.button("Save").click()
+            awaitRosterIncludes(morgan.name)
         } verify {
-            browser.goTo(party.id, player.id).callSign
-                .assertIsEqualTo("Superior" to "Spider-Man")
+            openPlayerConfig(morgan).callSign
+                .assertIsEqualTo(CallSign(adjective = "Superior", noun = "Spider-Man"))
         }
     }
 
     class WhenPlayerIsDeleted {
         @Test
         fun playerAttributesCanBeSeen() = plainParty {
-            savePlayers()
-            sdk.fire(DeletePlayerCommand(party.id, player.id))
+            savePlayers(morgan)
+            sdk.fire(DeletePlayerCommand(party.id, morgan.id))
         } exercise {
-            browser.goTo(party.id, player.id)
+            openPlayerConfig(morgan)
         } verify { view ->
-            view.name.assertIsEqualTo(player.name)
+            view.name.assertIsEqualTo(morgan.name)
         }
     }
 
     class WithOnePartyNoPlayers {
         @Test
         fun willSuggestCallSign() = callSignParty() exercise {
-            browser.goToNew(party.id)
+            openNewPlayerConfig()
         } verify { view ->
-            view.callSign?.toList()?.map(String::isNotBlank)
-                .assertIsEqualTo(listOf(true, true))
+            view.callSign?.adjective.isNullOrBlank().assertIsEqualTo(false)
+            view.callSign?.noun.isNullOrBlank().assertIsEqualTo(false)
         }
     }
 }

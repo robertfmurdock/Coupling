@@ -37,6 +37,7 @@ val PlayerRoster by nfc<PlayerRosterProps> { (label, players, partyId, className
 
     div {
         css(className) { overrides?.invoke(this) }
+        asDynamic()["data-player-roster"] = label ?: "Players"
         div {
             if (players.isNotEmpty()) {
                 div {

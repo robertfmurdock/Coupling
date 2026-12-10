@@ -24,6 +24,8 @@ pattern, the existing sign-in and disposable-party helpers, and a page with
 stable element IDs left little to design. The browser runs took most of the
 time.
 
+**Reopened:** 2026-12-10 13:05 EST, for the owner's readability review.
+
 ## Goal and constraints
 
 Move every case in `PlayerConfigPageE2ETest` to `src/sharedE2eTest`, following
@@ -45,49 +47,60 @@ it is reused, update the guidance with the approach later batches should use.
 
 A contributor runs `check`. Each player configuration scenario runs once
 through the WDIO adapter. `./gradlew :e2e:playwrightRun` runs the same test
-bodies through the Playwright adapter. In both, the test body calls
-`PlayerConfigBrowser` actions and asserts on a `PlayerConfigView` or a
-`Departure`. Fixtures go through the SDK in disposable parties.
+bodies through the Playwright adapter. In both, the test body works through
+generic `E2eBrowser` primitives, such as `browser.button("Save").click()`
+or `browser.navigateBy { … }`. It asserts on a `PlayerConfigView` read by
+a shared DOM snapshot, or on a `Navigation`. Fixtures go through the SDK in
+disposable parties.
 
 ## Outcome
 
 All 12 player configuration scenarios now live in
 `src/sharedE2eTest`. WDIO runs them in `check`, and Playwright runs them
-opt-in. Shared registration held up on an ordinary page. It used eight
-adapter operations, reused more than they grew, and every wait is stated.
-The page-sized adapter pattern and dialog recording are now in
+opt-in. Shared registration held up on an ordinary page. After the
+readability review, the runner adapters implement only generic browser
+primitives, and the tests show each interaction directly. The guidance for
+this is in
 [shared E2E tests](../context/TESTING_BROWSER.md#shared-e2e-tests-and-the-playwright-pilot).
-The remaining batches are CPL-105 to CPL-108.
+The remaining batches are CPL-105 to CPL-108. `E2eBrowser` is the
+contract for them to reuse and extend. The pilot's retired-player and
+touch adapters still use their own entry points.
 
 ## Closeout Review
 
 ### Component map
 
-Test body (Testmints template) → `PlayerConfigBrowser` adapter → browser
-runner → Client page. Data comes back as a `PlayerConfigView` or a
-`Departure`. Fixtures go through the SDK.
+Test body (Testmints template) → `E2eBrowser` primitives (one adapter per
+runner) → Client page. Data comes back as a `PlayerConfigView` or a
+`Navigation`. Fixtures go through the SDK.
 
 - **Introduced:**
   [`PlayerConfigPageE2ETest`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigPageE2ETest.kt)
-  holds the 12 scenarios. `partyConfiguredAs` combines a runner's adapter with
-  a disposable party, and `PlayerConfigContext` saves the fixture players
-  through the SDK.
-- **Introduced:**
-  [`PlayerConfigBrowser`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigBrowser.kt)
-  is the contract for the user actions and the timeout constants. It also
-  holds `readPlayerConfig`, the DOM snapshot both runners execute, which
-  turns into a `PlayerConfigView`.
+  holds the 12 scenarios and the visible `morgan` fixture.
+  `partyConfiguredAs` combines a runner's browser with a disposable party.
+  `PlayerConfigContext` saves players through the SDK and owns the two named
+  steps: `openPlayerConfig`, which navigates, waits for the title and reads
+  the view, and `awaitRosterIncludes`, the save-completion wait.
+- **Introduced:** [`E2eBrowser`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/E2eBrowser.kt)
+  is the shared contract. It offers navigation, a text wait, role lookups
+  for button, textbox, combobox and select, a selector lookup, the current
+  path, `evaluate`, and `navigateBy`. `navigateBy` returns the new path and
+  every dialog accepted along the way.
+- **Introduced:** [`PlayerConfigView`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigView.kt)
+  holds the page snapshot script that both runners execute through
+  `evaluate`.
 - **Introduced:** the
-  [WDIO adapter](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/WdioPlayerConfig.kt)
-  enters through `withSignedInE2eTest` and reuses `ConfigForm` and
-  `PartyCard`. The
-  [Playwright adapter](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightPlayerConfig.kt)
+  [WDIO adapter](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/WdioE2eBrowser.kt)
+  enters through `withSignedInE2eTest`. The
+  [Playwright adapter](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightE2eBrowser.kt)
   enters through `withAuthenticatedPage`. Each registers one dialog listener
-  per test that accepts and records every dialog. `Departure` returns the
-  messages recorded since the click.
-- **Extracted:**
-  [`waitUntil`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightWaits.kt)
-  moved out of the touch drag adapter, and both Playwright adapters use it.
+  per test.
+- **Extracted:** [`waitUntil`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/BoundedWait.kt) moved out of the Playwright
+  touch adapter into shared code, where both runners' adapters and the shared
+  tests use the same poll loop.
+- **Extended:** `PlayerRoster` in the client now marks its container with
+  `data-player-roster="<label>"`, following the `data-player-id`
+  convention, so the snapshot no longer finds the roster by matching its text.
 - **Reused:** `withDisposableParty` and `sdk()` from browserTestSupport, plus
   the SDK's `PartyPlayersDetailsQuery`.
 - **Removed:** the WDIO originals, `PlayerContext`, the `PlayerConfigPage`
@@ -100,51 +113,51 @@ runner → Client page. Data comes back as a `PlayerConfigView` or a
 What a contributor learns from these tests is whether a player's edits on
 the configuration page are saved, and whether the page protects unsaved
 edits.
-- `newPlayerWillAlwaysBeUnique` saves three names from the new-player form.
-  The SDK then lists three separate players, which shows that each save
-  creates a new player instead of overwriting the last.
+- `newPlayerWillAlwaysBeUnique` fills the name and clicks Save three times on
+  the new-player form. The SDK then lists three separate players, which shows
+  that each save creates a new player instead of overwriting the last.
 - `whenNameIsChangedWillGetAlertOnLeaving` and
-  `whenNothingHasChangedWillNotAlertOnLeaving` compare a `Departure` that
-  includes the dialog list. One gets the unsaved-data prompt, the other none,
-  and both end on the current pairs page. The always-armed prompt fault fails
-  the no-alert case on both runners.
+  `whenNothingHasChangedWillNotAlertOnLeaving` click the party card inside
+  `navigateBy` and compare the resulting `Navigation`, including its dialog
+  list. One gets the unsaved-data prompt, the other none, and both end on the
+  current pairs page. The always-armed prompt fault fails the no-alert case
+  on both runners.
 - `whenNameIsChangedThenSaveWillNotGetAlertOnLeaving` and
-  `savingWithNoNameWillShowDefaultName` pair a departure without a dialog
-  with the value re-read from the page. This shows the save persisted and
-  cleared the unsaved state. An empty name is shown as `Unknown`.
+  `savingWithNoNameWillShowDefaultName` assert a dialog-free navigation, then
+  reopen the page to read the saved value. This shows the save both
+  persisted and cleared the unsaved state. An empty name is shown as
+  `Unknown`.
 - `whenRetireIsClickedWillAlertAndOnAcceptRedirect` asserts the confirmation
   text and the redirect to the current pairs page.
 - `willRememberBadgeSelection`, `adjectiveAndNounCanBeSaved` and
   `willShowAllPlayers` read back the badge, the call sign and the roster from
   the page snapshot.
-- `whenPartyDoesNotHaveBadgingEnabledWillNotShowBadgeSelector` asserts that
-  the snapshot finds no badge options. The always-render fault fails it on
-  both runners with `[Default, Alternate]`.
+- `WhenPartyHasBadgingDisabled.willNotShowBadgeSelector` asserts that the
+  snapshot finds no badge options. The always-render fault fails it on both
+  runners with `[Default, Alternate]`.
 - `playerAttributesCanBeSeen` shows that a retired player's page still shows
   their name. `willSuggestCallSign` shows that a new player starts with a
   non-blank adjective and noun.
 
 ### Whole-change refactor pass
 
-- **What ran:** I reviewed the whole diff from the start commit to `HEAD`
-  against `$testmints` and the shared E2E guidance.
-- **Fixed:** I renamed the shared contract file from `PlayerConfigView.kt` to
-  `PlayerConfigBrowser.kt` so it's easy to find, and moved the call-sign
-  template next to the other templates.
+- **What ran:** in the first pass, I reviewed the whole diff against
+  `$testmints` and the shared E2E guidance. That renamed the contract file
+  and moved the call-sign template. The owner's readability review then
+  reopened the card for the changes logged below.
 - **Fields check:** every `PlayerConfigView` field is asserted by at least
   one case.
-- **Known departures:** two verify blocks assert a pair, one structural value
-  covering two observations of a single departure. The WDIO adapter's
-  space-then-clear step for an empty name is a documented runner workaround.
-  No reviewer subagent ran; the change touches only test code.
+- **Known departures:** the two save-then-leave cases assert two
+  observations of one navigation. The WDIO adapter's space-then-clear step
+  for an empty value is a documented runner workaround. No reviewer subagent
+  ran.
 
 ## Execution Log
 
 - All 12 cases moved in one commit, and the WDIO originals were deleted with
   them. The WDIO run in `check` stays at 67 cases. The opt-in Playwright run
   went from 11 to 23 cases, and all of them pass.
-  [Shared tests](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigPageE2ETest.kt) ·
-  [Shared adapter contract](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigBrowser.kt)
+  [Shared tests](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigPageE2ETest.kt)
 - Adapter growth. The pilot used one function per test file. A whole page
   needed a `PlayerConfigBrowser` interface with eight operations: two
   navigations, three inputs, save, and two ways to leave the page. Each runner
@@ -183,3 +196,31 @@ edits.
 - Approach evaluation: registration did not hide timing, and the operations
   were reused more than they grew. The guidance now covers page-sized
   adapters and dialog recording.
+- 2026-12-10 13:05 EST: reopened after the owner's readability review. The
+  owner's guidance was to balance the plainness of a standard interaction,
+  like `theButton.click()`, against the expressiveness of wrapping it in a
+  method. The plain form usually needs less digging to be sure what
+  happened, because it uses repeatable structure. The first port's
+  `enterName`, `save` and `retire` were per-runner methods, so checking any of
+  them meant opening two runner files.
+- The readability slice replaced `PlayerConfigBrowser` with the generic
+  `E2eBrowser`. Adapters now implement only primitives: lookups, click,
+  fill, select, navigate, path and `evaluate`. `navigateBy` keeps the
+  dialog recording. The tests show each interaction. The only named steps
+  are `openPlayerConfig` and `awaitRosterIncludes`, defined in the shared
+  test file. The slice also made five other changes:
+  - `morgan` is now a visible fixture.
+  - The pair assertions became two plain observations.
+  - The call sign became a `CallSign` value with two direct checks.
+  - The roster gained a `data-player-roster` marker, and the snapshot uses it
+    instead of matching the "Players" text.
+  - The badge-absence case moved to `WhenPartyHasBadgingDisabled`.
+  `avatarType = null` was dropped because `defaultPlayer` already has no
+  avatar type. The save wait now checks only the roster, not the Save
+  button's enabled state.
+- WDIO rejects commands while a dialog is open. The generic `navigateBy`
+  therefore treats a rejected path read as "not yet" until the listener
+  accepts the dialog. Before, `WebdriverBrowser.waitUntil` did this
+  implicitly. The two reversible faults (always rendering the badge selector
+  and always arming the prompt) still fail the same cases on both runners,
+  with the same differences.

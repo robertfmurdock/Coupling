@@ -114,11 +114,15 @@ runner provides a small adapter for the page operations the test needs.
   removed, which makes a quick check that nothing was lost.
 - Use Testmints templates so each shared test shows its starting world, the
   action and one structural assertion. Give fixtures readable names and IDs.
-- For a page-sized batch, define a small interface of user actions in
-  `src/sharedE2eTest` that both runners implement. Read the page through one
-  shared DOM snapshot script that both runners execute, and return a view for
-  the assertions. Adapters that trigger dialogs accept them and return their
-  messages, so a missing or unexpected dialog shows up in the assertion.
+- Runner adapters implement the generic primitives in `E2eBrowser`
+  (lookups by role, click, fill, select, navigation and `evaluate`), not
+  page-specific actions. Extend it when a batch needs a new primitive. Show
+  interactions plainly in the test, as in `browser.button("Save").click()`.
+  Their repeatable form needs less digging than a named method. Name a step
+  only when it carries meaning, such as a save-completion wait, and define it
+  in the shared test file. Read page state through a shared DOM snapshot
+  script that both runners `evaluate`. `navigateBy` accepts and returns every
+  dialog, so a missing or unexpected dialog shows up in the assertion.
 - Adapters state their waits explicitly. After a bounded wait for a change,
   return the current view even if nothing changed, so the shared assertion
   reports the difference. Playwright locators require a single match where

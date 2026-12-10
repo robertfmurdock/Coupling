@@ -1,0 +1,35 @@
+package com.zegreatrob.coupling.e2e.test
+
+/**
+ * The browser operations shared E2E tests use, implemented once per runner. Lookups find exactly one element by role
+ * and accessible name when used. [waitForText] fails if the text isn't shown within ten seconds. [navigateBy] accepts
+ * and records every dialog, waiting up to five seconds for the path to change.
+ */
+internal interface E2eBrowser {
+    suspend fun goTo(path: String)
+    suspend fun waitForText(text: String)
+    fun button(name: String): E2eClickable
+    fun element(selector: String): E2eClickable
+    fun textbox(name: String): E2eInput
+    fun combobox(name: String): E2eInput
+    fun select(name: String): E2eSelect
+    suspend fun path(): String
+    suspend fun <T> evaluate(script: () -> T): T
+    suspend fun navigateBy(action: suspend () -> Unit): Navigation
+}
+
+internal interface E2eClickable {
+    suspend fun click()
+}
+
+internal interface E2eInput {
+    suspend fun fill(value: String)
+}
+
+internal interface E2eSelect {
+    suspend fun selectOption(label: String)
+}
+
+internal data class Navigation(val path: String, val dialogs: List<String>)
+
+internal const val NAVIGATION_TIMEOUT_MILLIS = 5_000
