@@ -13,7 +13,8 @@ log4j = "2.26.1"
 aws-sdk-s3 = "software.amazon.awssdk:s3:2.60.3"
 commons-compress = "org.apache.commons:commons-compress:1.28.0"
 jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.23.0"
-# JSMints 6.14.42 requires Kotlin 2.5.0.
+# JSMints 6.14.42 requires Kotlin 2.5.0. When upgrading, move the e2e Playwright pilot's native tracing
+# (ShareableTrace.kt) to JSMints 6.17.0's page.context tracing.
 # @pin
 jsmints-bom = "com.zegreatrob.jsmints:jsmints-bom:6.14.41"
 kfc-gradle-plugin = "io.github.turansky.kfc:kfc-gradle-plugin:19.21.0"

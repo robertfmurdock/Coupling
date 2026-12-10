@@ -6,7 +6,8 @@ apollo-runtime = "com.apollographql.apollo:apollo-runtime:5.2.0"
 auth0-java-jwt = "com.auth0:java-jwt:4.6.2"
 clikt = "com.github.ajalt.clikt:clikt:5.2.1"
 jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.23.0"
-# JSMints 6.14.42 requires Kotlin 2.5.0.
+# JSMints 6.14.42 requires Kotlin 2.5.0. When upgrading, move the e2e Playwright pilot's native tracing
+# (ShareableTrace.kt) to JSMints 6.17.0's page.context tracing.
 # @pin
 jsmints-bom = "com.zegreatrob.jsmints:jsmints-bom:6.14.41"
 junit-bom = "org.junit:junit-bom:6.1.3"
