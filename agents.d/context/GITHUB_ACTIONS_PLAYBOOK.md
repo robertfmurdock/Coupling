@@ -29,6 +29,16 @@ Use this playbook when adding or changing GitHub Actions workflows.
 - Pass `gradle-build-cache-push: true` only for jobs whose AWS role can write
   to the remote build cache.
 
+## Artifact Retention
+- Set `retention-days` on every `actions/upload-artifact` step according to
+  the artifact's contents. This public repository lets any signed-in GitHub
+  user download its artifacts.
+- Keep artifacts that carry recordings, screenshots, page state or browser
+  traces for 10 days, even after sanitization. The `test-output` bundle is
+  one example.
+- Keep summaries that hold no recordings, such as the `ci-evidence`
+  dashboard summary, for 90 days, the repository maximum.
+
 ## Configuration Values
 - Define each configuration value (limits, thresholds, names) in exactly one place.
 - For automation that generates both a plan and a rendered artifact (e.g. prompt templates),

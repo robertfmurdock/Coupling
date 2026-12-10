@@ -81,6 +81,7 @@ jobs:
           name: test-output
           path: |
             build/test-output/
+          retention-days: 10
   dashboard:
     name: "Deploy Dashboard"
     needs: build-job

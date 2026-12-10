@@ -112,3 +112,15 @@ WebDriver consumers with their own replacement decisions.
   actions, DOM snapshots over time and complete network metadata. The
   assertion message remains only in the Gradle result. CI upload of the trace
   directory belongs to slice 2.
+- The maintainer set artifact retention by content. CI keeps the
+  `test-output` bundle for 10 days because it holds full recordings,
+  screenshots and page state. This applies to the existing WDIO diagnostics
+  and to any Playwright traces added in slice 2. The `ci-evidence` dashboard
+  summary keeps its 90 days, the repository's GitHub maximum. Keeping
+  summaries longer would need storage outside Actions artifacts and is not
+  part of this card. Playwright built a trace `secrets` option for 1.65 but
+  reverted it before release, and closed the request as out of scope on
+  December 7. Its guidance is to treat traces as sensitive and restrict
+  access, so Coupling uses both sanitization and short retention.
+  [Upstream request](https://github.com/microsoft/playwright/issues/38673) ·
+  [Playwright secrets guidance](https://playwright.dev/docs/ci-intro#properly-handling-secrets)
