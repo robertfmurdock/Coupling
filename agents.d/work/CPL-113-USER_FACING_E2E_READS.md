@@ -111,3 +111,5 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - The saved-pin attribute scenario reads the Name and Icon controls directly.
   The remaining pin snapshot now contains only cards used for navigation and
   deletion. An incorrect icon failed the prior assertion before migration.
+- The party basic-information scenario reads the Name and Email controls; Email
+  no longer has a snapshot consumer. An incorrect email failed before migration.

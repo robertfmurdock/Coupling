@@ -141,10 +141,8 @@ class PartyAndPinConfigE2ETest {
     fun partyBasicInformationIsShown() = partyWithBasicInformation() exercise {
         openPartyConfig()
     } verify {
-        browser.readPartyConfig().let {
-            it.name.assertIsEqualTo(party.name)
-            it.email.assertIsEqualTo(party.email)
-        }
+        listOf(browser.textbox("Name").value(), browser.textbox("Email").value())
+            .assertIsEqualTo(listOf(party.name, party.email))
     }
 
     @Test
