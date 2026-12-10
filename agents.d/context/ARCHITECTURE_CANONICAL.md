@@ -131,6 +131,8 @@ commit messages using the root `digger { storyIdRegex }`:
 
 - Card work starts its subject with the card in brackets: `[CPL-94] …`. A bare
   `CPL-94 …` subject, or a card mentioned in the body, is not recorded.
+  Work that spins out of a card counts as card work, such as a guidance
+  change it prompted, and carries its prefix.
 - `[update-deps]` and `[create-pull-request]` are the subject tags of the
   automated dependency-update workflows. They act as story IDs for those
   streams.
