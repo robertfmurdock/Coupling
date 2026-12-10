@@ -64,6 +64,8 @@ jobs:
           save-contribution: ${{ github.ref == 'refs/heads/master' }}
           cycle-time-from-first-commit: true
           contribution-file: build/digger/current.json
+      - name: Playwright pilot
+        run: ./gradlew :e2e:playwrightRun -PplaywrightInstallSystemDeps=true --scan
       - name: Collect Results
         if: ${{ always() }}
         run: ./gradlew :composeLogs collectResults
