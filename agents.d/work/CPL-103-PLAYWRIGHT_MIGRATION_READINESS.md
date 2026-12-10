@@ -48,7 +48,8 @@ tracks fixture-level tracing controls for the first slice.
    sanitization failure so CI cannot upload the raw archive. If the published
    JSMints API cannot meet this contract, record the smallest upstream change
    needed and leave authenticated trace retention disabled.
-2. **Prove failure and reporting parity.** Run the pilot through CI with
+2. **Prove failure and reporting parity.** Done; see the Execution Log.
+   Run the pilot through CI with
    explicit browser provisioning. Observe a deliberate assertion failure, a
    browser warning or error that would fail WDIO, and a browser launch failure
    before a page exists. Verify the primary failure remains actionable when
@@ -138,3 +139,34 @@ WebDriver consumers with their own replacement decisions.
   `master`.
   [Log policy](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/BrowserLogPolicy.kt) ·
   [Policy tests](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/BrowserLogPolicyPlaywrightTest.kt)
+- Slice 2 evidence came from a CI step on the experiment branch. The step ran
+  `:e2e:playwrightRun -PplaywrightInstallSystemDeps=true` after
+  `check release` and before results collection. It took about two minutes,
+  most of it installing Chromium and its system dependencies. Ordinary
+  `check` in CI still ran WDIO `e2eRun` and no Playwright task. The
+  maintainer decided to keep Playwright out of the master build until
+  cutover, or until `check` runs both suites together. The step was
+  therefore not merged, and the pilot remains a local opt-in run. The
+  adoption slice should bring the step back as part of `check` or the
+  cutover.
+- Failure evidence from the
+  [experiment PR](https://github.com/robertfmurdock/Coupling/pull/3519), which
+  was closed without merging:
+  - Passing run: the dashboard summary counted 1284 tests against master's
+    1275, including the nine pilot cases. The Gradle XML for the pilot was
+    included in the 10-day `test-output` artifact.
+  - Assertion failure: Gradle printed the failed cases. The XML has the
+    expected and actual player lists and the trace path. The dashboard
+    recorded two failures. The uploaded traces are under
+    `e2e/results/playwright/traces/` with the same file names. They contain
+    no JWTs, the authorization header is redacted, and each has 14 to 16 DOM
+    snapshots. The printed path is the runner's path, so find the artifact
+    entry by file name.
+  - Browser warning: both authenticated cases failed with
+    `Browser reported warnings or errors: ["CI experiment warning"]` and
+    uploaded sanitized traces containing the warning.
+  - Launch failure: every case failed immediately with Playwright's
+    missing-executable error, and the dashboard counted all nine. No traces
+    were written. In the sentinel tests, the launch error was reported ahead
+    of their own failure. The retention-failure test passed in CI, so a
+    failed capture leaves nothing to upload.
