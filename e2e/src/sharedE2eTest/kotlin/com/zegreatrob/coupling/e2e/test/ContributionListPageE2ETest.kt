@@ -26,8 +26,8 @@ private data class ContributionListContext(
     val browser: E2eBrowser,
     val party: PartyDetails,
 ) {
-    val active = defaultPlayer.copy(id = PlayerId("active".toNotBlankString().getOrThrow()), name = "Active", email = "active@example.test")
-    val retired = defaultPlayer.copy(id = PlayerId("retired".toNotBlankString().getOrThrow()), name = "Retired", email = "retired@example.test")
+    val active = defaultPlayer.copy(id = PlayerId("active".toNotBlankString().getOrThrow()), name = "Active Person", email = "active@example.test")
+    val retired = defaultPlayer.copy(id = PlayerId("retired".toNotBlankString().getOrThrow()), name = "Retired Person", email = "retired@example.test")
 }
 
 private val contributionListParty = asyncTestTemplate<E2eBrowser> { test ->
@@ -53,18 +53,19 @@ class ContributionListPageE2ETest {
     } exercise {
         browser.goTo("/${party.id.value}/contributions/list")
         browser.waitForText("Contributions for the last Week:")
-        waitUntil(5_000) { browser.evaluate(contributionPlayerIds).size >= 2 }
-        browser.evaluate(contributionPlayerIds).toList().sorted()
-    } verify { actualIds ->
-        actualIds.assertIsEqualTo(listOf(active.id.value.toString(), retired.id.value.toString()).sorted())
+    } verify {
+        browser.waitForText(active.name)
+        browser.waitForText(retired.name)
+        browser.evaluate(contributionPlayerNames).toList().sorted().assertIsEqualTo(listOf(active.name, retired.name).sorted())
     }
 }
 
-private val contributionPlayerIds: () -> Array<String> = js(
+// Read the complete scoped collection together, so extra participant cards also fail the assertion.
+private val contributionPlayerNames: () -> Array<String> = js(
     """(function() {
         const header = Array.from(document.querySelectorAll('*')).find(element =>
             element.textContent.trim() === 'Contributions for the last Week:' && element.children.length === 0);
         return header ? Array.from(header.parentElement.querySelectorAll('[data-player-id]'))
-            .map(card => card.getAttribute('data-player-id')) : [];
+            .map(card => card.innerText.trim()) : [];
     })""",
 )

@@ -88,3 +88,7 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - Playwright's underlying `jsNodePlaywrightTest` supports name filtering with
   wildcard patterns; the `playwrightRun` lifecycle task does not accept `--tests`.
   A bare method name selected no tests, so confirm the focused XML report.
+- The contribution-list participant scenario checks visible names distinct from
+  email-derived fallback names. It retains a scoped bulk read to assert the exact
+  collection, including unexpected extra cards. A missing name failed on both
+  runners; the other participant and summary snapshots remain to be reviewed.
