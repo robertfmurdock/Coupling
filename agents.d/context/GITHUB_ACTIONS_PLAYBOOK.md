@@ -20,6 +20,12 @@ Use this playbook when adding or changing GitHub Actions workflows.
   - If a required precondition is missing (for example required repo vars/secrets), fail the step/job with a non-zero exit code.
   - If a declared safety gate fails, fail the step/job with a non-zero exit code.
   - Use `GITHUB_STEP_SUMMARY` for diagnostics, but never as a substitute for failing the run.
+- Every step in the `master` build must be a check that is appropriate on
+  every build. Run opt-in, pilot or not-yet-adopted checks outside that build
+  until they become part of `check` or replace an existing check.
+- Never break the `master` build deliberately. To observe CI behavior,
+  including forced failures, push to a throwaway branch with a draft PR.
+  Close the PR without merging and bring the findings back as normal commits.
 
 ## Shared Runner Setup
 - A job that runs the full `./gradlew check` prepares its runner with
