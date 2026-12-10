@@ -29,11 +29,18 @@ test bodies through Playwright.
 
 ## Plan and acceptance evidence
 
-1. Inventory the discovered cases, their fixtures, assertions and any chart
-   readiness waits.
-2. Move them in releasable commits. The WDIO count in `check` stays the same,
+1. Move the overview, visualization and statistics cases in releasable commits.
+   The WDIO count in `check` stays the same,
    and the Playwright count grows by the cases moved.
-3. Apply the same reversible fault on both runners wherever a chart could be
+2. Apply the same reversible fault on both runners wherever a chart could be
    read before it finished rendering.
 
 ## Execution Log
+
+- The list case reads participant cards under the week heading; the overview
+  cases check empty and populated summaries and retired participants. The four
+  visualization cases cover participant percentages and omissions, retired
+  participants, and all styles with empty and null-valued data. The statistics
+  cases check rotation and pair reports, including retired-player exclusion.
+  Chart content needs a bounded readiness check on both runners.
+- Moved the contribution-list participant scenario to the shared browser test.
