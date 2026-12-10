@@ -10,47 +10,42 @@ import kotlin.test.Test
 
 class ShareableTraceTest {
     @Test
-    fun failedRecordingRetainsDiagnosticsWithoutCredentials() = asyncSetup(object {
+    fun finishingAFailedRecordingRetainsDiagnosticsWithoutCredentials() = asyncSetup(object {
         val knownSecret = "known-sentinel-${TraceCrypto.randomUUID()}"
         val headerSecret = "header-sentinel-${TraceCrypto.randomUUID()}"
         val cookieSecret = "cookie-sentinel-${TraceCrypto.randomUUID()}"
-        val failure = IllegalStateException("recorded step failed")
         lateinit var staging: String
         lateinit var tracePath: String
     }) {
         staging = TraceFiles.mkdtemp(TracePath.join(TraceOs.tmpdir(), "coupling-trace-staging-")).await()
         tracePath = TracePath.join(TraceFiles.mkdtemp(TracePath.join(TraceOs.tmpdir(), "coupling-trace-")).await(), "trace.zip")
     } exercise {
-        runCatching {
-            withPlaywrightPage(failureTracePath = null) { page ->
-                val context = page.native.asDynamic().context()
-                context.addCookies(arrayOf(json("name" to "session", "value" to cookieSecret, "url" to "https://localhost/")))
-                    .unsafeCast<Promise<Unit>>().await()
-                page.native.asDynamic().setExtraHTTPHeaders(json("authorization" to "Bearer $headerSecret"))
-                    .unsafeCast<Promise<Unit>>().await()
-                val servePage: (dynamic) -> Promise<Unit> = { route ->
-                    route.fulfill(json("status" to 200, "contentType" to "text/html", "body" to "<p>Trace page</p>"))
-                }
-                val acceptProbe: (dynamic) -> Promise<Unit> = { route -> route.fulfill(json("status" to 204)) }
-                page.native.asDynamic().route("**/trace-page", servePage).unsafeCast<Promise<Unit>>().await()
-                page.native.asDynamic().route("**/trace-probe**", acceptProbe).unsafeCast<Promise<Unit>>().await()
-                withShareableTrace(page, setOf(knownSecret), tracePath, staging) {
-                    page.goto("/trace-page")
-                    val sendKnownSecret: (String) -> Promise<Unit> = js(
-                        """
-                        (secret) => {
-                            console.log('shareable-trace-marker');
-                            return fetch('/trace-probe?token=' + secret, { method: 'POST', body: secret }).then(() => undefined);
-                        }
-                        """,
-                    )
-                    page.native.evaluate(sendKnownSecret, knownSecret).await()
-                    throw failure
-                }
+        withPlaywrightPage(failureTracePath = null) { page ->
+            val context = page.native.asDynamic().context()
+            context.addCookies(arrayOf(json("name" to "session", "value" to cookieSecret, "url" to "https://localhost/")))
+                .unsafeCast<Promise<Unit>>().await()
+            page.native.asDynamic().setExtraHTTPHeaders(json("authorization" to "Bearer $headerSecret"))
+                .unsafeCast<Promise<Unit>>().await()
+            val servePage: (dynamic) -> Promise<Unit> = { route ->
+                route.fulfill(json("status" to 200, "contentType" to "text/html", "body" to "<p>Trace page</p>"))
             }
-        }.exceptionOrNull()
-    } verify { thrown ->
-        thrown.assertIsEqualTo(failure)
+            val acceptProbe: (dynamic) -> Promise<Unit> = { route -> route.fulfill(json("status" to 204)) }
+            page.native.asDynamic().route("**/trace-page", servePage).unsafeCast<Promise<Unit>>().await()
+            page.native.asDynamic().route("**/trace-probe**", acceptProbe).unsafeCast<Promise<Unit>>().await()
+            val recording = ShareableTraceRecording.start(page, setOf(knownSecret), tracePath, staging)
+            page.goto("/trace-page")
+            val sendKnownSecret: (String) -> Promise<Unit> = js(
+                """
+                (secret) => {
+                    console.log('shareable-trace-marker');
+                    return fetch('/trace-probe?token=' + secret, { method: 'POST', body: secret }).then(() => undefined);
+                }
+                """,
+            )
+            page.native.evaluate(sendKnownSecret, knownSecret).await()
+            recording.finish(failed = true)
+        }
+    } verify {
         val trace = readTrace(tracePath)
         listOf(knownSecret, headerSecret, cookieSecret)
             .filter(trace::contains)
@@ -70,26 +65,36 @@ class ShareableTraceTest {
     }
 
     @Test
-    fun failedTraceRetentionKeepsTheOriginalFailureWithoutAnArchive() = asyncSetup(object {
-        val failure = IllegalStateException("scenario failed before retention")
+    fun finishingAPassingRecordingLeavesNoArchive() = asyncSetup(object {
+        lateinit var traceDirectory: String
+    }) {
+        traceDirectory = TraceFiles.mkdtemp(TracePath.join(TraceOs.tmpdir(), "coupling-trace-")).await()
+    } exercise {
+        withPlaywrightPage(failureTracePath = null) { page ->
+            val recording = ShareableTraceRecording.start(page, emptySet(), TracePath.join(traceDirectory, "trace.zip"))
+            page.goto("/api/health")
+            recording.finish(failed = false)
+        }
+    } verify {
+        TraceFiles.readdir(traceDirectory).await().toList()
+            .assertIsEqualTo(emptyList())
+    }
+
+    @Test
+    fun aRetentionFailureLeavesNoArchiveOrStagedRecording() = asyncSetup(object {
         lateinit var staging: String
         lateinit var unwritableTracePath: String
     }) {
         staging = TraceFiles.mkdtemp(TracePath.join(TraceOs.tmpdir(), "coupling-trace-staging-")).await()
         unwritableTracePath = TraceFiles.mkdtemp(TracePath.join(TraceOs.tmpdir(), "coupling-trace-")).await()
     } exercise {
-        runCatching {
-            withPlaywrightPage(failureTracePath = null) { page ->
-                withShareableTrace(page, emptySet(), unwritableTracePath, staging) {
-                    page.goto("/api/health")
-                    throw failure
-                }
-            }
-        }.exceptionOrNull()
-    } verify { thrown ->
-        thrown.assertIsEqualTo(failure)
-        failure.suppressedExceptions.map { "EISDIR" in it.message.orEmpty() }
-            .assertIsEqualTo(listOf(true))
+        withPlaywrightPage(failureTracePath = null) { page ->
+            val recording = ShareableTraceRecording.start(page, emptySet(), unwritableTracePath, staging)
+            page.goto("/api/health")
+            runCatching { recording.finish(failed = true) }.exceptionOrNull()
+        }
+    } verify { retentionFailure ->
+        ("EISDIR" in retentionFailure?.message.orEmpty()).assertIsEqualTo(true)
         TraceFiles.readdir(unwritableTracePath).await().toList()
             .assertIsEqualTo(emptyList())
         TraceFiles.readdir(staging).await().toList()

@@ -1,9 +1,7 @@
 package com.zegreatrob.coupling.e2e.test
 
 import com.zegreatrob.wrapper.playwright.Page
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.await
-import kotlinx.coroutines.withContext
 import kotlin.js.Promise
 import kotlin.js.json
 
@@ -14,32 +12,10 @@ internal fun configuredTracePath(): String? = Process.getEnv("JSMINTS_PLAYWRIGHT
     ?.let { TracePath.join(it, "${TraceCrypto.randomUUID()}.zip") }
 
 /**
- * Records [block] and, if it fails, retains a trace at [tracePath] with credential headers, cookies and every
- * [secrets] value removed. The raw recording stays in a staging directory under [stagingParent] and is always
- * deleted, so a capture or sanitization failure leaves no archive behind.
+ * A trace recording on a page's context whose retention is decided once the outcome is known. A retained archive at
+ * the trace path has credential headers, cookies and every secret value removed. The raw recording stays in a staging
+ * directory and is always deleted, so a capture or sanitization failure leaves no archive behind.
  */
-internal suspend fun <T> withShareableTrace(
-    page: Page,
-    secrets: Set<String>,
-    tracePath: String?,
-    stagingParent: String = TraceOs.tmpdir(),
-    block: suspend () -> T,
-): T {
-    if (tracePath == null) return block()
-    val recording = ShareableTraceRecording.start(page, secrets, tracePath, stagingParent)
-    val result = try {
-        block()
-    } catch (failure: Throwable) {
-        withContext(NonCancellable) {
-            runCatching { recording.finish(failed = true) }.exceptionOrNull()?.let(failure::addSuppressed)
-        }
-        throw failure
-    }
-    recording.finish(failed = false)
-    return result
-}
-
-/** A trace recording on [page]'s context whose retention is decided once the outcome is known. */
 internal class ShareableTraceRecording private constructor(
     private val tracing: dynamic,
     private val secrets: List<String>,
