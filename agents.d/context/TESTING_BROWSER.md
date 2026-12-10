@@ -124,14 +124,20 @@ runner provides a small adapter for the page operations the test needs.
   page-specific actions. Extend it when a batch needs a new primitive. Show
   interactions plainly in the test, as in `browser.button("Save").click()`,
   following [Testing](TESTING.md#test-design-is-different-from-production-design).
-  Define any named step in the shared test file, not in an adapter. Read page state through a shared DOM snapshot
-  script that both runners `evaluate`. `navigateBy` accepts and returns every
+  Define any named step in the shared test file, not in an adapter. Prefer
+  visible text, roles and names, labels, and control values for observations.
+  Keep test logic simple and use runner waits for readiness. Use a shared DOM
+  snapshot when a concrete need, such as a structured bulk read or geometry,
+  makes user-facing queries unsuitable; consider the cost of many browser calls.
+  `navigateBy` accepts and returns every
   dialog, so a missing or unexpected dialog shows up in the assertion.
 - Adapters state their waits explicitly. After a bounded wait for a change,
   return the current view even if nothing changed, so the shared assertion
-  reports the difference. Playwright locators require a single match where
-  WDIO may take the first. Keep fixture text distinct from the page text an
-  adapter waits for.
+  reports the difference. `waitForText` requires exact visible text; its lookup
+  and visibility waits use ten-second bounds. Playwright locators require a single match; WDIO's Testing
+  Library lookup also rejects ambiguous text. Scope or distinguish observations
+  so unrelated or hidden matches cannot satisfy them. Keep fixture text distinct
+  from the page text an adapter waits for.
 - Run Playwright with `./gradlew :e2e:playwrightRun`. It isn't part of
   `check` or the `master` build until cutover. Until then it isn't a
   requirement. Other changes don't need to keep it passing and may leave it
@@ -139,6 +145,10 @@ runner provides a small adapter for the page operations the test needs.
   cases they touch. Retained traces go to
   `e2e/build/reports/playwright/traces/`, with credential headers, cookies
   and known tokens removed.
+- For a focused Playwright scenario, run
+  `./gradlew :e2e:jsNodePlaywrightTest --tests '*scenarioName*'` and confirm
+  its XML report contains the intended test. The `playwrightRun` lifecycle task
+  does not accept `--tests`, and a filter that matches nothing can pass.
 
 ## Browser Diagnostics
 

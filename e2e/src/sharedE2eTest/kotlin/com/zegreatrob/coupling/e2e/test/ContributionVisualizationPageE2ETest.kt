@@ -53,10 +53,8 @@ class ContributionVisualizationPageE2ETest {
         open()
     } exercise {
         browser.select("Visualization Style").selectOption("AllContributionsLineOverTime")
-        waitUntil(5_000) { browser.evaluate(allContributionsEmptyState) != null }
-        browser.evaluate(allContributionsEmptyState)
-    } verify { message ->
-        message.assertIsEqualTo("No contributions with time data available for this period.")
+    } verify {
+        browser.waitForText("No contributions with time data available for this period.")
     }
 
     @Test
@@ -142,15 +140,6 @@ class ContributionVisualizationPageE2ETest {
         visible.assertIsEqualTo(true)
     }
 }
-
-private val allContributionsEmptyState: () -> String? = js(
-    """(function() {
-        const element = Array.from(document.querySelectorAll('*')).find(element =>
-            element.children.length === 0 && element.getClientRects().length > 0 &&
-            element.textContent.trim() === 'No contributions with time data available for this period.');
-        return element ? element.textContent.trim() : null;
-    })""",
-)
 
 private external interface ParticipationSnapshot {
     val headers: Array<String>

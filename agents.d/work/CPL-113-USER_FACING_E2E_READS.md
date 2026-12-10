@@ -78,3 +78,13 @@ CPL-110, the remaining runner retains the same behavioral evidence.
    migration or CPL-110 changes the applicable runner boundary.
 
 ## Execution Log
+
+- The visualization empty state now uses the existing exact visible-text wait.
+  The other visualization with the same message is rendered in an exclusive
+  branch. A deliberately absent message failed at the WDIO lookup; both runners
+  passed with the expected message. The remaining snapshots include structured
+  summaries, participant IDs, statistics, visualization values and control
+  options; review each for user-facing alternatives and browser-call cost.
+- Playwright's underlying `jsNodePlaywrightTest` supports name filtering with
+  wildcard patterns; the `playwrightRun` lifecycle task does not accept `--tests`.
+  A bare method name selected no tests, so confirm the focused XML report.
