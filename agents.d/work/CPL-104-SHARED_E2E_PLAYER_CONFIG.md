@@ -10,6 +10,8 @@ page batch, so most of the time should go into adapter operations both
 runners will reuse. CPL-103's first batch moved four cases in under two hours
 by reusing the pilot's adapters, so it is a weak comparison.
 
+**Started:** 2026-12-10 12:26 EST.
+
 ## Goal and constraints
 
 Move every case in `PlayerConfigPageE2ETest` to `src/sharedE2eTest`, following
