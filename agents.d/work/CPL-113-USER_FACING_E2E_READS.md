@@ -92,3 +92,5 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   email-derived fallback names. It retains a scoped bulk read to assert the exact
   collection, including unexpected extra cards. A missing name failed on both
   runners; the other participant and summary snapshots remain to be reviewed.
+- The overview's recent-contribution scenario uses the same visible-name and
+  scoped-collection evidence. A missing name failed on both runners.

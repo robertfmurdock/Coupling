@@ -24,8 +24,8 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 private class OverviewContext(val sdk: ActionCannon<CouplingSdkDispatcher>, val browser: E2eBrowser, val party: PartyDetails) {
-    val active = defaultPlayer.copy(id = PlayerId("active".toNotBlankString().getOrThrow()), name = "Active", email = "active@example.test")
-    val retired = defaultPlayer.copy(id = PlayerId("retired".toNotBlankString().getOrThrow()), name = "Retired", email = "retired@example.test")
+    val active = defaultPlayer.copy(id = PlayerId("active".toNotBlankString().getOrThrow()), name = "Active Person", email = "active@example.test")
+    val retired = defaultPlayer.copy(id = PlayerId("retired".toNotBlankString().getOrThrow()), name = "Retired Person", email = "retired@example.test")
 
     suspend fun open() {
         browser.goTo("/${party.id.value}/contributions")
@@ -103,10 +103,10 @@ class ContributionOverviewPageE2ETest {
     } exercise {
         open()
         browser.waitForText("Most Recent 1 Contributions:")
-        waitUntil(5_000) { browser.evaluate(overviewPlayerIds).size >= 2 }
-        browser.evaluate(overviewPlayerIds).toList().sorted()
-    } verify { ids ->
-        ids.assertIsEqualTo(listOf(active.id.value.toString(), retired.id.value.toString()).sorted())
+    } verify {
+        browser.waitForText(active.name)
+        browser.waitForText(retired.name)
+        browser.evaluate(overviewPlayerNames).toList().sorted().assertIsEqualTo(listOf(active.name, retired.name).sorted())
     }
 }
 
@@ -119,11 +119,12 @@ private val overviewSummary: () -> Array<String?> = js(
     })""",
 )
 
-private val overviewPlayerIds: () -> Array<String> = js(
+// Read the complete scoped collection together, so extra participant cards also fail the assertion.
+private val overviewPlayerNames: () -> Array<String> = js(
     """(function() {
         const header = Array.from(document.querySelectorAll('*')).find(element =>
             element.textContent.trim() === 'Most Recent 1 Contributions:' && element.children.length === 0);
         return header ? Array.from(header.parentElement.querySelectorAll('[data-player-id]'))
-            .map(card => card.getAttribute('data-player-id')) : [];
+            .map(card => card.innerText.trim()) : [];
     })""",
 )
