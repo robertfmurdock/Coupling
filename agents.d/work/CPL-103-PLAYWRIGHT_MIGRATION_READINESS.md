@@ -10,6 +10,8 @@ batch. The estimate assumes the current JSMints release provides enough
 control over capture and reporting. An upstream change or a missing touch
 binding could extend the work.
 
+**Started:** 2026-12-10, about 7:00 a.m. EST.
+
 ## Goal
 
 Decide whether Playwright is ready for incremental adoption in Coupling E2E.
@@ -67,3 +69,14 @@ meets all three gates. Otherwise, record the unmet gate and the condition for
 revisiting it. Full case mapping and coverage transfer belong to adoption.
 Visual evidence capture and welcome performance measurement remain separate
 WebDriver consumers with their own replacement decisions.
+
+## Execution Log
+
+- JSMints 6.17.0 lets a fixture delay tracing and control it through
+  `page.context`. Passing `startTracingAutomatically = false` lets the
+  fixture start a recording after Auth0 cache seeding, and failure retention
+  still covers it. A failed export is attached to the original failure and
+  the context still closes. Authenticated requests made during the recording
+  can still carry credentials, so slice 1 still needs a sanitized artifact.
+  [Upstream change](https://github.com/robertfmurdock/jsmints/commit/a4ec823ff) ·
+  [Runtime controls issue](https://github.com/robertfmurdock/jsmints/issues/1408)
