@@ -124,3 +124,17 @@ WebDriver consumers with their own replacement decisions.
   access, so Coupling uses both sanitization and short retention.
   [Upstream request](https://github.com/microsoft/playwright/issues/38673) ·
   [Playwright secrets guidance](https://playwright.dev/docs/ci-intro#properly-handling-secrets)
+- Slice 2 starts with the browser warning policy. The authenticated
+  Playwright pilot checks the WDIO rule after login and again after each
+  test. `BrowserLogPolicy` sends console and uncaught page error events
+  through WDIO's `normalizeLog`, so both runners classify and sanitize
+  entries the same way. A test's own failure remains primary. A failure
+  caused only by the policy happens inside the recording and retains a
+  sanitized trace. The real retired-player flow reports no warnings under
+  Playwright. A warning injected on the retired page failed the case with
+  its message and produced a trace. The remaining slice 2 work is the CI
+  step, followed by observing failures on an experiment branch through a
+  draft PR. That branch will not be merged; its findings return to
+  `master`.
+  [Log policy](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/BrowserLogPolicy.kt) ·
+  [Policy tests](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/BrowserLogPolicyPlaywrightTest.kt)

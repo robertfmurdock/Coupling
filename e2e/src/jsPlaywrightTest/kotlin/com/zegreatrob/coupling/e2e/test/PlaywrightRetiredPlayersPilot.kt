@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.e2e.test
 
 import com.zegreatrob.coupling.model.party.PartyId
+import com.zegreatrob.coupling.testlogging.withTestDiagnostics
 import com.zegreatrob.wrapper.playwright.findOne
 import com.zegreatrob.wrapper.playwright.withPlaywrightPage
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,7 @@ internal fun readRetiredPlayersInPilot(
     )
     // Recording starts after Auth0 seeding so the trace omits the evaluated cache arguments.
     withPlaywrightPage(failureTracePath = null) { page ->
+        val browserLog = BrowserLogPolicy.listen(page)
         page.goto("/api/health")
         val hasNoAuth0IdToken: (String) -> Boolean = js("(key) => localStorage.getItem(key) === null")
         check(page.native.evaluate(hasNoAuth0IdToken, storage["idCacheKey"] as String).await()) {
@@ -40,17 +42,20 @@ internal fun readRetiredPlayersInPilot(
         page.getByText("Party List", exact = true)
             .findOne("Party List title", timeoutMillis = 30_000)
             .waitForVisible(timeoutMillis = 30_000)
+        browserLog.check()
         withShareableTrace(page, tokens, configuredTracePath()) {
-            test { partyId ->
-                page.goto("/${partyId.value}/players/retired")
-                page.getByText("Retired Players", exact = true)
-                    .findOne("Retired Players title", timeoutMillis = 5_000)
-                    .waitForVisible(timeoutMillis = 5_000)
-                val cards = page.locator("[data-player-id]")
-                val party = page.locator("[data-party-id]").findOne("party card", timeoutMillis = 5_000)
-                val playerNames = cards.native.asDynamic().allInnerTexts().unsafeCast<Promise<Array<String>>>().await()
-                val partyName = party.native.asDynamic().innerText().unsafeCast<Promise<String>>().await()
-                RetiredPlayersView(playerNames.toList(), partyName)
+            withTestDiagnostics({ browserLog.check() }) {
+                test { partyId ->
+                    page.goto("/${partyId.value}/players/retired")
+                    page.getByText("Retired Players", exact = true)
+                        .findOne("Retired Players title", timeoutMillis = 5_000)
+                        .waitForVisible(timeoutMillis = 5_000)
+                    val cards = page.locator("[data-player-id]")
+                    val party = page.locator("[data-party-id]").findOne("party card", timeoutMillis = 5_000)
+                    val playerNames = cards.native.asDynamic().allInnerTexts().unsafeCast<Promise<Array<String>>>().await()
+                    val partyName = party.native.asDynamic().innerText().unsafeCast<Promise<String>>().await()
+                    RetiredPlayersView(playerNames.toList(), partyName)
+                }
             }
         }
     }
