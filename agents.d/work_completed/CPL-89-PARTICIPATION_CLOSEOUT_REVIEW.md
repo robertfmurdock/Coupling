@@ -61,7 +61,7 @@ in, or view each person's share of that day's recorded participations.
 
 1. **Client route · Read a day.** Open Contribution participation and use the
    daily values table to see how shared and solo work add up.
-   [Signed-in report example](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/ContributionVisualizationPageE2ETest.kt#L35)
+   [Signed-in report example](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/ContributionVisualizationPageE2ETest.kt)
 2. **Client controls · Focus on a pair.** Select a pair to see only that pair's
    contributions. The report explains when records with no participants can't
    be assigned to the pair.

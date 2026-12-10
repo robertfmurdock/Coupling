@@ -29,11 +29,8 @@ test bodies through Playwright.
 
 ## Plan and acceptance evidence
 
-1. Move the visualization cases in releasable commits.
-   The WDIO count in `check` stays the same,
-   and the Playwright count grows by the cases moved.
-2. Apply the same reversible fault on both runners wherever a chart could be
-   read before it finished rendering.
+1. Complete the visualization slice and its full validation gate.
+2. Review the whole migration and close the card.
 
 ## Execution Log
 
@@ -48,3 +45,9 @@ test bodies through Playwright.
   shared browser test.
 - Moved the statistics rotation, pair-report and retired-player scenarios to
   the shared browser test.
+- Moved the four visualization scenarios. Suppressing the percentage table's
+  cells made the shared assertion fail in both WDIO and Playwright; restoring
+  the snapshot passed again. The expected WDIO failure produced malformed
+  JUnit XML during dashboard collection; a subsequent passing run replaced it.
+- Removed the now-unused list, statistics and visualization WDIO page objects.
+  The overview page object remains in use by visual-evidence capture.
