@@ -93,7 +93,9 @@ class ContributionVisualizationPageE2ETest {
 
     @Test
     fun willShowRelatedPlayersEvenWhenDeleted() = visualizationParty {
-        listOf(alex, otherAlex).forEach { sdk.fire(SavePlayerCommand(party.id, it)) }
+        val active = alex.copy(name = "Active Alex")
+        val retired = otherAlex.copy(name = "Retired Alex")
+        listOf(active, retired).forEach { sdk.fire(SavePlayerCommand(party.id, it)) }
         sdk.fire(DeletePlayerCommand(party.id, otherAlex.id))
         sdk.fire(
             SaveContributionCommand(
@@ -109,10 +111,10 @@ class ContributionVisualizationPageE2ETest {
         )
     } exercise {
         open()
-        waitUntil(5_000) { browser.evaluate(visualizationPlayerIds).size >= 2 }
-        browser.evaluate(visualizationPlayerIds).toList().sorted()
-    } verify { ids ->
-        ids.assertIsEqualTo(listOf(alex.id.value.toString(), otherAlex.id.value.toString()).sorted())
+    } verify {
+        browser.waitForText("Active Alex")
+        browser.waitForText("Retired Alex")
+        browser.evaluate(visualizationPlayerNames).toList().sorted().assertIsEqualTo(listOf("Active Alex", "Retired Alex"))
     }
 
     @Test
@@ -164,9 +166,10 @@ private val participationSnapshot: () -> ParticipationSnapshot = js(
     })""",
 )
 
-private val visualizationPlayerIds: () -> Array<String> = js(
+// Read the complete selector collection together, so extra participant cards also fail the assertion.
+private val visualizationPlayerNames: () -> Array<String> = js(
     """(function() { return Array.from(document.querySelectorAll('[data-player-id]'))
-        .map(card => card.getAttribute('data-player-id')); })""",
+        .map(card => card.innerText.trim()); })""",
 )
 
 private val visualizationStyles: () -> Array<String> = js(

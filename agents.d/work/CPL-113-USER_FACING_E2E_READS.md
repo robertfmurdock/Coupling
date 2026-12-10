@@ -94,3 +94,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   runners; the other participant and summary snapshots remain to be reviewed.
 - The overview's recent-contribution scenario uses the same visible-name and
   scoped-collection evidence. A missing name failed on both runners.
+- The visualization selector scenario likewise checks distinct visible names
+  and its complete card collection; its duplicate-name percentage fixture stays
+  unchanged. A missing name failed on both runners.
