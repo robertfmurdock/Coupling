@@ -13,10 +13,10 @@ import kotlin.js.json
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
-internal fun touchDragInPilot(
+internal fun touchDragOnPairAssignments(
     test: suspend (suspend (PartyId, TouchDragSource) -> PairAssignmentsView) -> Unit,
 ) = CoroutineScope(Dispatchers.Default).promise {
-    withAuthenticatedPilotPage { page ->
+    withAuthenticatedPage { page ->
         test { partyId, source ->
             page.native.asDynamic().setViewportSize(json("width" to 1280, "height" to 1200))
                 .unsafeCast<Promise<Unit>>().await()

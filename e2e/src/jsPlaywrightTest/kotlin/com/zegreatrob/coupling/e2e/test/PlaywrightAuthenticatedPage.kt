@@ -10,7 +10,7 @@ import kotlinx.coroutines.await
  * Signs in a fresh Playwright context and runs [test] under the WDIO browser log policy, retaining a shareable trace
  * if it fails.
  */
-internal suspend fun <T> withAuthenticatedPilotPage(test: suspend (Page) -> T): T {
+internal suspend fun <T> withAuthenticatedPage(test: suspend (Page) -> T): T {
     val storage = TestLogin.auth0Storage()
     val tokens = setOf(
         storage.asDynamic().auth0Cache.body.access_token as String,

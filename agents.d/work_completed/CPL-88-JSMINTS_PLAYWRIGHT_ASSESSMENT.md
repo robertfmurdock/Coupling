@@ -288,11 +288,11 @@ provide no suite-wide performance or reliability conclusion.
   measures whether the candidate can use the existing Express and Caddy
   stack and whether its failure report identifies an HTTP mismatch.
 - **Measurement.** The
-  [shared retired-player test](../../e2e/src/retiredPlayersPilot/kotlin/com/zegreatrob/coupling/e2e/test/RetiredPlayersPilotTest.kt)
+  [shared retired-player test](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/RetiredPlayersPageE2ETest.kt)
   uses the existing SDK and disposable-party fixture. Its
-  [WDIO](../../e2e/src/wdioPilot/kotlin/com/zegreatrob/coupling/e2e/test/WdioRetiredPlayersPilot.kt)
+  [WDIO](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/WdioRetiredPlayers.kt)
   and
-  [Playwright](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightRetiredPlayersPilot.kt)
+  [Playwright](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightRetiredPlayers.kt)
   adapters each return the same observed party title and ordered cards. The
   empty case checks missing cards. The deliberate failure checks that an
   active name cannot satisfy the shared assertion. The Playwright adapter

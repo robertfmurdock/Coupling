@@ -39,32 +39,52 @@ val e2eSetup: TestTemplate<ActionCannon<CouplingSdkDispatcher>> by lazy {
             }
         }
     }).extend { context, test ->
-        val syntheticTestIndex = nextSyntheticTestIndex()
-        withTestIdentity(
-            suite = "e2e.synthetic",
-            test = "spec-$syntheticTestIndex",
-            testId = "e2e-synthetic-$syntheticTestIndex",
-        ) {
-            val startMillis = nowMillis()
-            appendTestLifecycleToTestLog(type = "TestStart")
-            E2eJsonlTestMintsReporter.emitSetupStart()
-            E2eJsonlTestMintsReporter.emitTestStart()
-            var failed = false
-            try {
-                withTestDiagnostics({ checkLogs() }) { test(context) }
-            } catch (t: Throwable) {
-                failed = true
-                throw t
-            } finally {
-                E2eJsonlTestMintsReporter.emitTestFinish()
-                appendTestLifecycleToTestLog(
-                    type = "TestEnd",
-                    status = if (failed) "FAILED" else "PASSED",
-                    durationMs = nowMillis() - startMillis,
-                )
-            }
+        withE2eTestLifecycle { test(context) }
+    }
+}
+
+/** Records the test lifecycle and identity for the JSONL test log and applies the browser log policy. */
+internal suspend fun withE2eTestLifecycle(test: suspend () -> Unit) {
+    val syntheticTestIndex = nextSyntheticTestIndex()
+    withTestIdentity(
+        suite = "e2e.synthetic",
+        test = "spec-$syntheticTestIndex",
+        testId = "e2e-synthetic-$syntheticTestIndex",
+    ) {
+        val startMillis = nowMillis()
+        appendTestLifecycleToTestLog(type = "TestStart")
+        E2eJsonlTestMintsReporter.emitSetupStart()
+        E2eJsonlTestMintsReporter.emitTestStart()
+        var failed = false
+        try {
+            withTestDiagnostics({ checkLogs() }) { test() }
+        } catch (t: Throwable) {
+            failed = true
+            throw t
+        } finally {
+            E2eJsonlTestMintsReporter.emitTestFinish()
+            appendTestLifecycleToTestLog(
+                type = "TestEnd",
+                status = if (failed) "FAILED" else "PASSED",
+                durationMs = nowMillis() - startMillis,
+            )
         }
     }
+}
+
+/** Runs a shared scenario in the E2E lifecycle, signed in with animations and third-party avatars disabled. */
+internal suspend fun withSignedInE2eTest(test: suspend () -> Unit) = withE2eTestLifecycle {
+    WebdriverBrowser.setUrl("")
+    js(
+        """
+            browser.execute(function() {
+                sessionStorage.setItem('animationDisabled', 'true');
+                sessionStorage.setItem('thirdPartyAvatarsDisabled', 'true');
+            });
+        """,
+    ).unsafeCast<Promise<Unit>>().await()
+    TestLogin.login()
+    test()
 }
 
 private fun installExecuteAsyncCompatibilityShim() {

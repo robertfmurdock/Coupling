@@ -8,10 +8,10 @@ import kotlinx.coroutines.await
 import kotlinx.coroutines.promise
 import kotlin.js.Promise
 
-internal fun readRetiredPlayersInPilot(
+internal fun readRetiredPlayers(
     test: suspend (suspend (PartyId) -> RetiredPlayersView) -> Unit,
 ) = CoroutineScope(Dispatchers.Default).promise {
-    withAuthenticatedPilotPage { page ->
+    withAuthenticatedPage { page ->
         test { partyId ->
             page.goto("/${partyId.value}/players/retired")
             page.getByText("Retired Players", exact = true)

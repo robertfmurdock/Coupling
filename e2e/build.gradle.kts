@@ -17,21 +17,16 @@ plugins {
     alias(libs.plugins.apollo)
 }
 
-val includeWdioPilot = providers.gradleProperty("couplingPlaywrightPilot").isPresent
-
 kotlin {
     // Share helper directories, not source sets across independent compilation trees.
     sourceSets.named("jsTest") {
         kotlin.srcDir("src/diagnosticsTestSupport/kotlin")
     }
     sourceSets.named("jsE2eTest") {
-        kotlin.srcDir("src/browserTestSupport/kotlin")
-        if (includeWdioPilot) {
-            kotlin.srcDirs("src/retiredPlayersPilot/kotlin", "src/touchDragDropPilot/kotlin", "src/wdioPilot/kotlin")
-        }
+        kotlin.srcDirs("src/browserTestSupport/kotlin", "src/sharedE2eTest/kotlin")
     }
     sourceSets.named("jsPlaywrightTest") {
-        kotlin.srcDirs("src/browserTestSupport/kotlin", "src/retiredPlayersPilot/kotlin", "src/touchDragDropPilot/kotlin")
+        kotlin.srcDirs("src/browserTestSupport/kotlin", "src/sharedE2eTest/kotlin")
     }
     js {
         useCommonJs()

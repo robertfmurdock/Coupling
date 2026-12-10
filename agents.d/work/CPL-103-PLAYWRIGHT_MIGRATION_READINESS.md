@@ -191,8 +191,8 @@ WebDriver consumers with their own replacement decisions.
   runners read the pairs with one DOM script and the actions with their own
   role queries. Both cases passed on both runners. The original WDIO cases
   stay in `check`.
-  [Shared touch suite](../../e2e/src/touchDragDropPilot/kotlin/com/zegreatrob/coupling/e2e/test/TouchDragDropPilotTest.kt) ·
-  [Playwright touch input](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightTouchDragDropPilot.kt)
+  [Shared touch suite](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/TouchDragDropE2ETest.kt) ·
+  [Playwright touch input](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightTouchDragDrop.kt)
 - The same reversible client faults were caught by both runners. Making the
   player drop target report the wrong pair failed both player swap cases,
   including the original WDIO case. Skipping the pin move failed both pin
@@ -213,3 +213,36 @@ WebDriver consumers with their own replacement decisions.
   and needs its own follow-up. The WebSocket URL carries the access token in
   its query string. Traces of these pages showed `token=[redacted]`.
   [Caddy rewrite](../../Caddyfile)
+- Decision: adopt Playwright incrementally through shared registration.
+  Moving a batch puts each test body in `src/sharedE2eTest` with one adapter
+  per runner, and deletes the WDIO originals in the same commit, so each
+  behavior has one copy. WDIO runs the shared tests in ordinary `check`, and
+  Playwright runs them opt-in until cutover. If Playwright stalls, nothing
+  is duplicated: WDIO still covers every test, and the idle Playwright
+  adapters can be deleted. The first adoption batch should test the approach
+  on one ordinary page. Measure adapter growth against reuse, confirm every
+  wait and absence check states its behavior, and check readability before
+  making it the default.
+- The pilot cases became the first batch.
+  - The shared retired-player and touch tests now run under WDIO in `check`.
+  - The originals `showsTheRetiredPlayers`,
+    `touchDropSwapsPlayersBetweenPairs` and
+    `touchDropMovesAnAssignedPinWithoutOpeningItsAction` were removed.
+  - `-PcouplingPlaywrightPilot` was removed.
+  - WDIO now runs 67 cases (66 − 3 + 4) and Playwright 11.
+  - A Testmints review moved both suites onto test templates. Each test now
+    shows its starting world, the action and one structural assertion. The
+    touch tests use named players and a fixed pin ID instead of indices.
+  - Renaming the party to "Retired Players" made Playwright's single-match
+    title lookup fail, while WDIO would have passed, so the party is now
+    "Retirement Party".
+- The shared tests initially skipped `e2eSetup`'s per-test lifecycle, and
+  `validateTestJsonl` rejected their unattributed command logs. The CPL-88
+  and slice 3 WDIO pilot runs had written the same unattributed logs, which
+  left 124 history violations. The lifecycle is now `withE2eTestLifecycle`,
+  shared with `e2eSetup`. WDIO adapters enter through `withSignedInE2eTest`.
+  The 124 unattributed command lines from those six pilot runs were removed
+  from the local `test.jsonl`, and history validation passes. A reused
+  configuration cache also reuses `testRunIdentifier`, so `validateTestJsonl`
+  can merge a previous run's lines into the current one.
+  [Shared E2E lifecycle](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/E2eSetup.kt)
