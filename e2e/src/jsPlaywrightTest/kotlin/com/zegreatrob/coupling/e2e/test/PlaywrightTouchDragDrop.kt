@@ -27,9 +27,9 @@ internal fun touchDragOnPairAssignments(
             val before = page.readView()
             val points = page.native.evaluate(prepareTouchDrag, source.selector).await()
             page.touchDrag(points)
-            page.waitUntil(2_000) { page.native.evaluate(touchDragEnded).await() }
+            waitUntil(2_000) { page.native.evaluate(touchDragEnded).await() }
             // An unchanged view after the bounded wait is the observation, so the shared assertion reports it.
-            page.waitUntil(2_000) { page.readView() != before }
+            waitUntil(2_000) { page.readView() != before }
             page.readView()
         }
     }
@@ -82,7 +82,7 @@ private suspend fun Page.touchDrag(points: TouchDragPoints) {
     cdp.detach().unsafeCast<Promise<Unit>>().await()
 }
 
-private suspend fun Page.waitUntil(timeoutMillis: Long, condition: suspend () -> Boolean) {
+private suspend fun waitUntil(timeoutMillis: Long, condition: suspend () -> Boolean) {
     val start = TimeSource.Monotonic.markNow()
     while (!condition() && start.elapsedNow().inWholeMilliseconds < timeoutMillis) delay(50.milliseconds)
 }

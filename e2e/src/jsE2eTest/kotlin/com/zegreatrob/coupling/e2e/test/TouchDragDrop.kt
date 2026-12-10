@@ -26,7 +26,6 @@ external interface TouchSwap {
     val sourceY: Int
     val targetX: Int
     val targetY: Int
-    val pairs: Array<Array<String>>
 }
 
 @JsPlainObject
@@ -65,14 +64,15 @@ private val touchSwapScript =
         const target = pairs[1].querySelector('[data-player-id]');
         const first = source.getBoundingClientRect(), second = target.getBoundingClientRect();
         return {sourceX: Math.round(first.x + first.width / 2), sourceY: Math.round(first.y + first.height / 2),
-            targetX: Math.round(second.x + second.width / 2), targetY: Math.round(second.y + second.height / 2),
-            pairs: pairs.map(pair => Array.from(pair.querySelectorAll('[data-player-id]')).map(card => card.getAttribute('data-player-id')))};
+            targetX: Math.round(second.x + second.width / 2), targetY: Math.round(second.y + second.height / 2)};
     })""",
     ).unsafeCast<(Boolean, String) -> TouchSwap>()
 
-suspend fun prepareTouchSwap(sourceSelector: String = PlayerCard.PLAYER_LOCATOR): TouchSwap = TouchBrowser.execute(touchSwapScript, true, sourceSelector).await()
+suspend fun prepareTouchSwap(sourceSelector: String) {
+    TouchBrowser.execute(touchSwapScript, true, sourceSelector).await()
+}
 
-suspend fun performTouchSwap(sourceSelector: String = PlayerCard.PLAYER_LOCATOR) {
+suspend fun performTouchSwap(sourceSelector: String) {
     val viewport = TouchBrowser.getWindowSize().await()
     withTestDiagnostics({ TouchBrowser.setWindowSize(viewport.width, viewport.height).await() }) {
         TouchBrowser.setWindowSize(viewport.width, maxOf(1200, viewport.height)).await()
