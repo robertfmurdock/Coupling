@@ -12,6 +12,16 @@ slice took about an hour, so it is a weak comparison.
 
 **Started:** 2026-12-10 14:47 EST.
 
+**Completed:** about 2026-12-10 14:54 EST, when the owner pushed the fix to
+`master`. The exact push time was not recorded; it falls between 14:52 and
+14:55. The refactor that removed the unused wrapper shipped with the
+closeout.
+
+**Elapsed:** about 20 minutes, including closeout.
+
+**Focused:** about 20 minutes. Finding the cause was counted on CPL-111. The
+estimate of 2 hours was high, because CPL-111 had already located the gap.
+
 ## Goal and constraints
 
 Shared E2E tests on Playwright keep no trace when they fail. CPL-111 found
@@ -38,16 +48,50 @@ test's recording on the run's page. Mocha's `afterEach` hook reads the
 test's state. If the test failed, the hook stops the recording into staging,
 sanitizes it and writes the archive. Otherwise it discards the recording.
 
-## Plan and acceptance evidence
+## Outcome
 
-1. Split recording from retention, and decide retention in a root
-   `afterEach` hook.
-   - A deliberate failing assertion in a shared test leaves one sanitized
-     archive, with no JWTs and redacted authorization headers.
-   - A passing run leaves no archive.
-   - `ShareableTraceTest` still passes.
-2. Make the same deliberate failure on WDIO and record whether its
-   diagnostics bundle covers the shared test.
+A failing Playwright test that goes through `withAuthenticatedPage` keeps a
+sanitized trace again, whether it is a shared or a pilot test. Mocha's
+`afterEach` decides retention from the test's real state, and the recording
+now covers the assertions and the page reset. WDIO's failure bundle already
+covered shared tests and needed no change.
+
+## Closeout Review
+
+### Component map
+
+`withAuthenticatedPage` starts a `ShareableTraceRecording` → the test runs,
+and Testmints reports its result → the root `afterEach` reads
+`currentTest.state` → `finish(failed)` either sanitizes the recording into
+the trace directory or discards it.
+
+- **Extracted:** [`ShareableTraceRecording`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTrace.kt) separates
+  starting a recording from retaining it. Sanitization is unchanged.
+- **Changed in place:** [`withAuthenticatedPage`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightAuthenticatedPage.kt)
+  starts one recording per Mocha test and registers the `afterEach` hook
+  with the shared page.
+- **Removed:** `withShareableTrace`, whose last production caller went
+  away when retention moved to the hook.
+
+### Test walkthrough
+
+- `finishingAFailedRecordingRetainsDiagnosticsWithoutCredentials` shows a
+  kept archive has the console marker, the requests and DOM snapshots, but
+  none of the secret, header or cookie sentinels.
+- `finishingAPassingRecordingLeavesNoArchive` shows a passing recording
+  leaves no archive. It fails when retention ignores the outcome.
+- `aRetentionFailureLeavesNoArchiveOrStagedRecording` shows that a failed
+  write reports the error and leaves no archive or staged recording behind.
+- The hook wiring is shown by deliberate failure runs, recorded in the
+  Execution Log, because a passing suite cannot contain a failing Mocha
+  test.
+
+### Whole-change refactor pass
+
+I reviewed the CPL-111 and CPL-112 diff as one change. It found the
+now-unused `withShareableTrace` wrapper. I deleted it and moved its tests
+onto the recording API, which also added the passing-recording case. No
+reviewer subagent ran.
 
 ## Execution Log
 - Slice 1. `ShareableTraceRecording` splits starting a recording from
@@ -76,3 +120,7 @@ sanitizes it and writes the archive. Otherwise it discards the recording.
 - WDIO needed no change. The same deliberate failure wrote a diagnostics
   bundle (event JSON and screenshot) for the shared test, including the
   player page URL, because WDIO captures it from a runner-level hook.
+- Closeout refactor: the trace tests now use `ShareableTraceRecording`
+  directly, and `withShareableTrace` was deleted. The new passing-recording
+  test fails when `finish` always keeps the archive. The full Playwright
+  suite (26 cases) and `check` pass.
