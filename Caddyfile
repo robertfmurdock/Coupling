@@ -34,5 +34,7 @@ cli.localhost {
 }
 
 socket.localhost {
+    # Deployed clients connect at the API Gateway root; the local upgrade server listens on /api/websocket.
+    rewrite / /api/websocket?{query}
     reverse_proxy express:3001
 }
