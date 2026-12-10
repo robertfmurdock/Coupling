@@ -22,13 +22,7 @@ private data class PartyBrowserContext(
     val sdk: ActionCannon<CouplingSdkDispatcher>,
     val browser: E2eBrowser,
     val party: PartyDetails,
-    val secondParty: PartyDetails = party,
 ) {
-    suspend fun openPartyList() {
-        browser.goTo("/parties/")
-        waitForPartyList()
-    }
-
     suspend fun openPartyConfig() {
         browser.goTo("/${party.id.value}/edit/")
         waitForPartyConfig()
@@ -50,6 +44,13 @@ private data class PartyBrowserContext(
     suspend fun waitForPinList() = browser.waitForText("These are your pins.")
 }
 
+private data class TwoPartyContext(val browser: E2eBrowser, val first: PartyDetails, val second: PartyDetails)
+
+private suspend fun E2eBrowser.openPartyList() {
+    goTo("/parties/")
+    waitForText("Party List")
+}
+
 private fun withParty(template: PartyDetails) = asyncTestTemplate<E2eBrowser> { test ->
     withE2eBrowser { browser -> test(browser) }.await()
 }.extend<PartyBrowserContext> { browser, test ->
@@ -57,55 +58,46 @@ private fun withParty(template: PartyDetails) = asyncTestTemplate<E2eBrowser> { 
     sdk.withDisposableParty(template) { party -> test(PartyBrowserContext(sdk, browser, party)) }
 }
 
-private fun withTwoParties() = asyncTestTemplate<E2eBrowser> { test ->
+private val withTwoParties = asyncTestTemplate<E2eBrowser> { test ->
     withE2eBrowser { browser -> test(browser) }.await()
-}.extend<PartyBrowserContext> { browser, test ->
+}.extend<TwoPartyContext> { browser, test ->
     val sdk = sdk()
     sdk.withDisposableParty(PartyDetails(PartyId("party-list-one"), name = "Owned Party One")) { first ->
         sdk.withDisposableParty(PartyDetails(PartyId("party-list-two"), name = "Owned Party Two")) { second ->
-            test(PartyBrowserContext(sdk, browser, first, second))
+            test(TwoPartyContext(browser, first, second))
         }
     }
 }
 
-private val partyIds: () -> Array<String> = js("(function() { return Array.from(document.querySelectorAll('[data-party-id]')).map(card => card.getAttribute('data-party-id')); })")
-private val partyNames: () -> Array<String> = js("(function() { return Array.from(document.querySelectorAll('[data-party-id]')).map(card => card.innerText); })")
-private val partyFormSnapshot: () -> PartyFormSnapshot = js("(function() { const value = name => { const field = Array.from(document.querySelectorAll('input')).find(input => input.labels && Array.from(input.labels).some(label => label.innerText.trim() === name)); return field ? field.value : null; }; const checkbox = name => Array.from(document.querySelectorAll('input[type=checkbox]')).find(input => input.labels && Array.from(input.labels).some(label => label.innerText.trim() === name)); const checked = document.querySelector('#pairing-rule option:checked'); const callSigns = checkbox('Enable Call Signs'); const badges = checkbox('Enable Badges'); return { name: value('Name'), email: value('Email'), id: value('Unique Id'), callSigns: callSigns ? callSigns.checked : false, badges: badges ? badges.checked : false, defaultBadge: value('Default Badge Name'), altBadge: value('Alt Badge Name'), pairingRule: checked ? checked.label : null }; })")
-private val pinFormSnapshot: () -> PinFormSnapshot = js("(function() { const value = name => { const field = Array.from(document.querySelectorAll('input')).find(input => input.labels && Array.from(input.labels).some(label => label.innerText.trim() === name)); return field ? field.value : null; }; const cards = Array.from(document.querySelectorAll('.pin-name')); return { name: value('Name'), icon: value('Icon'), pinIds: cards.map(card => card.closest('a').querySelector('[data-pin-button]').getAttribute('data-pin-button')), pinNames: cards.map(card => card.innerText) }; })")
-private external interface PartyFormSnapshot {
-    val name: String?
-    val email: String?
-    val id: String?
-    val callSigns: Boolean
-    val badges: Boolean
-    val defaultBadge: String?
-    val altBadge: String?
-    val pairingRule: String?
-}
-private external interface PinFormSnapshot {
-    val name: String?
-    val icon: String?
-    val pinIds: Array<String>
-    val pinNames: Array<String>
-}
+private val partyForNavigation = withParty(PartyDetails(PartyId("party-list-nav"), name = "Party Navigation"))
+private val partyForNewLink = withParty(PartyDetails(PartyId("party-list-new"), name = "Party New Link"))
+private val partyForEditing = withParty(PartyDetails(PartyId("party-config-edit"), name = "Original Party"))
+private val partyWithBasicInformation = withParty(
+    PartyDetails(PartyId("party-config-info"), name = "Basic Party", email = "party@example.test"),
+)
+private val partyForDeletion = withParty(PartyDetails(PartyId("party-config-delete"), name = "Party To Delete"))
+private val partyForNewId = withParty(PartyDetails(PartyId("party-config-new-id"), name = "Party New Id"))
+private val partyForDefaultRule = withParty(PartyDetails(PartyId("party-config-default-rule"), name = "Party Default Rule"))
+private val partyForNewPin = withParty(PartyDetails(PartyId("pin-config-create"), name = "Pin Create Party"))
+private val partyForNewPinEdit = withParty(PartyDetails(PartyId("pin-config-edit-new"), name = "Pin Edit Party"))
+private val partyForPinAttributes = withParty(PartyDetails(PartyId("pin-config-attributes"), name = "Pin Attributes Party"))
+private val partyForPinDeletion = withParty(PartyDetails(PartyId("pin-config-delete"), name = "Pin Delete Party"))
 
 class PartyAndPinConfigE2ETest {
 
     @Test
-    fun partyListShowsOwnedParties() = withTwoParties()() {
-        openPartyList()
+    fun partyListShowsOwnedParties() = withTwoParties {
+        browser.openPartyList()
     } exercise {
-        browser.evaluate(partyIds)
+        browser.readPartyCards()
     } verify { cards ->
-        cards.toList().assertContains(party.id.value.toString())
-        cards.toList().assertContains(secondParty.id.value.toString())
-        browser.evaluate(partyNames).toList().assertContains(party.name)
-        browser.evaluate(partyNames).toList().assertContains(secondParty.name)
+        cards.assertContains(PartyCardView(first.id.value.toString(), first.name))
+        cards.assertContains(PartyCardView(second.id.value.toString(), second.name))
     }
 
     @Test
-    fun partyCardNavigatesToItsPartyPage() = withParty(PartyDetails(PartyId("party-list-nav"), name = "Party Navigation"))() {
-        openPartyList()
+    fun partyCardNavigatesToItsPartyPage() = partyForNavigation {
+        browser.openPartyList()
     } exercise {
         browser.element("[data-party-id=\"${party.id.value}\"]").click()
         waitUntil(5_000L) { browser.path() == "/${party.id.value}/pairAssignments/current/" }
@@ -114,15 +106,15 @@ class PartyAndPinConfigE2ETest {
     }
 
     @Test
-    fun newPartyLinkOpensPartyConfiguration() = withParty(PartyDetails(PartyId("party-list-new"), name = "Party New Link"))() {
-        openPartyList()
+    fun newPartyLinkOpensPartyConfiguration() = partyForNewLink {
+        browser.openPartyList()
     } exercise {
         browser.link("Form a new party!").click()
         waitForPartyConfig()
     } verify { browser.path().assertIsEqualTo("/new-party/") }
 
     @Test
-    fun partyEditsAreSavedAndReloaded() = withParty(PartyDetails(PartyId("party-config-edit"), name = "Original Party"))() {
+    fun partyEditsAreSavedAndReloaded() = partyForEditing {
         openPartyConfig()
     } exercise {
         browser.textbox("Name").fill("Different name")
@@ -135,7 +127,7 @@ class PartyAndPinConfigE2ETest {
         browser.waitForText("Different name")
         openPartyConfig()
     } verify {
-        browser.evaluate(partyFormSnapshot).let { view ->
+        browser.readPartyConfig().let { view ->
             view.name.assertIsEqualTo("Different name")
             view.callSigns.assertIsEqualTo(true)
             view.badges.assertIsEqualTo(true)
@@ -146,63 +138,62 @@ class PartyAndPinConfigE2ETest {
     }
 
     @Test
-    fun partyBasicInformationIsShown() = withParty(PartyDetails(PartyId("party-config-info"), name = "Basic Party", email = "party@example.test"))() exercise {
+    fun partyBasicInformationIsShown() = partyWithBasicInformation() exercise {
         openPartyConfig()
     } verify {
-        browser.evaluate(partyFormSnapshot).let {
+        browser.readPartyConfig().let {
             it.name.assertIsEqualTo(party.name)
             it.email.assertIsEqualTo(party.email)
         }
     }
 
     @Test
-    fun deletingPartyRemovesItsCard() = withParty(PartyDetails(PartyId("party-config-delete"), name = "Party To Delete"))() {
+    fun deletingPartyRemovesItsCard() = partyForDeletion {
         openPartyConfig()
     } exercise {
         browser.button("Retire").click()
         waitForPartyList()
-        val partyIdsBeforeRestore = browser.evaluate(partyIds).toList()
+        browser.readPartyCards()
+    } verifyAnd { cards ->
+        cards.none { it.id == party.id.value.toString() }.assertIsEqualTo(true)
+    } teardown {
+        // Restore the deleted fixture so the disposable-party cleanup can remove it.
         sdk.fire(SavePartyCommand(party))
-        partyIdsBeforeRestore
-    } verify {
-        it.none { id -> id == party.id.value.toString() }.assertIsEqualTo(true)
     }
 
     @Test
-    fun newPartyIdFieldAcceptsText() = withParty(PartyDetails(PartyId("party-config-new-id"), name = "Party New Id"))() {
+    fun newPartyIdFieldAcceptsText() = partyForNewId {
         openNewPartyConfig()
     } exercise {
         browser.textbox("Unique Id").fill("oopsie")
     } verify {
-        browser.evaluate(partyFormSnapshot).id.assertIsEqualTo("oopsie")
+        browser.readPartyConfig().id.assertIsEqualTo("oopsie")
     }
 
     @Test
-    fun newPartyDefaultsToLongestTimePairing() = withParty(PartyDetails(PartyId("party-config-default-rule"), name = "Party Default Rule"))() {
+    fun newPartyDefaultsToLongestTimePairing() = partyForDefaultRule {
         openNewPartyConfig()
     } exercise {
-        browser.evaluate(partyFormSnapshot).pairingRule
+        browser.readPartyConfig().pairingRule
     } verify { it.assertIsEqualTo("Prefer Longest Time") }
 
     @Test
-    fun newPinIsSaved() = withParty(PartyDetails(PartyId("pin-config-create"), name = "Pin Create Party"))() {
+    fun newPinIsSaved() = partyForNewPin {
         openPinConfig("new")
     } exercise {
         browser.textbox("Name").fill("Excellent pin name")
         browser.button("Save").click()
-        waitUntil(6_000) { "Excellent pin name" in browser.evaluate(pinFormSnapshot).pinNames.toList() }
-    } verify { browser.evaluate(pinFormSnapshot).pinNames.toList().assertContains("Excellent pin name") }
+        waitUntil(6_000) { browser.readPinConfig().pins.any { it.name == "Excellent pin name" } }
+    } verify { browser.readPinConfig().pins.map(PinCardView::name).assertContains("Excellent pin name") }
 
     @Test
-    fun newlyCreatedPinCanBeOpenedForEditing() = withParty(PartyDetails(PartyId("pin-config-edit-new"), name = "Pin Edit Party"))() {
+    fun newlyCreatedPinCanBeOpenedForEditing() = partyForNewPinEdit {
         openPinConfig("new")
     } exercise {
         browser.textbox("Name").fill("Awesome pin name")
         browser.button("Save").click()
-        waitUntil(6_000) { "Awesome pin name" in browser.evaluate(pinFormSnapshot).pinNames.toList() }
-        val view = browser.evaluate(pinFormSnapshot)
-        val pinIndex = view.pinNames.indexOf("Awesome pin name")
-        val pinId = view.pinIds[pinIndex]
+        waitUntil(6_000) { browser.readPinConfig().pins.any { it.name == "Awesome pin name" } }
+        val pinId = browser.readPinConfig().pins.first { it.name == "Awesome pin name" }.id
         val navigation = browser.navigateBy { browser.element("[data-pin-button=\"$pinId\"]").click() }
         waitForPinConfig()
         pinId to navigation
@@ -211,17 +202,17 @@ class PartyAndPinConfigE2ETest {
     }
 
     @Test
-    fun existingPinAttributesAreShown() = withParty(PartyDetails(PartyId("pin-config-attributes"), name = "Pin Attributes Party"))() {
+    fun existingPinAttributesAreShown() = partyForPinAttributes {
         val pin = Pin(PinId("pin-config-attributes-pin".toNotBlankString().getOrThrow()), icon = "icon-star", name = "Named Pin")
         sdk.fire(SavePinCommand(party.id, pin))
     } exercise {
         openPinConfig("pin-config-attributes-pin")
     } verify {
-        browser.evaluate(pinFormSnapshot).let { listOf(it.name, it.icon).assertIsEqualTo(listOf("Named Pin", "icon-star")) }
+        browser.readPinConfig().let { listOf(it.name, it.icon).assertIsEqualTo(listOf("Named Pin", "icon-star")) }
     }
 
     @Test
-    fun deletingPinRemovesItFromPinList() = withParty(PartyDetails(PartyId("pin-config-delete"), name = "Pin Delete Party"))() {
+    fun deletingPinRemovesItFromPinList() = partyForPinDeletion {
         val pin = Pin(PinId("pin-config-delete-pin".toNotBlankString().getOrThrow()), icon = "icon-trash", name = "Pin To Delete")
         sdk.fire(SavePinCommand(party.id, pin))
         openPinConfig(pin.id.value.toString())
@@ -230,6 +221,6 @@ class PartyAndPinConfigE2ETest {
     } verify { navigation ->
         navigation.assertIsEqualTo(Navigation("/${party.id.value}/pins", listOf("Are you sure you want to delete this pin?")))
         waitForPinList()
-        browser.evaluate(pinFormSnapshot).pinNames.toList().contains("Pin To Delete").assertIsEqualTo(false)
+        browser.readPinConfig().pins.none { it.name == "Pin To Delete" }.assertIsEqualTo(true)
     }
 }

@@ -18,6 +18,11 @@ the interrupted session. The estimate overestimated the work itself, although
 the repeated authentication and validation took substantially longer than the
 page migration.
 
+**Reopened:** 2026-12-10, approximately 17:18 EST, for the owner's readability
+review. The gap followed the initial closeout. **Completed again:** approximately
+17:22 EST after the follow-up checks, with roughly 5 minutes of additional
+focused work and validation; the earlier review time is approximate.
+
 ## Goal and constraints
 
 Move these cases to `src/sharedE2eTest`, following
@@ -47,7 +52,9 @@ original two allocations to one.
 
 **Component map.** The shared
 [`PartyAndPinConfigE2ETest`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PartyAndPinConfigE2ETest.kt)
-holds scenarios, page-opening waits and DOM snapshots. It uses generic
+holds scenarios and page-opening waits. Shared
+[`PartyAndPinViews`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PartyAndPinViews.kt)
+reads DOM snapshots into named views. The tests use generic
 [`E2eBrowser`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/E2eBrowser.kt)
 operations implemented by the WDIO and Playwright adapters, with SDK-created
 disposable parties. The new
@@ -72,6 +79,10 @@ the list loaded. The token change repairs the per-scenario login introduced
 by the earlier shared-test lifecycle. No production application behavior or
 visuals changed. The full check and opt-in Playwright suite passed after Auth0
 accepted the single request again.
+The follow-up readability review moved the snapshot scripts and conversion to
+named views, replaced double template invocation with named fixtures, and moved
+the party restoration into teardown. Both runners continue to use the same
+snapshot scripts and page-opening waits.
 
 ## Execution Log
 
@@ -117,3 +128,7 @@ accepted the single request again.
 - Auth0's `limit_sul` event identified a per-user login rate limit; an earlier
   `limit_mu` event identified IP throttling. After the limit cleared, the full
   check and opt-in Playwright run completed with the single-token fixture.
+- Reopened for the owner's readability request. Snapshots now have formatted
+  scripts and named party and pin views; the two-party fixture no longer has a
+  default alias for the second party. Fixture restoration runs in teardown, and
+  named templates replace double invocation.
