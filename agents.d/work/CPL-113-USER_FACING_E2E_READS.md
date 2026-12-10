@@ -102,3 +102,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - The new-pin edit scenario waits for the visible name and follows its named
   link, retaining the saved ID as evidence of the destination. A missing link
   failed on both runners.
+- The new-party ID test reads the named textbox's current value through both
+  runners. The unused ID field was removed from the party configuration snapshot;
+  incorrect expected values failed at the assertion on both runners.

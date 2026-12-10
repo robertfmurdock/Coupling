@@ -70,6 +70,8 @@ private fun clickable(find: suspend () -> WebdriverElement) = object : E2eClicka
 }
 
 private fun input(find: suspend () -> WebdriverElement) = object : E2eInput {
+    override suspend fun value(): String = find().innerElement().asDynamic().getValue().unsafeCast<Promise<String>>().await()
+
     override suspend fun fill(value: String) {
         // WDIO's clearValue doesn't reach React, so an empty value is entered as a blank one.
         if (value.isEmpty()) find().clearSetValue(" ")

@@ -26,6 +26,7 @@ internal interface E2eClickable {
 
 internal interface E2eInput {
     suspend fun fill(value: String)
+    suspend fun value(): String
 }
 
 internal interface E2eSelect {

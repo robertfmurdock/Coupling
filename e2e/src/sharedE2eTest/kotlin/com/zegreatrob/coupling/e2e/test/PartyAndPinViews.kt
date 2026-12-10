@@ -5,7 +5,6 @@ internal data class PartyCardView(val id: String, val name: String?)
 internal data class PartyConfigView(
     val name: String?,
     val email: String?,
-    val id: String?,
     val callSigns: Boolean,
     val badges: Boolean,
     val defaultBadge: String?,
@@ -25,7 +24,6 @@ internal suspend fun E2eBrowser.readPartyConfig() = evaluate(partyConfigSnapshot
     PartyConfigView(
         name = view.name,
         email = view.email,
-        id = view.id,
         callSigns = view.callSigns,
         badges = view.badges,
         defaultBadge = view.defaultBadge,
@@ -50,7 +48,6 @@ private external interface PartyCardsSnapshot {
 private external interface PartyConfigSnapshot {
     val name: String?
     val email: String?
-    val id: String?
     val callSigns: Boolean
     val badges: Boolean
     val defaultBadge: String?
@@ -85,7 +82,6 @@ private val partyConfigSnapshot: () -> PartyConfigSnapshot = js(
         return {
             name: value('Name'),
             email: value('Email'),
-            id: value('Unique Id'),
             callSigns: checked('Enable Call Signs'),
             badges: checked('Enable Badges'),
             defaultBadge: value('Default Badge Name'),

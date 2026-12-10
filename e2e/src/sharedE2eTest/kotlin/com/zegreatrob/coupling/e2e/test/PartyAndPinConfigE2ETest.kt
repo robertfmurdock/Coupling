@@ -167,7 +167,7 @@ class PartyAndPinConfigE2ETest {
     } exercise {
         browser.textbox("Unique Id").fill("oopsie")
     } verify {
-        browser.readPartyConfig().id.assertIsEqualTo("oopsie")
+        browser.textbox("Unique Id").value().assertIsEqualTo("oopsie")
     }
 
     @Test
