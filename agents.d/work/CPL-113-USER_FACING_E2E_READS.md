@@ -1,0 +1,78 @@
+# CPL-113 — Read shared E2E pages through user-facing queries
+
+**Work card protocol: 3**
+
+## Time
+
+**Initial estimate (2026-12-10; low confidence):** 3 days. Covers reviewing the
+shared E2E reads, improving the authoritative guidance, and migrating useful
+slices of existing tests across WDIO and Playwright. This assumes both runners
+can expose the needed queries without substantial wrapper work. The largest
+uncertainties are semantic parity between runners, meaningful scoping and
+visibility, and how many structured reads actually need a snapshot. Compare
+with CPL-104 and CPL-105's shared-browser and readability work; their timing
+included different scopes and environment waits.
+
+## Goal and constraints
+
+Make shared E2E tests easier to read and more trustworthy by reducing custom
+logic between an assertion and the browser. Prefer observations a user can
+perceive: accessible roles and names, labels, visible text, and control values.
+Keep the shared test body and both runners working until the Playwright cutover
+in CPL-110. Preserve the behaviors currently asserted and avoid adding a
+parallel page-object layer or speculative browser API.
+
+Keep test code as straightforward and non-branching as practical. Delegate
+lookup, visibility and retry semantics to established runner capabilities when
+they meet the contract; translate through small generic adapter operations only
+where a shared test needs them. Raw DOM evaluation can remain for a concrete
+need such as a structured bulk read or geometry that user-facing queries cannot
+express suitably. State why at the call site or in the owning guidance when it
+is not evident. Do not replace a single cheap snapshot with many browser round
+trips without considering the cost and evidence.
+
+## Feature Flow
+
+A contributor reads a shared scenario and sees the user's action and the
+observable result. The scenario asks the shared browser for the needed generic
+query; the WDIO or Playwright adapter delegates to its runner, and the result
+comes from the rendered page. `check` runs the scenario through WDIO today;
+`:e2e:playwrightRun` exercises the same scenario through Playwright. After
+CPL-110, the remaining runner retains the same behavioral evidence.
+
+## Plan and acceptance evidence
+
+1. Inventory shared test reads and waits, starting with CPL-107. Identify
+   visible text, roles, labels, values and scoped collections that can use
+   existing capabilities; note snapshots that have a concrete reason to remain.
+   The new all-contributions empty-state DOM scan is a first candidate for the
+   existing visible-text wait. Review absent and hidden elements, duplicate text,
+   scoped relationships, timeouts and failure messages on both runners.
+2. Update [Browser and UI testing](../context/TESTING_BROWSER.md#shared-e2e-tests-and-the-playwright-pilot)
+   to prefer user-facing queries and simple, non-branching test logic. Replace
+   the blanket direction to use DOM snapshots with the justified-use rule above;
+   keep guidance at its authoritative home and aligned with
+   [Testing](../context/TESTING.md). State the expected runner semantics rather
+   than assuming the two libraries behave identically.
+3. Migrate the shared tests in small, independently releasable slices. Add only
+   generic query operations needed by real scenarios, with thin translations in
+   both adapters. Keep interactions and assertions readable at the call site;
+   remove snapshot helpers and runner wiring when their last use disappears.
+   Preserve evidence for active and retired participants, summary values,
+   visualization data and controls, and statistics, as well as the other shared
+   scenarios selected by the inventory. Keep existing smoke tests honest about
+   what they observe.
+4. For each materially changed observation, establish that it catches a
+   plausible missing or hidden result and cannot pass from an unrelated match;
+   use a focused reversible fault where the evidence is uncertain. Check bounded
+   readiness and timeout behavior where it matters. Run focused scenarios on
+   both runners and `./gradlew check` for each slice. Compare relevant test
+   durations under similar conditions when changes add substantial browser
+   round trips; record measurements and conditions rather than claiming a
+   speedup without a baseline.
+5. Review the whole change for readability, branch and abstraction count,
+   preserved test intent and remaining justified snapshots. Record the inventory
+   outcome and any concrete remaining gaps; update the guidance and card if the
+   migration or CPL-110 changes the applicable runner boundary.
+
+## Execution Log
