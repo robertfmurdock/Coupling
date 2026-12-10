@@ -99,3 +99,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   unchanged. A missing name failed on both runners.
 - The new-pin save scenario now waits for its visible name instead of polling
   the whole configuration snapshot. An absent name failed on both runners.
+- The new-pin edit scenario waits for the visible name and follows its named
+  link, retaining the saved ID as evidence of the destination. A missing link
+  failed on both runners.

@@ -191,9 +191,9 @@ class PartyAndPinConfigE2ETest {
     } exercise {
         browser.textbox("Name").fill("Awesome pin name")
         browser.button("Save").click()
-        waitUntil(6_000) { browser.readPinConfig().pins.any { it.name == "Awesome pin name" } }
+        browser.waitForText("Awesome pin name")
         val pinId = browser.readPinConfig().pins.first { it.name == "Awesome pin name" }.id
-        val navigation = browser.navigateBy { browser.element("[data-pin-button=\"$pinId\"]").click() }
+        val navigation = browser.navigateBy { browser.link("Awesome pin name").click() }
         waitForPinConfig()
         pinId to navigation
     } verify { (pinId, navigation) ->
