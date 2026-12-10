@@ -192,7 +192,7 @@ class PartyAndPinConfigE2ETest {
         browser.textbox("Name").fill("Awesome pin name")
         browser.button("Save").click()
         browser.waitForText("Awesome pin name")
-        val pinId = browser.readPinConfig().pins.first { it.name == "Awesome pin name" }.id
+        val pinId = browser.readPinCards().first { it.name == "Awesome pin name" }.id
         val navigation = browser.navigateBy { browser.link("Awesome pin name").click() }
         waitForPinConfig()
         pinId to navigation
@@ -207,7 +207,8 @@ class PartyAndPinConfigE2ETest {
     } exercise {
         openPinConfig("pin-config-attributes-pin")
     } verify {
-        browser.readPinConfig().let { listOf(it.name, it.icon).assertIsEqualTo(listOf("Named Pin", "icon-star")) }
+        listOf(browser.textbox("Name").value(), browser.textbox("Icon").value())
+            .assertIsEqualTo(listOf("Named Pin", "icon-star"))
     }
 
     @Test
@@ -220,6 +221,6 @@ class PartyAndPinConfigE2ETest {
     } verify { navigation ->
         navigation.assertIsEqualTo(Navigation("/${party.id.value}/pins", listOf("Are you sure you want to delete this pin?")))
         waitForPinList()
-        browser.readPinConfig().pins.none { it.name == "Pin To Delete" }.assertIsEqualTo(true)
+        browser.readPinCards().none { it.name == "Pin To Delete" }.assertIsEqualTo(true)
     }
 }
