@@ -26,6 +26,13 @@ time.
 
 **Reopened:** 2026-12-10 13:05 EST, for the owner's readability review.
 
+**Completed again:** 2026-12-10 13:19 EST, when the readability slice was
+pushed to `master` (from the push output).
+
+**Totals including the reopened work:** about 1 hour 25 minutes elapsed,
+including the short pause between closeout and the review. About 1 hour 20
+minutes focused, most of it spent waiting on E2E and fault runs.
+
 ## Goal and constraints
 
 Move every case in `PlayerConfigPageE2ETest` to `src/sharedE2eTest`, following
