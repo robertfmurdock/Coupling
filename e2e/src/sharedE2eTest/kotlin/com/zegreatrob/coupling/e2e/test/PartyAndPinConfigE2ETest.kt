@@ -183,8 +183,7 @@ class PartyAndPinConfigE2ETest {
     } exercise {
         browser.textbox("Name").fill("Excellent pin name")
         browser.button("Save").click()
-        waitUntil(6_000) { browser.readPinConfig().pins.any { it.name == "Excellent pin name" } }
-    } verify { browser.readPinConfig().pins.map(PinCardView::name).assertContains("Excellent pin name") }
+    } verify { browser.waitForText("Excellent pin name") }
 
     @Test
     fun newlyCreatedPinCanBeOpenedForEditing() = partyForNewPinEdit {

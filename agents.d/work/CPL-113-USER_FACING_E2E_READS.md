@@ -97,3 +97,5 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - The visualization selector scenario likewise checks distinct visible names
   and its complete card collection; its duplicate-name percentage fixture stays
   unchanged. A missing name failed on both runners.
+- The new-pin save scenario now waits for its visible name instead of polling
+  the whole configuration snapshot. An absent name failed on both runners.
