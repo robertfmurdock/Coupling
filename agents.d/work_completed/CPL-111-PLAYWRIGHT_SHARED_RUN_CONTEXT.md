@@ -13,6 +13,16 @@ weak comparison.
 
 **Started:** 2026-12-10 13:43 EST.
 
+**Completed:** about 2026-12-10 14:54 EST, when the owner pushed the slice
+to `master`. The exact push time was not recorded; it falls between the last
+commit at 14:52 and 14:55.
+
+**Elapsed:** about 1 hour 10 minutes.
+
+**Focused:** about 1 hour. That includes the trace investigation that found
+the gap CPL-112 fixed. About 20 minutes of it went to E2E runs and fault
+runs. The estimate of 2 hours held up.
+
 ## Goal and constraints
 
 Shared E2E cases on Playwright take about twice as long as on WDIO. Timing
@@ -44,15 +54,52 @@ without an Auth0 cache, seeds it and waits for the Party List. After that,
 each test registers its log and dialog listeners, records a trace, runs, and
 then removes its listeners and sends the page to `about:blank`.
 
-## Plan and acceptance evidence
+## Outcome
 
-1. Hold the run's page open, reuse it in `withAuthenticatedPage`, and add
-   listener cleanup. All Playwright cases pass. Compare the
-   `jsNodePlaywrightTest` wall time with the 37.1s baseline taken with
-   `--rerun --profile` on 2026-12-10, and record both.
-2. Show that isolation still holds:
-   - A deliberate warning in one test must not fail the next one.
-   - A deliberate failure must still produce a sanitized trace.
+Playwright signs in once per run and reuses one page. The
+`jsNodePlaywrightTest` task went from 37.1s to 16–21s, and a browser case
+now costs about the same as on WDIO. Each test keeps its own log policy,
+dialog listener and trace. Its listeners are removed and the page is reset
+to `about:blank` afterwards. Browser state otherwise carries over between
+tests, as the owner accepted. The convention is in
+[shared E2E tests](../context/TESTING_BROWSER.md#shared-e2e-tests-and-the-playwright-pilot).
+
+## Closeout Review
+
+### Component map
+
+Shared or pilot test → `withAuthenticatedPage` (per test: log policy,
+recording, reset) → the run's signed-in page from `signedInRun` (one
+`withPlaywrightPage` call held open until Mocha's `after`) → Client.
+
+- **Changed in place:** [`withAuthenticatedPage`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightAuthenticatedPage.kt).
+  Sign-in and the Auth0 leak check moved into `signIn`, which runs once. Each
+  call adds its own listeners and removes them afterwards.
+- **Extended:** `BrowserLogPolicy` gained `stop()`.
+  [`PlaywrightE2eBrowser`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightE2eBrowser.kt) removes its dialog
+  listener after the test. The
+  [touch adapter](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightTouchDragDrop.kt) restores the run's viewport.
+- **Introduced:** [`SharedSignedInPageTest`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/SharedSignedInPageTest.kt)
+  guards the isolation contract.
+- **Unchanged:** harness tests that need a fresh context still call
+  `withPlaywrightPage` directly.
+
+### Test walkthrough
+
+- Every shared and pilot Playwright case passes on the shared page.
+- `aLateBrowserWarningFromOneTestDoesNotFailTheNext` shows that the
+  `about:blank` reset stops one test's late console warning from failing the
+  next one. It fails without the reset.
+- `aFinishedTestLeavesTheSharedPageBlankWithoutItsListeners` shows that a
+  finished test leaves the page blank and removes its console listener. It
+  fails when `stop()` is skipped.
+
+### Whole-change refactor pass
+
+I reviewed the whole diff together with CPL-112, since both changed the
+shared-page entry point. The one finding, the unused `withShareableTrace`
+wrapper, belonged to CPL-112 and was removed there. No reviewer subagent
+ran.
 
 ## Execution Log
 
@@ -91,3 +138,4 @@ then removes its listeners and sends the page to `about:blank`.
   [CPL-112](CPL-112-SHARED_E2E_FAILURE_TRACES.md). A deliberate failure on the
   shared page now leaves one sanitized archive, and the other cases still
   pass.
+- Closed out on 2026-12-10.
