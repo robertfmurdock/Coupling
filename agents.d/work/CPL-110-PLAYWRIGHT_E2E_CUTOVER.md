@@ -45,9 +45,11 @@ cases.
 
 ## Plan and acceptance evidence
 
-1. Give Playwright test runs the per-test lifecycle and identity events that
-   `validateTestJsonl` and the dashboard expect, matching `withE2eTestLifecycle`.
-   Verify with a full local run and both JSONL validations.
+1. Get `playwrightRun` passing for the whole shared suite. Before cutover it
+   isn't a requirement and may have drifted. Then give Playwright test runs
+   the per-test lifecycle and identity events that `validateTestJsonl` and
+   the dashboard expect, matching `withE2eTestLifecycle`. Verify with a full
+   local run and both JSONL validations.
 2. In one commit:
    - Add `playwrightRun` to `check`.
    - Restore the CI step from #3519, with system dependencies installed.

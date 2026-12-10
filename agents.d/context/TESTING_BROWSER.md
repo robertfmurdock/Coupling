@@ -120,7 +120,10 @@ runner provides a small adapter for the page operations the test needs.
   WDIO may take the first. Keep fixture text distinct from the page text an
   adapter waits for.
 - Run Playwright with `./gradlew :e2e:playwrightRun`. It isn't part of
-  `check` or the `master` build until cutover. Retained traces go to
+  `check` or the `master` build until cutover. Until then it isn't a
+  requirement. Other changes don't need to keep it passing and may leave it
+  broken. Whoever works on the migration repairs the Playwright side for the
+  cases they touch. Retained traces go to
   `e2e/build/reports/playwright/traces/`, with credential headers, cookies
   and known tokens removed.
 
