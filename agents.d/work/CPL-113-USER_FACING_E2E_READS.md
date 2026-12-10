@@ -105,3 +105,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - The new-party ID test reads the named textbox's current value through both
   runners. The unused ID field was removed from the party configuration snapshot;
   incorrect expected values failed at the assertion on both runners.
+- The statistics retirement scenario waits for the active player's heatmap
+  cards and asserts the complete visible-name collection. Leaving the retired
+  player active produced extra names and failed the assertion in Playwright.

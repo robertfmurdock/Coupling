@@ -58,9 +58,10 @@ class StatisticsE2ETest {
         sdk.fire(DeletePlayerCommand(party.id, players[0].id))
     } exercise {
         open()
-        browser.evaluate(statisticsSnapshot).let { listOf(it.partyName, it.rotation, it.playerIds.toList().contains(players[0].id.value.toString()).toString()) }
+        waitUntil(5_000) { browser.evaluate(statisticsSnapshot).playerNames.count { it == players[1].name } >= 2 }
+        browser.evaluate(statisticsSnapshot).let { Triple(it.partyName, it.rotation, it.playerNames.toList().sorted()) }
     } verify { view ->
-        view.assertIsEqualTo(listOf(party.name, "1", "false"))
+        view.assertIsEqualTo(Triple(party.name, "1", listOf(players[1].name, players[1].name)))
     }
 }
 
@@ -68,9 +69,10 @@ private external interface StatisticsSnapshot {
     val partyName: String?
     val rotation: String?
     val pairReports: Int
-    val playerIds: Array<String>
+    val playerNames: Array<String>
 }
 
+// A single bulk read preserves the exact visible card collection, including both heatmap axes.
 private val statisticsSnapshot: () -> StatisticsSnapshot = js(
     """(function() {
         const label = Array.from(document.querySelectorAll('*')).find(element =>
@@ -82,8 +84,9 @@ private val statisticsSnapshot: () -> StatisticsSnapshot = js(
             partyName: party ? party.innerText : null,
             rotation: label && label.nextElementSibling ? label.nextElementSibling.innerText.trim() : null,
             pairReports: stats.length,
-            playerIds: Array.from(document.querySelectorAll('[data-player-id]'))
-                .filter(card => card.getClientRects().length > 0).map(card => card.getAttribute('data-player-id')),
+            playerNames: Array.from(document.querySelectorAll('[data-player-id]'))
+                .filter(card => card.getClientRects().length > 0 && getComputedStyle(card).visibility !== 'hidden')
+                .map(card => card.innerText.trim()),
         };
     })""",
 )
