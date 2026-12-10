@@ -19,6 +19,10 @@ approximately 10–15 minutes, excluding unattended validation waits.
 **Reopened:** 2026-12-10 17:52 EST for the owner's test-sensitivity review.
 **Remaining estimate (2026-12-10; low confidence):** 2 hours for reversible
 browser faults, any focused corrections, both runners and the full gate.
+**Completed again:** approximately 17:58 EST after the follow-up slice landed
+on `master`. **Total elapsed:** approximately 25 minutes, including about
+three minutes between sessions. **Total focused:** approximately 15–20 minutes,
+excluding validation waits.
 
 ## Goal and constraints
 
@@ -37,8 +41,8 @@ test bodies through Playwright.
 
 ## Plan and acceptance evidence
 
-Check whether the visualization smoke tests detect a blank view and whether
-the percentage-table wait handles a delayed update; repair confirmed gaps.
+The style sweeps check browser errors, the all-contributions empty state has a
+specific rendered assertion, and the percentage wait was checked with a delay.
 
 ## Execution Log
 
@@ -89,3 +93,8 @@ the percentage-table wait handles a delayed update; repair confirmed gaps.
   Testmints for phase clarity and assertion coverage, and architecture and
   code style for ownership and reuse. Removed unused WDIO page objects and
   repaired the archived test link. No application or adapter change was needed.
+- **Reopened review:** The new empty-state scenario detects a silent blank view;
+  the style sweeps do not establish the rendered output of every style. The
+  delayed-table experiment checks the existing wait at the shared browser
+  boundary in both runners. Reviewed the follow-up with Testing and Testmints;
+  no production or adapter changes were needed.
