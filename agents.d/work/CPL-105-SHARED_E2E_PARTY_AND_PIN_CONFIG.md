@@ -36,3 +36,26 @@ configuration scenarios run once through the WDIO adapter.
    reason.
 
 ## Execution Log
+
+- Migrated the three party-list, five party-configuration and four
+  pin-configuration scenarios into one shared suite. Each scenario owns its
+  fixture party; the list scenario owns two. Both adapters gained generic link
+  and checkbox lookups. The WDIO `randomInt` helper remains for other suites.
+  Removed `PinConfigPage` and `PinListPage` after searching all `e2e/src`
+  references confirmed the migrated pin tests were their last consumers.
+- A reversible skipped pin deletion exposed an empty-list false positive while
+  the destination was loading. The test now waits for the loaded pin list.
+  On both runners, skipping each of party deletion, pin deletion, party-card
+  navigation, new-party navigation, pin-card navigation and the party save
+  produced the corresponding failure. Restored the actions after these checks.
+- A full `check` passed during migration. A later Playwright run passed the
+  twelve migrated cases but another existing player test failed on a WebSocket
+  handshake 403 reported by the browser log policy.
+- Shared page-opening steps own the navigation and readiness wait, with the
+  same readiness steps used after actions that navigate from another page.
+- The final full-suite attempts reached the shared cases but failed in later
+  tests when the Auth0 token response lacked `access_token`. WDIO masked the
+  resulting `TestLogin.auth0Storage` null exception with an `includes` error;
+  a temporary local diagnostic exposed the original stack and was removed.
+  The focused touch test passed separately. A final passing full check remains
+  the commit gate.

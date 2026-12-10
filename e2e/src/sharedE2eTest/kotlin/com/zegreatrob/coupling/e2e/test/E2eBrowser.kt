@@ -9,6 +9,8 @@ internal interface E2eBrowser {
     suspend fun goTo(path: String)
     suspend fun waitForText(text: String)
     fun button(name: String): E2eClickable
+    fun link(name: String): E2eClickable
+    fun checkbox(name: String): E2eClickable
     fun element(selector: String): E2eClickable
     fun textbox(name: String): E2eInput
     fun combobox(name: String): E2eInput
