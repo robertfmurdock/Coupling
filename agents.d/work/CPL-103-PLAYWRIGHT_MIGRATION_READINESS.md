@@ -56,7 +56,8 @@ tracks fixture-level tracing controls for the first slice.
    capture fails. Confirm which artifacts and test results reach Gradle, the
    dashboard, and CI uploads. Check that ordinary `check` still schedules
    WDIO without launching or provisioning a Playwright browser.
-3. **Run a small mapped migration batch.** Use the shared retired-player case
+3. **Run a small mapped migration batch.** Done; see the Execution Log.
+   Use the shared retired-player case
    as a control and assess the two active touch drag/drop cases. Record the
    discovered case names, fixtures, assertions, and required browser input.
    Verify equivalent touch input and resulting player or pin changes on both
@@ -170,3 +171,45 @@ WebDriver consumers with their own replacement decisions.
     were written. In the sentinel tests, the launch error was reported ahead
     of their own failure. The retention-failure test passed in CI, so a
     failed capture leaves nothing to upload.
+- Slice 3 mapping. The touch cases discovered in
+  `PrepareToSpinPageE2ETest` are listed below. Both use the `pinPartySetup`
+  party with five players and a pin. WDIO starts the polyfill with
+  `forceApply` and sends W3C touch pointer actions: down, a 40 px nudge over
+  200 ms, a 200 ms pause, a 300 ms move to the first player in the second
+  pair, a 200 ms pause, then up. The viewport is at least 1200 px tall.
+  - `touchDropSwapsPlayersBetweenPairs`: spins all players, swaps the first
+    players of the first two pairs and checks for no "Swap with…" action.
+  - `touchDropMovesAnAssignedPinWithoutOpeningItsAction`: uses an SDK pairing
+    with the pin on the first pair. It moves the pin and checks for no
+    "Move to…" action.
+
+  The shared pilot suite runs both behaviors on both runners. The SDK saves
+  four players, a pin and a pairing directly, with no spin. Each case asserts
+  the whole view: players and pins per pair, plus the open actions. Playwright
+  has no touch drag API, so its adapter sends the same timed sequence through
+  Chromium's CDP `Input.dispatchTouchEvent` to the same forced polyfill. Both
+  runners read the pairs with one DOM script and the actions with their own
+  role queries. Both cases passed on both runners. The original WDIO cases
+  stay in `check`.
+  [Shared touch suite](../../e2e/src/touchDragDropPilot/kotlin/com/zegreatrob/coupling/e2e/test/TouchDragDropPilotTest.kt) ·
+  [Playwright touch input](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightTouchDragDropPilot.kt)
+- The same reversible client faults were caught by both runners. Making the
+  player drop target report the wrong pair failed both player swap cases,
+  including the original WDIO case. Skipping the pin move failed both pin
+  cases. Skipping `DraggableThing`'s drop callback changed nothing, because
+  the drag source's end callback performs the swap.
+- The Playwright log policy found a defect that WDIO missed. The browser
+  client connects to `wss://socket.localhost/`, matching the deployed API
+  Gateway root path. The local upgrade server accepts only `/api/websocket`,
+  so every socket page received a handshake 404 and no live updates. The SDK
+  WebSocket tests passed because they request `/api/websocket` directly. WDIO
+  stayed green because its BiDi capture never reported the browser-generated
+  WebSocket error or the handshake. Its bundle for the same page had no
+  socket entry. No test asserts on socket delivery. Caddy now rewrites `/` to
+  `/api/websocket` for `socket.localhost`. A probe saw the real page connect
+  and receive presence and pair adjustment frames. The opt-in Playwright
+  pilot is the only automated check that catches this. The WDIO collector's
+  blindness to browser-generated network errors weakens its warning policy
+  and needs its own follow-up. The WebSocket URL carries the access token in
+  its query string. Traces of these pages showed `token=[redacted]`.
+  [Caddy rewrite](../../Caddyfile)

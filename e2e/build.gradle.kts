@@ -27,11 +27,11 @@ kotlin {
     sourceSets.named("jsE2eTest") {
         kotlin.srcDir("src/browserTestSupport/kotlin")
         if (includeWdioPilot) {
-            kotlin.srcDirs("src/retiredPlayersPilot/kotlin", "src/wdioPilot/kotlin")
+            kotlin.srcDirs("src/retiredPlayersPilot/kotlin", "src/touchDragDropPilot/kotlin", "src/wdioPilot/kotlin")
         }
     }
     sourceSets.named("jsPlaywrightTest") {
-        kotlin.srcDirs("src/browserTestSupport/kotlin", "src/retiredPlayersPilot/kotlin")
+        kotlin.srcDirs("src/browserTestSupport/kotlin", "src/retiredPlayersPilot/kotlin", "src/touchDragDropPilot/kotlin")
     }
     js {
         useCommonJs()
