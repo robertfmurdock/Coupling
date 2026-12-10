@@ -29,7 +29,7 @@ test bodies through Playwright.
 
 ## Plan and acceptance evidence
 
-1. Move the visualization and statistics cases in releasable commits.
+1. Move the visualization cases in releasable commits.
    The WDIO count in `check` stays the same,
    and the Playwright count grows by the cases moved.
 2. Apply the same reversible fault on both runners wherever a chart could be
@@ -46,3 +46,5 @@ test bodies through Playwright.
 - Moved the contribution-list participant scenario to the shared browser test.
 - Moved the overview's empty, summary and retired-participant scenarios to the
   shared browser test.
+- Moved the statistics rotation, pair-report and retired-player scenarios to
+  the shared browser test.

@@ -1,0 +1,89 @@
+package com.zegreatrob.coupling.e2e.test
+
+import com.zegreatrob.coupling.action.player.DeletePlayerCommand
+import com.zegreatrob.coupling.action.player.SavePlayerCommand
+import com.zegreatrob.coupling.action.player.fire
+import com.zegreatrob.coupling.e2e.test.CouplingLogin.sdk
+import com.zegreatrob.coupling.model.party.PartyDetails
+import com.zegreatrob.coupling.model.party.PartyId
+import com.zegreatrob.coupling.model.player.PlayerId
+import com.zegreatrob.coupling.model.player.defaultPlayer
+import com.zegreatrob.coupling.sdk.CouplingSdkDispatcher
+import com.zegreatrob.minassert.assertIsEqualTo
+import com.zegreatrob.testmints.action.ActionCannon
+import com.zegreatrob.testmints.async.asyncTestTemplate
+import kotlinx.coroutines.await
+import kotools.types.text.toNotBlankString
+import kotlin.test.Test
+
+private class StatisticsContext(val sdk: ActionCannon<CouplingSdkDispatcher>, val browser: E2eBrowser, val party: PartyDetails) {
+    val players = (1..6).map { number ->
+        defaultPlayer.copy(
+            id = PlayerId("player-$number".toNotBlankString().getOrThrow()),
+            name = "Player $number",
+            email = "player-$number@example.test",
+        )
+    }
+
+    suspend fun open() {
+        browser.goTo("/${party.id.value}/statistics")
+        browser.waitForText("Spins Until Full Rotation:")
+    }
+}
+
+private val statisticsParty = asyncTestTemplate<E2eBrowser> { test ->
+    withE2eBrowser { browser -> test(browser) }.await()
+}.extend<StatisticsContext> { browser, test ->
+    val sdk = sdk()
+    sdk.withDisposableParty(PartyDetails(PartyId("statistics"), name = "Statistics Party")) { party ->
+        test(StatisticsContext(sdk, browser, party))
+    }
+}
+
+class StatisticsE2ETest {
+    @Test
+    fun pageShowsImportantElements() = statisticsParty {
+        players.forEach { sdk.fire(SavePlayerCommand(party.id, it)) }
+    } exercise {
+        open()
+        waitUntil(5_000) { browser.evaluate(statisticsSnapshot).pairReports == 15 }
+        browser.evaluate(statisticsSnapshot).let { listOf(it.partyName, it.rotation, it.pairReports.toString()) }
+    } verify { view ->
+        view.assertIsEqualTo(listOf(party.name, "5", "15"))
+    }
+
+    @Test
+    fun pageDoesNotIncludeRetiredPlayers() = statisticsParty {
+        players.take(2).forEach { sdk.fire(SavePlayerCommand(party.id, it)) }
+        sdk.fire(DeletePlayerCommand(party.id, players[0].id))
+    } exercise {
+        open()
+        browser.evaluate(statisticsSnapshot).let { listOf(it.partyName, it.rotation, it.playerIds.toList().contains(players[0].id.value.toString()).toString()) }
+    } verify { view ->
+        view.assertIsEqualTo(listOf(party.name, "1", "false"))
+    }
+}
+
+private external interface StatisticsSnapshot {
+    val partyName: String?
+    val rotation: String?
+    val pairReports: Int
+    val playerIds: Array<String>
+}
+
+private val statisticsSnapshot: () -> StatisticsSnapshot = js(
+    """(function() {
+        const label = Array.from(document.querySelectorAll('*')).find(element =>
+            element.textContent.trim() === 'Spins Until Full Rotation:' && element.children.length === 0);
+        const stats = Array.from(document.querySelectorAll('*')).filter(element =>
+            element.textContent.trim() === 'Stats' && element.children.length === 0);
+        const party = document.querySelector('[data-party-id]');
+        return {
+            partyName: party ? party.innerText : null,
+            rotation: label && label.nextElementSibling ? label.nextElementSibling.innerText.trim() : null,
+            pairReports: stats.length,
+            playerIds: Array.from(document.querySelectorAll('[data-player-id]'))
+                .filter(card => card.getClientRects().length > 0).map(card => card.getAttribute('data-player-id')),
+        };
+    })""",
+)
