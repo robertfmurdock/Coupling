@@ -20,6 +20,12 @@ ambiguous or design choices compete.
   Omit self-evaluation, process narration and repeated assurances.
 - Favor reversible changes and a small blast radius. Optimize feedback, integration
   and learning. Keep build and delivery systems understandable and executable.
+- Handle credentials, personal data and diagnostic artifacts as a customer
+  project would require, even where Coupling's own exposure is small. Its test
+  accounts and stage data are low-value, so the low stakes are context, not a
+  reason to skip a practice. Prefer layered, fail-closed protection: keep
+  secrets out of recordings, sanitize what remains, and limit who can access
+  artifacts and for how long.
 
 ## Collaboration Metrics and Team Agency
 
