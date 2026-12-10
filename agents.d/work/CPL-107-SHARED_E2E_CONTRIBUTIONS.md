@@ -10,6 +10,8 @@
 visualization cases may read rendered chart state. Geometry and readiness can
 differ between runners, so they may take longer.
 
+**Started:** 2026-12-10 17:33 EST.
+
 ## Goal and constraints
 
 Move these cases to `src/sharedE2eTest`, following
