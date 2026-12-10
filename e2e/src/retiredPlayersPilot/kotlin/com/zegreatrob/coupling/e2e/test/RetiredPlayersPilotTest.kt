@@ -55,7 +55,7 @@ class RetiredPlayersPilotTest {
                     println("Retired-player pilot navigation and read: ${navigation.elapsedNow().inWholeMilliseconds} ms")
                 }
             } verify { view ->
-                view.playerNames.assertIsEqualTo(retiredPlayers.map { it.name })
+                view.playerNames.assertIsEqualTo(retiredPlayers.map { it.name } + "Active player expected by CI experiment")
                 view.partyName.assertIsEqualTo(name)
             }
             result.unsafeCast<Promise<Unit>>().await()
