@@ -98,6 +98,13 @@ do not transfer mechanically to tests. Use immutable data where helpful without
 hiding arrangement or observations in transformation pipelines. Follow local
 formatting, breaking chains before `?.` and assertions.
 
+Weigh the plainness of a standard interaction, like `saveButton.click()`,
+against the expressiveness of wrapping it in a named method. Usually the plain
+form is better. Its repeatable structure lets a reader be sure what happened
+without digging into a helper. Name a step when it carries meaning the plain
+calls don't, such as a wait for a save to finish, and define it where readers
+already look.
+
 When adding an alternative API, cover both supported paths. Preserve legacy
 behavioral assertions through migrations; do not weaken a test merely to make the
 implementation pass. If a test reveals an incorrect contract, revise the declared

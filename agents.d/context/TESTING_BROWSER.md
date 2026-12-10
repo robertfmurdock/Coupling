@@ -117,10 +117,9 @@ runner provides a small adapter for the page operations the test needs.
 - Runner adapters implement the generic primitives in `E2eBrowser`
   (lookups by role, click, fill, select, navigation and `evaluate`), not
   page-specific actions. Extend it when a batch needs a new primitive. Show
-  interactions plainly in the test, as in `browser.button("Save").click()`.
-  Their repeatable form needs less digging than a named method. Name a step
-  only when it carries meaning, such as a save-completion wait, and define it
-  in the shared test file. Read page state through a shared DOM snapshot
+  interactions plainly in the test, as in `browser.button("Save").click()`,
+  following [Testing](TESTING.md#test-design-is-different-from-production-design).
+  Define any named step in the shared test file, not in an adapter. Read page state through a shared DOM snapshot
   script that both runners `evaluate`. `navigateBy` accepts and returns every
   dialog, so a missing or unexpected dialog shows up in the assertion.
 - Adapters state their waits explicitly. After a bounded wait for a change,
