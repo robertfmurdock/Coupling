@@ -14,11 +14,16 @@ import kotlin.js.json
 internal fun withE2eBrowser(test: suspend (E2eBrowser) -> Unit) = CoroutineScope(Dispatchers.Default).promise {
     withAuthenticatedPage { page ->
         val dialogs = mutableListOf<String>()
-        page.native.asDynamic().on("dialog") { dialog: dynamic ->
+        val acceptDialog: (dynamic) -> Unit = { dialog ->
             dialogs += dialog.message().unsafeCast<String>()
             dialog.accept()
         }
-        test(PlaywrightE2eBrowser(page, dialogs))
+        page.native.asDynamic().on("dialog", acceptDialog)
+        try {
+            test(PlaywrightE2eBrowser(page, dialogs))
+        } finally {
+            page.native.asDynamic().off("dialog", acceptDialog)
+        }
     }
 }
 

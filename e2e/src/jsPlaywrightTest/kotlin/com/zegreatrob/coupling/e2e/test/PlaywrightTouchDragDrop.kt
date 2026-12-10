@@ -16,22 +16,28 @@ internal fun touchDragOnPairAssignments(
     test: suspend (suspend (PartyId, TouchDragSource) -> PairAssignmentsView) -> Unit,
 ) = CoroutineScope(Dispatchers.Default).promise {
     withAuthenticatedPage { page ->
-        test { partyId, source ->
-            page.native.asDynamic().setViewportSize(json("width" to 1280, "height" to 1200))
-                .unsafeCast<Promise<Unit>>().await()
-            page.goto("/${partyId.value}/pairAssignments/new")
-            page.locator(".current-pair-assignments")
-                .findOne("current pair assignments", timeoutMillis = 10_000)
-                .waitForVisible(timeoutMillis = 10_000)
-            val before = page.readView()
-            val points = page.native.evaluate(prepareTouchDrag, source.selector).await()
-            page.touchDrag(points)
-            waitUntil(2_000) { page.native.evaluate(touchDragEnded).await() }
-            // An unchanged view after the bounded wait is the observation, so the shared assertion reports it.
-            waitUntil(2_000) { page.readView() != before }
-            page.readView()
+        val runViewport = page.native.asDynamic().viewportSize()
+        try {
+            test { partyId, source -> page.dragAndRead(partyId, source) }
+        } finally {
+            page.native.asDynamic().setViewportSize(runViewport).unsafeCast<Promise<Unit>>().await()
         }
     }
+}
+
+private suspend fun Page.dragAndRead(partyId: PartyId, source: TouchDragSource): PairAssignmentsView {
+    native.asDynamic().setViewportSize(json("width" to 1280, "height" to 1200)).unsafeCast<Promise<Unit>>().await()
+    goto("/${partyId.value}/pairAssignments/new")
+    locator(".current-pair-assignments")
+        .findOne("current pair assignments", timeoutMillis = 10_000)
+        .waitForVisible(timeoutMillis = 10_000)
+    val before = readView()
+    val points = native.evaluate(prepareTouchDrag, source.selector).await()
+    touchDrag(points)
+    waitUntil(2_000) { native.evaluate(touchDragEnded).await() }
+    // An unchanged view after the bounded wait is the observation, so the shared assertion reports it.
+    waitUntil(2_000) { readView() != before }
+    return readView()
 }
 
 private external interface TouchDragPoints {

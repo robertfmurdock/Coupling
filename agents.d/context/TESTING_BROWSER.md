@@ -106,8 +106,13 @@ runner provides a small adapter for the page operations the test needs.
   browser log policy that `e2eSetup` gives other WDIO tests. Without it,
   `validateTestJsonl` rejects unattributed command logs.
 - Playwright adapters live in `src/jsPlaywrightTest` and enter through
-  `withAuthenticatedPage`. It signs in a fresh context, applies the same
-  warning and error policy, and keeps a sanitized trace when a test fails.
+  `withAuthenticatedPage`. It signs in once per run and gives every test
+  the same page. Browser state therefore carries over between tests; the
+  state that matters lives on the server and is scoped by disposable parties.
+  Each test gets the same warning and error policy and a sanitized trace on
+  failure. Afterwards the adapter removes the test's listeners and sends the
+  page to `about:blank`. An adapter that changes page settings, such as the
+  viewport, restores them.
 - Moving a test into the shared form deletes its WDIO original in the same
   commit, so each behavior has exactly one copy. WDIO runs the shared tests in
   ordinary `check`. Expected test counts change by the cases added and

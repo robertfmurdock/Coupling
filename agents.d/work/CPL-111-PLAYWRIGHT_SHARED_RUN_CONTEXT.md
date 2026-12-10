@@ -55,3 +55,35 @@ then removes its listeners and sends the page to `about:blank`.
    - A deliberate failure must still produce a sanitized trace.
 
 ## Execution Log
+
+- Slice 1. `withAuthenticatedPage` now holds one `withPlaywrightPage` call
+  open until Mocha's `after` hook and reuses its page:
+  - Sign-in, the Auth0 leak check and the Party List wait run once, in the
+    fresh context.
+  - Each test still gets its own browser log policy, which can now `stop()`.
+  - The shared-test dialog listener is removed after each test.
+  - The touch adapter restores the run's viewport.
+
+  The `jsNodePlaywrightTest` task took 16.1s and then 21.2s on two
+  `--rerun --profile` runs, against the 37.1s baseline. The later run also
+  included the two new harness cases. That is about 1.0s per browser case,
+  roughly even with WDIO's 75.1s for 67 cases. The per-case times in the
+  test reports round to whole seconds, so this compares task time only.
+  [Shared page](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightAuthenticatedPage.kt) ·
+  [Isolation tests](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/SharedSignedInPageTest.kt)
+- Isolation evidence:
+  - `aLateBrowserWarningFromOneTestDoesNotFailTheNext` fails with
+    `["late warning"]` when the `about:blank` reset is removed.
+  - `aFinishedTestLeavesTheSharedPageBlankWithoutItsListeners` fails on the
+    listener count (3 instead of 2) when `stop()` is removed, and on the URL
+    when the reset is removed.
+  - A deliberate failure in `willShowAllPlayers` left the other 11 player
+    configuration cases passing.
+- Finding, already present on `master`: failing shared tests do not keep a
+  trace. The trace directory is configured, but Testmints reports a shared
+  template's verify failure only after `withAuthenticatedPage` has returned
+  normally, so `withShareableTrace` never sees it. The same deliberate
+  failure on `master` also left no archive. Traces stopped covering these
+  cases when CPL-103 moved them into shared templates. Acceptance item 2's
+  trace check is open until that is resolved.
+

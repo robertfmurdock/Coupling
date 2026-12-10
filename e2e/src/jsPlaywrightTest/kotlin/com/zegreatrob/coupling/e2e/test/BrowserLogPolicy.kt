@@ -6,8 +6,20 @@ import kotlin.js.Promise
 import kotlin.js.json
 
 /** Applies the WDIO suite's rule that any browser warning or error fails the scenario. */
-internal class BrowserLogPolicy private constructor() {
+internal class BrowserLogPolicy private constructor(private val page: Page) {
     private val problems = mutableListOf<String>()
+    private val listeners = mutableListOf<Pair<String, (dynamic) -> Unit>>()
+
+    /** Stops recording, so a later test on the same page starts with its own policy. */
+    fun stop() {
+        listeners.forEach { (event, listener) -> page.native.asDynamic().off(event, listener) }
+        listeners.clear()
+    }
+
+    private fun on(event: String, listener: (dynamic) -> Unit) {
+        page.native.asDynamic().on(event, listener)
+        listeners += event to listener
+    }
 
     fun check() {
         val reported = problems.toList()
@@ -23,15 +35,13 @@ internal class BrowserLogPolicy private constructor() {
     companion object {
         suspend fun listen(page: Page): BrowserLogPolicy {
             val diagnostics = importDiagnostics(Process.getEnv("COUPLING_DIAGNOSTICS_MODULE")!!).await()
-            val policy = BrowserLogPolicy()
-            val onConsole: (dynamic) -> Unit = { message ->
+            val policy = BrowserLogPolicy(page)
+            policy.on("console") { message ->
                 policy.record(diagnostics, json("text" to message.text(), "level" to message.type()))
             }
-            val onPageError: (dynamic) -> Unit = { error ->
+            policy.on("pageerror") { error ->
                 policy.record(diagnostics, json("text" to "$error", "level" to "error", "type" to "javascript"))
             }
-            page.native.asDynamic().on("console", onConsole)
-            page.native.asDynamic().on("pageerror", onPageError)
             return policy
         }
     }
