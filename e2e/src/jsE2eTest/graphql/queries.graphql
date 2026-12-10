@@ -1,9 +1,3 @@
 query partyListQuery {
     partyList { ...PartyDetails }
 }
-
-query partyPlayerListQuery($partyId: PartyId!) {
-    party(input: {partyId: $partyId}) {
-        playerList { ...PlayerDetails }
-    }
-}

@@ -48,3 +48,47 @@ Playwright adapter.
 4. Record the approach evaluation, and update the guidance if it changes.
 
 ## Execution Log
+
+- All 12 cases moved in one commit, and the WDIO originals were deleted with
+  them. The WDIO run in `check` stays at 67 cases. The opt-in Playwright run
+  went from 11 to 23 cases, and all of them pass.
+  [Shared tests](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigPageE2ETest.kt) ·
+  [Shared adapter contract](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigView.kt)
+- Adapter growth. The pilot used one function per test file. A whole page
+  needed a `PlayerConfigBrowser` interface with eight operations: two
+  navigations, three inputs, save, and two ways to leave the page. Each runner
+  implements those eight. The page is read by one shared DOM snapshot script,
+  like the pilot's `readAssignedPairs`, so neither runner has its own read
+  code. Most operations serve several cases: `goTo` is used in 9 cases and
+  `save` in 5. The batch reused `withSignedInE2eTest`, `withAuthenticatedPage`,
+  `withDisposableParty`, `sdk()`, `ConfigForm` and `PartyCard`. The
+  Playwright bounded wait moved out of the touch adapter so both Playwright
+  adapters can use it. The SDK's `PartyPlayersDetailsQuery` replaced the
+  e2e-only `partyPlayerListQuery`, which was its last use, so that query was
+  removed. `PlayerContext` and the WDIO `PlayerConfigPage` object had no other
+  users and were deleted. `PlayerCard` and `PlayerRoster` stay for the
+  remaining WDIO tests.
+- Waits and absence checks. The interface documents every wait: the page
+  title on navigation, six seconds for a saved name to reach the roster, and
+  five seconds for the path to change on leaving. Each bounded wait returns
+  the current state instead of failing. Both ways of leaving accept and
+  record any dialog, so "no alert" is now an explicit `dialogs = []`
+  assertion. Before, it depended on how each runner handles a dialog nobody
+  listens for, and Playwright dismisses those silently. The retire case now
+  also asserts the confirmation text. Two reversible faults failed on both
+  runners with the same difference: always rendering the badge selector, and
+  always arming the unsaved-data prompt. Playwright also flagged the
+  always-armed prompt in the save and retire cases. A separate WDIO check
+  showed that its space-then-clear step for an empty name is needed. Without
+  it, the name stays unchanged, the save wait times out quietly, and the
+  shared assertion reports `Morgan` instead of `Unknown`.
+- Readability. The shared tests name the user's action (`enterName`,
+  `leaveThroughPartyCard`) and use readable fixtures in disposable parties.
+  The originals called locators and Testing Library directly, used random
+  IDs and left their parties behind. Two save-then-leave cases now verify a
+  (departure, re-read value) pair instead of making two separate assertions.
+- Runner difference: Playwright's `fill("")` saves an empty name, while WDIO
+  saves a blank one. Both render as `Unknown`.
+- Approach evaluation: registration did not hide timing, and the operations
+  were reused more than they grew. The guidance now covers page-sized
+  adapters and dialog recording.

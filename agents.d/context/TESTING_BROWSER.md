@@ -114,6 +114,11 @@ runner provides a small adapter for the page operations the test needs.
   removed, which makes a quick check that nothing was lost.
 - Use Testmints templates so each shared test shows its starting world, the
   action and one structural assertion. Give fixtures readable names and IDs.
+- For a page-sized batch, define a small interface of user actions in
+  `src/sharedE2eTest` that both runners implement. Read the page through one
+  shared DOM snapshot script that both runners execute, and return a view for
+  the assertions. Adapters that trigger dialogs accept them and return their
+  messages, so a missing or unexpected dialog shows up in the assertion.
 - Adapters state their waits explicitly. After a bounded wait for a change,
   return the current view even if nothing changed, so the shared assertion
   reports the difference. Playwright locators require a single match where

@@ -11,7 +11,6 @@ import kotlinx.coroutines.promise
 import kotlin.js.Promise
 import kotlin.js.json
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeSource
 
 internal fun touchDragOnPairAssignments(
     test: suspend (suspend (PartyId, TouchDragSource) -> PairAssignmentsView) -> Unit,
@@ -80,11 +79,6 @@ private suspend fun Page.touchDrag(points: TouchDragPoints) {
     delay(200.milliseconds)
     touch("touchEnd", points.targetX, points.targetY)
     cdp.detach().unsafeCast<Promise<Unit>>().await()
-}
-
-private suspend fun waitUntil(timeoutMillis: Long, condition: suspend () -> Boolean) {
-    val start = TimeSource.Monotonic.markNow()
-    while (!condition() && start.elapsedNow().inWholeMilliseconds < timeoutMillis) delay(50.milliseconds)
 }
 
 private suspend fun Page.readView() = native.evaluate(readAssignedPairs).await().toView(
