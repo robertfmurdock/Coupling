@@ -11,6 +11,19 @@ control over capture and reporting. An upstream change or a missing touch
 binding could extend the work.
 
 **Started:** 2026-12-10, about 7:00 a.m. EST.
+**Completed:** 2026-12-10, about 12:00 p.m. EST, based on local integration
+onto `master`. The push awaits maintainer authorization.
+
+**Elapsed:** About five hours in one session.
+
+**Focused:** About four to four and a half hours. That excludes roughly 40
+minutes of unattended CI runs on the experiment branch.
+
+Actuals came in well under the three-day estimate. The CPL-88 pilot already
+provided shared registration, the Auth0 fixture and the HTTPS setup. JSMints'
+new tracing API was blocked by the Kotlin pin, but the native recording that
+replaced it was small. Scope also grew during the card: the local WebSocket
+routing fix, the JSONL lifecycle fix and the first adoption batch.
 
 ## Goal
 
@@ -25,15 +38,17 @@ tracks fixture-level tracing controls for the first slice.
 
 ## Feature Flow
 
-- A contributor runs the Playwright pilot explicitly. A passing authenticated
-  test produces its normal Gradle result. An authenticated failure identifies
-  the test and gives the contributor a trace they can share.
-- A CI pilot job provisions the browser and runs the same entry point. An
-  assertion failure, an application browser warning or error, and a browser
-  startup failure each surface in the appropriate Gradle and dashboard
-  output. CI uploads only the verified diagnostic artifacts.
-- Maintainers compare a small mapped batch on both runners and use the
-  evidence to decide whether to switch that batch in a separate slice.
+- A contributor runs `./gradlew :e2e:playwrightRun`. Each shared E2E test in
+  `src/sharedE2eTest` runs through the Playwright adapter in a fresh signed-in
+  context. The same tests also run through the WDIO adapter in ordinary
+  `check`.
+- When a Playwright case fails on an assertion, a browser warning or error, or
+  a browser launch, Gradle reports the primary failure. A failure after the
+  page opens keeps a sanitized trace under
+  `e2e/build/reports/playwright/traces/`. Collected CI output keeps the
+  archive for 10 days.
+- Playwright stays out of `check` and the `master` build until cutover. A
+  draft PR verified its CI step and failure reporting.
 
 ## Slices and acceptance evidence
 
@@ -65,13 +80,32 @@ tracks fixture-level tracing controls for the first slice.
    semantics could weaken the evidence. Keep WDIO coverage for any case that
    lacks a passing equivalent.
 
-## Decision
+## Outcome
 
-Recommend a first independently releasable adoption slice if the evidence
-meets all three gates. Otherwise, record the unmet gate and the condition for
-revisiting it. Full case mapping and coverage transfer belong to adoption.
-Visual evidence capture and welcome performance measurement remain separate
-WebDriver consumers with their own replacement decisions.
+All three gates were met, and Playwright is ready for incremental adoption
+through shared registration.
+- Authenticated failure traces are safe to share.
+- Assertion, browser warning and launch failures report correctly in CI.
+- Touch drag/drop gives equivalent evidence on both runners.
+
+The pilot cases became the first shared batch and replaced their WDIO
+originals. The adoption rules live in
+[Browser and UI testing](../context/TESTING_BROWSER.md#shared-e2e-tests-and-the-playwright-pilot).
+
+Remaining scope and follow-ups:
+- Move the remaining 56 WDIO browser scenarios in page-sized batches. The first
+  ordinary page should test the approach against its adapter-growth, explicit
+  wait and readability checks.
+- Bring the CI step from the experiment PR back once `check` runs both suites
+  or cutover begins.
+- WDIO's collector misses browser-generated network errors. Its warning
+  policy needs its own follow-up.
+- Switch the native tracing calls to JSMints 6.17's typed API when Kotlin is
+  unpinned.
+- A reused configuration cache reuses `testRunIdentifier`, so one run's
+  JSONL lines can merge into the next.
+- Visual evidence capture and welcome performance measurement remain
+  separate WebDriver consumers.
 
 ## Execution Log
 
@@ -246,3 +280,80 @@ WebDriver consumers with their own replacement decisions.
   configuration cache also reuses `testRunIdentifier`, so `validateTestJsonl`
   can merge a previous run's lines into the current one.
   [Shared E2E lifecycle](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/E2eSetup.kt)
+
+## Closeout Review
+
+```
+Contributor / check ──▶ shared E2E test (src/sharedE2eTest)
+                          │ template: runner adapter → disposable party → Testmints phases
+             ┌────────────┴────────────┐
+       WDIO adapter                Playwright adapter
+  withSignedInE2eTest          withAuthenticatedPage
+  (lifecycle, checkLogs)       (Auth0 seed → log policy → shareable trace)
+             │                         │
+     WDIO session + BiDi        Chromium context + CDP touch
+             └────────────┬────────────┘
+                 Coupling client ⇄ local Express (+ Caddy socket rewrite)
+```
+
+- **Introduced:**
+  - [`withShareableTrace`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTrace.kt)
+    records after sign-in and writes only a sanitized archive.
+  - [`BrowserLogPolicy`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/BrowserLogPolicy.kt)
+    applies WDIO's `normalizeLog` to Playwright console and page errors.
+  - [`withAuthenticatedPage`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightAuthenticatedPage.kt)
+    composes sign-in, the log policy and the shareable trace for Playwright
+    adapters.
+  - [Playwright touch input](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightTouchDragDrop.kt)
+    sends CDP touch events.
+  - The shared tests and
+    [`PairAssignmentsView`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PairAssignmentsView.kt).
+- **Extracted:**
+  [`withE2eTestLifecycle` and `withSignedInE2eTest`](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/E2eSetup.kt)
+  came out of `e2eSetup`, so shared tests receive the same per-test identity
+  and log policy.
+- **Changed in place:**
+  - The
+    [Caddy socket route](../../Caddyfile) now serves the deployed root path.
+  - The `test-output` CI artifact keeps 10-day retention.
+  - The `-PcouplingPlaywrightPilot` switch was removed.
+  - The three WDIO originals were deleted.
+
+Evidence walkthrough:
+
+- A contributor can share a failing authenticated trace.
+  [`failedRecordingRetainsDiagnosticsWithoutCredentials`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTraceTest.kt)
+  puts known and unknown credential sentinels into a real recording. It shows
+  that none survive, while the console, network requests and DOM snapshots
+  do.
+  [`failedTraceRetentionKeepsTheOriginalFailureWithoutAnArchive`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTraceTest.kt)
+  shows that a failed write leaves nothing behind and keeps the test's own
+  failure.
+- Playwright applies WDIO's warning rule.
+  [`BrowserLogPolicyPlaywrightTest`](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/BrowserLogPolicyPlaywrightTest.kt)
+  fails on a console warning, a structured error logged at info level and an
+  uncaught page error, and passes informational output.
+- One test body proves the behavior on both runners.
+  [`RetiredPlayersPageE2ETest`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/RetiredPlayersPageE2ETest.kt)
+  checks the retired cards and an empty list.
+  [`TouchDragDropE2ETest`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/TouchDragDropE2ETest.kt)
+  checks that a touch drag swaps Alex and Jordan, or moves the pin, without
+  opening an action menu. The same client faults broke both runners.
+- CI reporting evidence is in the
+  [experiment PR](https://github.com/robertfmurdock/Coupling/pull/3519). It
+  covered the dashboard counts, the 10-day artifact contents, sanitized
+  uploaded traces and launch-failure reporting.
+
+The whole-change review covered several areas:
+- A Testmints pass moved the shared tests onto templates with named fixtures
+  and structural assertions.
+- An unused `TouchSwap.pairs`, an unused default touch selector and an unused
+  `Page` receiver were removed.
+- The Gradle changes, a removed property, source directories and two
+  dependencies, were reviewed by hand. A full build audit would not have been
+  proportionate.
+
+The WDIO and Playwright adapters still carry similar scripts for finding touch
+points. Playwright's version also forces the polyfill, and each is runner-side
+input code. A shared script can wait until a later batch needs touch input
+again.

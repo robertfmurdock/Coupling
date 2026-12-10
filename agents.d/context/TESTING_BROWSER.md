@@ -95,6 +95,35 @@ content when appropriate: a bounded outer shell can conceal overflow inside it.
 Use content representative of the reported failure rather than asserting exact
 pixel details that are incidental to the intended layout.
 
+## Shared E2E Tests and the Playwright Pilot
+
+Coupling is moving E2E tests from WDIO to Playwright in batches. A moved test
+has one body in `e2e/src/sharedE2eTest`, which both runners compile. Each
+runner provides a small adapter for the page operations the test needs.
+
+- WDIO adapters live in `src/jsE2eTest` and enter through
+  `withSignedInE2eTest`. That provides the per-test lifecycle, identity and
+  browser log policy that `e2eSetup` gives other WDIO tests. Without it,
+  `validateTestJsonl` rejects unattributed command logs.
+- Playwright adapters live in `src/jsPlaywrightTest` and enter through
+  `withAuthenticatedPage`. It signs in a fresh context, applies the same
+  warning and error policy, and keeps a sanitized trace when a test fails.
+- Moving a test into the shared form deletes its WDIO original in the same
+  commit, so each behavior has exactly one copy. WDIO runs the shared tests in
+  ordinary `check`. Expected test counts change by the cases added and
+  removed, which makes a quick check that nothing was lost.
+- Use Testmints templates so each shared test shows its starting world, the
+  action and one structural assertion. Give fixtures readable names and IDs.
+- Adapters state their waits explicitly. After a bounded wait for a change,
+  return the current view even if nothing changed, so the shared assertion
+  reports the difference. Playwright locators require a single match where
+  WDIO may take the first. Keep fixture text distinct from the page text an
+  adapter waits for.
+- Run Playwright with `./gradlew :e2e:playwrightRun`. It isn't part of
+  `check` or the `master` build until cutover. Retained traces go to
+  `e2e/build/reports/playwright/traces/`, with credential headers, cookies
+  and known tokens removed.
+
 ## Browser Diagnostics
 
 The E2E runner installs browser capture before navigation. BiDi sessions collect
@@ -103,6 +132,10 @@ use browser-console polling. Browser WARN/ERROR entries fail bootstrap or the
 associated application test, including errors reported by structured loggers.
 There are no warning exemptions or blanket log purges. Genuine cancellation is
 re-thrown and logged as cancellation, not an application error.
+
+WDIO's BiDi capture does not report browser-generated network errors, such as
+a failed WebSocket handshake, so the policy cannot fail on them. Playwright's
+console events include them.
 
 Failed tests write bounded, sanitized JSON evidence and best-effort page state
 and screenshots under `e2e/build/reports/e2e/browser-diagnostics/`. Existing result
