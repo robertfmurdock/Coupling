@@ -13,6 +13,8 @@ visibility, and how many structured reads actually need a snapshot. Compare
 with CPL-104 and CPL-105's shared-browser and readability work; their timing
 included different scopes and environment waits.
 
+**Started:** 2026-12-10 18:11 EST.
+
 ## Goal and constraints
 
 Make shared E2E tests easier to read and more trustworthy by reducing custom
