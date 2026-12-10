@@ -48,6 +48,18 @@ private val visualizationParty = asyncTestTemplate<E2eBrowser> { test ->
 
 class ContributionVisualizationPageE2ETest {
     @Test
+    fun allContributionsShowsAnEmptyStateWhenThereAreNoContributions() = visualizationParty {
+        sdk.fire(SavePlayerCommand(party.id, alex))
+        open()
+    } exercise {
+        browser.select("Visualization Style").selectOption("AllContributionsLineOverTime")
+        waitUntil(5_000) { browser.evaluate(allContributionsEmptyState) != null }
+        browser.evaluate(allContributionsEmptyState)
+    } verify { message ->
+        message.assertIsEqualTo("No contributions with time data available for this period.")
+    }
+
+    @Test
     fun contributionParticipationShowsSharedPercentagesAndDisclosesOmissions() = visualizationParty {
         val date = Clock.System.now()
         listOf(alex, otherAlex).forEach { sdk.fire(SavePlayerCommand(party.id, it)) }
@@ -106,7 +118,7 @@ class ContributionVisualizationPageE2ETest {
     }
 
     @Test
-    fun noDataCanViewAllVisualizationsWithoutError() = visualizationParty {
+    fun noDataCanSelectAllVisualizationStylesWithoutBrowserErrors() = visualizationParty {
         sdk.fire(SavePlayerCommand(party.id, alex))
         open()
     } exercise {
@@ -117,7 +129,7 @@ class ContributionVisualizationPageE2ETest {
     }
 
     @Test
-    fun oneContributionWithNullsCanViewAllVisualizationsWithoutError() = visualizationParty {
+    fun oneContributionWithNullsCanSelectAllVisualizationStylesWithoutBrowserErrors() = visualizationParty {
         sdk.fire(SavePlayerCommand(party.id, alex))
         sdk.fire(SaveContributionCommand(party.id, listOf(ContributionInput(ContributionId.new(), setOf(alex.email)))))
         open()
@@ -130,6 +142,15 @@ class ContributionVisualizationPageE2ETest {
         visible.assertIsEqualTo(true)
     }
 }
+
+private val allContributionsEmptyState: () -> String? = js(
+    """(function() {
+        const element = Array.from(document.querySelectorAll('*')).find(element =>
+            element.children.length === 0 && element.getClientRects().length > 0 &&
+            element.textContent.trim() === 'No contributions with time data available for this period.');
+        return element ? element.textContent.trim() : null;
+    })""",
+)
 
 private external interface ParticipationSnapshot {
     val headers: Array<String>

@@ -42,11 +42,6 @@ the percentage-table wait handles a delayed update; repair confirmed gaps.
 
 ## Execution Log
 
-- Reopened to check whether the visualization tests pass for the wrong reason.
-  Replacing the all-contributions view with a blank branch left the empty-data
-  style sweep passing. Some other styles intentionally show an empty container,
-  so the sweep is browser-error evidence, not proof of every rendered view.
-
 - The list case reads participant cards under the week heading; the overview
   cases check empty and populated summaries and retired participants. The four
   visualization cases cover participant percentages and omissions, retired
@@ -64,6 +59,15 @@ the percentage-table wait handles a delayed update; repair confirmed gaps.
   JUnit XML during dashboard collection; a subsequent passing run replaced it.
 - Removed the now-unused list, statistics and visualization WDIO page objects.
   The overview page object remains in use by visual-evidence capture.
+- Reopened to check whether the visualization tests pass for the wrong reason.
+  Replacing the all-contributions view with a blank branch left the empty-data
+  style sweep passing. Some other styles intentionally show an empty container,
+  so the sweep is browser-error evidence, not proof of every rendered view.
+- Added a focused all-contributions empty-state assertion: it failed on the
+  blank branch and passed when restored. Renamed the style sweeps to describe
+  their browser-error contract. With the percentage table body withheld for
+  800 ms, both runners passed with the existing wait and failed on missing cells
+  when the wait was removed. The temporary faults were removed.
 
 ## Closeout review
 
