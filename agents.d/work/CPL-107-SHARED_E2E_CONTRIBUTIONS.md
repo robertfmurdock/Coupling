@@ -16,6 +16,10 @@ differ between runners, so they may take longer.
 committed on `master`. **Elapsed:** approximately 16 minutes. **Focused:**
 approximately 10–15 minutes, excluding unattended validation waits.
 
+**Reopened:** 2026-12-10 17:52 EST for the owner's test-sensitivity review.
+**Remaining estimate (2026-12-10; low confidence):** 2 hours for reversible
+browser faults, any focused corrections, both runners and the full gate.
+
 ## Goal and constraints
 
 Move these cases to `src/sharedE2eTest`, following
@@ -33,9 +37,15 @@ test bodies through Playwright.
 
 ## Plan and acceptance evidence
 
-The ten cases run through the shared body in WDIO and opt-in Playwright.
+Check whether the visualization smoke tests detect a blank view and whether
+the percentage-table wait handles a delayed update; repair confirmed gaps.
 
 ## Execution Log
+
+- Reopened to check whether the visualization tests pass for the wrong reason.
+  Replacing the all-contributions view with a blank branch left the empty-data
+  style sweep passing. Some other styles intentionally show an empty container,
+  so the sweep is browser-error evidence, not proof of every rendered view.
 
 - The list case reads participant cards under the week heading; the overview
   cases check empty and populated summaries and retired participants. The four
