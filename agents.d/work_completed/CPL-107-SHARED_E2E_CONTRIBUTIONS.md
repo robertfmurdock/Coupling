@@ -12,6 +12,10 @@ differ between runners, so they may take longer.
 
 **Started:** 2026-12-10 17:33 EST.
 
+**Completed:** approximately 2026-12-10 17:49 EST, after the final slice was
+committed on `master`. **Elapsed:** approximately 16 minutes. **Focused:**
+approximately 10–15 minutes, excluding unattended validation waits.
+
 ## Goal and constraints
 
 Move these cases to `src/sharedE2eTest`, following
@@ -29,8 +33,7 @@ test bodies through Playwright.
 
 ## Plan and acceptance evidence
 
-1. Complete the visualization slice and its full validation gate.
-2. Review the whole migration and close the card.
+The ten cases run through the shared body in WDIO and opt-in Playwright.
 
 ## Execution Log
 
@@ -51,3 +54,24 @@ test bodies through Playwright.
   JUnit XML during dashboard collection; a subsequent passing run replaced it.
 - Removed the now-unused list, statistics and visualization WDIO page objects.
   The overview page object remains in use by visual-evidence capture.
+
+## Closeout review
+
+- **Caller → shared boundary:** `check` invokes the WDIO adapter and
+  `:e2e:playwrightRun` invokes the Playwright adapter. Both reuse `E2eBrowser`
+  and disposable-party fixtures to run the same test bodies and read DOM
+  snapshots. This card moved the original WDIO scenarios into four shared
+  files; it did not change application behavior or the adapters.
+- **Evidence walkthrough:** The [list](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/ContributionListPageE2ETest.kt)
+  and [overview](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/ContributionOverviewPageE2ETest.kt)
+  tests exercise saved contributions and retired participants; overview also
+  checks empty and latest-five summaries. The [visualization](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/ContributionVisualizationPageE2ETest.kt)
+  tests exercise percentages, omissions, retired participants and all styles
+  with empty or null data. The [statistics](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/StatisticsE2ETest.kt)
+  tests check rotation, pair reports and retirement. Both runner reports
+  discover all ten cases. The percentage snapshot fault and restoration are
+  recorded above.
+- **Whole-change review:** Reviewed the combined diff using Testing and
+  Testmints for phase clarity and assertion coverage, and architecture and
+  code style for ownership and reuse. Removed unused WDIO page objects and
+  repaired the archived test link. No application or adapter change was needed.
