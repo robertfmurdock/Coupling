@@ -87,3 +87,7 @@ then removes its listeners and sends the page to `about:blank`.
   cases when CPL-103 moved them into shared templates. Acceptance item 2's
   trace check is open until that is resolved.
 
+- The trace check in acceptance item 2 is met through
+  [CPL-112](CPL-112-SHARED_E2E_FAILURE_TRACES.md). A deliberate failure on the
+  shared page now leaves one sanitized archive, and the other cases still
+  pass.
