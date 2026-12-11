@@ -18,6 +18,10 @@ existing duplicate-name treatment in [CPL-27](../work_completed/CPL-27-viz-playe
 elapsed and focused. The existing shared qualifier and capture fixture kept the
 work smaller than the initial estimate.
 
+**Reopened and completed:** 2026-12-11 approximately 09:43–09:44
+America/Detroit for the work-card guidance follow-up. Total elapsed time was
+approximately 15 minutes, including a brief pause; focused time was about 12 minutes.
+
 **Visual evidence:** [Before and after, desktop](https://github.com/robertfmurdock/Coupling/issues/3524).
 
 ## Goal and constraints
@@ -79,3 +83,7 @@ labels; visual review prompted wrapping long names. No other refactor was needed
   participation table already qualifies duplicate names; verify actual selector
   behavior before changing it. [CPL-114](../work_completed/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
   separately owns party-card link names.
+
+- Reopened after closeout at the owner's request: the start timestamp had been
+  recorded after implementation rather than committed beforehand. The work-card
+  plan and resume steps now put that commit first when substantial work begins.

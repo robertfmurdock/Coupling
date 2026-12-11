@@ -115,8 +115,10 @@ before the first commit; it is neither card elapsed time nor focused effort. See
   recurrence, say so instead of adding a check. One guard for the failure that
   actually happened is enough; don't add guards for related failures nobody
   has observed.
-- **Plan:** keep a brief, ordered list of remaining independently releasable
-  slices and decisions. Each slice must be useful and safe to merge into
+- **Plan:** make recording and committing the start timestamp the first step
+  before substantial work when it has not yet been recorded. Then keep a brief,
+  ordered list of remaining independently releasable slices and decisions.
+  Each slice must be useful and safe to merge into
   `master` and deploy even if work stops there. Put the next action first and
   note any blocker that affects it. Name the
   observable outcome of each slice and use the same terms as the feature flow
@@ -288,8 +290,10 @@ enough evidence.
 ## Resume, Deliver, and Close
 
 1. On resume, inspect Git state, prior commits, tests, and recorded evidence.
-   Reuse applicable red/green evidence under [Testing](TESTING.md#resuming-an-inherited-implementation);
-   record gaps rather than replaying completed work.
+   If substantial work has not started, record and commit the start timestamp
+   as the first plan step before proceeding. Reuse applicable red/green evidence
+   under [Testing](TESTING.md#resuming-an-inherited-implementation); record
+   gaps rather than replaying completed work.
 2. Deliver each slice by the [AGENTS.md](../../AGENTS.md) protocol. When
    direction changes, revise the Plan, update the Feature Flow if affected and
    append the decision to the Execution Log.
