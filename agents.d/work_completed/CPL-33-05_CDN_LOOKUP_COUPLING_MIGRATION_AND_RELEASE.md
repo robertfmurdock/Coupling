@@ -24,6 +24,10 @@ publication wiring still needed; the earlier 4-hour estimate covered migration
 and compatibility removal only.
 
 **Started:** 2026-12-11 15:55 EST.
+**Completed:** approximately 16:02 EST on 2026-12-11, based on the local
+closeout on `master`.
+**Elapsed:** approximately 7 minutes.
+**Focused:** approximately 6 minutes, excluding unattended build waits.
 
 ## Goal and constraints
 
@@ -88,23 +92,38 @@ release-ready npm artifact + verified non-publishing wiring + documentation
 - A separate follow-up card captures the publication decision, authorization,
   remaining release steps and evidence needed to establish publication.
 
-## Plan
+## Outcome and follow-up
 
-1. **Release-ready package contents.** Build on the existing
-   `cdnLookupNpmPack` and `packedExecutableSmokeTest` tasks in
-   [`scripts/cdn-lookup/build.gradle.kts`](../../scripts/cdn-lookup/build.gradle.kts).
-   Make the pack check fail on missing or unintended files. Complete the
-   metadata and runtime dependencies.
-2. **Publication wiring.** Add scoped publication following
-   Coupling CLI patterns, with a non-publishing verification of version and
-   task wiring.
-3. **Documentation.** Cover install, usage, config, output,
-   providers, errors, and adding a provider. Verify it against the packed
-   artifact.
-4. **Write the publication follow-up.** Create a separate work card with the
-   maintainer's publish decision and authorization, the concrete release steps,
-   and the evidence needed to verify the published package. Carry forward any
-   outstanding findings from the readiness work.
+The client uses the public CLI and the package is ready for a separately
+authorized first release. [CPL-121](../work/CPL-121-PUBLISH_CDN_LOOKUP_TO_NPM.md)
+owns that release and registry verification.
+
+## Closeout review
+
+```text
+Client build → public CLI → Vite import map
+Gradle check → staged package → npm tarball → isolated consumer
+Explicit publication dry run ────────────────┘ → npm preview
+```
+
+- The existing [client Gradle task](../../client/build.gradle.kts) passes the
+  settings path and imports to the existing CLI. [Vite](../../client/vite/vite.config.mjs)
+  reads the public envelope and emits an import map with all 21 baseline URLs.
+  The compiled command rejects the retired option.
+- The [package build](../../scripts/cdn-lookup/build.gradle.kts) stages the
+  runtime and README separately from the client executable. It reuses
+  `NpmPackTask` for the version check and passes one archive to the installed
+  consumer and explicit publication tasks. The normal Coupling release has no
+  dependency on this package's publish task.
+- The [packed consumer check](../../scripts/cdn-lookup/src/packedTest/js/packed-executable-smoke-test.mjs)
+  checks archive contents and exercises version, help and configured lookup
+  after a fresh install. Removing the README or adding an unexpected file
+  failed before installation. The npm dry run identified version `1.2.3`
+  with public access and included the README.
+- Whole-change review traced artifact inputs and task dependencies, checked the
+  config and URL handoffs, and reviewed the smoke assertions separately.
+  Packaging owns its staging directory so its README cannot overlap Gradle's
+  client-consumed output. Registry access and the live install belong to CPL-121.
 
 ## Execution Log
 
@@ -122,3 +141,8 @@ release-ready npm artifact + verified non-publishing wiring + documentation
 - 2026-12-11 — Migrated the client to the public CLI. All 21 generated URLs
   and production import map entries matched the previous build. Removed the
   hidden compatibility transport after the client moved.
+- 2026-12-11 — The release-version probe exposed a manifest stuck at
+  `0.0.0`. The package manifest now takes its version explicitly, and the
+  isolated consumer verified the manifest and executable agreed on `1.2.3`.
+  The release preview exercised public scope without uploading the artifact.
+  Opened CPL-121 for the first publication.

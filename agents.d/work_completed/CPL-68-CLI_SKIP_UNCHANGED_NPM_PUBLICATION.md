@@ -49,7 +49,7 @@ full checks, and commit. No push or release is authorized by this card.
   and enables GitHub releases. Inspect the plugin-provided release task graph
   before modifying wiring; the direct CLI build script does not establish all
   release dependencies or failure propagation.
-- [CPL-33](../work/CPL-33-05_CDN_LOOKUP_COUPLING_MIGRATION_AND_RELEASE.md) concerns a
+- [CPL-33](CPL-33-05_CDN_LOOKUP_COUPLING_MIGRATION_AND_RELEASE.md) concerns a
   different npm package. It is context, not a prerequisite or a reason to create
   a shared multi-package publishing framework.
 
