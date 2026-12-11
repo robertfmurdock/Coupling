@@ -162,3 +162,5 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - The player preview snapshot requires the preview card itself to be visible.
   Hiding it passed the old assertion but failed on both runners after the change,
   despite the separately visible roster link with the same name.
+- The scoped roster collection now excludes hidden cards. Hiding one player
+  passed the prior assertion and failed the revised assertion on both runners.
