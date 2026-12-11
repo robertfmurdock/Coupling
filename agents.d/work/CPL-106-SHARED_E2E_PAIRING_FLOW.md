@@ -13,6 +13,8 @@
   with assertions.
 - The card-action cases depend on role-based menu queries.
 
+**Started:** 2026-12-11 12:10 EST (approximate).
+
 ## Goal and constraints
 
 Move these cases to `src/sharedE2eTest`, following
@@ -32,11 +34,12 @@ scenarios run once through the WDIO adapter.
 
 ## Plan and acceptance evidence
 
-1. Inventory the discovered cases, their fixtures, assertions, dialogs and
+1. Record the start of work.
+2. Inventory the discovered cases, their fixtures, assertions, dialogs and
    page operations.
-2. Move them in releasable commits, one page at a time. The WDIO count in
+3. Move them in releasable commits, one page at a time. The WDIO count in
    `check` stays the same, and the Playwright count grows by the cases moved.
-3. Apply the same reversible fault on both runners for the spin result, a
+4. Apply the same reversible fault on both runners for the spin result, a
    saved-and-reloaded assignment and a dialog outcome.
 
 ## Execution Log
