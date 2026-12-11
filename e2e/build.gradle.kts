@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
 import org.jetbrains.kotlin.gradle.targets.js.ir.JsIrBinary
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import com.zegreatrob.jsmints.plugins.WdioTest
 import com.zegreatrob.jsmints.plugins.setup as setupWdio
@@ -14,9 +15,14 @@ plugins {
     kotlin("plugin.serialization")
     id("com.zegreatrob.coupling.plugins.jstools")
     id("com.zegreatrob.jsmints.plugins.wdiotest")
-    id("com.zegreatrob.jsmints.plugins.playwrighttest")
     alias(libs.plugins.apollo)
 }
+
+val playwrightCompilation = kotlin.js().compilations.create("playwrightTest") {
+    associateWith(kotlin.js().compilations.getByName("main"))
+}
+val playwrightBinary = kotlin.js().binaries.executable(playwrightCompilation)
+    .single { it.mode == KotlinJsBinaryMode.DEVELOPMENT }
 
 kotlin {
     // Share helper directories, not source sets across independent compilation trees.
@@ -161,13 +167,9 @@ dependencies {
     jsE2eTestImplementation(project(":libraries:test-logging"))
     jsE2eTestImplementation(project(":libraries:stub-model"))
     jsE2eTestImplementation(npmConstrained("fs-extra"))
-    jsPlaywrightTestImplementation("com.zegreatrob.jsmints:playwright")
-    jsPlaywrightTestImplementation(npmConstrained("jszip"))
-    jsPlaywrightTestImplementation(project(":libraries:test-logging"))
-}
-
-playwrightTest {
-    baseUrl.set("https://localhost/")
+    add("jsPlaywrightTestImplementation", "com.zegreatrob.jsmints:playwright")
+    add("jsPlaywrightTestImplementation", npmConstrained("jszip"))
+    add("jsPlaywrightTestImplementation", project(":libraries:test-logging"))
 }
 
 val wdioRun = tasks.named("e2eRun")
@@ -175,14 +177,81 @@ tasks.named("check") {
     // The WDIO plugin adds its run to check. Keep WDIO available on demand.
     setDependsOn(dependsOn.filterNot { it == wdioRun })
 }
-tasks.named<KotlinJsTest>("jsNodePlaywrightTest") {
-    dependsOn(rootProject.tasks.named("localExpressSmoke"))
-    mustRunAfter(":sdk:jvmTest", ":sdk:jsNodeTest")
-    val testPassword = providers.fetchAwsSsmParameter("/local/COUPLING_E2E_TEST_PASSWORD")
-    val caddyCa = providers.environmentVariable("HOME").map { "$it/caddy_data/caddy/pki/authorities/local/root.crt" }
-    environment("NODE_EXTRA_CA_CERTS", caddyCa.get())
-    doFirst { environment("COUPLING_E2E_TEST_PASSWORD", testPassword.get()) }
+// The JSMints 6.14.41 plugin disables task state tracking. Keep its Kotlin runner
+// and register the test locally so Gradle can fingerprint the application stack.
+val playwrightBrowser = providers.gradleProperty("playwrightBrowser").orElse("chromium").get()
+require(playwrightBrowser in setOf("chromium", "firefox", "webkit")) {
+    "Unsupported Playwright browser: $playwrightBrowser"
 }
+val playwrightCli = playwrightCompilation.npmProject.nodeModulesDir.map { it.file("playwright/cli.js") }
+val node = NodeJsPlugin.apply(rootProject)
+val installPlaywrightBrowser = tasks.register<Exec>("installPlaywrightBrowser") {
+    group = "verification"
+    description = "Installs the browser required by the locked Playwright package."
+    dependsOn(":kotlinNodeJsSetup", ":kotlinNpmInstall")
+    executable = node.executable.get()
+    args(playwrightCli.get().asFile, "install")
+    if (providers.gradleProperty("playwrightInstallSystemDeps").orElse("false").get().toBooleanStrict()) {
+        args("--with-deps")
+    }
+    args(playwrightBrowser)
+}
+
+val localStackRuntime = rootProject.configurations.named("localStackRuntime")
+val stackDirectory = rootProject.layout.projectDirectory
+kotlin.js().nodejs {
+    testRuns.create("playwright") {
+        setExecutionSourceFrom(playwrightCompilation)
+        executionTask.configure {
+            dependsOn(installPlaywrightBrowser, playwrightBinary.linkSyncTask, ":localExpressSmoke")
+            mustRunAfter(":sdk:jvmTest", ":sdk:jsNodeTest")
+            useMocha { timeout = "60000" }
+            inputFileProperty.set(playwrightBinary.mainFileSyncPath)
+
+            val configDirectory = layout.projectDirectory.dir("playwright.conf.d")
+            val traces = layout.buildDirectory.dir("reports/playwright/traces")
+            val caddyCa = providers.environmentVariable("HOME").map { File(it, "caddy_data/caddy/pki/authorities/local/root.crt") }
+            val runnerSettings = mapOf(
+                "BASEURL" to providers.gradleProperty("playwrightBaseUrl").orElse("https://localhost/").get(),
+                "JSMINTS_PLAYWRIGHT_BROWSER" to playwrightBrowser,
+                "JSMINTS_PLAYWRIGHT_PROFILE" to playwrightBrowser,
+                "JSMINTS_PLAYWRIGHT_HEADLESS" to providers.gradleProperty("playwrightHeadless").orElse("true").get().toBooleanStrict().toString(),
+                "JSMINTS_PLAYWRIGHT_REUSE_BROWSER" to providers.gradleProperty("playwrightReuseBrowser").orElse("true").get().toBooleanStrict().toString(),
+            )
+            inputs.properties(runnerSettings)
+            inputs.property("os", providers.systemProperty("os.name"))
+            inputs.property("architecture", providers.systemProperty("os.arch"))
+            inputs.files(localStackRuntime, playwrightBinary.linkSyncTask).withPathSensitivity(PathSensitivity.RELATIVE)
+            inputs.files(
+                stackDirectory.file("Caddyfile"),
+                stackDirectory.file("docker-compose.yml"),
+                stackDirectory.file("server/deploy/config.local.json"),
+                stackDirectory.file("server/local-express/start.cjs"),
+                stackDirectory.file("kotlin-js-store/yarn.lock"),
+            ).withPathSensitivity(PathSensitivity.RELATIVE)
+            inputs.dir(configDirectory).withPathSensitivity(PathSensitivity.RELATIVE)
+            inputs.file(caddyCa).withPathSensitivity(PathSensitivity.NONE)
+            outputs.dir(traces)
+            runnerSettings.forEach { (name, value) -> environment(name, value) }
+            environment("JSMINTS_PLAYWRIGHT_CONFIG_DIRECTORY", configDirectory.asFile.absolutePath)
+            environment("JSMINTS_PLAYWRIGHT_TRACE_DIRECTORY", traces.get().asFile.absolutePath)
+            environment("JSMINTS_PLAYWRIGHT_RESOURCES", playwrightBinary.mainFileSyncPath.get().asFile.parent)
+            environment("NODE_EXTRA_CA_CERTS", caddyCa.get().absolutePath)
+            environment("NODE_TLS_REJECT_UNAUTHORIZED", "1")
+            val testPassword = providers.fetchAwsSsmParameter("/local/COUPLING_E2E_TEST_PASSWORD")
+            doFirst {
+                traces.get().asFile.deleteRecursively()
+                environment("COUPLING_E2E_TEST_PASSWORD", testPassword.get())
+            }
+        }
+    }
+}
+val playwrightRunLifecycle = tasks.register("playwrightRun") {
+    group = "verification"
+    description = "Runs the Kotlin/JS Playwright browser suite."
+    dependsOn(tasks.named("jsNodePlaywrightTest"))
+}
+tasks.named("check") { dependsOn(playwrightRunLifecycle) }
 
 wdioTest {
     baseUrl.set("https://localhost/")

@@ -43,6 +43,9 @@ runs:
         node-version-file: .node-version
         cache: yarn
         cache-dependency-path: kotlin-js-store/yarn.lock
+    - name: Install Chromium trust store tools
+      shell: bash
+      run: sudo apt-get install -y libnss3-tools
     - name: Create Caddy directory
       shell: bash
       run: mkdir -p ~/caddy_data

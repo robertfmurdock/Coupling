@@ -33,6 +33,11 @@ HTTPS through Caddy. Start Docker first and keep ports 80, 443, 3000, and
 8000 free. Caddy stores its CA at
 `~/caddy_data/caddy/pki/authorities/local/root.crt`. Trust that CA in your
 browser for manual use. SDK JVM verification installs it in the test JDK.
+Playwright's Node process reads that CA through `NODE_EXTRA_CA_CERTS`.
+Playwright Chromium uses the trusted Caddy root in the macOS Keychain or imports
+it into an isolated NSS database on Linux. Linux runs need `certutil`
+(`libnss3-tools` on Debian and Ubuntu). For other browsers, configure the
+browser's trust store to trust the Caddy root before running the suite.
 `./gradlew :composeDown` stops the stack and resets the ephemeral DynamoDB
 state. The CA persists on the host.
 
