@@ -38,8 +38,8 @@ internal class PlayerConfigContext(
         browser.waitForText("Player Configuration")
     }
 
-    /** A save finishes when the reloaded roster shows the name. If it never does, the assertion reports what is shown. */
-    suspend fun awaitRosterIncludes(name: String) = waitUntil(6_000) { name in browser.readPlayerConfig().rosterNames }
+    /** A save finishes when the reloaded roster shows the player's link. */
+    suspend fun awaitRosterIncludes(name: String) = browser.link(name).waitForVisible()
 }
 
 private fun configPlayer(id: String, name: String) = defaultPlayer.copy(

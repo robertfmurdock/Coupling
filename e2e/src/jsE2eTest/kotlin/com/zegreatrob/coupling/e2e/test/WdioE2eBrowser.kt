@@ -67,6 +67,9 @@ private suspend fun byRole(role: String, name: String) = TestingLibraryBrowser.g
 
 private fun clickable(find: suspend () -> WebdriverElement) = object : E2eClickable {
     override suspend fun click() = find().click()
+    override suspend fun waitForVisible() {
+        WebdriverBrowser.waitUntil({ find().isDisplayed() }, 10_000, "element to be visible")
+    }
 }
 
 private fun input(find: suspend () -> WebdriverElement) = object : E2eInput {

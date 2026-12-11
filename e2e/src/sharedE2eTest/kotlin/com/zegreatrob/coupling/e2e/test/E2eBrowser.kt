@@ -22,6 +22,7 @@ internal interface E2eBrowser {
 
 internal interface E2eClickable {
     suspend fun click()
+    suspend fun waitForVisible()
 }
 
 internal interface E2eInput {

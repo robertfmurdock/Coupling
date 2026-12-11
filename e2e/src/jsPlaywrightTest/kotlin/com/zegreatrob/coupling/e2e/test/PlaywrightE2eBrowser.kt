@@ -69,6 +69,7 @@ private class PlaywrightE2eBrowser(private val page: Page, private val dialogs: 
 
 private fun clickable(locator: Locator) = object : E2eClickable {
     override suspend fun click() = locator.click()
+    override suspend fun waitForVisible() = locator.waitForVisible(timeoutMillis = 10_000)
 }
 
 private fun input(locator: Locator) = object : E2eInput {

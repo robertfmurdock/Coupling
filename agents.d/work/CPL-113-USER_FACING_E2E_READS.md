@@ -120,3 +120,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - Call-sign save and suggestion scenarios now read the named combobox values;
   the player snapshot no longer collects those fields. An incorrect saved
   adjective failed before migration.
+- Player-save readiness now waits for the named roster link rather than polling
+  the full configuration view. A missing link failed within the bounded wait on
+  both runners, with its name in the failure.
