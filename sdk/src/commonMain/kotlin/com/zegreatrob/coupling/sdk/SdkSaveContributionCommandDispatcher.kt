@@ -39,4 +39,5 @@ private fun ContributionInput.toJson() = com.zegreatrob.coupling.sdk.schema.type
     participantEmails = participantEmails.toList(),
     semver = Optional.present(semver),
     story = Optional.present(story),
+    storyIds = Optional.present(storyIds),
 )

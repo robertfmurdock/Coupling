@@ -29,6 +29,7 @@ private fun GqlContributionInput.contributionInput() = ContributionInput(
     dateTime = dateTime,
     ease = ease,
     story = story,
+    storyIds = storyIds,
     link = link,
     semver = semver,
     label = label,

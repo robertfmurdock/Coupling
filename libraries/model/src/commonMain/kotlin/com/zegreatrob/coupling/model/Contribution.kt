@@ -21,6 +21,7 @@ data class Contribution(
     val cycleTime: Duration?,
     val commitCount: Int?,
     val name: String?,
+    val storyIds: List<String>? = null,
 )
 
 data class ContributionInput(
@@ -39,6 +40,7 @@ data class ContributionInput(
     val cycleTime: Duration? = null,
     val commitCount: Int? = null,
     val name: String? = null,
+    val storyIds: List<String>? = null,
 )
 
 data class ContributionQueryParams(val partyId: PartyId, val window: Duration?, val limit: Int?)

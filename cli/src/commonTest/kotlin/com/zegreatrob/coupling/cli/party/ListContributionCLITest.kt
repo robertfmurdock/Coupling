@@ -42,6 +42,7 @@ class ListContributionCLITest {
                 firstCommit = "first-commit-one",
                 label = "Release 1",
                 story = "STORY-1",
+                storyIds = listOf("STORY-1", "team, issue", "STORY-1"),
                 semver = "1.0.0",
                 name = "release-1.0.0",
             ),
@@ -189,6 +190,7 @@ private fun contributionQueryResult(
                     participantEmails = contribution.participantEmails.toList()
                     semver = contribution.semver
                     story = contribution.story
+                    storyIds = contribution.storyIds ?: listOfNotNull(contribution.story)
                     commitCount = contribution.commitCount
                     timestamp = contribution.createdAt
                     isDeleted = false
@@ -207,6 +209,7 @@ private fun stubStoredContribution(
     story: String,
     semver: String,
     name: String,
+    storyIds: List<String>? = null,
 ) = Contribution(
     id = ContributionId("$idSeed-id".toNotBlankString().getOrThrow()),
     createdAt = Instant.parse("2024-01-15T10:15:30Z"),
@@ -216,6 +219,7 @@ private fun stubStoredContribution(
     firstCommitDateTime = Instant.parse("2024-01-15T08:45:00Z"),
     ease = 7,
     story = story,
+    storyIds = storyIds,
     link = "https://example.com/$idSeed",
     participantEmails = participantEmails,
     label = label,
@@ -232,7 +236,7 @@ private fun Contribution.toDownloadContribution() = DiggerContribution(
     authors = participantEmails.toList(),
     dateTime = dateTime!!,
     ease = ease!!,
-    storyIds = listOfNotNull(story),
+    storyIds = storyIds ?: listOfNotNull(story),
     semver = semver!!,
     label = label!!,
     firstCommitDateTime = firstCommitDateTime,

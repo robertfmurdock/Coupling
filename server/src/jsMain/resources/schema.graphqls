@@ -148,6 +148,7 @@ type Contribution {
     partyId: PartyId!
     semver: String
     story: String
+    storyIds: [String!]!
     modifyingUserEmail: Email
     timestamp: DateTimeISO!
     isDeleted: Boolean!
@@ -422,6 +423,7 @@ input ContributionInput {
     dateTime: DateTimeISO
     ease: Int
     story: String
+    storyIds: [String!]
     link: String
     label: String
     semver: String

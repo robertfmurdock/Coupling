@@ -47,6 +47,7 @@ fragment ContributionDetails on Contribution {
     participantEmails
     semver
     story
+    storyIds
 }
 
 fragment UserDetails on User {

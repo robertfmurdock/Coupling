@@ -17,6 +17,7 @@ fun Contribution.contributionInput(
     dateTime = dateTime,
     ease = ease,
     story = storyIds.joinToString(", "),
+    storyIds = storyIds,
     link = link,
     semver = semver,
     label = label ?: this@contributionInput.label,

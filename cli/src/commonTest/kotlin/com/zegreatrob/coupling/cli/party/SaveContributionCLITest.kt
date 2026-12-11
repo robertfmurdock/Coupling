@@ -27,6 +27,28 @@ import kotlin.uuid.Uuid
 class SaveContributionCLITest {
 
     @Test
+    fun preservesDiggerStoryIdsForExport() = asyncSetup(object {
+        val source = Contribution(
+            lastCommit = "last",
+            firstCommit = "first",
+            authors = listOf("alice@example.com"),
+            dateTime = Clock.System.now(),
+            ease = 7,
+            storyIds = listOf("CPL-117", "team, issue", "CPL-117"),
+            semver = null,
+            label = null,
+            firstCommitDateTime = null,
+            tagDateTime = null,
+            tagName = null,
+            commitCount = 1,
+        )
+    }) exercise {
+        source.contributionInput(cycleTime = null, link = null, label = null)
+    } verify { input ->
+        input.storyIds.assertIsEqualTo(source.storyIds)
+    }
+
+    @Test
     fun canOverrideFields() = asyncSetup(object : ScopeMint() {
         val sourceContribution = Contribution(
             lastCommit = "${Uuid.random()}",
@@ -69,6 +91,7 @@ class SaveContributionCLITest {
                             dateTime = sourceContribution.dateTime,
                             ease = sourceContribution.ease,
                             story = sourceContribution.storyIds.joinToString(", "),
+                            storyIds = sourceContribution.storyIds,
                             link = linkOverride,
                             semver = sourceContribution.semver,
                             label = labelOverride,

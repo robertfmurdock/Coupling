@@ -33,21 +33,15 @@ to existing consumers and presentation, as determined by the design.
 
 ## Plan and acceptance evidence
 
-1. Finish tracing the existing save, batch, query, persistence, CLI and visualization
-   paths, deployed compatibility needs and Digger's collection contract. Decide
-   the canonical representation, scalar API transition, precedence when both
-   forms are supplied, and legacy data interpretation. Identify how story-based
-   grouping and display should treat a contribution with several IDs. Record
-   consequential decisions and update this flow and the delivery slices.
-2. Deliver a useful, independently releasable end-to-end slice that stores and
+1. Deliver a useful, independently releasable end-to-end slice that stores and
    retrieves distinct IDs, including compatible reads and writes for legacy
    records and callers. Synchronize schema, server, SDK and CLI changes needed
    for that contract; stage compatibility changes separately only if each stage
    is safe for independently deployed clients and remains useful on its own.
-3. Update affected contribution displays and story-based statistics to apply
+2. Update affected contribution displays and story-based statistics to apply
    the agreed multi-ID semantics. Review visible changes in context, including
    empty and multiple-ID states, using the applicable UI guidance.
-4. Demonstrate at the owning boundaries that empty, single and multiple IDs
+3. Demonstrate at the owning boundaries that empty, single and multiple IDs
    survive save and read, including IDs containing punctuation; cover legacy
    records and old callers, and any conflict/precedence behavior chosen in
    design. Exercise Digger-compatible CLI import/export and the affected
@@ -76,3 +70,11 @@ to existing consumers and presentation, as determined by the design.
   continue to read and write `story`; a new client querying `storyIds` also
   needs a server that exposes that field. Check deployment and client support
   before finalizing the transition.
+- Preserve the ordered list exactly, including duplicates and empty strings.
+  When an input supplies `storyIds`, it takes precedence and the legacy `story`
+  response is its comma-and-space joined representation. A missing list retains
+  the scalar unchanged and exposes it as one ID, or no IDs for null; splitting
+  ambiguous stored strings would invent boundaries. The list is stored separately
+  so older readers can continue using `story`. The release workflow publishes
+  the CLI after production deployment and updates contributions after release;
+  independently installed newer clients require a server with the new field.

@@ -20,4 +20,5 @@ fun ContributionDetails.toDomain() = Contribution(
     participantEmails = participantEmails.toSet(),
     semver = semver,
     story = story,
+    storyIds = storyIds,
 )

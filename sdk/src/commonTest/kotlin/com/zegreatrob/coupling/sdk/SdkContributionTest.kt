@@ -37,6 +37,37 @@ import kotlin.time.Instant
 class SdkContributionTest {
 
     @Test
+    fun storyIdsSurviveSaveAndReadAlongsideLegacyStories() = asyncSetup(object {
+        val party = stubPartyDetails()
+        val empty = stubContributionInput().copy(story = "ignored", storyIds = emptyList())
+        val multiple = stubContributionInput().copy(
+            story = "ignored",
+            storyIds = listOf("CPL-117", "team, issue", "CPL-117", ""),
+        )
+        val legacy = stubContributionInput().copy(story = "legacy, opaque", storyIds = null)
+        val single = stubContributionInput().copy(story = null, storyIds = listOf("one"))
+        val noStory = stubContributionInput().copy(story = null, storyIds = null)
+        val inputs = listOf(empty, multiple, legacy, single, noStory)
+    }) {
+        savePartyState(party, emptyList(), emptyList())
+    } exercise {
+        sdk().fire(SaveContributionCommand(party.id, inputs))
+        sdk().fire(GqlQuery(PartyContributionReportContributionsQuery(party.id)))
+    } verify { result ->
+        result?.party?.contributionReport?.contributions
+            ?.associate { it.contributionDetails.id to (it.contributionDetails.story to it.contributionDetails.storyIds) }
+            .assertIsEqualTo(
+                mapOf(
+                    empty.contributionId to ("" to emptyList()),
+                    multiple.contributionId to ("CPL-117, team, issue, CPL-117, " to listOf("CPL-117", "team, issue", "CPL-117", "")),
+                    legacy.contributionId to ("legacy, opaque" to listOf("legacy, opaque")),
+                    single.contributionId to ("one" to listOf("one")),
+                    noStory.contributionId to (null to emptyList()),
+                ),
+            )
+    }
+
+    @Test
     fun canSaveAndQueryContributions() = asyncSetup(object {
         val party = stubPartyDetails()
         val contributionInputs = generateSequence {
@@ -446,6 +477,7 @@ private fun ContributionInput.toExpectedContribution() = Contribution(
     hash = hash,
     ease = ease,
     story = story,
+    storyIds = storyIds ?: listOfNotNull(story),
     link = link,
     participantEmails = participantEmails,
     label = label,
