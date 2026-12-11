@@ -117,3 +117,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   saved and retired-player name checks read the named input; remaining tests
   explicitly request the roster, badge and call-sign snapshot they need. An
   incorrect retired-player name failed before migration.
+- Call-sign save and suggestion scenarios now read the named combobox values;
+  the player snapshot no longer collects those fields. An incorrect saved
+  adjective failed before migration.

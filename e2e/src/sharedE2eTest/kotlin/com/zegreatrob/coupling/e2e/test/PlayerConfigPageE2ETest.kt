@@ -209,8 +209,8 @@ class PlayerConfigPageE2ETest {
             awaitRosterIncludes(morgan.name)
         } verify {
             openPlayerConfig(morgan)
-            browser.readPlayerConfig().callSign
-                .assertIsEqualTo(CallSign(adjective = "Superior", noun = "Spider-Man"))
+            listOf(browser.combobox("Call-Sign Adjective").value(), browser.combobox("Call-Sign Noun").value())
+                .assertIsEqualTo(listOf("Superior", "Spider-Man"))
         }
     }
 
@@ -230,10 +230,9 @@ class PlayerConfigPageE2ETest {
         @Test
         fun willSuggestCallSign() = callSignParty() exercise {
             openNewPlayerConfig()
-            browser.readPlayerConfig()
-        } verify { view ->
-            view.callSign?.adjective.isNullOrBlank().assertIsEqualTo(false)
-            view.callSign?.noun.isNullOrBlank().assertIsEqualTo(false)
+        } verify {
+            browser.combobox("Call-Sign Adjective").value().isBlank().assertIsEqualTo(false)
+            browser.combobox("Call-Sign Noun").value().isBlank().assertIsEqualTo(false)
         }
     }
 }
