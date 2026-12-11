@@ -87,7 +87,7 @@ of About. Follow that question from the public route back to the release build.
 
 1. **Client · About page.** The outermost automated example opens the public
    route and checks its heading.
-   [`aboutPageWillRenderSuccessfully`](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/AboutE2ETest.kt#L8).
+   [`aboutPageWillRenderSuccessfully`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/AccountPagesE2ETest.kt#L14).
    The version handoff is checked one boundary inward. The page is rendered
    with a supplied config, and an exact label query fails if the page drops
    the version. The frame tests check DOM order and verify that a rendered

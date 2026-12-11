@@ -49,3 +49,5 @@ Playwright.
 
 - Moved the three disposable-party fixture scenarios unchanged into the shared
   source set, so each runner exercises isolation and cleanup.
+- Moved the About and user configuration route checks to the shared browser
+  adapter; removed their now-unused WDIO page objects.
