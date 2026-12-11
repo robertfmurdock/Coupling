@@ -13,6 +13,11 @@ after the user-facing read work in [CPL-113](../work_completed/CPL-113-USER_FACI
 **Started:** 2026-12-10 approximately 21:09 EST. The start was recorded after
 investigation began rather than in a separate start commit.
 
+**Completed:** approximately 2026-12-10 21:39 EST. **Elapsed:** about 30
+minutes, including browser and full-suite waits. **Focused:** approximately
+10 minutes. The review was smaller than the initial estimate because existing
+shared interactions and guidance already expressed most scenarios clearly.
+
 ## Goal and constraints
 
 Make shared E2E scenarios easy to understand as a description of user behavior,
@@ -29,22 +34,14 @@ Contributor reads a shared scenario → understands its setup, user actions,
 and asserted outcome → follows a helper or runner adapter only when needed to
 understand the behavior. WDIO and Playwright execute the same scenario.
 
-## Plan and acceptance evidence
+## Outcome and acceptance evidence
 
-1. Compare representative shared player and party configuration scenarios and
-   their helpers with the pre-sharing tests from CPL-104 and CPL-105. Identify
-   concrete cases where the old domain vocabulary or the current direct control
-   calls make the intent clearer. Include setup, waits and assertions in the
-   comparison; record cases deliberately left as they are.
-2. Make small behavior-preserving changes where the comparison demonstrates a
-   clearer expression. Keep meaningful user actions and assertions visible;
-   retain existing coverage and verify affected scenarios with both runners.
-   [CPL-114](CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md) owns the party-link
-   accessible-name improvement and is not a prerequisite for this review.
-3. Review the resulting tests with the testing guidance and `$testmints`. Update
-   the authoritative browser-testing guidance only if the examples establish a
-   useful general principle. Run the full check and complete the normal closeout
-   review. A finding that no additional helper improves a case is acceptable.
+Compared the player, party and pin configuration scenarios with their
+pre-sharing versions. Named controls, explicit save waits and dialog observations
+remain; individual assertions now pair each named field with its expected value.
+The existing guidance covers the resulting principle. Both runners exercised
+the affected scenarios, and the full check passed on retry. [CPL-114](../work/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
+continues to own party-link accessible names.
 
 ## Execution Log
 
