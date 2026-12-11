@@ -1,3 +1,5 @@
+import com.zegreatrob.coupling.plugins.js.NpmPackTask
+import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinPackageJsonTask
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import org.apache.tools.ant.filters.ReplaceTokens
@@ -10,7 +12,12 @@ plugins {
     id("com.zegreatrob.coupling.plugins.jstools")
     kotlin("plugin.serialization")
 }
+val cdnLookupPackageVersion = rootProject.version.toString()
+    .takeUnless { it.isBlank() || it == "unspecified" }
+    ?: "0.0.0"
+
 kotlin {
+    val npmVersion = cdnLookupPackageVersion
     js {
         useEsModules()
         nodejs {
@@ -24,6 +31,9 @@ kotlin {
             "main" {
                 packageJson {
                     name = "@continuous-excellence/cdn-lookup"
+                    version = npmVersion
+                    customField("description", "Generate pinned CDN URLs for installed npm packages.")
+                    customField("files", listOf("kotlin"))
                     customField("author", "rob@continuousexcellence.io")
                     customField("license", "MIT")
                     customField("keywords", arrayOf("cdn", "dependencies", "esm", "imports"))
@@ -67,22 +77,17 @@ val cdnLookupConfiguration: Configuration = configurations.create("cdnLookupConf
 }
 
 val outputFile: String? = project.findProperty("outputFile")?.toString()
-val cdnLookupPackageVersion = rootProject.version.toString()
-    .takeUnless { it.isBlank() || it == "unspecified" }
-    ?: "0.0.0"
 
 tasks {
-    val npmProjectDir = kotlin.js().compilations.named("main").flatMap { it.npmProject.dir }.map { it.asFile }
-    val packDirectory = layout.buildDirectory.dir("distributions")
-    val cdnLookupNpmPack = register("cdnLookupNpmPack", Exec::class) {
+    val npmProjectDir = kotlin.js().compilations.named("main").flatMap { it.npmProject.dir }
+    withType<KotlinPackageJsonTask>().configureEach {
+        inputs.property("cdnLookupVersion", cdnLookupPackageVersion)
+    }
+    val cdnLookupNpmPack = register<NpmPackTask>("cdnLookupNpmPack") {
         dependsOn("jsPackageJson", ":kotlinNpmInstall", "jsProductionExecutableCompileSync")
-        inputs.dir(npmProjectDir)
-        outputs.file(packDirectory.map { it.file("continuous-excellence-cdn-lookup-0.0.0.tgz") })
-        workingDir(npmProjectDir)
-        doFirst {
-            packDirectory.get().asFile.mkdirs()
-            commandLine("npm", "pack", "--pack-destination", packDirectory.get().asFile.absolutePath)
-        }
+        packageDirectory.set(npmProjectDir)
+        archiveFile.set(layout.buildDirectory.file("distributions/cdn-lookup.tgz"))
+        packageVersion.set(cdnLookupPackageVersion)
     }
 
     named("jsNodeProductionRun", NodeJsExec::class) {
@@ -92,10 +97,9 @@ tasks {
         }
     }
 
-    register("packedExecutableSmokeTest", NodeExec::class) {
+    val packedExecutableSmokeTest = register("packedExecutableSmokeTest", NodeExec::class) {
         setup(project)
-        dependsOn(cdnLookupNpmPack)
-        val archive = layout.buildDirectory.file("distributions/continuous-excellence-cdn-lookup-0.0.0.tgz")
+        val archive = cdnLookupNpmPack.flatMap { it.archiveFile }
         val fixture = layout.buildDirectory.dir("packed-executable-smoke-test")
         inputs.file(archive)
         inputs.file("src/packedTest/js/packed-executable-smoke-test.mjs")
@@ -106,6 +110,8 @@ tasks {
             fixtureDirectory.asFile.absolutePath,
         ) })
     }
+
+    check { dependsOn(packedExecutableSmokeTest) }
 
     val generatedDirectory = project.layout.buildDirectory.dir("generated-sources/templates/kotlin/main")
     val copyTemplates = register<Copy>("copyTemplates") {
