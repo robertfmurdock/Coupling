@@ -159,3 +159,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - Badge-disabled coverage now checks the named selector's visibility rather than
   inferring it from an empty option list. Both runners returned true for the
   displayed selector and false for hidden and absent selectors.
+- The player preview snapshot requires the preview card itself to be visible.
+  Hiding it passed the old assertion but failed on both runners after the change,
+  despite the separately visible roster link with the same name.

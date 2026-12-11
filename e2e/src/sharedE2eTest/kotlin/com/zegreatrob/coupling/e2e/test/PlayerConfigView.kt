@@ -22,7 +22,7 @@ private val readPlayerConfigSnapshot: () -> PlayerConfigSnapshot = js(
         const card = document.querySelector('[data-player-id]');
         const rosterCards = Array.from(document.querySelectorAll('[data-player-roster="Players"] [data-player-id]'));
         return {
-            cardName: card ? card.innerText : null,
+            cardName: card && card.getClientRects().length > 0 && getComputedStyle(card).visibility !== 'hidden' ? card.innerText : null,
             rosterNames: rosterCards.map(rosterCard => rosterCard.innerText),
         };
     })""",
