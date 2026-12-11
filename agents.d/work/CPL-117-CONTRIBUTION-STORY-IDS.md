@@ -33,9 +33,12 @@ to existing consumers and presentation, as determined by the design.
 
 ## Plan and acceptance evidence
 
-1. Obtain owner review of the prerelease story charts and contribution cards,
+1. Resolve whether an old client's full-state resave may replace an existing
+   multi-ID list with its scalar, or must preserve the list when unchanged.
+   The latter needs a concurrency-safe design for reading and replacing data.
+2. Obtain owner review of the prerelease story charts and contribution cards,
    then promote the accepted UI by making it unconditional.
-2. Demonstrate at the owning boundaries that empty, single and multiple IDs
+3. Demonstrate at the owning boundaries that empty, single and multiple IDs
    survive save and read, including IDs containing punctuation; cover legacy
    records and old callers, and any conflict/precedence behavior chosen in
    design. Exercise Digger-compatible CLI import/export and the affected
