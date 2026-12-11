@@ -17,7 +17,6 @@ class StoryEaseGraphTest {
     fun groupsContributionsByExactStoryIds() = asyncSetup(object {
         val partyId = stubPartyId()
         val contribution = stubContribution().copy(
-            story = "CPL-1, team, issue, CPL-1",
             storyIds = listOf("CPL-1", "team, issue", "CPL-1", ""),
         )
         val report = ContributionReport(
@@ -28,7 +27,7 @@ class StoryEaseGraphTest {
         )
         val reports = listOf(pairOf(stubPlayer()) to report)
     }) exercise {
-        reports.contributionsByStory(useStoryIds = true)
+        reports.contributionsByStory()
     } verify { result ->
         result.assertIsEqualTo(mapOf("CPL-1" to listOf(contribution), "team, issue" to listOf(contribution)))
     }
@@ -36,7 +35,7 @@ class StoryEaseGraphTest {
     @Test
     fun keepsLegacyScalarWholeWhenUsingStoryIds() = asyncSetup(object {
         val partyId = stubPartyId()
-        val contribution = stubContribution().copy(story = "legacy, opaque", storyIds = null)
+        val contribution = stubContribution().copy(storyIds = listOf("legacy, opaque"))
         val report = ContributionReport(
             partyId = partyId,
             contributions = listOf(Record(partyId.with(contribution), null, false, Instant.DISTANT_PAST)),
@@ -45,7 +44,7 @@ class StoryEaseGraphTest {
         )
         val reports = listOf(pairOf(stubPlayer()) to report)
     }) exercise {
-        reports.contributionsByStory(useStoryIds = true)
+        reports.contributionsByStory()
     } verify { result ->
         result.assertIsEqualTo(mapOf("legacy, opaque" to listOf(contribution)))
     }

@@ -90,7 +90,6 @@ class SaveContributionCLITest {
                             hash = sourceContribution.lastCommit,
                             dateTime = sourceContribution.dateTime,
                             ease = sourceContribution.ease,
-                            story = sourceContribution.storyIds.joinToString(", "),
                             storyIds = sourceContribution.storyIds,
                             link = linkOverride,
                             semver = sourceContribution.semver,

@@ -16,7 +16,6 @@ fun Contribution.contributionInput(
     hash = lastCommit,
     dateTime = dateTime,
     ease = ease,
-    story = storyIds.joinToString(", "),
     storyIds = storyIds,
     link = link,
     semver = semver,

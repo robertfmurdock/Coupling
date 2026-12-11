@@ -85,7 +85,7 @@ private fun renderUnknownContributors(
             contributions = listOf(contribution),
             players = updatedPlayers,
             dispatchFunc = updatedDispatcher,
-            useStoryIds = false,
+            prereleasePresentation = false,
         )
     }
 }

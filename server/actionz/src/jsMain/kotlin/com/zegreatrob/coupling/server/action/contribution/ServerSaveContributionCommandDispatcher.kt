@@ -20,7 +20,6 @@ interface ServerSaveContributionCommandDispatcher : SaveContributionCommand.Disp
                         dateTime = input.dateTime,
                         hash = input.hash,
                         ease = input.ease,
-                        story = input.storyIds?.joinToString(", ") ?: input.story,
                         storyIds = input.storyIds,
                         link = input.link,
                         participantEmails = input.participantEmails,

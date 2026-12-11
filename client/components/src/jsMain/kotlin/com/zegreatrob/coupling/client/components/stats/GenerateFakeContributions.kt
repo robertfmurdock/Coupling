@@ -172,7 +172,6 @@ private fun LocalDateTime.toFakeContribution() = Contribution(
     hash = null,
     firstCommit = null,
     ease = (1..5).plus(null).random(),
-    story = null,
     link = null,
     participantEmails = emptySet(),
     label = if (Random.nextBoolean()) "fake" else "alternate",

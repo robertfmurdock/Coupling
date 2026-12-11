@@ -22,7 +22,6 @@ fun PartyContributionFragment.toModel() = partyRecord(
         name = name,
         participantEmails = participantEmails.toSet(),
         semver = semver,
-        story = story,
         storyIds = storyIds,
     ),
     modifyingUserEmail = modifyingUserEmail!!,

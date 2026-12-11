@@ -31,8 +31,7 @@ Location: `libraries/model/src/commonMain/kotlin/com/zegreatrob/coupling/model/C
 - `integrationDateTime: Instant?` - When code was integrated/merged
 - `cycleTime: Duration?` - Time from creation to integration
 - `ease: Int?` - Story points or efficiency metric
-- `story: String?` - Associated story/ticket
-- `storyIds: List<String>?` - Ordered story IDs; null identifies a legacy scalar record
+- `storyIds: List<String>` - Ordered story IDs
 - `commitCount: Int?` - Number of commits
 - `label: String?` - Custom tag for filtering
 
@@ -214,7 +213,7 @@ Location: `libraries/action/src/commonMain/kotlin/com/zegreatrob/coupling/action
   `schemeCategory10` but colors by visible series index, the cycle-time bars
   use Nivo `pastel1`; the default story volume view uses `schemePaired`.
 - **Tooltips:** Interactive with player names, dates, metrics
-- **Story IDs:** With prerelease enabled, story charts use exact nonblank IDs,
+- **Story IDs:** Story charts use exact nonblank IDs,
   count duplicate IDs once per contribution, and keep legacy scalar values
   whole. Volume is divided evenly among a contribution's distinct IDs; the
   ease chart includes the contribution once for each distinct ID. Volume chart

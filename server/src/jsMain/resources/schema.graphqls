@@ -147,7 +147,7 @@ type Contribution {
     participantEmails: [String!]!
     partyId: PartyId!
     semver: String
-    story: String
+    story: String @deprecated(reason: "Use storyIds; removal follows legacy client migration.")
     storyIds: [String!]!
     modifyingUserEmail: Email
     timestamp: DateTimeISO!
@@ -422,7 +422,7 @@ input ContributionInput {
     hash: String
     dateTime: DateTimeISO
     ease: Int
-    story: String
+    story: String @deprecated(reason: "Use storyIds; removal follows legacy client migration.")
     storyIds: [String!]
     link: String
     label: String

@@ -39,7 +39,7 @@ class DynamoContributionRepositoryTest {
     } exercise {
         repository.get(ContributionQueryParams(partyId, null, null))
     } verify { result ->
-        result.elements.map { it.story to it.storyIds }.assertIsEqualTo(listOf("legacy, opaque" to null))
+        result.elements.map { it.storyIds }.assertIsEqualTo(listOf(listOf("legacy, opaque")))
     }
 
     @Test
@@ -167,7 +167,7 @@ class DynamoContributionRepositoryTest {
                 ease = null,
                 firstCommit = null,
                 semver = null,
-                story = null,
+                storyIds = emptyList(),
                 link = null,
                 dateTime = null,
             ),

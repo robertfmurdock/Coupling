@@ -15,7 +15,6 @@ class ContributionCardTest {
     fun displaysEachStoryIdSeparately() = asyncSetup(object {
         val partyId = stubPartyId()
         val contribution = stubContribution().copy(
-            story = "CPL-117, team, issue",
             storyIds = listOf("CPL-117", "team, issue"),
             link = null,
         )
@@ -31,7 +30,7 @@ class ContributionCardTest {
     @Test
     fun displaysLegacyStoryAsOneValue() = asyncSetup(object {
         val partyId = stubPartyId()
-        val contribution = stubContribution().copy(story = "legacy, opaque", storyIds = null, link = null)
+        val contribution = stubContribution().copy(storyIds = listOf("legacy, opaque"), link = null)
     }) exercise {
         render(RenderOptions(wrapper = MemoryRouter)) {
             ContributionCard(partyId, contribution, emptyList(), null, true)
@@ -44,7 +43,6 @@ class ContributionCardTest {
     fun defaultCardKeepsLegacyDisplay() = asyncSetup(object {
         val partyId = stubPartyId()
         val contribution = stubContribution().copy(
-            story = "CPL-117, team, issue",
             storyIds = listOf("CPL-117", "team, issue"),
             link = null,
         )

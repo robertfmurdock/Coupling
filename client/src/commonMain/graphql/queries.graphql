@@ -193,7 +193,6 @@ fragment PartyContributionFragment on Contribution {
     name
     participantEmails
     semver
-    story
     storyIds
     partyId
     modifyingUserEmail

@@ -29,7 +29,6 @@ import react.dom.svg.TextAnchor
 external interface StoryEaseGraphProps : Props {
     var data: List<Pair<CouplingPair, ContributionReport>>
     var window: ContributionWindow
-    var useStoryIds: Boolean
 }
 
 val StoryEaseTick = FC<TickProps> { props ->
@@ -50,7 +49,7 @@ val StoryEaseTick = FC<TickProps> { props ->
 @ReactFunc
 val StoryEaseGraph by nfc<StoryEaseGraphProps> { props ->
     val (pairsToReports, window) = props
-    var storyContributions = pairsToReports.contributionsByStory(props.useStoryIds)
+    val storyContributions = pairsToReports.contributionsByStory()
 
     if (pairsToReports.flatMap { it.second.contributions }.isEmpty()) {
         return@nfc
@@ -105,30 +104,9 @@ val StoryEaseGraph by nfc<StoryEaseGraphProps> { props ->
     }
 }
 
-fun List<Pair<CouplingPair, ContributionReport>>.contributionsByStory(useStoryIds: Boolean = false): Map<String, List<Contribution>> {
+fun List<Pair<CouplingPair, ContributionReport>>.contributionsByStory(): Map<String, List<Contribution>> {
     val allContributions = flatMap { it.second.contributions.elements }
         .distinctBy { it.id }
-    if (useStoryIds) {
-        return allContributions.flatMap { contribution -> contribution.distinctStoryIds().map { it to contribution } }
-            .groupBy({ it.first }, { it.second })
-    }
-    val rawStoryContributions: Map<String, List<Contribution>> =
-        allContributions.groupBy { it.story }
-            .mapNotNull { (key, value) -> if (key != null) key to value else null }
-            .toMap()
-
-    val splitContributions = rawStoryContributions.flatMap {
-        if (it.key.contains(",")) {
-            it.key.split(",").map { story -> story to it.value }
-        } else {
-            emptyList()
-        }
-    }.toMap()
-
-    val storyContributions = rawStoryContributions.filter { !it.key.contains(",") }.toMutableMap()
-
-    splitContributions.forEach { (story, contributions) ->
-        storyContributions[story] = contributions + storyContributions[story].orEmpty()
-    }
-    return storyContributions.filter { it.value.isNotEmpty() }
+    return allContributions.flatMap { contribution -> contribution.distinctStoryIds().map { it to contribution } }
+        .groupBy({ it.first }, { it.second })
 }

@@ -46,7 +46,6 @@ fragment ContributionDetails on Contribution {
     name
     participantEmails
     semver
-    story
     storyIds
 }
 

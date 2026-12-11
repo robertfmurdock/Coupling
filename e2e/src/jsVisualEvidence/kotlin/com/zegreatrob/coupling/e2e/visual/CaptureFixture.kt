@@ -187,7 +187,7 @@ private suspend fun prepareParticipation(fixture: String, partyId: PartyId) {
             contributionId = ContributionId("participation-$index".toNotBlankString().getOrThrow()),
             participantEmails = participants,
             dateTime = day?.let { Instant.parse("2026-11-${it}T12:00:00Z") },
-            storyIds = if (fixture == STORY_FIXTURE) listOf("CPL-1", if (index % 2 == 0) "team, issue" else "CPL-12") else null,
+            storyIds = if (fixture == STORY_FIXTURE) listOf("CPL-1", if (index % 2 == 0) "team, issue" else "CPL-12") else emptyList(),
         )
     }
     sdk.fire(SaveContributionCommand(partyId, contributions))
@@ -318,7 +318,7 @@ private fun fixtureContributions(showStories: Boolean = false) = (1..5).map { in
         integrationDateTime = Instant.parse("2026-11-19T12:0$index:00Z"),
         cycleTime = if (index <= 3) (index * 10).minutes else null,
         commitCount = index,
-        storyIds = if (showStories && index == 5) listOf("CPL-117", "team, issue") else null,
+        storyIds = if (showStories && index == 5) listOf("CPL-117", "team, issue") else emptyList(),
     )
 }
 

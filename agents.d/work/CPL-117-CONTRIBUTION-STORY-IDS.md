@@ -12,6 +12,11 @@ contracts. This is not calibrated against a directly comparable completed card.
 
 **Started:** 2026-12-11 10:03 EST.
 
+**Revised remaining-work estimate (2026-12-11; low confidence):** 4 hours.
+Covers owner review, resulting changes and closeout after canonical-model
+validation. Review waits are additional calendar time; legacy-client resaves
+remain the largest compatibility uncertainty.
+
 ## Goal and constraints
 
 Give a contribution a real `storyIds` collection so multiple IDs from Digger
@@ -33,12 +38,9 @@ to existing consumers and presentation, as determined by the design.
 
 ## Plan and acceptance evidence
 
-1. Resolve whether an old client's full-state resave may replace an existing
-   multi-ID list with its scalar, or must preserve the list when unchanged.
-   The latter needs a concurrency-safe design for reading and replacing data.
-2. Obtain owner review of the prerelease story charts and contribution cards,
+1. Obtain owner review of the prerelease story charts and contribution cards,
    then promote the accepted UI by making it unconditional.
-3. Demonstrate at the owning boundaries that empty, single and multiple IDs
+2. Demonstrate at the owning boundaries that empty, single and multiple IDs
    survive save and read, including IDs containing punctuation; cover legacy
    records and old callers, and any conflict/precedence behavior chosen in
    design. Exercise Digger-compatible CLI import/export and the affected
@@ -93,6 +95,15 @@ to existing consumers and presentation, as determined by the design.
 - Prerelease contribution cards show nonblank IDs on separate lines, preserving
   their order and duplicates. The existing narrow overview extends beyond the
   viewport; both the baseline and changed card require horizontal scrolling.
+- Owner direction: use only the new collection in Coupling's internal models
+  and operations. Legacy scalar support belongs at the deprecated GraphQL edge;
+  old stored records are translated on repository read and the deprecated
+  scalar input delegates to the ordinary full-state save. This supersedes the
+  earlier coexistence of scalar and list in the core model and the proposed
+  compatibility-specific save path.
+- Story grouping now uses the canonical list in both feature states. The
+  prerelease flag still controls the reviewed presentation changes, including
+  the separate card rows, palette, legend and narrow chart sizing.
 
 ## Visual evidence
 

@@ -11,6 +11,8 @@ import com.zegreatrob.coupling.model.ContributionInput
 import com.zegreatrob.coupling.repository.validation.assertIsCloseToNow
 import com.zegreatrob.coupling.sdk.gql.GqlQuery
 import com.zegreatrob.coupling.sdk.mapper.toDomain
+import com.zegreatrob.coupling.sdk.schema.LegacyStoryReadQuery
+import com.zegreatrob.coupling.sdk.schema.LegacyStorySaveMutation
 import com.zegreatrob.coupling.sdk.schema.PartyContributionReportContributionsQuery
 import com.zegreatrob.coupling.sdk.schema.PartyContributionReportContributorsQuery
 import com.zegreatrob.coupling.sdk.schema.PartyContributionReportNumbersQuery
@@ -19,6 +21,7 @@ import com.zegreatrob.coupling.sdk.schema.PartyPairsContributionReportNumbersQue
 import com.zegreatrob.coupling.sdk.schema.type.ContributionWindow
 import com.zegreatrob.coupling.sdk.schema.type.ContributionsInput
 import com.zegreatrob.coupling.sdk.schema.type.PairListInput
+import com.zegreatrob.coupling.sdk.schema.type.SaveContributionInput
 import com.zegreatrob.coupling.stubmodel.roundToMillis
 import com.zegreatrob.coupling.stubmodel.stubContributionInput
 import com.zegreatrob.coupling.stubmodel.stubPartyDetails
@@ -37,17 +40,57 @@ import kotlin.time.Instant
 class SdkContributionTest {
 
     @Test
-    fun storyIdsSurviveSaveAndReadAlongsideLegacyStories() = asyncSetup(object {
+    @Suppress("DEPRECATION")
+    fun legacyGraphqlStoryDelegatesToCanonicalStoryIds() = asyncSetup(object {
         val party = stubPartyDetails()
-        val empty = stubContributionInput().copy(story = "ignored", storyIds = emptyList())
+        val legacyId = ContributionId.new()
+        val bothId = ContributionId.new()
+        val emptyId = ContributionId.new()
+        val inputs = listOf(
+            com.zegreatrob.coupling.sdk.schema.type.ContributionInput(
+                contributionId = legacyId,
+                participantEmails = emptyList(),
+                story = Optional.present("legacy, opaque"),
+            ),
+            com.zegreatrob.coupling.sdk.schema.type.ContributionInput(
+                contributionId = bothId,
+                participantEmails = emptyList(),
+                story = Optional.present("ignored"),
+                storyIds = Optional.present(listOf("first", "team, issue")),
+            ),
+            com.zegreatrob.coupling.sdk.schema.type.ContributionInput(
+                contributionId = emptyId,
+                participantEmails = emptyList(),
+                story = Optional.present("ignored"),
+                storyIds = Optional.present(emptyList()),
+            ),
+        )
+    }) {
+        savePartyState(party, emptyList(), emptyList())
+    } exercise {
+        sdk().executeMutation(LegacyStorySaveMutation(SaveContributionInput(party.id, inputs)))
+        sdk().fire(GqlQuery(LegacyStoryReadQuery(party.id)))
+    } verify { result ->
+        result?.party?.contributionReport?.contributions
+            ?.associate { it.id to (it.story to it.storyIds) }
+            .assertIsEqualTo(
+                mapOf(
+                    legacyId to ("legacy, opaque" to listOf("legacy, opaque")),
+                    bothId to ("first, team, issue" to listOf("first", "team, issue")),
+                    emptyId to (null to emptyList()),
+                ),
+            )
+    }
+
+    @Test
+    fun storyIdsSurviveSaveAndRead() = asyncSetup(object {
+        val party = stubPartyDetails()
+        val empty = stubContributionInput().copy(storyIds = emptyList())
         val multiple = stubContributionInput().copy(
-            story = "ignored",
             storyIds = listOf("CPL-117", "team, issue", "CPL-117", ""),
         )
-        val legacy = stubContributionInput().copy(story = "legacy, opaque", storyIds = null)
-        val single = stubContributionInput().copy(story = null, storyIds = listOf("one"))
-        val noStory = stubContributionInput().copy(story = null, storyIds = null)
-        val inputs = listOf(empty, multiple, legacy, single, noStory)
+        val single = stubContributionInput().copy(storyIds = listOf("one"))
+        val inputs = listOf(empty, multiple, single)
     }) {
         savePartyState(party, emptyList(), emptyList())
     } exercise {
@@ -55,14 +98,12 @@ class SdkContributionTest {
         sdk().fire(GqlQuery(PartyContributionReportContributionsQuery(party.id)))
     } verify { result ->
         result?.party?.contributionReport?.contributions
-            ?.associate { it.contributionDetails.id to (it.contributionDetails.story to it.contributionDetails.storyIds) }
+            ?.associate { it.contributionDetails.id to it.contributionDetails.storyIds }
             .assertIsEqualTo(
                 mapOf(
-                    empty.contributionId to ("" to emptyList()),
-                    multiple.contributionId to ("CPL-117, team, issue, CPL-117, " to listOf("CPL-117", "team, issue", "CPL-117", "")),
-                    legacy.contributionId to ("legacy, opaque" to listOf("legacy, opaque")),
-                    single.contributionId to ("one" to listOf("one")),
-                    noStory.contributionId to (null to emptyList()),
+                    empty.contributionId to emptyList(),
+                    multiple.contributionId to listOf("CPL-117", "team, issue", "CPL-117", ""),
+                    single.contributionId to listOf("one"),
                 ),
             )
     }
@@ -77,7 +118,7 @@ class SdkContributionTest {
                 hash = uuidString(),
                 dateTime = Clock.System.now().minus(Random.nextInt(60 * 60).seconds).roundToMillis(),
                 ease = Random.nextInt(),
-                story = uuidString(),
+                storyIds = listOf(uuidString()),
                 link = uuidString(),
                 commitCount = null,
                 name = null,
@@ -130,7 +171,7 @@ class SdkContributionTest {
                 hash = uuidString(),
                 dateTime = Clock.System.now().minus(Random.nextInt(60 * 60).seconds).roundToMillis(),
                 ease = Random.nextInt(),
-                story = uuidString(),
+                storyIds = listOf(uuidString()),
                 link = uuidString(),
                 commitCount = null,
                 name = null,
@@ -476,8 +517,7 @@ private fun ContributionInput.toExpectedContribution() = Contribution(
     dateTime = dateTime,
     hash = hash,
     ease = ease,
-    story = story,
-    storyIds = storyIds ?: listOfNotNull(story),
+    storyIds = storyIds,
     link = link,
     participantEmails = participantEmails,
     label = label,

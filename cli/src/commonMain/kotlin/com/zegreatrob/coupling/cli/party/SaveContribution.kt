@@ -69,7 +69,7 @@ class SaveContribution(
                         hash = hash,
                         dateTime = dateTime.ifBlank { null }?.let(Instant.Companion::parse),
                         ease = ease.ifBlank { null }?.toInt(),
-                        story = story.ifBlank { null },
+                        storyIds = listOfNotNull(story.ifBlank { null }),
                         link = link.ifBlank { null },
                         commitCount = null,
                         name = null,

@@ -12,7 +12,6 @@ data class Contribution(
     val firstCommit: String?,
     val firstCommitDateTime: Instant?,
     val ease: Int?,
-    val story: String?,
     val link: String?,
     val participantEmails: Set<String>,
     val label: String?,
@@ -21,7 +20,7 @@ data class Contribution(
     val cycleTime: Duration?,
     val commitCount: Int?,
     val name: String?,
-    val storyIds: List<String>? = null,
+    val storyIds: List<String> = emptyList(),
 )
 
 data class ContributionInput(
@@ -30,7 +29,6 @@ data class ContributionInput(
     val hash: String? = null,
     val dateTime: Instant? = null,
     val ease: Int? = null,
-    val story: String? = null,
     val link: String? = null,
     val semver: String? = null,
     val label: String? = null,
@@ -40,9 +38,9 @@ data class ContributionInput(
     val cycleTime: Duration? = null,
     val commitCount: Int? = null,
     val name: String? = null,
-    val storyIds: List<String>? = null,
+    val storyIds: List<String> = emptyList(),
 )
 
 data class ContributionQueryParams(val partyId: PartyId, val window: Duration?, val limit: Int?)
 
-fun Contribution.distinctStoryIds(): List<String> = (storyIds ?: listOfNotNull(story)).filter(String::isNotBlank).distinct()
+fun Contribution.distinctStoryIds(): List<String> = storyIds.filter(String::isNotBlank).distinct()

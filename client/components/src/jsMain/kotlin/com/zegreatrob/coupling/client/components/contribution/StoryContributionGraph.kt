@@ -45,7 +45,7 @@ external interface StoryContributionGraphProps : Props {
     var data: List<Contribution>
     var window: ContributionWindow
     var byPercent: Boolean
-    var useStoryIds: Boolean
+    var prereleasePresentation: Boolean
     var storyColorDomain: List<String>
 }
 
@@ -55,7 +55,7 @@ val StoryContributionGraph by nfc<StoryContributionGraphProps> { props ->
     val contributionsByDate = data.groupBy(contributionsByDate)
     val points = contributionsByDate.mapNotNull { group ->
         val date = group.key ?: return@mapNotNull null
-        dateContributionCountByStory(date, group.value, byPercent, props.useStoryIds)
+        dateContributionCountByStory(date, group.value, byPercent)
     }.sortedBy { it.x.unsafeCast<Double>() }.toTypedArray()
 
     val entries = contributionsByDate.entries
@@ -64,14 +64,8 @@ val StoryContributionGraph by nfc<StoryContributionGraphProps> { props ->
         mapNotNull
             .sortedWith { l, r -> l.first.compareTo(r.first) }
 
-    val stories = (
-        if (props.useStoryIds) {
-            sortedContributionsByDate.flatMap { it.second }.flatMap { it.distinctStoryIds() }.distinct()
-        } else {
-            points.flatMap { Object.keys(it).toList() }.distinct() - "x"
-        }
-        )
-        .sortedWith { a, b -> preferLargerRangeWithEarlierTimes(sortedContributionsByDate, a, b, props.useStoryIds) }
+    val stories = sortedContributionsByDate.flatMap { it.second }.flatMap { it.distinctStoryIds() }.distinct()
+        .sortedWith { a, b -> preferLargerRangeWithEarlierTimes(sortedContributionsByDate, a, b) }
     val xMinMillis = points.minOfOrNull { it.x.unsafeCast<Double>() }
     val xMaxMillis = points.maxOfOrNull { it.x.unsafeCast<Double>() }
     div {
@@ -85,7 +79,7 @@ val StoryContributionGraph by nfc<StoryContributionGraphProps> { props ->
         } else {
             val timeScale = scaleTime().domain(arrayOf(xMinMillis, xMaxMillis)).nice()
             val timeFormatter = timeFormat(scaledTimeFormat(xMinMillis, xMaxMillis))
-            val myColor = if (props.useStoryIds) {
+            val myColor = if (props.prereleasePresentation) {
                 scaleOrdinal().domain(props.storyColorDomain.toTypedArray()).range(schemeCategory10)
             } else {
                 scaleOrdinal().domain(stories.toTypedArray()).range(schemePaired)
@@ -133,8 +127,8 @@ val StoryContributionGraph by nfc<StoryContributionGraphProps> { props ->
                         Area {
                             key = Key("$story-area")
                             type = "monotone"
-                            dataKey = if (props.useStoryIds) "story:$story" else story
-                            if (props.useStoryIds) name = story
+                            dataKey = "story:$story"
+                            name = story
                             stackId = "2"
                             stroke = color
                             fill = color
@@ -145,9 +139,9 @@ val StoryContributionGraph by nfc<StoryContributionGraphProps> { props ->
                             if (!byPercent) {
                                 barSize = 2
                             }
-                            dataKey = if (props.useStoryIds) "story:$story" else story
-                            if (props.useStoryIds) {
-                                name = story
+                            dataKey = "story:$story"
+                            name = story
+                            if (props.prereleasePresentation) {
                                 legendType = "none"
                             }
                             stackId = "1"
@@ -165,10 +159,9 @@ private fun preferLargerRangeWithEarlierTimes(
     sortedContributionsByDate: List<Pair<LocalDate, List<Contribution>>>,
     a: JsString,
     b: JsString,
-    useStoryIds: Boolean,
 ): Int {
-    val (minA, maxA) = contiguousRange(sortedContributionsByDate, a, useStoryIds)
-    val (minB, maxB) = contiguousRange(sortedContributionsByDate, b, useStoryIds)
+    val (minA, maxA) = contiguousRange(sortedContributionsByDate, a)
+    val (minB, maxB) = contiguousRange(sortedContributionsByDate, b)
     return if (minA.compareTo(minB) != 0) {
         minA.compareTo(minB)
     } else if (maxA.compareTo(maxB) != 0) {
@@ -181,26 +174,17 @@ private fun preferLargerRangeWithEarlierTimes(
 private fun contiguousRange(
     sortedContributionsByDate: List<Pair<LocalDate, List<Contribution>>>,
     story: JsString,
-    useStoryIds: Boolean,
 ): Pair<Int, Int> {
     val minIndex =
         sortedContributionsByDate.indexOfFirst {
             it.second.any { contribution ->
-                if (useStoryIds) {
-                    story in contribution.distinctStoryIds()
-                } else {
-                    contribution.story == story || contribution.story?.contains(story) == true
-                }
+                story in contribution.distinctStoryIds()
             }
         }
     val maxIndex = sortedContributionsByDate.subList(minIndex + 1, sortedContributionsByDate.size)
         .indexOfFirst {
             it.second.all { contribution ->
-                if (useStoryIds) {
-                    story !in contribution.distinctStoryIds()
-                } else {
-                    contribution.story != story && contribution.story?.contains(story) == false
-                }
+                story !in contribution.distinctStoryIds()
             }
         }
     return Pair(minIndex, max(minIndex, if (maxIndex < 0) sortedContributionsByDate.size else maxIndex + minIndex))
@@ -210,40 +194,26 @@ internal fun dateContributionCountByStory(
     date: LocalDate,
     dateContributions: List<Contribution>,
     byPercent: Boolean,
-    useStoryIds: Boolean,
 ): LinePoint = Object.assign(
     LinePoint(
         x = date.atTime(0, 0).toInstant(TimeZone.currentSystemDefault()).toJSDate().getTime(),
         y = 0.0,
     ),
-    (
-        if (useStoryIds) {
-            dateContributions.map { it.distinctStoryIds() to 1 }
-        } else {
-            dateContributions.groupBy(Contribution::story).map { (story, contributions) ->
-                (story?.allDistinctStories() ?: emptyList()) to contributions.size
+    dateContributions.fold(recordOf<String, Double>()) { record, contribution ->
+        val stories = contribution.distinctStoryIds()
+        if (stories.isNotEmpty()) {
+            stories.forEach { storyName ->
+                val key = "story:$storyName"
+                val previousEntries = record[key].unsafeCast<Double?>() ?: 0.0
+                record[key] = previousEntries + (1.0 / stories.size)
             }
         }
-        )
-        .fold(recordOf<String, Double>()) { record, (stories, count) ->
-            if (stories.isEmpty()) {
-                record
-            } else {
-                stories.forEach { storyName ->
-                    val key = if (useStoryIds) "story:$storyName" else storyName
-                    val previousEntries = record[key].unsafeCast<Double?>() ?: 0.0
-                    val total = previousEntries + (count.toDouble() / stories.size)
-                    record[key] = total
-                }
-                record
-            }
-        }.also { record ->
-            if (byPercent) {
-                val stories = Object.keys(record)
-                val total = stories.sumOf { key: String -> record[key].unsafeCast<Double>() }
-                stories.forEach { key -> record[key] = record[key].unsafeCast<Double>() / total }
-            }
-        },
+        record
+    }.also { record ->
+        if (byPercent) {
+            val stories = Object.keys(record)
+            val total = stories.sumOf { key: String -> record[key].unsafeCast<Double>() }
+            stories.forEach { key -> record[key] = record[key].unsafeCast<Double>() / total }
+        }
+    },
 )
-
-private fun String.allDistinctStories(): List<String> = split(",").map { it.trim() }

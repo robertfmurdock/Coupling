@@ -239,6 +239,18 @@ query partyContributionReportContributionsQuery($partyId: PartyId!, $reportInput
     }
 }
 
+mutation legacyStorySave($input: SaveContributionInput!) {
+    saveContribution(input: $input)
+}
+
+query legacyStoryRead($partyId: PartyId!) {
+    party(input: {partyId: $partyId}) {
+        contributionReport {
+            contributions { id story storyIds }
+        }
+    }
+}
+
 query partyContributionReportNumbersQuery($partyId: PartyId!) {
     party(input: {partyId: $partyId}) {
         contributionReport {

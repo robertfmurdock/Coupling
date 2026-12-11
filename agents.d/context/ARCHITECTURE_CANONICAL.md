@@ -184,6 +184,15 @@ that needs to invoke the work explicitly.
 Describe repositories by their domain and operations. Small Kotlin interfaces
 support composition within that design.
 
+### Compatibility at boundaries
+
+Keep one canonical domain representation inside Coupling. Translate legacy API
+and stored-data formats at the boundary that accepts or emits them; do not carry
+obsolete fields and fallback rules through commands, models, and consumers.
+Keep supported legacy APIs delegated to the canonical operation, mark them
+deprecated, and state the condition for removing them. Preserve existing data
+without inventing structure that its stored representation cannot establish.
+
 ## Persistence and concurrent writes
 
 Keep ordinary inserts and full-state saves simple. Preserve each accepted

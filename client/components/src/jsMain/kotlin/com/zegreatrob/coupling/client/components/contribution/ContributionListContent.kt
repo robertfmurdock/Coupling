@@ -38,7 +38,7 @@ external interface ContributionListContentProps : Props {
     var setWindow: (ContributionWindow) -> Unit
     var players: List<Player>
     var dispatchFunc: DispatchFunc<SavePlayerCommand.Dispatcher>
-    var useStoryIds: Boolean
+    var prereleasePresentation: Boolean
 }
 
 @ReactFunc
@@ -123,7 +123,7 @@ val ContributionListContent by nfc<ContributionListContentProps> { props ->
                             contribution = contribution,
                             players = props.players,
                             onPlayerClick = onPlayerClick,
-                            useStoryIds = props.useStoryIds,
+                            prereleasePresentation = props.prereleasePresentation,
                         )
                     }
                 }

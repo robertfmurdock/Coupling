@@ -46,7 +46,7 @@ external interface ContributionVisualizationProps : Props {
     var commander: Commander
     var party: PartyDetails
     var spinsUntilFullRotation: Int
-    var useStoryIds: Boolean
+    var prereleasePresentation: Boolean
 }
 
 @ReactFunc
@@ -69,7 +69,7 @@ val ContributionVisualization by nfc<ContributionVisualizationProps> { props ->
         PairFrequencyControls(
             pairsContributions = pairsContributions,
             omittedContributions = omittedContributions,
-            responsiveStories = props.useStoryIds,
+            responsiveStories = props.prereleasePresentation,
             window = window,
             setWindow = {
                 setWindow(it)
@@ -85,11 +85,11 @@ val ContributionVisualization by nfc<ContributionVisualizationProps> { props ->
 
                 AllContributionsLineOverTime -> AllContributionsLineGraph(data.allContributions(), window)
 
-                StoryContributionsOverTime -> StoryContributionGraph(data.allContributions(), window, false, props.useStoryIds, storyColorDomain)
+                StoryContributionsOverTime -> StoryContributionGraph(data.allContributions(), window, false, props.prereleasePresentation, storyColorDomain)
 
-                StoryContributionsPercentOverTime -> StoryContributionGraph(data.allContributions(), window, true, props.useStoryIds, storyColorDomain)
+                StoryContributionsPercentOverTime -> StoryContributionGraph(data.allContributions(), window, true, props.prereleasePresentation, storyColorDomain)
 
-                Visualization.StoryEaseGraph -> StoryEaseGraph(data, window, props.useStoryIds)
+                Visualization.StoryEaseGraph -> StoryEaseGraph(data, window)
 
                 PairContributionsLineOverTime -> PairContributionsLineGraph(data, window)
 
