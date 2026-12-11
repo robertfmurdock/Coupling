@@ -15,6 +15,14 @@ included different scopes and environment waits.
 
 **Started:** 2026-12-10 18:11 EST.
 
+**Completed:** approximately 2026-12-10 20:33 EST, after the final full gate
+and integration of the implementation slices on `master`. **Elapsed:** about
+2 hours 20 minutes, including an approximately 15-minute interruption of
+unknown cause. **Focused:** approximately 1.5–2 hours, excluding that
+interruption and unattended validation. The work took less than the initial
+estimate because the existing runner APIs covered the selected queries and
+structured bulk reads remained appropriate for several collections.
+
 ## Goal and constraints
 
 Make shared E2E tests easier to read and more trustworthy by reducing custom
@@ -42,40 +50,16 @@ comes from the rendered page. `check` runs the scenario through WDIO today;
 `:e2e:playwrightRun` exercises the same scenario through Playwright. After
 CPL-110, the remaining runner retains the same behavioral evidence.
 
-## Plan and acceptance evidence
+## Outcome and acceptance evidence
 
-1. Inventory shared test reads and waits, starting with CPL-107. Identify
-   visible text, roles, labels, values and scoped collections that can use
-   existing capabilities; note snapshots that have a concrete reason to remain.
-   The new all-contributions empty-state DOM scan is a first candidate for the
-   existing visible-text wait. Review absent and hidden elements, duplicate text,
-   scoped relationships, timeouts and failure messages on both runners.
-2. Update [Browser and UI testing](../context/TESTING_BROWSER.md#shared-e2e-tests-and-the-playwright-pilot)
-   to prefer user-facing queries and simple, non-branching test logic. Replace
-   the blanket direction to use DOM snapshots with the justified-use rule above;
-   keep guidance at its authoritative home and aligned with
-   [Testing](../context/TESTING.md). State the expected runner semantics rather
-   than assuming the two libraries behave identically.
-3. Migrate the shared tests in small, independently releasable slices. Add only
-   generic query operations needed by real scenarios, with thin translations in
-   both adapters. Keep interactions and assertions readable at the call site;
-   remove snapshot helpers and runner wiring when their last use disappears.
-   Preserve evidence for active and retired participants, summary values,
-   visualization data and controls, and statistics, as well as the other shared
-   scenarios selected by the inventory. Keep existing smoke tests honest about
-   what they observe.
-4. For each materially changed observation, establish that it catches a
-   plausible missing or hidden result and cannot pass from an unrelated match;
-   use a focused reversible fault where the evidence is uncertain. Check bounded
-   readiness and timeout behavior where it matters. Run focused scenarios on
-   both runners and `./gradlew check` for each slice. Compare relevant test
-   durations under similar conditions when changes add substantial browser
-   round trips; record measurements and conditions rather than claiming a
-   speedup without a baseline.
-5. Review the whole change for readability, branch and abstraction count,
-   preserved test intent and remaining justified snapshots. Record the inventory
-   outcome and any concrete remaining gaps; update the guidance and card if the
-   migration or CPL-110 changes the applicable runner boundary.
+Shared scenarios use named controls, visible text and runner waits for the
+observations they can express directly. Remaining bulk and geometry reads are
+inventoried below. The [browser guidance](../context/TESTING_BROWSER.md#shared-e2e-tests-and-the-playwright-pilot)
+records the intended semantics and known runner differences. Focused checks and
+reversible faults covered the changed observations; each slice passed the full
+gate. The complete Playwright suite and a fresh-ID full gate passed in the
+whole-change review. [CPL-114](../work/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md) tracks
+the separately discovered indistinguishable party-link names.
 
 ## Execution Log
 
@@ -130,7 +114,7 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   removing the last party-configuration snapshot. An incorrect checked state
   failed on both runners. One focused WDIO scenario on the warm local stack took
   3.725 seconds before and 5.175 seconds after; these single observations do not
-  establish typical timing, but show the cost of the additional browser calls.
+  establish typical timing or isolate the cost of the additional browser calls.
   One Playwright fault attempt encountered `ERR_NETWORK_IO_SUSPENDED` warnings;
   its rerun reached the intended assertion and the restored scenario passed.
   The first full gate lost its WDIO browser session during pin deletion; later
@@ -144,7 +128,7 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   unrelated navigation, causing a test timeout and subsequent failures; it was
   retried once the environment resumed. The retry passed tests but log validation
   picked up two unattributed events from the interrupted run under the reused run
-  ID; [CPL-109](CPL-109-PER_INVOCATION_TEST_RUN_ID.md) documents this cache
+  ID; [CPL-109](../work/CPL-109-PER_INVOCATION_TEST_RUN_ID.md) documents this cache
   behavior and the no-configuration-cache workaround.
 - The overview summary keeps one structured read for four related metrics but
   requires both each term and value to be visible. Hiding Contributors passed
@@ -168,3 +152,60 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   be visible. The party links share the accessible name “Party Home Page”, so
   the visibility wait uses the card ID; hiding a card failed on both runners.
   WDIO's visibility failure now includes the selector.
+- Whole-change review tested a hidden participant plus unrelated matching text:
+  both runners rejected the two matches rather than passing. It also found that
+  WDIO's accessible-role query reports a zero-size select present while
+  Playwright reports it not visible. The existing badge scenario needs absence,
+  hidden, and normally displayed states; retain the thin translations and record
+  the zero-size difference in the browser guidance.
+
+## Remaining snapshot inventory
+
+- Contribution summaries and participation tables read related label/value or
+  header/cell collections together; their assertions now exclude hidden values.
+  Participant collections preserve exact membership and the association with
+  the contribution or selector, with visible-name waits for readiness.
+- Statistics read the party, rotation and complete report/card collections in
+  one call. Player configuration retains the preview and ordered roster reads;
+  both now require visible cards. Party and pin card reads retain IDs and names
+  for navigation and true deletion, where hidden-but-present cards must still
+  count. Party links currently share an accessible name, as noted above.
+- Visualization smoke tests enumerate all offered options in one call; runner
+  visibility and browser-error policy establish only that the control remains
+  usable and no error was reported, not that every chart renders correct data.
+  The participation scenario carries the detailed visualization evidence.
+- Touch drag-and-drop reads grouped player/pin assignments in bulk; its runner
+  code also evaluates geometry and touch completion. These observations need
+  grouping or geometry and remain until a user-facing query can express them
+  without losing the asserted relationships.
+
+## Closeout review
+
+**Component map.** Shared scenarios call the extended
+[`E2eBrowser`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/E2eBrowser.kt)
+for named inputs, checkboxes, selects and bounded visibility. The existing
+[WDIO adapter](../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/WdioE2eBrowser.kt)
+and [Playwright adapter](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/PlaywrightE2eBrowser.kt)
+translate those operations to their respective runners. Existing shared bulk
+reads remain where they carry grouped identities, multiple related values, or
+geometry; the inventory above explains their callers and limits.
+
+**Evidence walkthrough.** A contributor can read
+[`newPinIsSaved`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PartyAndPinConfigE2ETest.kt)
+as a save followed by a visible-name wait, and
+`partyEditsAreSavedAndReloaded` checks named controls after reopening. The
+[contribution overview](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/ContributionOverviewPageE2ETest.kt)
+and [participation](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/ContributionVisualizationPageE2ETest.kt)
+scenarios preserve related values and fail the hidden-value faults described in
+the log. The [statistics scenarios](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/StatisticsE2ETest.kt)
+check visible report and player collections, including a retired-player fault.
+The full WDIO gate and complete Playwright suite exercise the same shared bodies;
+the logs above distinguish simulated faults from normal passing runs.
+
+**Whole-change review.** Reviewed the entire diff with Testing and the Testmints
+skill for phases and sensitivity, and reviewed the adapters for ownership,
+runner semantics and unnecessary abstraction. The review exposed the zero-size
+runner difference and the shared party-link name, documented above and in
+[CPL-114](../work/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md). No production UI behavior or
+build logic changed. Snapshot visibility checks cover layout and CSS visibility,
+not opacity, occlusion or viewport exposure; they are not visual-regression tests.

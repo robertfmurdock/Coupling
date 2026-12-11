@@ -140,6 +140,11 @@ runner provides a small adapter for the page operations the test needs.
   from the page text an adapter waits for.
   A select's `isVisible` is an immediate observation, not a readiness wait;
   establish that the relevant page state has loaded before asserting absence.
+  WDIO uses Testing Library's accessible-role query, while Playwright also
+  requires a nonempty rendered box. A zero-size accessible select can therefore
+  be reported present by WDIO and not visible by Playwright.
+  Snapshot checks using client rectangles and CSS `visibility` detect common
+  hidden states but do not establish opacity, occlusion, or viewport exposure.
 - Run Playwright with `./gradlew :e2e:playwrightRun`. It isn't part of
   `check` or the `master` build until cutover. Until then it isn't a
   requirement. Other changes don't need to keep it passing and may leave it

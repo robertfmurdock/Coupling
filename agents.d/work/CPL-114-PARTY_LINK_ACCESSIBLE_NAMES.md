@@ -33,5 +33,5 @@ Unsaved previews remain noninteractive.
 
 ## Execution Log
 
-- Identified during [CPL-113](CPL-113-USER_FACING_E2E_READS.md): the shared
+- Identified during [CPL-113](../work_completed/CPL-113-USER_FACING_E2E_READS.md): the shared
   party-list test cannot distinguish its owned parties by accessible link name.

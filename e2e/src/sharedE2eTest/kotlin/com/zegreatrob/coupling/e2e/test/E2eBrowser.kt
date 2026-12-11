@@ -2,8 +2,8 @@ package com.zegreatrob.coupling.e2e.test
 
 /**
  * The browser operations shared E2E tests use, implemented once per runner. Lookups find exactly one element by role
- * and accessible name when used. [waitForText] fails if the text isn't shown within ten seconds. [navigateBy] accepts
- * and records every dialog, waiting up to five seconds for the path to change.
+ * and accessible name when used. [waitForText] uses bounded lookup and visibility waits. [navigateBy] accepts and
+ * records every dialog, waiting up to five seconds for the path to change.
  */
 internal interface E2eBrowser {
     suspend fun goTo(path: String)
