@@ -26,10 +26,6 @@ class CdnLookupCommand :
     SuspendingCliktCommand(
         name = "cdn-lookup",
     ) {
-    private val lookupConfigBase64 by option(
-        "--lookup-config-base64",
-        hidden = true,
-    )
     private val configFile by option(
         "--config",
         help = "Read lookup configuration from this JSON file.",
@@ -55,9 +51,9 @@ class CdnLookupCommand :
     override fun help(context: Context) = "Generate pinned CDN URLs for installed npm packages."
 
     override suspend fun run() {
-        val lookupConfig = processLookupConfig(lookupConfigBase64, configFile)
+        val lookupConfig = readConfigFileText(configFile)?.let(::decodeLookupConfig) ?: CdnLookupConfig()
         generateCdnLookup(libraries, lookupConfig, cdnProvider = selectedProvider(providerName))
-            .let { result -> formatResult(result, output, usesCompatibilityOutput = lookupConfigBase64 != null) }
+            .let { result -> formatResult(result, output) }
             .let(::echo)
     }
 }
@@ -70,23 +66,10 @@ private fun selectedProvider(providerName: String): CdnProvider = runCatching { 
         )
     }
 
-private fun formatResult(result: CdnLookupResult, output: String, usesCompatibilityOutput: Boolean): String {
-    if (usesCompatibilityOutput) return result.toUrlMapJson()
-    return when (output) {
-        "json" -> result.toJson()
-        else -> result.toJson()
-    }
+private fun formatResult(result: CdnLookupResult, output: String): String = when (output) {
+    "json" -> result.toJson()
+    else -> result.toJson()
 }
-
-private fun processLookupConfig(encodedConfig: String?, configFile: String): CdnLookupConfig {
-    val config = encodedConfig?.let(::decodeBase64) ?: readConfigFileText(configFile)
-    return config?.let(::decodeLookupConfig) ?: CdnLookupConfig()
-}
-
-private fun decodeBase64(encodedConfig: String): String = js("Buffer.from")(encodedConfig, "base64")
-    .unsafeCast<dynamic>()
-    .toString("utf8")
-    .unsafeCast<String>()
 
 private fun readConfigFileText(configFile: String): String? = if (existsSync(configFile)) {
     readFileSync(configFile, BufferEncoding.utf8)
