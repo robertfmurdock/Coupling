@@ -85,19 +85,75 @@ Establish CA-path trust from the currently deployed chains. Reuse
 
 ## Plan
 
-0. Record the assessment start before substantial investigation.
-1. Confirm Chrome’s announced scope and inventory supported endpoints, deployed
-   TLS termination and certificate ownership. Identify access gaps that affect
-   the trust decision.
-2. Assess Chrome trust first. Verify the live certificate paths and relevant
-   provider issuance and renewal options, then assess the transport and
-   authentication recommendations using the existing inventory.
-3. Record findings and evidence on this card and create or link the warranted
-   follow-ups. Close once each finding has a disposition and any deadline risk
-   has an explicit owner and next action.
+1. Finish inventorying browser dependencies, redirects, DNS and deployed mappings;
+   check Chrome's built paths and client-dependent certificate selection.
+2. Establish provider renewal and migration plans, assess remaining transport
+   recommendations, and assign decisions and follow-ups. The known AWS blocker
+   is owned by [CPL-119](CPL-119-CHROME-TRUST-MIGRATION.md), and browser
+   dependencies by [CPL-120](CPL-120-BROWSER-DEPENDENCY-TRUST.md).
+3. Complete the acceptance evidence and closeout review; leave this card open
+   until the remaining provider and browser-path questions have dispositions.
+
+## Findings so far — 2026-12-11
+
+[Google](https://blog.google/security/keeping-https-connections-safe-in-chrome/)
+still states that Chrome intends to distrust CA keys using ECDSA P-256 on
+March 15, 2027. The leaf key is a separate recommendation, not the trigger.
+
+SNI OpenSSL handshakes on December 11 currently verify successfully, but the
+following paths are **affected** by that announced policy. Each served a
+P-256 leaf and Amazon ECDSA 256 M04 intermediate (P-256), followed by Amazon
+Root CA 3 (P-256, cross-signed by RSA Starfield). OpenSSL built to the locally
+trusted Amazon Root CA 3; the cross-sign does not eliminate the P-256 CA keys.
+The three REST domains terminate at regional API Gateway; the socket and asset
+names terminate at CloudFront. AWS ACM issues and renews their certificates;
+the Coupling maintainer owns attachment and DNS configuration.
+
+| Hostnames | Caller and attached ACM certificate |
+| --- | --- |
+| `coupling.zegreatrob.com` and `assets.zegreatrob.com` | Browser navigation, API, CLI and shared assets; `*.zegreatrob.com` |
+| `sandbox.coupling.zegreatrob.com`, `prerelease.coupling.zegreatrob.com`, `socket.coupling.zegreatrob.com` | Browser, API and live updates; `*.coupling.zegreatrob.com` |
+| `socket.sandbox.coupling.zegreatrob.com` | Browser live updates; `*.sandbox.coupling.zegreatrob.com` |
+| `socket.prerelease.coupling.zegreatrob.com` | Browser live updates; `*.prerelease.coupling.zegreatrob.com` |
+
+Read-only API Gateway and CloudFront inventories confirmed these attachments;
+the production page names the asset, socket and Auth0 hosts. ACM reports the
+four wildcard certificates Amazon-issued, renewal eligible and expiring April
+15, 2027. For `*.zegreatrob.com`, the last renewal succeeded with DNS
+validation. DNS ownership is external to Route 53 in this account: the hosted
+zone list was empty. ACM [randomly assigns intermediates](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html),
+so renewal eligibility alone does not establish a compliant future path.
+
+The Auth0 tenant `zegreatrob.us.auth0.com` currently presents a P-256 leaf,
+Let's Encrypt YE1 and Root YE intermediates (both P-384), and ISRG Root X2
+(P-384, cross-signed by RSA ISRG Root X1). OpenSSL verified to X2. This
+observed path is clear of P-256 CA keys; Auth0 owns issuance and renewal.
+Sign-in depends on this host. Chrome's own path and other certificate choices
+remain to be checked.
+
+The production HTML also loads `esm.sh`, `cdnjs.cloudflare.com`,
+`fonts.googleapis.com`, `fonts.gstatic.com`, `kit.fontawesome.com`, and
+`www.googletagmanager.com`. Their sampled SNI chains each used P-256 Google
+Trust Services WE1 or WE2 intermediates, so the observed paths are affected;
+providers own these certificates. `esm.sh` supplies the application's module
+imports, making its continuity material to loading the app. `cdn.jsdelivr.net`
+used a sampled RSA leaf, RSA-4096 intermediate and RSA-4096 GlobalSign Root
+R46. These are sampled paths, not guarantees of alternate certificate selection,
+hostname coverage or future renewal. Confirm providers' migration timelines and
+recheck by January 15, 2027, leaving time to replace critical dependencies.
+
+All seven Coupling-owned host probes and the Auth0 probe negotiated
+`X25519MLKEM768` with this OpenSSL client. This is observed negotiation, not
+proof of every browser's choice. The managed CloudFront-to-API Gateway hop
+remains unobserved; [transport findings](../context/POST_QUANTUM_TRANSPORT.md)
+and [CPL-79](../work_completed/CPL-79-JVM_CLI_HYBRID_TLS.md) retain the
+earlier distinctions and JVM disposition.
 
 ## Execution log
 
 - 2026-12-04. Chrome’s announcement makes CA-path verification the priority.
   CPL-77’s leaf-key and hybrid negotiation observations provide a starting
   inventory for the other recommendations.
+- 2026-12-11. Live probes found affected AWS and third-party issuer paths;
+  opened CPL-119 for AWS trust migration and CPL-120 for browser dependencies.
+  The assessment remains open for provider continuity and remaining path evidence.
