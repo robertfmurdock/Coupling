@@ -15,6 +15,8 @@ earlier remaining-work range is preserved in Git history.
 See the [timing evidence](../research/work-card-timing-retrospective.md); the
 available intervals are not calibrated forecasts.
 
+**Started:** 2026-12-11 approximately 15:20 -0500.
+
 ## Goal and constraints
 
 Determine whether Coupling’s supported browser endpoints will remain trusted
@@ -83,6 +85,7 @@ Establish CA-path trust from the currently deployed chains. Reuse
 
 ## Plan
 
+0. Record the assessment start before substantial investigation.
 1. Confirm Chrome’s announced scope and inventory supported endpoints, deployed
    TLS termination and certificate ownership. Identify access gaps that affect
    the trust decision.
