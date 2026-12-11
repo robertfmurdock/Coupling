@@ -156,3 +156,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - Statistics bulk reads now count visible report headings and require visible
   party and rotation values. Hiding a report heading passed the old assertion
   and yielded 14 instead of 15 on both runners after the change.
+- Badge-disabled coverage now checks the named selector's visibility rather than
+  inferring it from an empty option list. Both runners returned true for the
+  displayed selector and false for hidden and absent selectors.

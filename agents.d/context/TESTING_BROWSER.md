@@ -138,6 +138,8 @@ runner provides a small adapter for the page operations the test needs.
   Library lookup also rejects ambiguous text. Scope or distinguish observations
   so unrelated or hidden matches cannot satisfy them. Keep fixture text distinct
   from the page text an adapter waits for.
+  A select's `isVisible` is an immediate observation, not a readiness wait;
+  establish that the relevant page state has loaded before asserting absence.
 - Run Playwright with `./gradlew :e2e:playwrightRun`. It isn't part of
   `check` or the `master` build until cutover. Until then it isn't a
   requirement. Other changes don't need to keep it passing and may leave it

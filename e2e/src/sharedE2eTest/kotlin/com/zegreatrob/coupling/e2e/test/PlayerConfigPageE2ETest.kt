@@ -165,9 +165,8 @@ class PlayerConfigPageE2ETest {
             savePlayers(morgan)
         } exercise {
             openPlayerConfig(morgan)
-            browser.readPlayerConfig()
-        } verify { view ->
-            view.badgeOptions.assertIsEqualTo(emptyList())
+        } verify {
+            browser.select("Badge").isVisible().assertIsEqualTo(false)
         }
     }
 

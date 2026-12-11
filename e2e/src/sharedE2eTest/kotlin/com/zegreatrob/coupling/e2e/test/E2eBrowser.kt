@@ -38,6 +38,7 @@ internal interface E2eSelect {
     suspend fun selectOption(label: String)
     suspend fun selectedLabel(): String
     suspend fun waitForVisible()
+    suspend fun isVisible(): Boolean
 }
 
 internal data class Navigation(val path: String, val dialogs: List<String>)
