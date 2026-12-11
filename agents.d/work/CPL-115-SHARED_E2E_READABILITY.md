@@ -80,8 +80,9 @@ improvements; then repeat whole-change closeout.
   the pointer mechanics. Retired-player setup names the retired players and
   the result names both observed fields. The overview summary instead exposed
   four unlabelled values; name the metrics while preserving the bulk read and
-  structural comparison. Statistics and participation also use positional
-  observations and remain to be assessed in focused follow-on slices.
+  structural comparison. Statistics and participation likewise converted named
+  snapshots to positional lists or triples; keep their named fields visible in
+  the assertions while retaining the same expected values and complete lists.
 
 ## Previous closeout review
 

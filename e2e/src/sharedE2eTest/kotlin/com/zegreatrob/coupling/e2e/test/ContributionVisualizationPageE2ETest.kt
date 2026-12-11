@@ -80,14 +80,12 @@ class ContributionVisualizationPageE2ETest {
     } exercise {
         browser.select("Display as").selectOption("Percentage")
         waitUntil(5_000) { browser.evaluate(participationSnapshot).cells.toList().contains("66.67%") }
-        browser.evaluate(participationSnapshot).let { listOf(it.headers.toList(), it.cells.toList(), it.omissions.toList()) }
+        browser.evaluate(participationSnapshot)
     } verify { view ->
-        view.assertIsEqualTo(
-            listOf(
-                listOf("Date", "Alex (${alex.email})", "Alex (${otherAlex.email})"),
-                listOf("66.67%", "33.33%"),
-                listOf("Records without a contribution date omitted: 1.", "Records without participants omitted: 1."),
-            ),
+        view.headers.toList().assertIsEqualTo(listOf("Date", "Alex (${alex.email})", "Alex (${otherAlex.email})"))
+        view.cells.toList().assertIsEqualTo(listOf("66.67%", "33.33%"))
+        view.omissions.toList().assertIsEqualTo(
+            listOf("Records without a contribution date omitted: 1.", "Records without participants omitted: 1."),
         )
     }
 

@@ -47,9 +47,11 @@ class StatisticsE2ETest {
     } exercise {
         open()
         waitUntil(5_000) { browser.evaluate(statisticsSnapshot).pairReports == 15 }
-        browser.evaluate(statisticsSnapshot).let { listOf(it.partyName, it.rotation, it.pairReports.toString()) }
+        browser.evaluate(statisticsSnapshot)
     } verify { view ->
-        view.assertIsEqualTo(listOf(party.name, "5", "15"))
+        view.partyName.assertIsEqualTo(party.name)
+        view.rotation.assertIsEqualTo("5")
+        view.pairReports.assertIsEqualTo(15)
     }
 
     @Test
@@ -59,9 +61,11 @@ class StatisticsE2ETest {
     } exercise {
         open()
         waitUntil(5_000) { browser.evaluate(statisticsSnapshot).playerNames.count { it == players[1].name } >= 2 }
-        browser.evaluate(statisticsSnapshot).let { Triple(it.partyName, it.rotation, it.playerNames.toList().sorted()) }
+        browser.evaluate(statisticsSnapshot)
     } verify { view ->
-        view.assertIsEqualTo(Triple(party.name, "1", listOf(players[1].name, players[1].name)))
+        view.partyName.assertIsEqualTo(party.name)
+        view.rotation.assertIsEqualTo("1")
+        view.playerNames.toList().sorted().assertIsEqualTo(listOf(players[1].name, players[1].name))
     }
 }
 
