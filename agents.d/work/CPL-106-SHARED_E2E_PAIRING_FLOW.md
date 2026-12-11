@@ -34,11 +34,9 @@ scenarios run once through the WDIO adapter.
 
 ## Plan and acceptance evidence
 
-1. Inventory the remaining cases, their fixtures, assertions, dialogs and
-   page operations.
-2. Move the prepare-to-spin and pair-assignment pages in releasable commits. The WDIO count in
-   `check` stays the same, and the Playwright count grows by the cases moved.
-3. Apply the same reversible fault on both runners for the spin result, a
+1. Move the pair-assignment page scenarios. The WDIO count in `check` stays
+   the same, and the Playwright count grows by the cases moved.
+2. Apply the same reversible fault on both runners for the spin result, a
    saved-and-reloaded assignment and a dialog outcome.
 
 ## Execution Log
@@ -47,3 +45,6 @@ scenarios run once through the WDIO adapter.
   adding Playwright coverage. Deletion now checks the confirmation and the
   surviving assignment ID. The remaining page migrations and cross-runner fault
   checks are still needed.
+- Moved the six prepare-to-spin cases. Their disposable parties make each spin
+  independent; the shared tests suppress perpetual CSS animation so Playwright
+  can click moving controls, while checking the rendered results and dialogs.
