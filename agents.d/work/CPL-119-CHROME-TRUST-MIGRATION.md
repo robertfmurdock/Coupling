@@ -23,6 +23,9 @@ Supported Coupling clients may be required to upgrade their connectivity;
 most are Chrome, and the distributed CLI can require a version update. Verify
 the actual minimum versions and any independently operated callback clients
 before selecting and deploying a certificate.
+Use an AWS-supported, managed issuance and renewal path. Coupling will migrate
+as quickly as practical when AWS provides it; separately managed certificate
+issuance or renewal is outside this card's scope.
 
 ## Feature flow
 
@@ -56,10 +59,10 @@ names share `*.zegreatrob.com`, also attached to `www.zegreatrob.com`.
 1. Maintainer: send the prepared questions below to AWS Support and confirm
    access to the authoritative DNS account. Reassess the response by January
    15, 2027. Provider response and DNS administration access are unresolved.
-2. Compare a managed compatible issuance path and, if necessary, a separately
-   managed imported certificate, including renewal and supported key types.
-   Test issuance and attachment without relying on overlapping regional
-   wildcard certificates. Roll out and verify with recovery time before target.
+2. Establish AWS's supported compatible issuance and renewal path and supported
+   key types. Test issuance and attachment without relying on overlapping
+   regional wildcard certificates. Roll out and verify as quickly as practical,
+   with recovery time before target where AWS's schedule permits.
 
 ## Prepared AWS Support questions
 
@@ -127,3 +130,7 @@ expected schedule. Certificate ARNs can be supplied privately with the case.
   P-384 a practical candidate without preserving every older client; establish
   supported versions and verify browser, CLI, SDK and callback connectivity
   before rollout. The issuer and renewal guarantees remain unresolved.
+- 2026-12-11. The maintainer requires AWS-supported, managed certificate
+  issuance and renewal. Coupling will migrate promptly when AWS provides a
+  compatible path; operating a separate certificate renewal process is out of
+  scope. AWS's availability and guarantees therefore remain a dependency.
