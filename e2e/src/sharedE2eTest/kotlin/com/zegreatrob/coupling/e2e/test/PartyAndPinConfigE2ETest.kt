@@ -93,6 +93,8 @@ class PartyAndPinConfigE2ETest {
     } verify { cards ->
         cards.assertContains(PartyCardView(first.id.value.toString(), first.name))
         cards.assertContains(PartyCardView(second.id.value.toString(), second.name))
+        browser.element("[data-party-id=\"${first.id.value}\"]").waitForVisible()
+        browser.element("[data-party-id=\"${second.id.value}\"]").waitForVisible()
     }
 
     @Test

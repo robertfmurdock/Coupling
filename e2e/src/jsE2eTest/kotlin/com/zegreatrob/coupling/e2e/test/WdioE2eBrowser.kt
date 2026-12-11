@@ -36,11 +36,11 @@ private class WdioE2eBrowser(private val dialogs: MutableList<String>) : E2eBrow
 
     override fun button(name: String) = clickable { byRole("button", name) }
     override fun link(name: String) = clickable { byRole("link", name) }
-    override fun checkbox(name: String): E2eCheckbox = object : E2eCheckbox, E2eClickable by clickable({ byRole("checkbox", name) }) {
+    override fun checkbox(name: String): E2eCheckbox = object : E2eCheckbox, E2eClickable by clickable(find = { byRole("checkbox", name) }) {
         override suspend fun checked() = byRole("checkbox", name).isSelected()
     }
 
-    override fun element(selector: String) = clickable { WebdriverElement(selector) }
+    override fun element(selector: String) = clickable(selector) { WebdriverElement(selector) }
 
     override fun textbox(name: String) = input { byRole("textbox", name) }
 
@@ -71,10 +71,10 @@ private class WdioE2eBrowser(private val dialogs: MutableList<String>) : E2eBrow
 
 private suspend fun byRole(role: String, name: String) = TestingLibraryBrowser.getByRole(role, RoleOptions(name = name))
 
-private fun clickable(find: suspend () -> WebdriverElement) = object : E2eClickable {
+private fun clickable(description: String = "element", find: suspend () -> WebdriverElement) = object : E2eClickable {
     override suspend fun click() = find().click()
     override suspend fun waitForVisible() {
-        WebdriverBrowser.waitUntil({ find().isDisplayed() }, 10_000, "element to be visible")
+        WebdriverBrowser.waitUntil({ find().isDisplayed() }, 10_000, "$description to be visible")
     }
 }
 

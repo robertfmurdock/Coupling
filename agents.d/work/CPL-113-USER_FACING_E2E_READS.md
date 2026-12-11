@@ -164,3 +164,7 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   despite the separately visible roster link with the same name.
 - The scoped roster collection now excludes hidden cards. Hiding one player
   passed the prior assertion and failed the revised assertion on both runners.
+- Party-list assertions retain ID/name matching and require each owned card to
+  be visible. The party links share the accessible name “Party Home Page”, so
+  the visibility wait uses the card ID; hiding a card failed on both runners.
+  WDIO's visibility failure now includes the selector.
