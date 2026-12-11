@@ -10,7 +10,6 @@ import com.zegreatrob.coupling.model.party.PartyId
 import com.zegreatrob.coupling.model.pin.Pin
 import com.zegreatrob.coupling.model.pin.PinId
 import com.zegreatrob.coupling.sdk.CouplingSdkDispatcher
-import com.zegreatrob.minassert.assertContains
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.action.ActionCannon
 import com.zegreatrob.testmints.async.asyncTestTemplate
@@ -86,22 +85,18 @@ private val partyForPinDeletion = withParty(PartyDetails(PartyId("pin-config-del
 class PartyAndPinConfigE2ETest {
 
     @Test
-    fun partyListShowsOwnedParties() = withTwoParties {
+    fun partyListShowsOwnedParties() = withTwoParties() exercise {
         browser.openPartyList()
-    } exercise {
-        browser.readPartyCards()
-    } verify { cards ->
-        cards.assertContains(PartyCardView(first.id.value.toString(), first.name))
-        cards.assertContains(PartyCardView(second.id.value.toString(), second.name))
-        browser.element("[data-party-id=\"${first.id.value}\"]").waitForVisible()
-        browser.element("[data-party-id=\"${second.id.value}\"]").waitForVisible()
+    } verify {
+        browser.link("${first.name} home page").waitForVisible()
+        browser.link("${second.name} home page").waitForVisible()
     }
 
     @Test
     fun partyCardNavigatesToItsPartyPage() = partyForNavigation {
         browser.openPartyList()
     } exercise {
-        browser.element("[data-party-id=\"${party.id.value}\"]").click()
+        browser.link("${party.name} home page").click()
         waitUntil(5_000L) { browser.path() == "/${party.id.value}/pairAssignments/current/" }
     } verify {
         browser.path().assertIsEqualTo("/${party.id.value}/pairAssignments/current/")

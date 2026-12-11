@@ -39,11 +39,11 @@ class PageKeyboardOrderTest {
     }) {
         renderNavigation {
             ConfigHeader {
-                party = PartyDetails(PartyId("keyboard-party"))
+                party = PartyDetails(PartyId("keyboard-party"), name = "Keyboard Party")
                 +"A party"
             }
         }
-        screen.getByRole("link", RoleOptions(name = "Party Home Page")).focus()
+        screen.getByRole("link", RoleOptions(name = "Keyboard Party home page")).focus()
     } exercise {
         (1..10).map {
             actor.tab().await()

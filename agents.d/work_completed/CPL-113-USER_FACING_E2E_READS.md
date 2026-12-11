@@ -58,7 +58,7 @@ inventoried below. The [browser guidance](../context/TESTING_BROWSER.md#shared-e
 records the intended semantics and known runner differences. Focused checks and
 reversible faults covered the changed observations; each slice passed the full
 gate. The complete Playwright suite and a fresh-ID full gate passed in the
-whole-change review. [CPL-114](../work/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md) tracks
+whole-change review. [CPL-114](CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md) tracks
 the separately discovered indistinguishable party-link names.
 
 ## Execution Log
@@ -215,6 +215,6 @@ the logs above distinguish simulated faults from normal passing runs.
 skill for phases and sensitivity, and reviewed the adapters for ownership,
 runner semantics and unnecessary abstraction. The review exposed the zero-size
 runner difference and the shared party-link name, documented above and in
-[CPL-114](../work/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md). No production UI behavior or
+[CPL-114](CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md). No production UI behavior or
 build logic changed. Snapshot visibility checks cover layout and CSS visibility,
 not opacity, occlusion or viewport exposure; they are not visual-regression tests.

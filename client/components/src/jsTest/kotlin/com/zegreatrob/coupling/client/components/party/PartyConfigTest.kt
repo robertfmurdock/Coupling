@@ -36,6 +36,26 @@ import kotlin.test.Test
 class PartyConfigTest {
 
     @Test
+    fun partyLinksIdentifyTheirPartyAndDestination() = setup(object {
+        val first = PartyDetails(PartyId("first-party"), name = "First Party")
+        val second = PartyDetails(PartyId("second-party"), name = "Second Party")
+        val unnamed = PartyDetails(PartyId("unnamed-party"))
+    }) exercise {
+        render(RenderOptions(wrapper = TestRouter)) {
+            PartyCard { party = first }
+            PartyCard { party = second }
+            PartyCard { party = unnamed }
+        }
+    } verify {
+        screen.getByRole("link", RoleOptions(name = "First Party home page"))
+            .getAttribute("href").assertIsEqualTo("/first-party/pairAssignments/current/")
+        screen.getByRole("link", RoleOptions(name = "Second Party home page"))
+            .getAttribute("href").assertIsEqualTo("/second-party/pairAssignments/current/")
+        screen.getByRole("link", RoleOptions(name = "unnamed-party home page"))
+            .getAttribute("href").assertIsEqualTo("/unnamed-party/pairAssignments/current/")
+    }
+
+    @Test
     fun newPartyCardsAreStaticPreviews() = setup(object {
         val expectedParty = PartyDetails(stubPartyId(), name = "Unsaved party")
     }) exercise {

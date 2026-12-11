@@ -36,6 +36,9 @@ The contribution sequence is defined in [AGENTS.md](../../AGENTS.md).
 - Preserve established visual placement when changing semantics or keyboard
   navigation. Ask the user before repositioning existing controls or changing
   header arrangements unless that layout change is already authorized.
+- Write accessible names and descriptions as clear, natural phrases when spoken,
+  with enough context to identify the control and its purpose. Consider how a
+  screen reader user encounters them independently of surrounding visual content.
 - Prefer code that expresses its intent. Retain comments explaining reasons and
   constraints that the code cannot express. Comments describe the code as it
   is, not how it changed: leave replaced approaches and the reasons for a

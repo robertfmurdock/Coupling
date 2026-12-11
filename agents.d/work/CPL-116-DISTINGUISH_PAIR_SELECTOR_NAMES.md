@@ -50,5 +50,5 @@ pair.
   therefore appear to receive the same checkbox name. Existing component tests
   select by `pairName` but do not cover duplicate-name selector options. The
   participation table already qualifies duplicate names; verify actual selector
-  behavior before changing it. [CPL-114](CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
+  behavior before changing it. [CPL-114](../work_completed/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
   separately owns party-card link names.

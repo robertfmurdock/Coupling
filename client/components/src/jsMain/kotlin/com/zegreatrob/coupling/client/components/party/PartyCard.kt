@@ -64,7 +64,7 @@ val PartyCard by nfc<PartyCardProps> { props ->
     } else {
         Link {
             to = props.party.id.currentPairsPath()
-            visuallyHidden { +"Party Home Page" }
+            visuallyHidden { +"${props.party.name?.takeIf { it.isNotBlank() } ?: props.party.id.value} home page" }
             partyCardContent(props)
         }
     }

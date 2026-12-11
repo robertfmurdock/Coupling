@@ -44,7 +44,7 @@ Compared the player, party and pin configuration scenarios with their
 pre-sharing versions. Named controls, explicit save waits and dialog observations
 remain; individual assertions now pair each named field with its expected value.
 The existing guidance covers the resulting principle. Both runners exercised
-the affected scenarios, and the full check passed on retry. [CPL-114](../work/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
+the affected scenarios, and the full check passed on retry. [CPL-114](CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
 continues to own party-link accessible names.
 
 The reopened review surveyed every remaining shared scenario and its relevant
