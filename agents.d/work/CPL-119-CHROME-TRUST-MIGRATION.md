@@ -100,3 +100,21 @@ expected schedule. Certificate ARNs can be supplied privately with the case.
   `ns58.domaincontrol.com`; this identifies nameservers, not the administrator
   or proof of write access. Confirm access before relying on replacement DNS.
   No issuance or attachment was changed. Provider guarantees remain open.
+- 2026-12-11. Public review: AWS's [December 2 PQ statement](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/)
+  discusses AWS API endpoint migration and promises updated guidance; it does
+  not commit to replacement of customer ACM certificates. The reviewed
+  [ACM guidance](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html)
+  assigns intermediates randomly by certificate type and does not specify a
+  Chrome migration or renewal-chain guarantee. No such public commitment was
+  found in this search; this does not rule out private communications.
+  [DNS renewal guidance](https://docs.aws.amazon.com/acm/latest/userguide/dns-renewal-validation.html)
+  states 198-day certificates renew 45 days before expiry. The production
+  wildcard's current September 29–April 15 validity is approximately 198 days,
+  implying routine renewal around March 1, after our February 15 target and
+  shortly before Chrome's cutoff; do not rely on it as a migration plan.
+  An [independent December 6 experiment](https://dev.classmethod.jp/en/articles/acm-chrome-p256-ca-chain/)
+  observed P-384 ACM chains on regional API Gateway and CloudFront, and found
+  restricted clients unable to connect to a P-384-only ALB. This is evidence
+  for a candidate, not an AWS guarantee or proof of Coupling client support.
+  API Gateway's [documented 2048-bit public-key limit](https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-specify-certificate-for-custom-domain-name.html)
+  remains ambiguous about algorithms; confirm it with AWS and test our policy.
