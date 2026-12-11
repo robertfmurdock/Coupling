@@ -51,3 +51,6 @@ Playwright.
   source set, so each runner exercises isolation and cleanup.
 - Moved the About and user configuration route checks to the shared browser
   adapter; removed their now-unused WDIO page objects.
+- Moved client-log reload and export-status coverage to the shared adapter.
+  Changing the download status caused its assertion to fail in both runners;
+  the original status was restored.
