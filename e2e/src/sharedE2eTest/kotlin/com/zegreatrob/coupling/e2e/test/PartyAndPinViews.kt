@@ -2,30 +2,10 @@ package com.zegreatrob.coupling.e2e.test
 
 internal data class PartyCardView(val id: String, val name: String?)
 
-internal data class PartyConfigView(
-    val name: String?,
-    val callSigns: Boolean,
-    val badges: Boolean,
-    val defaultBadge: String?,
-    val altBadge: String?,
-    val pairingRule: String?,
-)
-
 internal data class PinCardView(val id: String, val name: String)
 
 internal suspend fun E2eBrowser.readPartyCards() = evaluate(partyCardsSnapshot).let { snapshot ->
     snapshot.ids.zip(snapshot.names).map { (id, name) -> PartyCardView(id, name) }
-}
-
-internal suspend fun E2eBrowser.readPartyConfig() = evaluate(partyConfigSnapshot).let { view ->
-    PartyConfigView(
-        name = view.name,
-        callSigns = view.callSigns,
-        badges = view.badges,
-        defaultBadge = view.defaultBadge,
-        altBadge = view.altBadge,
-        pairingRule = view.pairingRule,
-    )
 }
 
 internal suspend fun E2eBrowser.readPinCards() = evaluate(pinCardsSnapshot).let { view ->
@@ -35,15 +15,6 @@ internal suspend fun E2eBrowser.readPinCards() = evaluate(pinCardsSnapshot).let 
 private external interface PartyCardsSnapshot {
     val ids: Array<String>
     val names: Array<String>
-}
-
-private external interface PartyConfigSnapshot {
-    val name: String?
-    val callSigns: Boolean
-    val badges: Boolean
-    val defaultBadge: String?
-    val altBadge: String?
-    val pairingRule: String?
 }
 
 private external interface PinCardsSnapshot {
@@ -57,24 +28,6 @@ private val partyCardsSnapshot: () -> PartyCardsSnapshot = js(
         return {
             ids: cards.map(card => card.getAttribute('data-party-id')),
             names: cards.map(card => card.innerText),
-        };
-    })""",
-)
-
-private val partyConfigSnapshot: () -> PartyConfigSnapshot = js(
-    """(function() {
-        const field = name => Array.from(document.querySelectorAll('input')).find(input =>
-            input.labels && Array.from(input.labels).some(label => label.innerText.trim() === name));
-        const value = name => { const input = field(name); return input ? input.value : null; };
-        const checked = name => { const input = field(name); return input ? input.checked : false; };
-        const rule = document.querySelector('#pairing-rule option:checked');
-        return {
-            name: value('Name'),
-            callSigns: checked('Enable Call Signs'),
-            badges: checked('Enable Badges'),
-            defaultBadge: value('Default Badge Name'),
-            altBadge: value('Alt Badge Name'),
-            pairingRule: rule ? rule.label : null,
         };
     })""",
 )

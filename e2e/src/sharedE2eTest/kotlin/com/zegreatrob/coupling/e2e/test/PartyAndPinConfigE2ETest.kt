@@ -127,14 +127,12 @@ class PartyAndPinConfigE2ETest {
         browser.waitForText("Different name")
         openPartyConfig()
     } verify {
-        browser.readPartyConfig().let { view ->
-            view.name.assertIsEqualTo("Different name")
-            view.callSigns.assertIsEqualTo(true)
-            view.badges.assertIsEqualTo(true)
-            view.defaultBadge.assertIsEqualTo("New Default Badge Name")
-            view.altBadge.assertIsEqualTo("New Alt Badge Name")
-            view.pairingRule.assertIsEqualTo("Prefer Different Badges (Beta)")
-        }
+        browser.textbox("Name").value().assertIsEqualTo("Different name")
+        browser.checkbox("Enable Call Signs").checked().assertIsEqualTo(true)
+        browser.checkbox("Enable Badges").checked().assertIsEqualTo(true)
+        browser.textbox("Default Badge Name").value().assertIsEqualTo("New Default Badge Name")
+        browser.textbox("Alt Badge Name").value().assertIsEqualTo("New Alt Badge Name")
+        browser.select("Pairing Rule").selectedLabel().assertIsEqualTo("Prefer Different Badges (Beta)")
     }
 
     @Test

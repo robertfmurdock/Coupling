@@ -37,7 +37,10 @@ private class PlaywrightE2eBrowser(private val page: Page, private val dialogs: 
 
     override fun button(name: String) = clickable(role("button", name))
     override fun link(name: String) = clickable(role("link", name))
-    override fun checkbox(name: String) = clickable(role("checkbox", name))
+    override fun checkbox(name: String): E2eCheckbox = object : E2eCheckbox, E2eClickable by clickable(role("checkbox", name)) {
+        override suspend fun checked(): Boolean = role("checkbox", name).native.asDynamic().isChecked()
+            .unsafeCast<Promise<Boolean>>().await()
+    }
 
     override fun element(selector: String) = clickable(page.locator(selector))
 

@@ -10,7 +10,7 @@ internal interface E2eBrowser {
     suspend fun waitForText(text: String)
     fun button(name: String): E2eClickable
     fun link(name: String): E2eClickable
-    fun checkbox(name: String): E2eClickable
+    fun checkbox(name: String): E2eCheckbox
     fun element(selector: String): E2eClickable
     fun textbox(name: String): E2eInput
     fun combobox(name: String): E2eInput
@@ -28,6 +28,10 @@ internal interface E2eClickable {
 internal interface E2eInput {
     suspend fun fill(value: String)
     suspend fun value(): String
+}
+
+internal interface E2eCheckbox : E2eClickable {
+    suspend fun checked(): Boolean
 }
 
 internal interface E2eSelect {

@@ -36,7 +36,9 @@ private class WdioE2eBrowser(private val dialogs: MutableList<String>) : E2eBrow
 
     override fun button(name: String) = clickable { byRole("button", name) }
     override fun link(name: String) = clickable { byRole("link", name) }
-    override fun checkbox(name: String) = clickable { byRole("checkbox", name) }
+    override fun checkbox(name: String): E2eCheckbox = object : E2eCheckbox, E2eClickable by clickable({ byRole("checkbox", name) }) {
+        override suspend fun checked() = byRole("checkbox", name).isSelected()
+    }
 
     override fun element(selector: String) = clickable { WebdriverElement(selector) }
 

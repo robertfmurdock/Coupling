@@ -126,3 +126,13 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - Default pairing-rule and saved-badge scenarios read the selected option label
   through their named selects. Both runners exercised attribute-backed and
   text-backed option labels; an incorrect default rule failed before migration.
+- The party save-and-reload scenario reads its six named controls directly,
+  removing the last party-configuration snapshot. An incorrect checked state
+  failed on both runners. One focused WDIO scenario on the warm local stack took
+  3.725 seconds before and 5.175 seconds after; these single observations do not
+  establish typical timing, but show the cost of the additional browser calls.
+  One Playwright fault attempt encountered `ERR_NETWORK_IO_SUSPENDED` warnings;
+  its rerun reached the intended assertion and the restored scenario passed.
+  The first full gate lost its WDIO browser session during pin deletion; later
+  tests then reported invalid sessions. No matching recent Chrome crash report
+  was found, so the full gate was retried outside the sandbox.
