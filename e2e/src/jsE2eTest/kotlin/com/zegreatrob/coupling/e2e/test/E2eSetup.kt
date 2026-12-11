@@ -72,19 +72,40 @@ internal suspend fun withE2eTestLifecycle(test: suspend () -> Unit) {
     }
 }
 
-/** Runs a shared scenario in the E2E lifecycle, signed in with animations and third-party avatars disabled. */
+private var signedInRunReady = false
+private var signedInPageNeedsReset = false
+
+internal fun invalidateSignedInRun() {
+    signedInRunReady = false
+}
+
+/** Runs a shared scenario with per-test diagnostics and a reusable signed-in page. */
 internal suspend fun withSignedInE2eTest(test: suspend () -> Unit) = withE2eTestLifecycle {
-    WebdriverBrowser.setUrl("")
-    js(
-        """
-            browser.execute(function() {
-                sessionStorage.setItem('animationDisabled', 'true');
-                sessionStorage.setItem('thirdPartyAvatarsDisabled', 'true');
-            });
-        """,
-    ).unsafeCast<Promise<Unit>>().await()
-    TestLogin.login()
-    test()
+    if (!signedInRunReady) {
+        WebdriverBrowser.setUrl("")
+        js(
+            """
+                browser.execute(function() {
+                    sessionStorage.setItem('animationDisabled', 'true');
+                    sessionStorage.setItem('thirdPartyAvatarsDisabled', 'true');
+                });
+            """,
+        ).unsafeCast<Promise<Unit>>().await()
+        TestLogin.login()
+        signedInRunReady = true
+        signedInPageNeedsReset = false
+    }
+    if (signedInPageNeedsReset) {
+        WebdriverBrowser.setLocation("/parties/")
+        signedInPageNeedsReset = false
+    }
+    try {
+        test()
+    } catch (failure: Throwable) {
+        signedInPageNeedsReset = true
+        throw failure
+    }
+    WebdriverBrowser.setLocation("/parties/")
 }
 
 private fun installExecuteAsyncCompatibilityShim() {

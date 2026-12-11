@@ -19,6 +19,7 @@ internal fun withE2eBrowser(test: suspend (E2eBrowser) -> Unit) = CoroutineScope
 
 internal fun withUnauthenticatedE2eBrowser(test: suspend (E2eBrowser) -> Unit) = CoroutineScope(Dispatchers.Default).promise {
     withE2eTestLifecycle {
+        invalidateSignedInRun()
         WebdriverBrowser.setLocation("/api/health")
         WebdriverBrowser.execute(null, js("(function() { localStorage.clear(); sessionStorage.setItem('animationDisabled', 'true'); })"))
         useWdioBrowser(test)

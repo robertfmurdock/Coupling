@@ -8,9 +8,11 @@
 
 **Estimate:** No initial estimate was recorded; the card was requested after the investigation and measurements were underway.
 
-**Completed:** 2026-12-11, about 1:58 p.m. EST, when the validated fix and record were committed on `master`.
+**First completed:** 2026-12-11, about 1:58 p.m. EST, when the comparison and fixture-name fix were committed on `master`.
 
-**Elapsed:** About 30 minutes, including browser runs. **Focused:** About 15–25 minutes of investigation, implementation, review and measurement coordination.
+**Reopened:** 2026-12-11, about 2:04 p.m. EST, to reuse the WDIO signed-in browser. No remaining-work estimate was recorded before this follow-up began.
+
+**Elapsed:** About 55 minutes across both sessions, including browser runs and a short pause. **Focused:** About 25–40 minutes of investigation, implementation, review and measurement coordination.
 
 ## Goal and constraints
 
@@ -28,7 +30,7 @@ Question → full Gradle E2E tasks against the local HTTPS stack → repeated wa
 
 ## Outcome
 
-The shared scenario tolerates other parties using the former fixed name. The measurements inform the separate runner cutover decision; they do not attribute the historical timing difference to any single change.
+The shared scenario tolerates other parties using the former fixed name. WDIO reuses its signed-in browser while retaining per-test diagnostics and returning to the party list between scenarios. The measurements inform the separate runner cutover decision.
 
 ## Execution Log
 
@@ -37,6 +39,8 @@ The shared scenario tolerates other parties using the former fixed name. The mea
 - The shared scenario now derives the edited name from its disposable party's unique ID, retaining the save, wait, reopen and field assertions. Both focused adapters exercised the intended scenario successfully with the historical data present.
 - Warm Gradle command times in seconds, including local stack checks and runner startup, with tasks forced to execute and runs sequential: pre-port WDIO **54, 49, 49**; current WDIO **109, 110, 111**; current Playwright **51, 51, 50**. Medians are **49, 110 and 51 seconds**, respectively. The current runners were alternated; the pre-port samples were taken earlier from a temporary source snapshot. These are three samples on one machine, not a reliability study or a controlled adapter-only benchmark. The pre-port first warm run also calculated the task graph; the subsequent runs reused its configuration cache.
 - Full `check` passed after the fix. Current Playwright remains an opt-in runner; [CPL-110](../work/CPL-110-PLAYWRIGHT_E2E_CUTOVER.md) owns any cutover decision.
+- A temporary probe measured 48.5 seconds across 60 WDIO shared-scenario sign-ins and initial navigations. WDIO now signs in once, invalidates that state before the anonymous flow clears storage, and signs in on the next authenticated entry. It returns to the party list after successful tests to unmount forms; failures retain their page for diagnostics before the next entry resets it. A full-page reset passed but removed the timing benefit; retaining the mounted page caused consecutive pin scenarios to interfere.
+- Fresh warm WDIO runs after reuse and the party-list reset took **74, 74 and 75 seconds** for 73 cases, versus the earlier 71-case median of 110 seconds. Two new fixture tests cover reuse and restoration after anonymous browsing. Forcing repeated login made the reuse test fail; omitting invalidation made the restoration test fail. These runs preceded a failure-only diagnostic preservation adjustment; the successful path is unchanged. Full `check` passed with the final change.
 
 ## Closeout Review
 
@@ -44,3 +48,4 @@ The shared scenario tolerates other parties using the former fixed name. The mea
 - **Failure → fix:** The existing [party-edit scenario](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PartyAndPinConfigE2ETest.kt) owns the edited name and uses the existing disposable fixture's ID to distinguish it. Its focused WDIO and Playwright runs passed with historical data present, and the subsequent full runs retained the save and reload assertions.
 - **Finding → decision:** Current Playwright's 51-second median was less than half current WDIO's 110 seconds in these samples. The pre-port WDIO median was 49 seconds, but different revisions and case counts preclude attributing the gap to the shared adapter alone.
 - **Whole-change review:** Reviewed the scenario with Testing and Testmints guidance: the save remains the action, the wait observes the saved name, and the reload checks the edited fields. The change adds no production code or new helper; no further refactor was needed. Three samples per runner are limited evidence about variation and reliability.
+- **WDIO reuse:** The authenticated fixture retains the per-test diagnostic lifecycle, reuses the login, and resets the app route between successful scenarios. The fixture tests exercise retained credentials and recovery from anonymous state; the existing consecutive pin scenarios detect the observed form-state interference. Failure-page capture remains ahead of the next entry's reset. Review of the test flow and fixture ownership found no further in-scope refactor.
