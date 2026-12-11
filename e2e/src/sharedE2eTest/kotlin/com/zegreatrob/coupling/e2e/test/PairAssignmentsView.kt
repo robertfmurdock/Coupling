@@ -14,6 +14,15 @@ internal data class PairAssignmentsView(
 internal const val SWAP_ACTION = "Swap with…"
 internal const val MOVE_ACTION = "Move to…"
 
+// Pulsating controls and their animated parents never become stable for Playwright's real pointer click.
+internal val disableControlAnimations: () -> Unit = js(
+    """(function() {
+        const style = document.createElement('style');
+        style.textContent = '* { animation: none !important; }';
+        document.head.appendChild(style);
+    })""",
+)
+
 internal external interface AssignedPairsSnapshot {
     val players: Array<Array<String>>
     val pins: Array<Array<String>>

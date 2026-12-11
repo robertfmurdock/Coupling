@@ -35,7 +35,7 @@ private class SpinContext(val sdk: ActionCannon<CouplingSdkDispatcher>, val brow
     suspend fun prepare() {
         browser.goTo("/${party.id.value}/prepare/")
         browser.waitForText("Please select players to spin.")
-        browser.evaluate(disableButtonAnimation)
+        browser.evaluate(disableControlAnimations)
     }
 
     suspend fun spin(): Navigation {
@@ -88,7 +88,7 @@ class PrepareToSpinPageE2ETest {
         sdk.fire(SavePairAssignmentsCommand(party.id, PairingSet(PairingSetId.new(), Clock.System.now(), pairs)))
         browser.goTo("/${party.id.value}/pairAssignments/new")
         browser.element(".current-pair-assignments").waitForVisible()
-        browser.evaluate(disableButtonAnimation)
+        browser.evaluate(disableControlAnimations)
     } exercise {
         browser.button(players[0].name).click()
         browser.button("Swap with…").click()
@@ -169,14 +169,5 @@ private val unpairedPlayerIds: () -> Array<String> = js(
             element.textContent.trim() === 'Unpaired players' && element.children.length === 0);
         return label ? Array.from(label.parentElement.querySelectorAll('[data-player-id]'))
             .map(card => card.getAttribute('data-player-id')) : [];
-    })""",
-)
-
-// Pulsating controls and their animated parents never become stable for Playwright's real pointer click.
-private val disableButtonAnimation: () -> Unit = js(
-    """(function() {
-        const style = document.createElement('style');
-        style.textContent = '* { animation: none !important; }';
-        document.head.appendChild(style);
     })""",
 )

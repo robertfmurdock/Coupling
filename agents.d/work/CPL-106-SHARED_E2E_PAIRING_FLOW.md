@@ -34,10 +34,9 @@ scenarios run once through the WDIO adapter.
 
 ## Plan and acceptance evidence
 
-1. Move the pair-assignment page scenarios. The WDIO count in `check` stays
-   the same, and the Playwright count grows by the cases moved.
-2. Apply the same reversible fault on both runners for the spin result, a
+1. Apply the same reversible fault on both runners for the spin result, a
    saved-and-reloaded assignment and a dialog outcome.
+2. Review the whole change and close the card.
 
 ## Execution Log
 
@@ -48,3 +47,5 @@ scenarios run once through the WDIO adapter.
 - Moved the six prepare-to-spin cases. Their disposable parties make each spin
   independent; the shared tests suppress perpetual CSS animation so Playwright
   can click moving controls, while checking the rendered results and dialogs.
+- Moved the ten current-pairs scenarios, including roster, call signs and
+  navigation. The animation workaround is shared with prepare-to-spin.
