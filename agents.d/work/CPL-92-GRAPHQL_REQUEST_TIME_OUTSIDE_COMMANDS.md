@@ -189,3 +189,11 @@ Today's exercisable operation is the Party Configuration load, which uses
   `PartyListQuery` itself took 145 ms; GraphQL execution and the remaining
   middleware time cannot be separated with these records. The concurrent
   catalog-initialization slice was still local at this observation.
+- 2026-12-11 — Before deploying concurrent catalog initialization, a direct
+  `GET /api/health` at 20:10:31 UTC returned 200. Its request log recorded
+  538.8 ms, including ten sequential `ensureTableExists` intervals totaling
+  approximately 263.6 ms; the checks ran from 20:10:31.562 to 20:10:31.845
+  UTC. Lambda reported 1,471.9 ms initialization separately. The client
+  observed 3.07 s including network and initialization. These are one cold
+  invocation, not a latency distribution. Query the API Lambda log group for
+  request ID `f971ca89-a4eb-43dc-a3d6-afb5c2600af2` to reproduce the records.
