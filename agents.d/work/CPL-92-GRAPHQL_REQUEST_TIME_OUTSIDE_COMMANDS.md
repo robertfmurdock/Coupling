@@ -163,3 +163,8 @@ Today's exercisable operation is the Party Configuration load, which uses
   could add work for selections that do not request details. The measured
   request cost does not justify that contract change yet; revisit if log volume
   or cold-cache latency becomes an observed problem.
+- 2026-12-11 — Initialize the legacy catalog's independent repositories
+  concurrently, waiting for all before returning it. `PLAYER` and `USER` stay
+  sequential because both create secondary indexes and DynamoDB requires such
+  table creations to be sequential. The cold-request benefit remains to be
+  measured after release.

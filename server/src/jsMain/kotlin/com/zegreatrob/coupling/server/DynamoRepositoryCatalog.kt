@@ -25,6 +25,8 @@ import com.zegreatrob.coupling.repository.player.PlayerEmailRepository
 import com.zegreatrob.coupling.repository.secret.SecretRepository
 import com.zegreatrob.coupling.repository.slack.SlackAccessRepository
 import com.zegreatrob.coupling.repository.user.UserRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlin.time.Clock
 
 class DynamoRepositoryCatalog private constructor(
@@ -45,20 +47,33 @@ class DynamoRepositoryCatalog private constructor(
     UserIdProvider,
     ClockProvider {
     companion object {
-        suspend operator fun invoke(userId: UserId, clock: Clock) = DynamoRepositoryCatalog(
-            userId,
-            clock,
-            DynamoPartyRepository(userId, clock),
-            DynamoPlayerRepository(userId, clock),
-            DynamoPairAssignmentDocumentRepository(userId, clock),
-            DynamoPinRepository(userId, clock),
-            DynamoUserRepository(userId, clock),
-            DynamoLiveInfoRepository(userId, clock),
-            DynamoSecretRepository(userId, clock),
-            DynamoSlackRepository(userId, clock),
-            DynamoDiscordRepository(userId, clock),
-            DynamoDiscordOAuthRepository(clock),
-            DynamoContributionRepository(userId, clock),
-        )
+        suspend operator fun invoke(userId: UserId, clock: Clock) = coroutineScope {
+            val party = async { DynamoPartyRepository(userId, clock) }
+            // DynamoDB requires tables with secondary indexes to be created sequentially.
+            val playerAndUser = async { DynamoPlayerRepository(userId, clock) to DynamoUserRepository(userId, clock) }
+            val assignments = async { DynamoPairAssignmentDocumentRepository(userId, clock) }
+            val pin = async { DynamoPinRepository(userId, clock) }
+            val liveInfo = async { DynamoLiveInfoRepository(userId, clock) }
+            val secret = async { DynamoSecretRepository(userId, clock) }
+            val slack = async { DynamoSlackRepository(userId, clock) }
+            val discord = async { DynamoDiscordRepository(userId, clock) }
+            val contribution = async { DynamoContributionRepository(userId, clock) }
+            val (player, user) = playerAndUser.await()
+            DynamoRepositoryCatalog(
+                userId,
+                clock,
+                party.await(),
+                player,
+                assignments.await(),
+                pin.await(),
+                user,
+                liveInfo.await(),
+                secret.await(),
+                slack.await(),
+                discord.await(),
+                DynamoDiscordOAuthRepository(clock),
+                contribution.await(),
+            )
+        }
     }
 }
