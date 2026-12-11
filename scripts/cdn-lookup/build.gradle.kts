@@ -83,9 +83,16 @@ tasks {
     withType<KotlinPackageJsonTask>().configureEach {
         inputs.property("cdnLookupVersion", cdnLookupPackageVersion)
     }
+    val stagedPackage = layout.buildDirectory.dir("npm-package")
+    val stageCdnLookupPackage = register<Sync>("stageCdnLookupPackage") {
+        dependsOn("jsPackageJson", "jsProductionExecutableCompileSync")
+        from(npmProjectDir) { include("package.json", "kotlin/**") }
+        from(layout.projectDirectory.file("README.md"))
+        into(stagedPackage)
+    }
     val cdnLookupNpmPack = register<NpmPackTask>("cdnLookupNpmPack") {
-        dependsOn("jsPackageJson", ":kotlinNpmInstall", "jsProductionExecutableCompileSync")
-        packageDirectory.set(npmProjectDir)
+        dependsOn(stageCdnLookupPackage)
+        packageDirectory.set(stagedPackage)
         archiveFile.set(layout.buildDirectory.file("distributions/cdn-lookup.tgz"))
         packageVersion.set(cdnLookupPackageVersion)
     }
@@ -112,6 +119,26 @@ tasks {
     }
 
     check { dependsOn(packedExecutableSmokeTest) }
+
+    listOf("dryRunCdnLookupPublication" to true, "publishCdnLookup" to false).forEach { (taskName, dryRun) ->
+        register<Exec>(taskName) {
+            group = "publishing"
+            description = if (dryRun) "Previews npm publication" else "Publishes the verified CDN lookup tarball"
+            dependsOn(packedExecutableSmokeTest)
+            val archive = cdnLookupNpmPack.flatMap { it.archiveFile }
+            inputs.file(archive)
+            val releaseVersion = cdnLookupPackageVersion
+            doFirst {
+                check(releaseVersion != "0.0.0" && !releaseVersion.endsWith("-SNAPSHOT", ignoreCase = true)) {
+                    "Set a release version with -Pversion before running npm publication."
+                }
+                commandLine(
+                    listOf("npm", "publish", archive.get().asFile.absolutePath, "--access", "public") +
+                        if (dryRun) listOf("--dry-run") else emptyList(),
+                )
+            }
+        }
+    }
 
     val generatedDirectory = project.layout.buildDirectory.dir("generated-sources/templates/kotlin/main")
     val copyTemplates = register<Copy>("copyTemplates") {
