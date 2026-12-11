@@ -143,6 +143,7 @@ class ContributionVisualizationPageE2ETest {
     }
 }
 
+// A bulk read keeps table headers, values and omission disclosures in one comparison.
 private external interface ParticipationSnapshot {
     val headers: Array<String>
     val cells: Array<String>
@@ -155,11 +156,12 @@ private val participationSnapshot: () -> ParticipationSnapshot = js(
             const caption = item.querySelector('caption');
             return caption && caption.textContent.trim() === 'Share of recorded participations';
         });
+        const visible = element => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
         const text = element => element.innerText.replace(/\s+/g, ' ').trim();
         return {
-            headers: table ? Array.from(table.querySelectorAll('thead th')).map(text) : [],
-            cells: table ? Array.from(table.querySelectorAll('tbody td')).map(text) : [],
-            omissions: Array.from(document.querySelectorAll('p')).map(text).filter(value =>
+            headers: table ? Array.from(table.querySelectorAll('thead th')).filter(visible).map(text) : [],
+            cells: table ? Array.from(table.querySelectorAll('tbody td')).filter(visible).map(text) : [],
+            omissions: Array.from(document.querySelectorAll('p')).filter(visible).map(text).filter(value =>
                 value.startsWith('Records without a contribution date omitted:') ||
                 value.startsWith('Records without participants omitted:')),
         };

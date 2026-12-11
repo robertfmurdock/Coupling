@@ -149,3 +149,7 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - The overview summary keeps one structured read for four related metrics but
   requires both each term and value to be visible. Hiding Contributors passed
   the old read and failed the revised assertion on both runners.
+- The participation snapshot retains its scoped table and omission collections,
+  filtering hidden entries. A hidden percentage passed the old assertion and
+  failed on both runners after the change. The deliberate WDIO failure produced
+  malformed JUnit XML from the nested-list message; a restored run regenerated it.
