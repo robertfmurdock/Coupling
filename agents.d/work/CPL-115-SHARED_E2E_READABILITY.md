@@ -13,7 +13,7 @@ after the user-facing read work in [CPL-113](../work_completed/CPL-113-USER_FACI
 **Started:** 2026-12-10 approximately 21:09 EST. The start was recorded after
 investigation began rather than in a separate start commit.
 
-**Completed:** approximately 2026-12-10 21:39 EST. **Elapsed:** about 30
+**Previous closeout:** approximately 2026-12-10 21:39 EST. **Elapsed:** about 30
 minutes, including browser and full-suite waits. **Focused:** approximately
 10 minutes. The review was smaller than the initial estimate because existing
 shared interactions and guidance already expressed most scenarios clearly.
@@ -34,14 +34,22 @@ Contributor reads a shared scenario → understands its setup, user actions,
 and asserted outcome → follows a helper or runner adapter only when needed to
 understand the behavior. WDIO and Playwright execute the same scenario.
 
-## Outcome and acceptance evidence
+**Reopened:** 2026-12-10 21:43 EST. The maintainer pointed out that the
+previous review narrowed the goal to representative configuration examples.
+Survey all shared scenarios and their helpers before closing.
+
+## Prior outcome and remaining plan
 
 Compared the player, party and pin configuration scenarios with their
 pre-sharing versions. Named controls, explicit save waits and dialog observations
 remain; individual assertions now pair each named field with its expected value.
 The existing guidance covers the resulting principle. Both runners exercised
-the affected scenarios, and the full check passed on retry. [CPL-114](../work/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
+the affected scenarios, and the full check passed on retry. [CPL-114](CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
 continues to own party-link accessible names.
+
+Remaining: review the other shared scenarios and helper boundaries for clear
+setup, actions, waits and evidence; make and validate any worthwhile focused
+improvements; then repeat whole-change closeout.
 
 ## Execution Log
 
@@ -65,7 +73,7 @@ continues to own party-link accessible names.
   WDIO alone and timed out in `existingPinAttributesAreShown` after a long
   stall; it did not report an assertion mismatch. The full gate passed on retry.
 
-## Closeout review
+## Previous closeout review
 
 **Component map and evidence.** The shared [player](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigPageE2ETest.kt)
 and [party and pin](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PartyAndPinConfigE2ETest.kt)
