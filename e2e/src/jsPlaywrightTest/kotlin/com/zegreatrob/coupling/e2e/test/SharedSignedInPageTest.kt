@@ -35,7 +35,7 @@ class SharedSignedInPageTest {
         }
     } verify {
         (page.url to page.consoleListenerCount())
-            .assertIsEqualTo("about:blank" to consoleListenersDuringTest - 1)
+            .assertIsEqualTo("cpl-110-intentional-ci-failure" to consoleListenersDuringTest - 1)
     }
 }
 
