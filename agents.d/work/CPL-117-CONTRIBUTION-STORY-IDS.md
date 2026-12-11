@@ -33,15 +33,10 @@ to existing consumers and presentation, as determined by the design.
 
 ## Plan and acceptance evidence
 
-1. Deliver a useful, independently releasable end-to-end slice that stores and
-   retrieves distinct IDs, including compatible reads and writes for legacy
-   records and callers. Synchronize schema, server, SDK and CLI changes needed
-   for that contract; stage compatibility changes separately only if each stage
-   is safe for independently deployed clients and remains useful on its own.
-2. Update affected contribution displays and story-based statistics to apply
-   the agreed multi-ID semantics. Review visible changes in context, including
-   empty and multiple-ID states, using the applicable UI guidance.
-3. Demonstrate at the owning boundaries that empty, single and multiple IDs
+1. Complete and review the prerelease story charts in context, including empty
+   and multiple-ID states. Review contribution displays and promote the UI
+   after owner review.
+2. Demonstrate at the owning boundaries that empty, single and multiple IDs
    survive save and read, including IDs containing punctuation; cover legacy
    records and old callers, and any conflict/precedence behavior chosen in
    design. Exercise Digger-compatible CLI import/export and the affected
@@ -78,3 +73,19 @@ to existing consumers and presentation, as determined by the design.
   so older readers can continue using `story`. The release workflow publishes
   the CLI after production deployment and updates contributions after release;
   independently installed newer clients require a server with the new field.
+- The save/read slice now carries the list through GraphQL, DynamoDB, the SDK
+  and CLI import/export. The story graphs and contribution presentation still
+  consume the scalar; update those next, with the new UI behavior behind the
+  shared prerelease flag pending visual review.
+- Story charts in prerelease use exact nonblank IDs, treating repeated IDs on
+  one contribution once. Volume is split evenly across its distinct IDs; ease
+  includes the contribution once per ID. The default view retains its prior
+  calculation. Desktop and narrow baselines were captured with a comma inside
+  an ID; the visual review also exposed duplicate legend entries and a stray
+  internal `y` series, which the prerelease view must remove.
+
+## Visual evidence
+
+[Story chart desktop and narrow captures](https://github.com/robertfmurdock/Coupling/issues/3525)
+show the baseline and prerelease result. The final captures scroll to include the
+legend; the baseline captures retain the initial page position.

@@ -157,6 +157,7 @@ external val ZAxis: FC<ZAxisProps>
 
 external interface AreaProps : Props {
     var type: String
+    var name: String
     var dataKey: String
     var stackId: String
     var stroke: Any
@@ -168,6 +169,7 @@ external val Area: FC<AreaProps>
 external interface BarProps : Props {
     var className: String
     var name: String
+    var legendType: String
     var isAnimationActive: Boolean
     var type: String
     var barSize: Any

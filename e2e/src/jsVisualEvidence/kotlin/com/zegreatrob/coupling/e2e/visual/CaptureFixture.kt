@@ -38,7 +38,7 @@ class CaptureFixture {
         when (request.fixture) {
             CAPTURE_FIXTURE -> capturePartyEvidence(request, manifest, contributionPartyTemplate, ::prepareContributionOverview)
 
-            PARTICIPATION_FIXTURE, PARTICIPATION_TABLE_FIXTURE, PARTICIPATION_BASELINE_FIXTURE ->
+            PARTICIPATION_FIXTURE, PARTICIPATION_TABLE_FIXTURE, PARTICIPATION_BASELINE_FIXTURE, STORY_FIXTURE ->
                 capturePartyEvidence(request, manifest, participationPartyTemplate) { partyId ->
                     prepareParticipation(request.fixture, partyId)
                 }
@@ -155,7 +155,7 @@ private val participationPartyTemplate = PartyDetails(
 
 @OptIn(ExperimentalKotoolsTypesApi::class)
 private suspend fun prepareParticipation(fixture: String, partyId: PartyId) {
-    val showParticipation = fixture != PARTICIPATION_BASELINE_FIXTURE
+    val showParticipation = fixture != PARTICIPATION_BASELINE_FIXTURE && fixture != STORY_FIXTURE
     val sdk = sdk()
     val players = listOf("alex-engineering", "alex-research").map { handle ->
         defaultPlayer.copy(
@@ -178,6 +178,7 @@ private suspend fun prepareParticipation(fixture: String, partyId: PartyId) {
             contributionId = ContributionId("participation-$index".toNotBlankString().getOrThrow()),
             participantEmails = participants,
             dateTime = day?.let { Instant.parse("2026-11-${it}T12:00:00Z") },
+            storyIds = if (fixture == STORY_FIXTURE) listOf("CPL-1", if (index % 2 == 0) "team, issue" else "CPL-12") else null,
         )
     }
     sdk.fire(SaveContributionCommand(partyId, contributions))
@@ -207,6 +208,15 @@ private suspend fun prepareParticipation(fixture: String, partyId: PartyId) {
             """.trimIndent(),
         ).await()
     }
+    if (fixture == STORY_FIXTURE) {
+        CaptureWdio.execute(
+            """
+            const style = document.querySelector('select:has(option[value="StoryContributionsOverTime"])');
+            style.value = 'StoryContributionsOverTime';
+            style.dispatchEvent(new Event('change', {bubbles: true}));
+            """.trimIndent(),
+        ).await()
+    }
     CaptureWdio.execute(
         """
         Array.from(document.querySelectorAll('button'))
@@ -214,6 +224,12 @@ private suspend fun prepareParticipation(fixture: String, partyId: PartyId) {
             .click();
         """.trimIndent(),
     ).await()
+    if (fixture == STORY_FIXTURE) {
+        WebdriverBrowser.waitUntil(
+            { CaptureWdio.execute("return document.querySelector('[data-testid=contribution-graph] svg') !== null;").await() == true },
+            timeoutMessage = "Story contribution chart did not become ready",
+        )
+    }
     if (showParticipation) {
         CaptureWdio.execute(
             """
@@ -243,7 +259,9 @@ private suspend fun prepareParticipation(fixture: String, partyId: PartyId) {
         )
     }
     awaitVisualReadiness()
-    if (fixture == PARTICIPATION_TABLE_FIXTURE) {
+    if (fixture == STORY_FIXTURE) {
+        CaptureWdio.execute("document.querySelector('[data-testid=contribution-graph]').scrollIntoView({block: 'center'});").await()
+    } else if (fixture == PARTICIPATION_TABLE_FIXTURE) {
         CaptureWdio.execute(
             """
             const details = document.querySelector('details[open]:has(table)');

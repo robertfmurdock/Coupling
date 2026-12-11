@@ -37,6 +37,7 @@ external interface PairFrequencyControlsProps : Props {
     var window: ContributionWindow
     var setWindow: (ContributionWindow) -> Unit
     var omittedContributions: List<Contribution>?
+    var responsiveStories: Boolean?
 }
 
 enum class Visualization {
@@ -91,6 +92,11 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { props ->
     }
 
     val showParticipation = visualization == Visualization.ContributionParticipation
+    val responsiveStory = props.responsiveStories == true && visualization in setOf(
+        Visualization.StoryContributionsOverTime,
+        Visualization.StoryContributionsPercentOverTime,
+        Visualization.StoryEaseGraph,
+    )
     val omissions = if (showParticipation && fakeStyle == null) props.omittedContributions.orEmpty() else emptyList()
     val allLabels = allPairContributions.flatMap { it.second.contributions.elements }
         .plus(omissions).mapNotNull(Contribution::label).toSet()
@@ -113,7 +119,7 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { props ->
     )
     div {
         css {
-            if (!showParticipation) whiteSpace = WhiteSpace.nowrap
+            if (!showParticipation && !responsiveStory) whiteSpace = WhiteSpace.nowrap
         }
         div {
             css {
@@ -195,10 +201,15 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { props ->
                     css {
                         display = Display.inlineBlock
                         backgroundColor = Color("white")
-                        if (showParticipation) {
+                        if (showParticipation || responsiveStory) {
                             width = 600.px
                             maxWidth = 100.pct
-                            borderRadius = 24.px
+                            if (responsiveStory) {
+                                height = 600.px
+                                borderRadius = 150.px
+                            } else {
+                                borderRadius = 24.px
+                            }
                         } else {
                             width = 600.px
                             height = 600.px

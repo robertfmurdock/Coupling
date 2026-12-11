@@ -194,6 +194,7 @@ fragment PartyContributionFragment on Contribution {
     participantEmails
     semver
     story
+    storyIds
     partyId
     modifyingUserEmail
     timestamp

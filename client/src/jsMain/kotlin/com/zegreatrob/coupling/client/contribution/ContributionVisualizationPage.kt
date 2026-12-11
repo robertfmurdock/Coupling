@@ -19,7 +19,7 @@ val ContributionVisualizationPage = partyPageFunction { props, partyId ->
         val party = queryResult.party?.partyDetails?.toDomain() ?: return@CouplingQuery
         val spinsUntilFullRotation = queryResult.party.spinsUntilFullRotation ?: return@CouplingQuery
         ContributionContentFrame(party = party) {
-            ContributionVisualization(props.commander, party, spinsUntilFullRotation)
+            ContributionVisualization(props.commander, party, spinsUntilFullRotation, props.config.prereleaseMode)
         }
     }
 }

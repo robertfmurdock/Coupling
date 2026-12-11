@@ -29,6 +29,7 @@ import com.zegreatrob.coupling.client.routing.Commander
 import com.zegreatrob.coupling.client.routing.CouplingQuery
 import com.zegreatrob.coupling.model.Contribution
 import com.zegreatrob.coupling.model.ContributionReport
+import com.zegreatrob.coupling.model.distinctStoryIds
 import com.zegreatrob.coupling.model.elements
 import com.zegreatrob.coupling.model.pairassignmentdocument.CouplingPair
 import com.zegreatrob.coupling.model.pairassignmentdocument.toCouplingPair
@@ -45,6 +46,7 @@ external interface ContributionVisualizationProps : Props {
     var commander: Commander
     var party: PartyDetails
     var spinsUntilFullRotation: Int
+    var useStoryIds: Boolean
 }
 
 @ReactFunc
@@ -62,9 +64,12 @@ val ContributionVisualization by nfc<ContributionVisualizationProps> { props ->
         val omittedContributions = result.coverageReport?.contributions.orEmpty()
             .map { it.partyContributionFragment.toModel() }.elements
             .filter { it.dateTime == null || it.participantEmails.isEmpty() }
+        val pairsContributions = result.pairList.toPairContributions()
+        val storyColorDomain = pairsContributions.allContributions().flatMap { it.distinctStoryIds() }.distinct().sorted()
         PairFrequencyControls(
-            pairsContributions = result.pairList.toPairContributions(),
+            pairsContributions = pairsContributions,
             omittedContributions = omittedContributions,
+            responsiveStories = props.useStoryIds,
             window = window,
             setWindow = {
                 setWindow(it)
@@ -80,11 +85,11 @@ val ContributionVisualization by nfc<ContributionVisualizationProps> { props ->
 
                 AllContributionsLineOverTime -> AllContributionsLineGraph(data.allContributions(), window)
 
-                StoryContributionsOverTime -> StoryContributionGraph(data.allContributions(), window, false)
+                StoryContributionsOverTime -> StoryContributionGraph(data.allContributions(), window, false, props.useStoryIds, storyColorDomain)
 
-                StoryContributionsPercentOverTime -> StoryContributionGraph(data.allContributions(), window, true)
+                StoryContributionsPercentOverTime -> StoryContributionGraph(data.allContributions(), window, true, props.useStoryIds, storyColorDomain)
 
-                Visualization.StoryEaseGraph -> StoryEaseGraph(data, window)
+                Visualization.StoryEaseGraph -> StoryEaseGraph(data, window, props.useStoryIds)
 
                 PairContributionsLineOverTime -> PairContributionsLineGraph(data, window)
 

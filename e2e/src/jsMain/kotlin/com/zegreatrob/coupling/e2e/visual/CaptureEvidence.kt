@@ -14,6 +14,7 @@ const val PARTICIPATION_FIXTURE = "contribution-participation"
 const val PARTICIPATION_SEED = "contribution-participation-v1"
 const val PARTICIPATION_TABLE_FIXTURE = "contribution-participation-table"
 const val PARTICIPATION_BASELINE_FIXTURE = "contribution-participation-baseline"
+const val STORY_FIXTURE = "contribution-stories"
 const val DEVELOPER_SETTINGS_FIXTURE = "developer-settings"
 const val DEVELOPER_SETTINGS_SEED = "developer-settings-v1"
 const val DEMO_PARTY_CALLOUT_FIXTURE = "demo-party-callout"
@@ -34,6 +35,7 @@ private val fixtureSeeds = mapOf(
     PARTICIPATION_FIXTURE to PARTICIPATION_SEED,
     PARTICIPATION_TABLE_FIXTURE to PARTICIPATION_SEED,
     PARTICIPATION_BASELINE_FIXTURE to PARTICIPATION_SEED,
+    STORY_FIXTURE to "contribution-stories-v1",
     DEVELOPER_SETTINGS_FIXTURE to DEVELOPER_SETTINGS_SEED,
     ABOUT_PAGE_FIXTURE to "about-page-v1",
 ) + demoCallouts.keys.associateWith { "$it-v1" }
@@ -190,6 +192,11 @@ private fun fixtureConditions(fixture: String) = when (fixture) {
             PARTICIPATION_BASELINE_FIXTURE -> "Original pair frequency view"
             else -> "Percentage chart and table"
         },
+        "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
+    )
+
+    STORY_FIXTURE -> listOf(
+        "Fixed contribution story IDs, including overlapping and comma-containing IDs; all pairs and all time",
         "Browser locale en-US, timezone UTC, light color scheme, device scale 1",
     )
 

@@ -44,3 +44,5 @@ data class ContributionInput(
 )
 
 data class ContributionQueryParams(val partyId: PartyId, val window: Duration?, val limit: Int?)
+
+fun Contribution.distinctStoryIds(): List<String> = (storyIds ?: listOfNotNull(story)).filter(String::isNotBlank).distinct()

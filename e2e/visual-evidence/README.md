@@ -11,6 +11,7 @@ available for local SSM secrets:
 
 Supported fixtures are `contribution-overview`, `contribution-participation`,
 `contribution-participation-baseline`, `contribution-participation-table`,
+`contribution-stories`,
 `developer-settings`, `demo-party-callout`, `demo-player-callout` and
 `about-page`. The
 participation fixtures use the same records and players to capture the existing
