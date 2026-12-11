@@ -10,6 +10,8 @@ validation. The largest uncertainty is the treatment of existing stored strings
 and independently deployed API clients; revisit the estimate after tracing those
 contracts. This is not calibrated against a directly comparable completed card.
 
+**Started:** 2026-12-11 10:03 EST.
+
 ## Goal and constraints
 
 Give a contribution a real `storyIds` collection so multiple IDs from Digger
