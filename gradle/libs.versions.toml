@@ -15,7 +15,7 @@ konsist = "com.lemonappdev:konsist:0.18.1"
 kotlin-logging = "io.github.oshai:kotlin-logging:8.0.7"
 # Keep in sync with Kotlin in the coupling-plugins catalog.
 # @pin
-kotlin-test = "org.jetbrains.kotlin:kotlin-test:2.4.21"
+kotlin-test = "org.jetbrains.kotlin:kotlin-test:2.5.0"
 kotlin-wrappers-bom = "org.jetbrains.kotlin-wrappers:kotlin-wrappers-bom:2026.12.1"
 kotlincrypto-hash-bom = "org.kotlincrypto.hash:bom:0.8.0"
 kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "kotlinx" }
