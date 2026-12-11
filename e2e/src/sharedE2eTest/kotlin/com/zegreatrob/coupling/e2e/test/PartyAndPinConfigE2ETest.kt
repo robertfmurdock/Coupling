@@ -114,17 +114,17 @@ class PartyAndPinConfigE2ETest {
     fun partyEditsAreSavedAndReloaded() = partyForEditing {
         openPartyConfig()
     } exercise {
-        browser.textbox("Name").fill("Different name")
+        browser.textbox("Name").fill("Different name ${party.id.value}")
         browser.checkbox("Enable Call Signs").click()
         browser.checkbox("Enable Badges").click()
         browser.textbox("Default Badge Name").fill("New Default Badge Name")
         browser.textbox("Alt Badge Name").fill("New Alt Badge Name")
         browser.select("Pairing Rule").selectOption("Prefer Different Badges (Beta)")
         browser.button("Save").click()
-        browser.waitForText("Different name")
+        browser.waitForText("Different name ${party.id.value}")
         openPartyConfig()
     } verify {
-        browser.textbox("Name").value().assertIsEqualTo("Different name")
+        browser.textbox("Name").value().assertIsEqualTo("Different name ${party.id.value}")
         browser.checkbox("Enable Call Signs").checked().assertIsEqualTo(true)
         browser.checkbox("Enable Badges").checked().assertIsEqualTo(true)
         browser.textbox("Default Badge Name").value().assertIsEqualTo("New Default Badge Name")
