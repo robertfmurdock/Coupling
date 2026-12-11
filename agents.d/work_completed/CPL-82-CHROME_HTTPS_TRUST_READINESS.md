@@ -1,6 +1,6 @@
 # CPL-82 — Assess Coupling’s readiness for Chrome’s HTTPS trust change
 
-**Work card protocol: 2**
+**Work card protocol: 3**
 
 ## Time
 
@@ -16,6 +16,11 @@ See the [timing evidence](../research/work-card-timing-retrospective.md); the
 available intervals are not calibrated forecasts.
 
 **Started:** 2026-12-11 approximately 15:20 -0500.
+
+**Completed:** 2026-12-11 approximately 15:30 -0500 on master (local
+integration; not pushed). **Elapsed:** about 10–15 minutes; **focused:** about
+10–15 minutes across the two sessions. Earlier card drafting on December 4–8
+is not included in the recorded work start; its focused time is unknown.
 
 ## Goal and constraints
 
@@ -83,18 +88,17 @@ Establish CA-path trust from the currently deployed chains. Reuse
   is warranted, record the evidence for that outcome. Delivery of linked work
   is outside this assessment’s closeout.
 
-## Plan
+## Outcome
 
-1. Finish inventorying browser dependencies, redirects, DNS and deployed mappings;
-   check Chrome's built paths and client-dependent certificate selection.
-2. Establish provider renewal and migration plans, assess remaining transport
-   recommendations, and assign decisions and follow-ups. The known AWS blocker
-   is owned by [CPL-119](CPL-119-CHROME-TRUST-MIGRATION.md), and browser
-   dependencies by [CPL-120](CPL-120-BROWSER-DEPENDENCY-TRUST.md).
-3. Complete the acceptance evidence and closeout review; leave this card open
-   until the remaining provider and browser-path questions have dispositions.
+The currently served AWS paths are affected, as are sampled ECDSA paths for
+several browser dependencies. The maintainer owns remediation and confirmation
+through [CPL-119](../work/CPL-119-CHROME-TRUST-MIGRATION.md) and
+[CPL-120](../work/CPL-120-BROWSER-DEPENDENCY-TRUST.md). Provider guarantees and
+actual future browser trust are unresolved; these cards own the decisions and
+verification ahead of the deadline. This assessment does not claim that a
+replacement has been deployed.
 
-## Findings so far — 2026-12-11
+## Findings — 2026-12-11
 
 [Google](https://blog.google/security/keeping-https-connections-safe-in-chrome/)
 still states that Chrome intends to distrust CA keys using ECDSA P-256 on
@@ -124,12 +128,34 @@ validation. DNS ownership is external to Route 53 in this account: the hosted
 zone list was empty. ACM [randomly assigns intermediates](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html),
 so renewal eligibility alone does not establish a compliant future path.
 
+DNS CNAMEs matched the three API Gateway regional domains and four CloudFront
+distribution names. API Gateway base-path mappings route each REST hostname to
+its corresponding prod, sandbox or prerelease stage. The production CLI
+download responds with a redirect from `coupling.zegreatrob.com` to
+`assets.zegreatrob.com`; both TLS handshakes matter. `www.zegreatrob.com`
+shares the production wildcard and the sampled path was also affected; CPL-119
+includes that shared consumer. Default REST endpoints are unsupported and
+disabled as recorded in CPL-77; the WebSocket origins remain in use by AWS.
+
+The [Chrome Root Store list](https://chromium.googlesource.com/chromium/src/+/main/net/data/ssl/chrome_root_store/root_store.md)
+includes Amazon Root CA 3 and ISRG Root X2, consistent with the roots used by
+OpenSSL. The AWS path has a P-256 intermediate regardless of whether a client
+terminates at Root CA 3 or follows its cross-sign. An RSA-only TLS 1.2 cipher
+probe found no compatible peer certificate on the seven AWS names; this does
+not enumerate all clients or edges. Browser automation was unavailable, so
+Chrome's actual built path and today's browser reachability were not directly
+observed in this assessment. CPL-119 and CPL-120 require those checks during
+rollout; do not interpret an OpenSSL verification as a Chrome observation.
+
 The Auth0 tenant `zegreatrob.us.auth0.com` currently presents a P-256 leaf,
 Let's Encrypt YE1 and Root YE intermediates (both P-384), and ISRG Root X2
 (P-384, cross-signed by RSA ISRG Root X1). OpenSSL verified to X2. This
 observed path is clear of P-256 CA keys; Auth0 owns issuance and renewal.
 Sign-in depends on this host. Chrome's own path and other certificate choices
-remain to be checked.
+remain to be checked. An RSA-only TLS 1.2 probe selected an RSA-2048 leaf and
+YR2 intermediate (RSA-2048), Root YR (RSA-4096) and ISRG Root X1 (RSA-4096):
+also clear in the sampled path. Auth0 owns continuity; the maintainer should
+recheck on certificate renewal or by January 15 under CPL-120.
 
 The production HTML also loads `esm.sh`, `cdnjs.cloudflare.com`,
 `fonts.googleapis.com`, `fonts.gstatic.com`, `kit.fontawesome.com`, and
@@ -142,12 +168,72 @@ R46. These are sampled paths, not guarantees of alternate certificate selection,
 hostname coverage or future renewal. Confirm providers' migration timelines and
 recheck by January 15, 2027, leaving time to replace critical dependencies.
 
+The RSA-only TLS 1.2 probe selected RSA-2048 leaves and WR1/WR2 RSA-2048
+intermediates for those six GTS-served hosts, chaining to RSA-4096 GTS Root R1;
+these sampled alternatives have no P-256 CA. Selection varies with the client,
+so this does not clear the affected ECDSA paths. GTS says it plans to
+[revoke its P-256 intermediates](https://developers.google.com/public-key-infrastructure/updates/december2026-ecdsa-intermediate-revocation)
+and urges subscribers to replace certificates promptly; failure may precede
+the Chrome date. [Cloudflare](https://blog.cloudflare.com/pq-your-domain/)
+plans to reissue its managed viewer certificates by January 15, but the exact
+ownership and rollout for each third-party hostname is not established.
+CPL-120 assigns the maintainer to verify each provider's chain and continuity,
+with the provider's certificate operator able to confirm its renewal schedule.
+
+ACM offers RSA-2048, P-256 and P-384 leaf requests; CloudFront documents P-256
+and P-384 viewer ECDSA support. API Gateway requires a same-region certificate
+and [documents a 2048-bit regional public-key limit](https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-specify-certificate-for-custom-domain-name.html);
+confirm supported algorithms for the exact regional policy before selecting a
+leaf. ACM-managed DNS renewal retains the ARN but randomly assigns issuers;
+[imported certificates require customer-managed renewal](https://docs.aws.amazon.com/acm/latest/userguide/import-certificate.html).
+Neither option establishes future CA-path continuity without issuer evidence.
+CPL-119 asks AWS whether existing certificates will be reissued on compatible
+chains and whether renewal preserves that property, and asks the DNS owner to
+confirm validation access by January 15. AWS can answer issuance and renewal;
+the maintainer can select attachments and coordinate DNS. Replacement and
+rollback must also account for API Gateway's overlapping-certificate behavior.
+
 All seven Coupling-owned host probes and the Auth0 probe negotiated
 `X25519MLKEM768` with this OpenSSL client. This is observed negotiation, not
 proof of every browser's choice. The managed CloudFront-to-API Gateway hop
 remains unobserved; [transport findings](../context/POST_QUANTUM_TRANSPORT.md)
 and [CPL-79](../work_completed/CPL-79-JVM_CLI_HYBRID_TLS.md) retain the
 earlier distinctions and JVM disposition.
+
+For server keys, evaluate P-384 or a supported RSA alternative alongside the
+CA-path replacement in CPL-119, without assuming leaf rotation fixes the CA
+path. API Gateway and CloudFront own supported attachment algorithms; preserve
+all callers. CloudFront advertises hybrid viewer key exchange, and API Gateway
+REST domains report the PQ security policy; the probes above establish actual
+negotiation only for the probing client. The three socket CloudFront origins
+are configured HTTPS-only with `TLSv1.2` in origin SSL protocols. Their actual
+managed connections and key groups were not captured, and AWS documentation
+and API configuration should be rechecked together before changing them. AWS
+owns both managed ends; reassess when AWS documents applicable hybrid origin
+support or changes the origin configuration API. No independently actionable
+Coupling implementation is established for that hop today.
+
+MTCs require browser, CA and AWS/provider support, not a leaf-only change.
+The maintainer should reassess when ACM, CloudFront and API Gateway announce
+production MTC issuance and attachment support and supported clients can
+validate it. There is no available deployment action established here, so no
+separate implementation card is justified now.
+
+## Closeout review
+
+- **Question → evidence:** repository configuration and deployed page identify
+  callers and hosts; read-only AWS mappings, certificate attachments and DNS
+  connect them to their termination owners.
+- **Measurement → finding:** SNI handshakes and root-store listings identify
+  affected Amazon and GTS CA keys, with RSA alternatives and Auth0's sampled
+  paths recorded separately. Actual Chrome path selection remains unobserved.
+- **Decision → follow-up:** CPL-119 owns AWS issuance, rollout, renewal and
+  rollback; CPL-120 owns provider continuity and browser checks. Each has a
+  January decision point and a February target ahead of the cutoff.
+- **Whole-change review:** reviewed the assessment and linked cards as one
+  investigation, including cross-signs, client selection, shared consumers,
+  provider ownership and explicit evidence limits. No production or test code
+  changed. Chrome UI access and provider guarantees remain gaps assigned above.
 
 ## Execution log
 
@@ -157,3 +243,7 @@ earlier distinctions and JVM disposition.
 - 2026-12-11. Live probes found affected AWS and third-party issuer paths;
   opened CPL-119 for AWS trust migration and CPL-120 for browser dependencies.
   The assessment remains open for provider continuity and remaining path evidence.
+- 2026-12-11. Reconciled DNS and stage mappings, sampled RSA-only alternatives,
+  documented issuer and renewal options, and assigned remaining browser and
+  provider confirmation to the delivery cards. The assessment is complete with
+  those evidence limits; remediation remains open.

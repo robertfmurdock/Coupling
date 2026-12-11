@@ -12,7 +12,7 @@ wildcards and the shared certificate increase rollout uncertainty.
 ## Goal and constraints
 
 Before February 15, 2027, preserve browser trust ahead of Chrome's announced
-March 15 policy, allowing a month for recovery. [CPL-82](CPL-82-CHROME_HTTPS_TRUST_READINESS.md)
+March 15 policy, allowing a month for recovery. [CPL-82](../work_completed/CPL-82-CHROME_HTTPS_TRUST_READINESS.md)
 found that all seven Coupling-owned viewer names currently chain through
 P-256 Amazon CA keys. The Coupling maintainer owns the AWS attachments and DNS;
 AWS owns ACM issuance and renewal. Preserve navigation, assets, REST, SDK,

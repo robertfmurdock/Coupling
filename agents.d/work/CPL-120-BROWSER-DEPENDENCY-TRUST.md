@@ -11,7 +11,7 @@ provider response or a replacement can add substantial time.
 ## Goal and constraints
 
 Maintain Coupling's browser loading and sign-in as providers migrate away from
-P-256 CA keys. [CPL-82](CPL-82-CHROME_HTTPS_TRUST_READINESS.md) observed
+P-256 CA keys. [CPL-82](../work_completed/CPL-82-CHROME_HTTPS_TRUST_READINESS.md) observed
 affected CA paths on `esm.sh`, `cdnjs.cloudflare.com`, `fonts.googleapis.com`,
 `fonts.gstatic.com`, `kit.fontawesome.com` and `www.googletagmanager.com`.
 The providers own issuance; the Coupling maintainer owns dependency selection.
@@ -39,7 +39,8 @@ as its certificates renew.
 
 ## Plan
 
-1. By January 15, 2027, recheck each path and provider announcements; identify
+1. Immediately check provider announcements and revocation timing, then by
+   January 15, 2027, recheck each path; identify
    certificate owner, renewal timing and whether the provider will replace all
    affected chains. Cloudflare describes an automatic migration for managed
    certificates, but does not establish the configuration of each dependency.
