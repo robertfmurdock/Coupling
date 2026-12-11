@@ -37,7 +37,6 @@ external interface PairFrequencyControlsProps : Props {
     var window: ContributionWindow
     var setWindow: (ContributionWindow) -> Unit
     var omittedContributions: List<Contribution>?
-    var responsiveStories: Boolean?
 }
 
 enum class Visualization {
@@ -92,7 +91,7 @@ val PairFrequencyControls by nfc<PairFrequencyControlsProps> { props ->
     }
 
     val showParticipation = visualization == Visualization.ContributionParticipation
-    val responsiveStory = props.responsiveStories == true && visualization in setOf(
+    val responsiveStory = visualization in setOf(
         Visualization.StoryContributionsOverTime,
         Visualization.StoryContributionsPercentOverTime,
         Visualization.StoryEaseGraph,

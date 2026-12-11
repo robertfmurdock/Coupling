@@ -49,7 +49,7 @@ val ContributionOverviewPage = partyPageFunction { props, partyId ->
                 if (contributions.isEmpty()) {
                     ContributionStartContent(party)
                 } else {
-                    ContributionOverviewContent(party, contributions, playerList, dispatchFunc, props.config.prereleaseMode)
+                    ContributionOverviewContent(party, contributions, playerList, dispatchFunc)
                 }
             }
         }

@@ -211,7 +211,7 @@ Location: `libraries/action/src/commonMain/kotlin/com/zegreatrob/coupling/action
   together. Contribution participation follows this. Views that predate it
   should be aligned when they next change: the shared line graph uses
   `schemeCategory10` but colors by visible series index, the cycle-time bars
-  use Nivo `pastel1`; the default story volume view uses `schemePaired`.
+  use Nivo `pastel1`.
 - **Tooltips:** Interactive with player names, dates, metrics
 - **Story IDs:** Story charts use exact nonblank IDs,
   count duplicate IDs once per contribution, and keep legacy scalar values

@@ -38,8 +38,8 @@ to existing consumers and presentation, as determined by the design.
 
 ## Plan and acceptance evidence
 
-1. Obtain owner review of the prerelease story charts and contribution cards,
-   then promote the accepted UI by making it unconditional.
+1. Promote the owner-approved story charts and contribution cards, then
+   complete the whole-change review and closeout.
 2. Demonstrate at the owning boundaries that empty, single and multiple IDs
    survive save and read, including IDs containing punctuation; cover legacy
    records and old callers, and any conflict/precedence behavior chosen in
@@ -104,6 +104,14 @@ to existing consumers and presentation, as determined by the design.
 - Story grouping now uses the canonical list in both feature states. The
   prerelease flag still controls the reviewed presentation changes, including
   the separate card rows, palette, legend and narrow chart sizing.
+- Owner approved promotion and chose to retain equal division for now. The
+  division was introduced in [279198d43](https://github.com/robertfmurdock/Coupling/commit/279198d43b7efadb78b43775316f36aba49dd906)
+  alongside splitting comma-separated stories, before the percentage chart.
+  Its commit message and available discussion do not state the reason. Keeping
+  the stacked total equal to contribution volume is a plausible inference,
+  not an established historical rationale or evidence of how work was divided.
+- Promotion removes the last use of D3 `schemePaired` and its local binding;
+  the story chart now uses `schemeCategory10` in the reviewed presentation.
 
 ## Visual evidence
 

@@ -12,35 +12,19 @@ import kotlin.test.Test
 
 class ContributionCardTest {
     @Test
-    fun displaysEachStoryIdSeparately() = asyncSetup(object {
-        val partyId = stubPartyId()
-        val contribution = stubContribution().copy(
-            storyIds = listOf("CPL-117", "team, issue"),
-            link = null,
-        )
-    }) exercise {
-        render(RenderOptions(wrapper = MemoryRouter)) {
-            ContributionCard(partyId, contribution, emptyList(), null, true)
-        }
-    } verify {
-        listOf(screen.queryByText("CPL-117")?.textContent, screen.queryByText("team, issue")?.textContent)
-            .assertIsEqualTo(listOf("CPL-117", "team, issue"))
-    }
-
-    @Test
     fun displaysLegacyStoryAsOneValue() = asyncSetup(object {
         val partyId = stubPartyId()
         val contribution = stubContribution().copy(storyIds = listOf("legacy, opaque"), link = null)
     }) exercise {
         render(RenderOptions(wrapper = MemoryRouter)) {
-            ContributionCard(partyId, contribution, emptyList(), null, true)
+            ContributionCard(partyId, contribution, emptyList(), null)
         }
     } verify {
         screen.queryByText("legacy, opaque")?.textContent.assertIsEqualTo("legacy, opaque")
     }
 
     @Test
-    fun defaultCardKeepsLegacyDisplay() = asyncSetup(object {
+    fun defaultCardDisplaysSeparateStoryIds() = asyncSetup(object {
         val partyId = stubPartyId()
         val contribution = stubContribution().copy(
             storyIds = listOf("CPL-117", "team, issue"),
@@ -48,9 +32,10 @@ class ContributionCardTest {
         )
     }) exercise {
         render(RenderOptions(wrapper = MemoryRouter)) {
-            ContributionCard(partyId, contribution, emptyList(), null, false)
+            ContributionCard(partyId, contribution, emptyList(), null)
         }
     } verify {
-        screen.queryByText("CPL-117, team, issue")?.textContent.assertIsEqualTo("CPL-117, team, issue")
+        listOf(screen.queryByText("CPL-117")?.textContent, screen.queryByText("team, issue")?.textContent)
+            .assertIsEqualTo(listOf("CPL-117", "team, issue"))
     }
 }

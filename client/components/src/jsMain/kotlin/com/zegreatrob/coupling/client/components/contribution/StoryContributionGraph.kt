@@ -2,7 +2,6 @@ package com.zegreatrob.coupling.client.components.contribution
 
 import com.zegreatrob.coupling.client.components.graphing.ContributionWindow
 import com.zegreatrob.coupling.client.components.graphing.external.d3.scale.chromatic.schemeCategory10
-import com.zegreatrob.coupling.client.components.graphing.external.d3.scale.chromatic.schemePaired
 import com.zegreatrob.coupling.client.components.graphing.external.d3.scale.scaleOrdinal
 import com.zegreatrob.coupling.client.components.graphing.external.d3.scale.scaleTime
 import com.zegreatrob.coupling.client.components.graphing.external.d3.timeformat.timeFormat
@@ -45,7 +44,6 @@ external interface StoryContributionGraphProps : Props {
     var data: List<Contribution>
     var window: ContributionWindow
     var byPercent: Boolean
-    var prereleasePresentation: Boolean
     var storyColorDomain: List<String>
 }
 
@@ -79,11 +77,7 @@ val StoryContributionGraph by nfc<StoryContributionGraphProps> { props ->
         } else {
             val timeScale = scaleTime().domain(arrayOf(xMinMillis, xMaxMillis)).nice()
             val timeFormatter = timeFormat(scaledTimeFormat(xMinMillis, xMaxMillis))
-            val myColor = if (props.prereleasePresentation) {
-                scaleOrdinal().domain(props.storyColorDomain.toTypedArray()).range(schemeCategory10)
-            } else {
-                scaleOrdinal().domain(stories.toTypedArray()).range(schemePaired)
-            }
+            val myColor = scaleOrdinal().domain(props.storyColorDomain.toTypedArray()).range(schemeCategory10)
             ResponsiveContainer {
                 width = "100%"
                 height = "100%"
@@ -141,9 +135,7 @@ val StoryContributionGraph by nfc<StoryContributionGraphProps> { props ->
                             }
                             dataKey = "story:$story"
                             name = story
-                            if (props.prereleasePresentation) {
-                                legendType = "none"
-                            }
+                            legendType = "none"
                             stackId = "1"
                             stroke = color
                             fill = color

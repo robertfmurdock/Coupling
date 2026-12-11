@@ -38,7 +38,6 @@ external interface ContributionCardProps : Props {
     var contribution: Contribution
     var players: List<Player>
     var onPlayerClick: ((Player, HTMLElement) -> Unit)?
-    var prereleasePresentation: Boolean
 }
 
 @ReactFunc
@@ -96,20 +95,16 @@ val ContributionCard by nfc<ContributionCardProps> { props ->
                 showOptionalProperty("Link", contribution.link?.substring(0, 32)?.plus("..."))
                 showOptionalProperty("Ease", contribution.ease)
                 showOptionalProperty("Semver", contribution.semver)
-                if (props.prereleasePresentation) {
-                    val stories = contribution.storyIds.filter(String::isNotBlank)
-                    if (stories.isNotEmpty()) {
-                        showProperty("Story") {
-                            stories.forEachIndexed { index, story ->
-                                div {
-                                    key = Key("$index")
-                                    +story
-                                }
+                val stories = contribution.storyIds.filter(String::isNotBlank)
+                if (stories.isNotEmpty()) {
+                    showProperty("Story") {
+                        stories.forEachIndexed { index, story ->
+                            div {
+                                key = Key("$index")
+                                +story
                             }
                         }
                     }
-                } else {
-                    showOptionalProperty("Story", contribution.storyIds.takeIf { it.isNotEmpty() }?.joinToString(", "))
                 }
                 showOptionalProperty("Commit Count", contribution.commitCount)
                 showOptionalProperty("Hash", contribution.hash?.asShortId())

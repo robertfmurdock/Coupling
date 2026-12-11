@@ -48,7 +48,7 @@ class StoryContributionGraphTest {
     fun willRenderWithEmptyData() = asyncSetup(object {
     }) exercise {
         render {
-            StoryContributionGraph(emptyList(), ContributionWindow.All, false, false, emptyList())
+            StoryContributionGraph(emptyList(), ContributionWindow.All, false, emptyList())
         }
     } verify {
         screen.findByTestId("contribution-graph")

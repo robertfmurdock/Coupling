@@ -33,7 +33,7 @@ class BatchContributionCLITest {
             authors = listOf("${Uuid.random()}"),
             dateTime = dateTime,
             ease = 7,
-            storyIds = listOf("${Uuid.random()}"),
+            storyIds = listOf("CPL-117", "team, issue"),
             semver = "${Uuid.random()}",
             label = "${Uuid.random()}",
             firstCommitDateTime = firstCommitDateTime,
@@ -57,6 +57,12 @@ class BatchContributionCLITest {
             ?.firstOrNull()
             ?.cycleTime
             .assertIsEqualTo(null)
+        receivedActions.firstOrNull()
+            ?.let { it as? SaveContributionCommand }
+            ?.contributionList
+            ?.firstOrNull()
+            ?.storyIds
+            .assertIsEqualTo(sourceContribution.storyIds)
     }
 
     @Test

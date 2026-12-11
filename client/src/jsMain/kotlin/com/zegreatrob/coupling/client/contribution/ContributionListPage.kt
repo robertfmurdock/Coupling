@@ -39,7 +39,6 @@ val ContributionListPage = partyPageFunction { props, partyId ->
                     setWindow,
                     playerList,
                     dispatchFunc,
-                    props.config.prereleaseMode,
                 )
             }
         }
