@@ -12,12 +12,35 @@ import com.zegreatrob.coupling.stubmodel.stubContribution
 import com.zegreatrob.coupling.stubmodel.stubPartyId
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.async.asyncSetup
+import kotlin.js.json
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 
 class DynamoContributionRepositoryTest {
+
+    @Test
+    fun readsLegacyRecordWithoutStoryIds() = asyncSetup(object {
+        val partyId = stubPartyId()
+        val userId = UserId.new()
+        lateinit var repository: DynamoContributionRepository
+    }) {
+        repository = DynamoContributionRepository.invoke(userId, Clock.System)
+        DynamoContributionRepository.performPutItem(
+            json(
+                "tribeId" to partyId.value.toString(),
+                "timestamp+id" to "legacy-record",
+                "timestamp" to "20260101000000.000",
+                "id" to "legacy-record",
+                "story" to "legacy, opaque",
+            ),
+        )
+    } exercise {
+        repository.get(ContributionQueryParams(partyId, null, null))
+    } verify { result ->
+        result.elements.map { it.story to it.storyIds }.assertIsEqualTo(listOf("legacy, opaque" to null))
+    }
 
     @Test
     fun canSaveAndLoadContributionByPartyId() = asyncSetup(object {

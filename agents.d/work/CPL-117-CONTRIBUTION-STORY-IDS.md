@@ -72,6 +72,11 @@ to existing consumers and presentation, as determined by the design.
   so older readers can continue using `story`. The release workflow publishes
   the CLI after production deployment and updates contributions after release;
   independently installed newer clients require a server with the new field.
+- Saves replace the full contribution. A legacy client that resaves an existing
+  multi-ID contribution supplies only its scalar and therefore replaces the
+  stored list with that opaque scalar. Existing clients can still write, but
+  they cannot preserve distinct IDs when rewriting such a record; migrate those
+  clients before relying on lossless updates.
 - The save/read slice now carries the list through GraphQL, DynamoDB, the SDK
   and CLI import/export. The story graphs and contribution presentation still
   consume the scalar; update those next, with the new UI behavior behind the
