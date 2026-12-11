@@ -2,6 +2,7 @@ package com.zegreatrob.coupling.client.components.stats
 
 import com.zegreatrob.coupling.client.components.CouplingButton
 import com.zegreatrob.coupling.client.components.TiltedPlayerList
+import com.zegreatrob.coupling.client.components.participantLabels
 import com.zegreatrob.coupling.client.components.player.PlayerCard
 import com.zegreatrob.coupling.client.components.small
 import com.zegreatrob.coupling.model.pairassignmentdocument.CouplingPair
@@ -17,6 +18,8 @@ import react.dom.html.ReactHTML.div
 import react.dom.html.ReactHTML.input
 import react.dom.html.ReactHTML.label
 import web.cssom.Angle
+import web.cssom.Normal
+import web.cssom.OverflowWrap
 import web.cssom.px
 import web.html.InputType
 import web.html.checkbox
@@ -32,6 +35,7 @@ val PairSelector by nfc<PairSelectorProps> { props ->
     val pairs = props.pairs
     val selectedPairs = props.selectedPairs
     val onSelectionChange = props.onSelectionChange
+    val participantLabels = participantLabels(pairs.flatMap { it.toList() })
     div {
         css { margin = 2.px }
         PairPanel {
@@ -57,12 +61,23 @@ val PairSelector by nfc<PairSelectorProps> { props ->
         }
 
         pairs.forEach { pair: CouplingPair ->
+            val pairLabel = pair.joinToString("-") { participantLabels.getValue(it.id).text }
             PairPanel {
                 key = Key(pair.pairId)
                 label {
-                    ariaLabel = pair.pairName
+                    ariaLabel = pairLabel
                     TiltedPlayerList(playerList = pair) { tilt: Angle, player: Player ->
                         PlayerCard(player, tilt = tilt, size = 25, key = Key(player.id.value.toString()))
+                    }
+                    if (pairLabel != pair.pairName) {
+                        div {
+                            css {
+                                width = 200.px
+                                whiteSpace = Normal.normal
+                                overflowWrap = OverflowWrap.anywhere
+                            }
+                            +pairLabel
+                        }
                     }
                     input {
                         type = InputType.checkbox

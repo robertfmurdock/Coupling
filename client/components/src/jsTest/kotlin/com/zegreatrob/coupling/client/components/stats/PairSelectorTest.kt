@@ -16,6 +16,35 @@ import kotlin.test.Test
 class PairSelectorTest {
 
     @Test
+    fun duplicateNamesDistinguishSelections() = asyncSetup(object {
+        val alex = stubPlayer().copy(name = "Alex", email = "alex@example.com")
+        val otherAlex = stubPlayer().copy(name = "Alex", email = "")
+        val sam = stubPlayer().copy(name = "Sam")
+        val solo = pairOf(alex)
+        val otherSolo = pairOf(otherAlex)
+        val paired = pairOf(otherAlex, sam)
+        val pairs = listOf(solo, otherSolo, paired)
+        val actor = UserEvent.setup()
+        var selectedPairs: List<CouplingPair> = listOf(solo)
+    }) {
+        render {
+            PairSelector(pairs = pairs, selectedPairs = selectedPairs, onSelectionChange = { selectedPairs = it })
+        }
+    } exercise {
+        val first = screen.findByRole("checkbox", RoleOptions("Alex (alex@example.com)")) as HTMLInputElement
+        val second = screen.findByRole("checkbox", RoleOptions("Alex (${otherAlex.id.value})")) as HTMLInputElement
+        val pair = screen.findByRole("checkbox", RoleOptions("Alex (${otherAlex.id.value})-Sam")) as HTMLInputElement
+        val checked = listOf(first.checked, second.checked, pair.checked)
+        actor.click(second)
+        checked
+    } verify { checked ->
+        checked.assertIsEqualTo(listOf(true, false, false))
+        selectedPairs.assertIsEqualTo(listOf(solo, otherSolo))
+        screen.getByText("Alex (alex@example.com)").textContent.assertIsEqualTo("Alex (alex@example.com)")
+        screen.getByText("Alex (${otherAlex.id.value})-Sam").textContent.assertIsEqualTo("Alex (${otherAlex.id.value})-Sam")
+    }
+
+    @Test
     fun onClickWillOutputSelectedPair() = asyncSetup(object {
         val players = (1..4).map { stubPlayer() }
         val pairs = listOf(

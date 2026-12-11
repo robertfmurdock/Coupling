@@ -2,6 +2,7 @@ package com.zegreatrob.coupling.client.components.contribution
 
 import com.zegreatrob.coupling.client.components.graphing.external.d3.scale.chromatic.schemeCategory10
 import com.zegreatrob.coupling.client.components.graphing.external.d3.scale.scaleOrdinal
+import com.zegreatrob.coupling.client.components.participantLabels
 import com.zegreatrob.coupling.model.Contribution
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.model.player.displayName
@@ -31,23 +32,15 @@ internal data class ParticipationHistory(
 
 internal fun participationOverTime(contributions: List<Contribution>, players: List<Player>): ParticipationHistory {
     val distinct = contributions.distinctBy(Contribution::id)
-    val playersByName = players.distinctBy(Player::id).groupBy(Player::displayName)
+    val labels = participantLabels(players)
     val seriesByEmail = distinct.flatMap(Contribution::participantEmails).map(String::lowercase).distinct()
         .associateWith { email ->
             val player = players.firstOrNull { it.matches(email) }
             if (player == null) {
                 ParticipationSeries("email-$email", email)
             } else {
-                val sameName = playersByName.getValue(player.displayName)
-                val qualifier = if (
-                    player.email.isBlank() ||
-                    sameName.count { it.email.equals(player.email, ignoreCase = true) } > 1
-                ) {
-                    player.id.value.toString()
-                } else {
-                    player.email
-                }
-                ParticipationSeries(player.participationSeriesId(), player.displayName, qualifier.takeIf { sameName.size > 1 })
+                val label = labels.getValue(player.id)
+                ParticipationSeries(player.participationSeriesId(), label.name, label.qualifier)
             }
         }
     val countsByDate = distinct.filter { it.participantEmails.isNotEmpty() }
