@@ -1,0 +1,65 @@
+# CPL-117 — Preserve multiple story IDs on contributions
+
+**Work card protocol: 3**
+
+## Time
+
+**Initial estimate (2026-12-11; low confidence):** 3 days. Covers design,
+compatibility, implementation across contribution storage and consumers, and
+validation. The largest uncertainty is the treatment of existing stored strings
+and independently deployed API clients; revisit the estimate after tracing those
+contracts. This is not calibrated against a directly comparable completed card.
+
+## Goal and constraints
+
+Give a contribution a real `storyIds` collection so multiple IDs from Digger
+remain distinct throughout Coupling and can be read back without loss. Design
+the behavior for no IDs, one ID, and multiple IDs, including ordering,
+duplicates and empty values. Preserve existing contribution data and support
+existing callers through a safe transition; decide and document the legacy
+contract based on actual stored data and client usage, rather than assuming a
+comma-delimited string can always be split safely.
+
+## Feature Flow
+
+Digger contribution `storyIds` → CLI contribution save/batch input → SDK and
+GraphQL mutation → contribution command/model and repository → persisted IDs →
+GraphQL query and SDK → CLI list/export and contribution UI/statistics. The
+same IDs should survive a save and read; legacy scalar inputs and stored records
+need a defined path into the collection. The card includes any changes needed
+to existing consumers and presentation, as determined by the design.
+
+## Plan and acceptance evidence
+
+1. Trace the existing save, batch, query, persistence, CLI and visualization
+   paths, deployed compatibility needs and Digger's collection contract. Decide
+   the canonical representation, scalar API transition, precedence when both
+   forms are supplied, and legacy data interpretation. Identify how story-based
+   grouping and display should treat a contribution with several IDs. Record
+   consequential decisions and update this flow and the delivery slices.
+2. Deliver a useful, independently releasable end-to-end slice that stores and
+   retrieves distinct IDs, including compatible reads and writes for legacy
+   records and callers. Synchronize schema, server, SDK and CLI changes needed
+   for that contract; stage compatibility changes separately only if each stage
+   is safe for independently deployed clients and remains useful on its own.
+3. Update affected contribution displays and story-based statistics to apply
+   the agreed multi-ID semantics. Review visible changes in context, including
+   empty and multiple-ID states, using the applicable UI guidance.
+4. Demonstrate at the owning boundaries that empty, single and multiple IDs
+   survive save and read, including IDs containing punctuation; cover legacy
+   records and old callers, and any conflict/precedence behavior chosen in
+   design. Exercise Digger-compatible CLI import/export and the affected
+   statistics or display so that multiple IDs are neither collapsed nor lost.
+   Run focused checks and the full suite, then complete the normal test, design
+   and [closeout review](../context/WORK_CLOSEOUT.md).
+
+## Execution Log
+
+- The [contribution model](../../libraries/model/src/commonMain/kotlin/com/zegreatrob/coupling/model/Contribution.kt)
+  and [GraphQL schema](../../server/src/jsMain/resources/schema.graphqls) expose
+  a nullable scalar `story`. The current working-tree CLI adaptation to Digger's
+  `storyIds` joins IDs on input and wraps the scalar on output, which cannot
+  round-trip multiple IDs as separate values. Those CLI changes are uncommitted;
+  inspect their state and coordinate any overlap before implementation. The
+  [contribution data guidance](../context/ARCHITECTURE_CANONICAL.md#commit-subjects-and-contribution-data)
+  describes releases containing commits from multiple stories.
