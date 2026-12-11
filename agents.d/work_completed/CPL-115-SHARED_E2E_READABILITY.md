@@ -38,18 +38,21 @@ understand the behavior. WDIO and Playwright execute the same scenario.
 previous review narrowed the goal to representative configuration examples.
 Survey all shared scenarios and their helpers before closing.
 
-## Prior outcome and remaining plan
+## Outcome and acceptance evidence
 
 Compared the player, party and pin configuration scenarios with their
 pre-sharing versions. Named controls, explicit save waits and dialog observations
 remain; individual assertions now pair each named field with its expected value.
 The existing guidance covers the resulting principle. Both runners exercised
-the affected scenarios, and the full check passed on retry. [CPL-114](CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
+the affected scenarios, and the full check passed on retry. [CPL-114](../work/CPL-114-PARTY_LINK_ACCESSIBLE_NAMES.md)
 continues to own party-link accessible names.
 
-Remaining: review the other shared scenarios and helper boundaries for clear
-setup, actions, waits and evidence; make and validate any worthwhile focused
-improvements; then repeat whole-change closeout.
+The reopened review surveyed every remaining shared scenario and its relevant
+helpers. It named contribution summary metrics and exposed named statistics
+and participation snapshot fields in assertions. The shared browser primitives,
+bounded waits, participant collections, retired-player fixtures and touch-drag
+adapter boundaries remain as they are. Both runners exercised the changed
+scenarios and each slice passed the full check.
 
 ## Execution Log
 
@@ -83,6 +86,34 @@ improvements; then repeat whole-change closeout.
   structural comparison. Statistics and participation likewise converted named
   snapshots to positional lists or triples; keep their named fields visible in
   the assertions while retaining the same expected values and complete lists.
+
+**Completed again:** approximately 2026-12-10 21:50 EST. The reopened review
+lasted about 7 minutes, including validation; total elapsed time since the
+original start was about 41 minutes. Focused work across both reviews was
+approximately 15 minutes.
+
+## Closeout review
+
+**Expanded component map and evidence.** The shared
+[overview scenarios](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/ContributionOverviewPageE2ETest.kt)
+read the same four visible summary metrics in one browser evaluation, now into
+named fields; the empty and latest-five examples compare the complete summary.
+The [participation scenario](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/ContributionVisualizationPageE2ETest.kt)
+checks headers, percentages and omissions by their snapshot fields; the
+[statistics scenarios](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/StatisticsE2ETest.kt)
+check named party, rotation, report and player observations. Existing WDIO and
+Playwright adapters execute these shared scenarios. Both runners passed each
+changed slice, as did the full check.
+
+**Whole-change review.** Revisited the complete code diff with Testing and
+Testmints, checking setup, actions, waits and evidence against the scenarios.
+The positional values now have names; the overview keeps its single bulk read
+and structural equality, while the other named snapshots retain exact list
+comparisons. Reviewed all other shared scenarios and their relevant helpers:
+no further change was justified. Existing testing guidance already captures
+the applicable principle. No production code or build logic changed. The
+previous WDIO timeout remains unexplained, but did not recur in the two full
+gates after reopening.
 
 ## Previous closeout review
 
