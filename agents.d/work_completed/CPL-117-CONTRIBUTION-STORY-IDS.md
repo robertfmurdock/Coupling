@@ -17,6 +17,16 @@ Covers owner review, resulting changes and closeout after canonical-model
 validation. Review waits are additional calendar time; legacy-client resaves
 remain the largest compatibility uncertainty.
 
+**Completed:** approximately 2026-12-11 11:15 EST, when the approved promotion
+was integrated on `master` (commit timestamp and local clock). Closeout review
+followed that integration.
+
+**Elapsed:** about 1 hour 12 minutes, including roughly 10 minutes awaiting
+owner review. **Focused:** approximately 40–60 minutes, excluding unattended
+builds and review waits. The three-day initial estimate was high: the existing
+save operation and local integration fixtures covered the required boundaries,
+and the owner chose to retain the existing contribution allocation convention.
+
 ## Goal and constraints
 
 Give a contribution a real `storyIds` collection so multiple IDs from Digger
@@ -36,17 +46,54 @@ same IDs should survive a save and read; legacy scalar inputs and stored records
 need a defined path into the collection. The card includes any changes needed
 to existing consumers and presentation, as determined by the design.
 
-## Plan and acceptance evidence
+## Outcome
 
-1. Promote the owner-approved story charts and contribution cards, then
-   complete the whole-change review and closeout.
-2. Demonstrate at the owning boundaries that empty, single and multiple IDs
-   survive save and read, including IDs containing punctuation; cover legacy
-   records and old callers, and any conflict/precedence behavior chosen in
-   design. Exercise Digger-compatible CLI import/export and the affected
-   statistics or display so that multiple IDs are neither collapsed nor lost.
-   Run focused checks and the full suite, then complete the normal test, design
-   and [closeout review](../context/WORK_CLOSEOUT.md).
+Contributions retain ordered story IDs end to end, including duplicates,
+empty strings and punctuation. Legacy GraphQL scalar fields are deprecated;
+legacy stored scalars are read as one opaque ID. The approved presentation is
+unconditional. Existing scalar-only clients need migration before they can
+rewrite multi-ID contributions without replacing their list.
+
+## Closeout review
+
+**Component map.** The existing [CLI adapters](../../cli/src/commonMain/kotlin/com/zegreatrob/coupling/cli/party/ContributionInput.kt)
+and [SDK save dispatcher](../../sdk/src/commonMain/kotlin/com/zegreatrob/coupling/sdk/SdkSaveContributionCommandDispatcher.kt)
+carry Digger's list to the extended [GraphQL mutation](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/entity/contribution/SaveContributionResolver.kt).
+The resolver translates deprecated scalar input into the same
+[save command and model](../../libraries/model/src/commonMain/kotlin/com/zegreatrob/coupling/model/Contribution.kt),
+and the existing [Dynamo repository](../../libraries/repository/dynamo/src/jsMain/kotlin/com/zegreatrob/coupling/repository/dynamo/DynamoContributionRepository.kt)
+stores the list and translates old records on read. The existing
+[GraphQL mapper](../../libraries/json/src/commonMain/kotlin/com/zegreatrob/coupling/json/ContributionMapper.kt)
+derives the temporary scalar output from the list. The SDK and CLI export the
+list; the [card](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/contribution/ContributionCard.kt),
+[volume chart](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/contribution/StoryContributionGraph.kt)
+and [ease chart](../../client/components/graphing/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/graphing/contribution/StoryEaseGraph.kt)
+consume it directly. The visual-evidence fixtures were extended for the two
+reviewed views.
+
+**Test walkthrough.** A Digger-compatible batch with a comma-containing ID
+reaches the save command in
+[`whenNoTagDateTimeCycleTimeWillBeNull`](../../cli/src/commonTest/kotlin/com/zegreatrob/coupling/cli/party/BatchContributionCLITest.kt),
+and [`willReturnPartyContributionBatchAsJsonWhenJsonIsRequested`](../../cli/src/commonTest/kotlin/com/zegreatrob/coupling/cli/party/ListContributionCLITest.kt)
+checks export. [`storyIdsSurviveSaveAndRead`](../../sdk/src/commonTest/kotlin/com/zegreatrob/coupling/sdk/SdkContributionTest.kt)
+checks empty, single and repeated/punctuated lists across SDK, GraphQL and
+storage. In the same file, `legacyGraphqlStoryDelegatesToCanonicalStoryIds`
+checks scalar input/output and list precedence, including an explicit empty
+list. [`readsLegacyRecordWithoutStoryIds`](../../libraries/repository/dynamo/src/jsTest/kotlin/com/zegreatrob/coupling/repository/dynamo/DynamoContributionRepositoryTest.kt)
+checks an actual old record. The [card](../../client/components/src/jsTest/kotlin/com/zegreatrob/coupling/client/components/contribution/ContributionCardTest.kt),
+[volume](../../client/components/src/jsTest/kotlin/com/zegreatrob/coupling/client/components/contribution/StoryContributionGraphTest.kt)
+and [ease](../../client/components/graphing/src/jsTest/kotlin/com/zegreatrob/coupling/client/components/graphing/contribution/StoryEaseGraphTest.kt)
+tests cover separate display, exact IDs and the retained allocation.
+
+**Whole-change review.** Reviewed production ownership and boundary translation
+against architecture and code style; the temporary GraphQL compatibility and
+old-record read adapter remain intentional. Reviewed tests separately with
+Testing and Testmints, strengthening the batch scenario and consolidating the
+duplicate card scenario. Repeated Modern Web Guidance and reviewed desktop and
+narrow captures in context; the existing narrow overview still overflows and
+the existing charts do not offer an equivalent data table. The latter is an
+accessibility limitation outside this card's multi-ID change. The full Gradle
+check and visual fixture passed; no deployment or push is implied.
 
 ## Execution Log
 
