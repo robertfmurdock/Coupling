@@ -32,6 +32,7 @@ internal interface E2eInput {
 
 internal interface E2eSelect {
     suspend fun selectOption(label: String)
+    suspend fun selectedLabel(): String
 }
 
 internal data class Navigation(val path: String, val dialogs: List<String>)

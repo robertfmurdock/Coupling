@@ -123,3 +123,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
 - Player-save readiness now waits for the named roster link rather than polling
   the full configuration view. A missing link failed within the bounded wait on
   both runners, with its name in the failure.
+- Default pairing-rule and saved-badge scenarios read the selected option label
+  through their named selects. Both runners exercised attribute-backed and
+  text-backed option labels; an incorrect default rule failed before migration.

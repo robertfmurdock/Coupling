@@ -191,9 +191,8 @@ class PlayerConfigPageE2ETest {
             browser.button("Save").click()
             awaitRosterIncludes(morgan.name)
             openPlayerConfig(morgan)
-            browser.readPlayerConfig()
-        } verify { view ->
-            view.selectedBadge.assertIsEqualTo("Badge 2")
+        } verify {
+            browser.select("Badge").selectedLabel().assertIsEqualTo("Badge 2")
         }
     }
 

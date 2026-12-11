@@ -50,6 +50,9 @@ private class PlaywrightE2eBrowser(private val page: Page, private val dialogs: 
             role("combobox", name).native.asDynamic().selectOption(json("label" to label))
                 .unsafeCast<Promise<Unit>>().await()
         }
+        override suspend fun selectedLabel(): String = role("combobox", name).native.asDynamic()
+            .locator("option:checked").evaluate(js("(element) => element.label"))
+            .unsafeCast<Promise<String>>().await()
     }
 
     override suspend fun path() = URL(page.url).pathname

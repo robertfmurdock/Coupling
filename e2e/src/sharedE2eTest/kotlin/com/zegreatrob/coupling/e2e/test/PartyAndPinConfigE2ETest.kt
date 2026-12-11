@@ -172,7 +172,7 @@ class PartyAndPinConfigE2ETest {
     fun newPartyDefaultsToLongestTimePairing() = partyForDefaultRule {
         openNewPartyConfig()
     } exercise {
-        browser.readPartyConfig().pairingRule
+        browser.select("Pairing Rule").selectedLabel()
     } verify { it.assertIsEqualTo("Prefer Longest Time") }
 
     @Test
