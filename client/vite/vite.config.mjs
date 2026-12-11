@@ -33,7 +33,7 @@ function generateCdnInformation(isServing, cdnJsonPath) {
     if (isServing) {
         cdnFile = cdnFile.replaceAll('production', 'development')
     }
-    const cdnResources = JSON.parse(
+    const {urls: cdnResources} = JSON.parse(
         cdnFile
             .split(/\r?\n/)
             .filter((line) => !line.includes("TRACE"))

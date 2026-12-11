@@ -1,5 +1,4 @@
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
@@ -13,8 +12,6 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.yarn.yarn
 import org.jmailen.gradle.kotlinter.tasks.FormatTask
 import org.jmailen.gradle.kotlinter.tasks.LintTask
-import java.nio.charset.StandardCharsets
-import java.util.Base64
 
 plugins {
     id("com.zegreatrob.jsmints.plugins.minreact")
@@ -148,24 +145,16 @@ tasks {
         inputs.files(jsRuntimeClasspath)
         inputs.file(settingsFile)
         val cdnSettingsArguments = providers.fileContents(settingsFile).asText.map { settingsText ->
-            val objectMapper = ObjectMapper()
-            val settings = objectMapper.readTree(settingsText)
-            val settingsImports = settings["imports"] ?: settings
-            val emptyObject = objectMapper.createObjectNode()
-            val lookupSettingsWrapped = objectMapper.createObjectNode().apply {
-                set<JsonNode>("profiles", settings["profiles"] ?: emptyObject)
-                set<JsonNode>("imports", settings["imports"] ?: emptyObject)
-            }
-            val lookupSettingsBase64 = Base64.getEncoder().encodeToString(
-                lookupSettingsWrapped.toString().toByteArray(StandardCharsets.UTF_8),
-            )
-            listOf("--lookup-config-base64=$lookupSettingsBase64") + settingsImports.fieldNames().asSequence().toList()
+            val imports = ObjectMapper().readTree(settingsText)["imports"]
+            imports.fieldNames().asSequence().toList()
         }
         arguments.set(cdnLookupConfiguration.elements.flatMap { lookupFiles ->
             cdnSettingsArguments.map { settingsArguments ->
                 listOf(
                     "--no-warnings",
                     lookupFiles.single().asFile.absolutePath,
+                    "--config",
+                    settingsFile.asFile.absolutePath,
                 ) + settingsArguments
             }
         })
