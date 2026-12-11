@@ -197,3 +197,15 @@ Today's exercisable operation is the Party Configuration load, which uses
   observed 3.07 s including network and initialization. These are one cold
   invocation, not a latency distribution. Query the API Lambda log group for
   request ID `f971ca89-a4eb-43dc-a3d6-afb5c2600af2` to reproduce the records.
+- 2026-12-11 — After the Lambda update at 20:16:18 UTC, the same direct health
+  request returned 200. In one cold invocation at 20:16:47 UTC, the request
+  took 497.3 ms; the ten checks overlapped from 20:16:46.810 to 20:16:46.983
+  UTC, a 173 ms wall-clock span. The preceding cold sample's corresponding
+  span was 283 ms and request duration was 538.8 ms. Lambda initialization
+  was separately 1,457.2 ms, and the client observed 2.92 s. Filter the same
+  log group by request ID `cd5b4794-b5bc-48b3-8200-a2743b5be1d0` for the
+  records. These two samples show overlap and the observed timings, not a
+  reliable estimate of the latency distribution; several individual checks
+  took longer in the concurrent sample. The Build + Release step of
+  [the workflow](https://github.com/robertfmurdock/Coupling/actions/runs/48865838839)
+  succeeded at 20:16:58 UTC.
