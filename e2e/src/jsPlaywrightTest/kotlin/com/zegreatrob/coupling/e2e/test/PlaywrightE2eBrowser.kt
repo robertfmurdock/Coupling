@@ -13,17 +13,27 @@ import kotlin.js.json
 
 internal fun withE2eBrowser(test: suspend (E2eBrowser) -> Unit) = CoroutineScope(Dispatchers.Default).promise {
     withAuthenticatedPage { page ->
-        val dialogs = mutableListOf<String>()
-        val acceptDialog: (dynamic) -> Unit = { dialog ->
-            dialogs += dialog.message().unsafeCast<String>()
-            dialog.accept()
-        }
-        page.native.asDynamic().on("dialog", acceptDialog)
-        try {
-            test(PlaywrightE2eBrowser(page, dialogs))
-        } finally {
-            page.native.asDynamic().off("dialog", acceptDialog)
-        }
+        usePlaywrightBrowser(page, test)
+    }
+}
+
+internal fun withUnauthenticatedE2eBrowser(test: suspend (E2eBrowser) -> Unit) = CoroutineScope(Dispatchers.Default).promise {
+    withUnauthenticatedPage { page ->
+        usePlaywrightBrowser(page, test)
+    }
+}
+
+private suspend fun usePlaywrightBrowser(page: Page, test: suspend (E2eBrowser) -> Unit) {
+    val dialogs = mutableListOf<String>()
+    val acceptDialog: (dynamic) -> Unit = { dialog ->
+        dialogs += dialog.message().unsafeCast<String>()
+        dialog.accept()
+    }
+    page.native.asDynamic().on("dialog", acceptDialog)
+    try {
+        test(PlaywrightE2eBrowser(page, dialogs))
+    } finally {
+        page.native.asDynamic().off("dialog", acceptDialog)
     }
 }
 
@@ -61,6 +71,7 @@ private class PlaywrightE2eBrowser(private val page: Page, private val dialogs: 
     }
 
     override suspend fun path() = URL(page.url).pathname
+    override suspend fun origin() = URL(page.url).origin
 
     override suspend fun <T> evaluate(script: () -> T): T = page.native.evaluate(script).await()
 

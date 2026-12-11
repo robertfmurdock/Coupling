@@ -105,6 +105,9 @@ runner provides a small adapter for the page operations the test needs.
   `withSignedInE2eTest`. That provides the per-test lifecycle, identity and
   browser log policy that `e2eSetup` gives other WDIO tests. Without it,
   `validateTestJsonl` rejects unattributed command logs.
+- The welcome flow uses `withUnauthenticatedE2eBrowser`: WDIO clears local
+  storage under the same lifecycle, and Playwright uses a separate fresh
+  context. Both retain the ordinary browser diagnostics.
 - Playwright adapters live in `src/jsPlaywrightTest` and enter through
   `withAuthenticatedPage`. It signs in once per run and gives every test
   the same page. Browser state therefore carries over between tests; the

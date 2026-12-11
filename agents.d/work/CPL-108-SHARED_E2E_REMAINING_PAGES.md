@@ -54,3 +54,7 @@ Playwright.
 - Moved client-log reload and export-status coverage to the shared adapter.
   Changing the download status caused its assertion to fail in both runners;
   the original status was restored.
+- Moved the welcome redirect to an unauthenticated adapter entry. Changing the
+  welcome button text made both runners fail to find it; the text was restored.
+  Run WDIO and Playwright separately: WDIO bootstrap clears parties and can
+  otherwise remove Playwright fixtures during a concurrent run.

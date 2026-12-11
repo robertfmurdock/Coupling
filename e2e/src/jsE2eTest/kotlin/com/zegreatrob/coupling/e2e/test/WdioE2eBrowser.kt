@@ -13,17 +13,29 @@ import kotlin.js.Promise
 
 internal fun withE2eBrowser(test: suspend (E2eBrowser) -> Unit) = CoroutineScope(Dispatchers.Default).promise {
     withSignedInE2eTest {
-        val dialogs = mutableListOf<String>()
-        val acceptDialog: (dynamic) -> Promise<Any?> = { dialog ->
-            dialogs += dialog.message().unsafeCast<String>()
-            dialog.accept().unsafeCast<Promise<Any?>>()
-        }
-        browser.on("dialog", acceptDialog)
-        try {
-            test(WdioE2eBrowser(dialogs))
-        } finally {
-            browser.removeListener("dialog", acceptDialog)
-        }
+        useWdioBrowser(test)
+    }
+}
+
+internal fun withUnauthenticatedE2eBrowser(test: suspend (E2eBrowser) -> Unit) = CoroutineScope(Dispatchers.Default).promise {
+    withE2eTestLifecycle {
+        WebdriverBrowser.setLocation("/api/health")
+        WebdriverBrowser.execute(null, js("(function() { localStorage.clear(); sessionStorage.setItem('animationDisabled', 'true'); })"))
+        useWdioBrowser(test)
+    }
+}
+
+private suspend fun useWdioBrowser(test: suspend (E2eBrowser) -> Unit) {
+    val dialogs = mutableListOf<String>()
+    val acceptDialog: (dynamic) -> Promise<Any?> = { dialog ->
+        dialogs += dialog.message().unsafeCast<String>()
+        dialog.accept().unsafeCast<Promise<Any?>>()
+    }
+    browser.on("dialog", acceptDialog)
+    try {
+        test(WdioE2eBrowser(dialogs))
+    } finally {
+        browser.removeListener("dialog", acceptDialog)
     }
 }
 
@@ -55,6 +67,7 @@ private class WdioE2eBrowser(private val dialogs: MutableList<String>) : E2eBrow
     }
 
     override suspend fun path() = WebdriverBrowser.currentUrl().pathname
+    override suspend fun origin() = WebdriverBrowser.currentUrl().origin
 
     override suspend fun <T> evaluate(script: () -> T): T = WebdriverBrowser.execute(null, script.unsafeCast<(dynamic) -> dynamic>())
         .unsafeCast<T>()

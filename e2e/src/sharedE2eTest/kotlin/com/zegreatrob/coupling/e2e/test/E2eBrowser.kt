@@ -16,6 +16,7 @@ internal interface E2eBrowser {
     fun combobox(name: String): E2eInput
     fun select(name: String): E2eSelect
     suspend fun path(): String
+    suspend fun origin(): String
     suspend fun <T> evaluate(script: () -> T): T
     suspend fun navigateBy(action: suspend () -> Unit): Navigation
 }

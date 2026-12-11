@@ -23,8 +23,12 @@ import kotlin.js.Promise
  * The test's trace keeps recording until Mocha's afterEach hook, which retains a shareable archive if the test failed.
  * Testmints reports a template's verify failure only after its wrapper returns, so [test] cannot decide retention.
  */
-internal suspend fun <T> withAuthenticatedPage(test: suspend (Page) -> T): T {
-    val run = signedInRun.await()
+internal suspend fun <T> withAuthenticatedPage(test: suspend (Page) -> T): T = withPage(signedInRun.await(), test)
+
+internal suspend fun <T> withUnauthenticatedPage(test: suspend (Page) -> T): T = withPage(anonymousRun.await(), test)
+
+private suspend fun <T> withPage(run: BrowserRun, test: suspend (Page) -> T): T {
+    installTraceHook
     val page = run.page
     if (currentRecording == null) {
         currentRecording = configuredTracePath()?.let { ShareableTraceRecording.start(page, run.tokens, it) }
@@ -46,7 +50,7 @@ internal suspend fun <T> withAuthenticatedPage(test: suspend (Page) -> T): T {
     }
 }
 
-private class SignedInRun(val page: Page, val tokens: Set<String>)
+private class BrowserRun(val page: Page, val tokens: Set<String>)
 
 private var currentRecording: ShareableTraceRecording? = null
 
@@ -56,19 +60,40 @@ private val afterEachWithOutcome: (handler: (failed: Boolean) -> Promise<Unit>) 
     })""",
 )
 
-private val signedInRun: Deferred<SignedInRun> by lazy {
-    val ready = CompletableDeferred<SignedInRun>()
+private val signedInRun: Deferred<BrowserRun> by lazy { pageRun { signIn(it) } }
+
+private val anonymousRun: Deferred<BrowserRun> by lazy {
+    pageRun { page ->
+        page.goto("/api/health")
+        val disableAnimation: () -> Unit = js("() => sessionStorage.setItem('animationDisabled', 'true')")
+        page.native.evaluate(disableAnimation).await()
+        BrowserRun(page, emptySet())
+    }
+}
+
+private fun pageRun(prepare: suspend (Page) -> BrowserRun): Deferred<BrowserRun> {
+    val ready = CompletableDeferred<BrowserRun>()
     val runEnded = CompletableDeferred<Unit>()
     val holder = CoroutineScope(Dispatchers.Default).launch {
         runCatching {
             withPlaywrightPage(failureTracePath = null) { page ->
-                ready.complete(signIn(page))
+                ready.complete(prepare(page))
                 runEnded.await()
             }
         }.onFailure { ready.completeExceptionally(it) }
     }
     val afterAll = js("globalThis.after").unsafeCast<((() -> Promise<Unit>) -> Unit)?>()
-    checkNotNull(afterAll) { "The shared signed-in page closes in Mocha's after hook" }
+    checkNotNull(afterAll) { "The shared browser page closes in Mocha's after hook" }
+    afterAll {
+        CoroutineScope(Dispatchers.Default).promise {
+            runEnded.complete(Unit)
+            holder.join()
+        }
+    }
+    return ready
+}
+
+private val installTraceHook: Unit by lazy {
     afterEachWithOutcome { failed ->
         CoroutineScope(Dispatchers.Default).promise {
             val recording = currentRecording ?: return@promise
@@ -78,16 +103,9 @@ private val signedInRun: Deferred<SignedInRun> by lazy {
                 .onFailure { println("Playwright trace retention failed: ${it.stackTraceToString()}") }
         }
     }
-    afterAll {
-        CoroutineScope(Dispatchers.Default).promise {
-            runEnded.complete(Unit)
-            holder.join()
-        }
-    }
-    ready
 }
 
-private suspend fun signIn(page: Page): SignedInRun {
+private suspend fun signIn(page: Page): BrowserRun {
     val storage = TestLogin.auth0Storage()
     val tokens = setOf(
         storage.asDynamic().auth0Cache.body.access_token as String,
@@ -119,5 +137,5 @@ private suspend fun signIn(page: Page): SignedInRun {
     browserLog.check()
     browserLog.stop()
     page.goto("about:blank")
-    return SignedInRun(page, tokens)
+    return BrowserRun(page, tokens)
 }
