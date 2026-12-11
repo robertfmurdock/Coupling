@@ -12,6 +12,11 @@ per-build value.
 
 **Started:** 2026-12-10 approximately 20:52 EST.
 
+**Completed:** 2026-12-10 approximately 21:06 EST, when the implementation
+commit was integrated on `master` and history validation completed. Elapsed
+and focused time were each approximately 15 minutes; the existing cached build
+and local stack reduced setup time below the initial estimate.
+
 ## Goal and constraints
 
 Every Gradle invocation that runs tests should write its structured test log
@@ -38,15 +43,10 @@ invocation's JVM, Kotlin/JS and E2E tests write `test.jsonl` lines under one
 new `run_id`. `validateTestJsonl` validates only that run, and history
 validation sees two distinct runs.
 
-## Plan and acceptance evidence
+## Outcome
 
-1. Reproduce the problem: two `check` runs that reuse the configuration cache
-   write the same `run_id`. Use a Gradle TestKit test in `coupling-plugins`
-   if it can show the reuse.
-2. Supply the identifier at execution time to the JVM listener, the Kotlin/JS
-   start and finish markers, and the `COUPLING_TEST_RUN_ID` environment.
-   Verify that two cached invocations produce distinct `run_id` values, and
-   that test tasks stay up to date when nothing else changed.
+Each invocation obtains a fresh ID shared by its executed tests and current-run
+validator. Test tasks remain eligible for up-to-date and cache reuse.
 
 ## Execution Log
 
@@ -59,3 +59,22 @@ validation sees two distinct runs.
   validation. Two forced JVM/JS executions also shared an ID within each
   invocation and produced distinct IDs across cached invocations. The focused
   TestKit fixture covers reuse and up-to-date behavior.
+- `validateTestJsonlHistory` accepted the accumulated distinct runs.
+
+## Closeout review
+
+- **Trigger → build tasks:** `check` runs the existing test tasks. The new
+  [build service](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/testlogging/TestRunIdentifier.kt)
+  owns the invocation ID; the existing
+  [test logging convention](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/testLogging.gradle.kts)
+  passes it to listeners and JS markers, while the
+  [E2E task](../../e2e/build.gradle.kts) supplies it to the runner.
+- **Verification:** the existing [root build](../../build.gradle.kts) supplies
+  the same service value to current-run validation. The
+  [TestKit scenario](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/testlogging/TestRunIdentifierTest.kt)
+  exercises two test tasks across cached invocations and checks up-to-date reuse;
+  full-build and history evidence covers the JS and E2E handoffs.
+- **Whole-change review:** reviewed the test scenario, Gradle task and service
+  design, architecture and code style. No further refactor or convention change
+  was needed. The standalone validator does not order itself after independently
+  requested test tasks; `check` supplies the finalizer ordering used above.

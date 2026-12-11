@@ -128,7 +128,7 @@ the separately discovered indistinguishable party-link names.
   unrelated navigation, causing a test timeout and subsequent failures; it was
   retried once the environment resumed. The retry passed tests but log validation
   picked up two unattributed events from the interrupted run under the reused run
-  ID; [CPL-109](../work/CPL-109-PER_INVOCATION_TEST_RUN_ID.md) documents this cache
+  ID; [CPL-109](CPL-109-PER_INVOCATION_TEST_RUN_ID.md) documents this cache
   behavior and the no-configuration-cache workaround.
 - The overview summary keeps one structured read for four related metrics but
   requires both each term and value to be visible. Hiding Contributors passed
