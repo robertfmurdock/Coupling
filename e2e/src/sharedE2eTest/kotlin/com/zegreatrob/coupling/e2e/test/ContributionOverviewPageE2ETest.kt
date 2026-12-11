@@ -110,11 +110,15 @@ class ContributionOverviewPageE2ETest {
     }
 }
 
+// Read the related label/value pairs together without separate browser calls for each metric.
 private val overviewSummary: () -> Array<String?> = js(
     """(function() {
+        const visible = element => element && element.getClientRects().length > 0 &&
+            getComputedStyle(element).visibility !== 'hidden';
         return ['Recent contributions', 'With cycle time', 'Median cycle time', 'Contributors'].map(label => {
             const term = Array.from(document.querySelectorAll('dt')).find(item => item.textContent.trim() === label);
-            return term && term.parentElement.querySelector('dd').textContent.trim();
+            const value = term && term.parentElement.querySelector('dd');
+            return visible(term) && visible(value) ? value.innerText.trim() : null;
         });
     })""",
 )

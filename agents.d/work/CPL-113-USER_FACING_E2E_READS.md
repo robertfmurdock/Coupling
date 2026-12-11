@@ -146,3 +146,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   picked up two unattributed events from the interrupted run under the reused run
   ID; [CPL-109](CPL-109-PER_INVOCATION_TEST_RUN_ID.md) documents this cache
   behavior and the no-configuration-cache workaround.
+- The overview summary keeps one structured read for four related metrics but
+  requires both each term and value to be visible. Hiding Contributors passed
+  the old read and failed the revised assertion on both runners.
