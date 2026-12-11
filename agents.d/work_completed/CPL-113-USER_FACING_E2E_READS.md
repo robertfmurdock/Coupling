@@ -159,6 +159,12 @@ the separately discovered indistinguishable party-link names.
   hidden, and normally displayed states; retain the thin translations and record
   the zero-size difference in the browser guidance.
 
+- Reopened for the maintainer's wrapper review: replace the dynamic Playwright
+  visibility call with the typed API already present in JSMints. Filed upstream
+  [Playwright form operations](https://github.com/robertfmurdock/jsmints/issues/1413)
+  and [WebdriverIO form reads](https://github.com/robertfmurdock/jsmints/issues/1412)
+  for the missing typed capabilities.
+
 ## Remaining snapshot inventory
 
 - Contribution summaries and participation tables read related label/value or
@@ -189,6 +195,9 @@ and [Playwright adapter](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/co
 translate those operations to their respective runners. Existing shared bulk
 reads remain where they carry grouped identities, multiple related values, or
 geometry; the inventory above explains their callers and limits.
+The Playwright select visibility read now delegates to JSMints' typed locator
+method; the remaining dynamic form calls correspond to the upstream issues in
+the execution log.
 
 **Evidence walkthrough.** A contributor can read
 [`newPinIsSaved`](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PartyAndPinConfigE2ETest.kt)
