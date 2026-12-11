@@ -32,6 +32,11 @@ documents:
 - Party configuration, players, pins, secrets, integration, and pairing sets
   are written as timestamped revisions. Normal reads query the entire entity
   or party history, sort it in memory, and select the latest record.
+- Secret-token authentication also reads party-wide secret history on every
+  request to check revocation and record last use. Each use appends another
+  revision. [CPL-92](agents.d/work/CPL-92-GRAPHQL_REQUEST_TIME_OUTSIDE_COMMANDS.md)
+  measured a remaining read of 633 ms in one production request after removing
+  a duplicate read; the cost can grow with the history being written.
 - Contribution windows query all records in a party partition and apply a
   non-key filter for the requested date window. Pair reports then filter the
   resulting contribution list in application memory.
@@ -226,6 +231,12 @@ active player. It does not introduce a replacement role or permission system.
 `GetItem(PARTY#id, META)`. Party configuration pages use one `BatchGetItem`
 for `META` and the handful of directly-addressed settings, plus bounded
 party-partition queries for players, pins, and secrets.
+
+Secret-token authentication addresses `PARTY#<partyId> / SECRET#<secretId>`
+directly for current revocation state and last-use metadata; it must not read
+party-wide revision history. Preserve rejection of deleted or missing secrets
+and last-use behavior through migration, including concurrent deletes and use.
+Keep any required history separate from this current-state lookup.
 
 An email alias is created for every normalized primary and connected user
 email. The corresponding `EMAIL#... / PLAYER_PARTY#...` rows are created or

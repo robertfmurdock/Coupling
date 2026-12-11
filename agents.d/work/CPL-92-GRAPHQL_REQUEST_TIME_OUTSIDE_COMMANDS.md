@@ -92,19 +92,14 @@ Today's exercisable operation is the Party Configuration load, which uses
 
 ## Plan
 
-1. **Investigate growing secret history.** The redundant read is removed; the
-   remaining read still scans historical records. Find a safe way to bound its
-   cost while preserving revocation and last-used behavior. Compare the same
-   production request and Dynamo records after release.
-   The legacy sort key is timestamp-first, so a descending query filtered by
-   secret ID could stop at the first match, including a deletion, while
-   continuing past empty filtered pages. It still scans all older pages for a
-   missing secret and needs coverage of pagination and ordering before use;
-   it is not a bound on worst-case work.
-   Resolve the remaining health and middleware breakdown with existing evidence;
-   if Lambda-only timing is still needed, agree on its boundary before adding it.
+1. **Complete the remaining breakdown and release comparison.** Use existing
+   evidence for the health and middleware stages; if Lambda-only timing is still
+   needed, agree on its boundary before adding it. Compare concurrent table
+   initialization after its release with comparable cold requests.
 2. **Record the breakdown and follow-ups.** Close once each finding has a
-   disposition.
+   disposition. The growing secret-history read belongs to the
+   [DynamoDB schema proposal](../../DYNAMODB_SCHEMA_PROPOSAL.md), which gives
+   secret authentication a direct current-state lookup.
 
 ## Execution Log
 
@@ -168,3 +163,29 @@ Today's exercisable operation is the Party Configuration load, which uses
   sequential because both create secondary indexes and DynamoDB requires such
   table creations to be sequential. The cold-request benefit remains to be
   measured after release.
+- 2026-12-11 — Moved the remaining secret-history cost to the DynamoDB schema
+  rework. The target current secret item supports a direct authentication lookup;
+  the migration must preserve revocation and last-use behavior. Do not build a
+  separate legacy-history optimization under this card.
+- 2026-12-11 — The [release workflow](https://github.com/robertfmurdock/Coupling/actions/runs/48861382291)
+  for the duplicate-read reduction succeeded; the production Lambda was last
+  modified at 19:56:43 UTC. Querying the same request and Dynamo records in
+  two-minute windows 19:37–19:39 and 19:57–19:59 UTC produced two successful
+  GraphQL requests in each window. The first window's Party Configuration and
+  contribution requests took 1,998 and 878 ms, with two pre-command
+  `itemList` reads each (586 + 303 ms and 328 + 237 ms). The second window's
+  corresponding requests took 1,373 and 818 ms, with one such read each
+  (633 and 592 ms). Filter the API Lambda log group by request IDs
+  `85971744-24e7-46f0-87eb-f35d88b1dc55`,
+  `c4542d93-1122-4983-abc3-f7fd1af4620e`,
+  `dcc8373b-1d5d-4241-beb2-74411252467a`, and
+  `35ffc84d-918a-4b33-8ed9-9f23e4afcc1b` for the records. These four
+  examples confirm one read was removed, but are too few to estimate a
+  reliable latency change; request conditions and individual read times vary.
+- In the post-release Party Configuration request, the request lasted
+  1,373 ms. Its first command began approximately 1,080 ms after request
+  start; one secret-history read within that interval took 633 ms and the
+  subsequent catalog's nine logged table checks totaled about 102 ms. The
+  `PartyListQuery` itself took 145 ms; GraphQL execution and the remaining
+  middleware time cannot be separated with these records. The concurrent
+  catalog-initialization slice was still local at this observation.
