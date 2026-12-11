@@ -170,13 +170,14 @@ playwrightTest {
     baseUrl.set("https://localhost/")
 }
 
-val playwrightPilot = tasks.named("playwrightRun")
+val wdioRun = tasks.named("e2eRun")
 tasks.named("check") {
-    // The plugin adds its run to check. Keep the assessment opt-in.
-    setDependsOn(dependsOn.filterNot { it == playwrightPilot })
+    // The WDIO plugin adds its run to check. Keep WDIO available on demand.
+    setDependsOn(dependsOn.filterNot { it == wdioRun })
 }
 tasks.named<KotlinJsTest>("jsNodePlaywrightTest") {
     dependsOn(rootProject.tasks.named("localExpressSmoke"))
+    mustRunAfter(":sdk:jvmTest", ":sdk:jsNodeTest")
     val testPassword = providers.fetchAwsSsmParameter("/local/COUPLING_E2E_TEST_PASSWORD")
     val caddyCa = providers.environmentVariable("HOME").map { "$it/caddy_data/caddy/pki/authorities/local/root.crt" }
     environment("NODE_EXTRA_CA_CERTS", caddyCa.get())
@@ -245,9 +246,13 @@ tasks.withType<KotlinJsTest>().configureEach {
 
 val browserDiagnosticsTest = tasks.register("browserDiagnosticsTest") { dependsOn("jsNodeTest") }
 val browserDiagnosticsBrowserTest = tasks.register("browserDiagnosticsBrowserTest") { dependsOn("jsNodeDiagnosticsBrowserTest") }
-tasks.named("check") { dependsOn(browserDiagnosticsTest, browserDiagnosticsBrowserTest) }
-tasks.named("e2eRun") { mustRunAfter("jsNodeDiagnosticsBrowserTest") }
-tasks.named("copyReportsToCircleCIDirectory") { mustRunAfter("jsNodeDiagnosticsBrowserTest", "jsNodeTest") }
+tasks.named("check") { dependsOn(browserDiagnosticsTest) }
+wdioRun.configure { dependsOn(browserDiagnosticsBrowserTest) }
+listOf("copyReportsToCircleCIDirectory", "copyTestResultsToCircleCIDirectory").forEach { copyTask ->
+    tasks.named(copyTask) {
+        mustRunAfter(wdioRun, "jsNodeDiagnosticsBrowserTest", "jsNodePlaywrightTest", "jsNodeTest")
+    }
+}
 
 
 val performanceSources = layout.projectDirectory.dir("performance")

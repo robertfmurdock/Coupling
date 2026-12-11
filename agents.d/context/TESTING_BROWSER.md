@@ -97,9 +97,8 @@ pixel details that are incidental to the intended layout.
 
 ## Shared E2E Tests and the Playwright Pilot
 
-Coupling is moving E2E tests from WDIO to Playwright in batches. A moved test
-has one body in `e2e/src/sharedE2eTest`, which both runners compile. Each
-runner provides a small adapter for the page operations the test needs.
+Each application E2E scenario has one body in `e2e/src/sharedE2eTest`. Both
+runners compile that source and provide adapters for the page operations.
 
 - WDIO adapters live in `src/jsE2eTest` and enter through
   `withSignedInE2eTest`. That provides the per-test lifecycle, identity and
@@ -119,9 +118,8 @@ runner provides a small adapter for the page operations the test needs.
   page to `about:blank`. An adapter that changes page settings, such as the
   viewport, restores them.
 - Moving a test into the shared form deletes its WDIO original in the same
-  commit, so each behavior has exactly one copy. WDIO runs the shared tests in
-  ordinary `check`. Expected test counts change by the cases added and
-  removed, which makes a quick check that nothing was lost.
+  commit, so each behavior has exactly one copy. Playwright runs the shared
+  scenarios in ordinary `check` locally and in CI.
 - Use Testmints templates so each shared test shows its starting world, the
   action and one structural assertion. Give fixtures readable names and IDs.
 - Runner adapters implement the generic primitives in `E2eBrowser`
@@ -150,12 +148,10 @@ runner provides a small adapter for the page operations the test needs.
   be reported present by WDIO and not visible by Playwright.
   Snapshot checks using client rectangles and CSS `visibility` detect common
   hidden states but do not establish opacity, occlusion, or viewport exposure.
-- Run Playwright with `./gradlew :e2e:playwrightRun`. It isn't part of
-  `check` or the `master` build until cutover. Until then it isn't a
-  requirement. Other changes don't need to keep it passing and may leave it
-  broken. Whoever works on the migration repairs the Playwright side for the
-  cases they touch. Retained traces go to
-  `e2e/build/reports/playwright/traces/`, with credential headers, cookies
+- Run the Playwright suite directly with `./gradlew :e2e:playwrightRun`.
+  Use `./gradlew :e2e:e2eRun` to run the shared scenarios through WDIO and
+  exercise the real WebDriver diagnostics fixture. Playwright retains traces
+  in `e2e/build/reports/playwright/traces/`, with credential headers, cookies
   and known tokens removed.
 - For a focused Playwright scenario, run
   `./gradlew :e2e:jsNodePlaywrightTest --tests '*scenarioName*'` and confirm

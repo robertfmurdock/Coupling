@@ -59,6 +59,7 @@ runs:
           echo "UID=$(id -u)"
           echo "GID=$(id -g)"
           echo "COUPLING_IN_MEMORY=true"
+          echo "ORG_GRADLE_PROJECT_playwrightInstallSystemDeps=true"
           echo "GRADLE_BUILD_CACHE_REGION=us-east-1"
           echo "GRADLE_BUILD_CACHE_BUCKET=${GRADLE_BUILD_CACHE_BUCKET}"
           echo "GRADLE_BUILD_CACHE_PUSH=${GRADLE_BUILD_CACHE_PUSH}"

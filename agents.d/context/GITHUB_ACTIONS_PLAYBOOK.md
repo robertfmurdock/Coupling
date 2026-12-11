@@ -32,6 +32,8 @@ Use this playbook when adding or changing GitHub Actions workflows.
   `.github/actions/setup-coupling-build`. Add environment the build needs there,
   not in one workflow, so every such job keeps the same hosts, toolchains,
   secrets and build-cache settings.
+- The shared action sets `ORG_GRADLE_PROJECT_playwrightInstallSystemDeps` so
+  Gradle provisions Chromium and its Linux system dependencies during `check`.
 - Pass `gradle-build-cache-push: true` only for jobs whose AWS role can write
   to the remote build cache.
 
