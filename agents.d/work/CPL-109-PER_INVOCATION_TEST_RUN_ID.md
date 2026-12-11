@@ -10,6 +10,8 @@ without restructuring the test logging plugin. The main uncertainty is
 whether the JS test environment and the JVM listener can read the same
 per-build value.
 
+**Started:** 2026-12-10 approximately 20:52 EST.
+
 ## Goal and constraints
 
 Every Gradle invocation that runs tests should write its structured test log
