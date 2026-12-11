@@ -36,7 +36,13 @@ class CaptureFixture {
     } exercise {
         val manifest = readManifest(manifestPath)
         when (request.fixture) {
-            CAPTURE_FIXTURE -> capturePartyEvidence(request, manifest, contributionPartyTemplate, ::prepareContributionOverview)
+            CAPTURE_FIXTURE -> capturePartyEvidence(request, manifest, contributionPartyTemplate) { partyId ->
+                prepareContributionOverview(partyId)
+            }
+
+            STORY_CARDS_FIXTURE -> capturePartyEvidence(request, manifest, contributionPartyTemplate) { partyId ->
+                prepareContributionOverview(partyId, showStories = true)
+            }
 
             PARTICIPATION_FIXTURE, PARTICIPATION_TABLE_FIXTURE, PARTICIPATION_BASELINE_FIXTURE, STORY_FIXTURE ->
                 capturePartyEvidence(request, manifest, participationPartyTemplate) { partyId ->
@@ -126,9 +132,9 @@ private val contributionPartyTemplate = PartyDetails(
     animationEnabled = false,
 )
 
-private suspend fun prepareContributionOverview(partyId: PartyId) {
+private suspend fun prepareContributionOverview(partyId: PartyId, showStories: Boolean = false) {
     val sdk = sdk()
-    sdk.fire(SaveContributionCommand(partyId, fixtureContributions()))
+    sdk.fire(SaveContributionCommand(partyId, fixtureContributions(showStories)))
     WebdriverBrowser.setUrl("https://localhost/")
     CaptureWdio.execute(
         """
@@ -145,6 +151,9 @@ private suspend fun prepareContributionOverview(partyId: PartyId) {
     }, timeout = 30000, timeoutMessage = "Contribution evidence fixture did not become ready")
     normalizeSaveTimestamps()
     awaitVisualReadiness()
+    if (showStories) {
+        CaptureWdio.execute("Array.from(document.querySelectorAll('div')).find(div => div.textContent === 'Story:').scrollIntoView({block: 'center'});").await()
+    }
 }
 
 private val participationPartyTemplate = PartyDetails(
@@ -300,7 +309,7 @@ private suspend fun normalizeSaveTimestamps() {
 }
 
 @OptIn(ExperimentalKotoolsTypesApi::class)
-private fun fixtureContributions() = (1..5).map { index ->
+private fun fixtureContributions(showStories: Boolean = false) = (1..5).map { index ->
     ContributionInput(
         contributionId = ContributionId("visual-evidence-$index".toNotBlankString().getOrThrow()),
         name = "Example change $index",
@@ -309,6 +318,7 @@ private fun fixtureContributions() = (1..5).map { index ->
         integrationDateTime = Instant.parse("2026-11-19T12:0$index:00Z"),
         cycleTime = if (index <= 3) (index * 10).minutes else null,
         commitCount = index,
+        storyIds = if (showStories && index == 5) listOf("CPL-117", "team, issue") else null,
     )
 }
 

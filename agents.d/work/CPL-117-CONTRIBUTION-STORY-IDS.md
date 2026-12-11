@@ -33,9 +33,8 @@ to existing consumers and presentation, as determined by the design.
 
 ## Plan and acceptance evidence
 
-1. Complete and review the prerelease story charts in context, including empty
-   and multiple-ID states. Review contribution displays and promote the UI
-   after owner review.
+1. Obtain owner review of the prerelease story charts and contribution cards,
+   then promote the accepted UI by making it unconditional.
 2. Demonstrate at the owning boundaries that empty, single and multiple IDs
    survive save and read, including IDs containing punctuation; cover legacy
    records and old callers, and any conflict/precedence behavior chosen in
@@ -83,9 +82,12 @@ to existing consumers and presentation, as determined by the design.
   calculation. Desktop and narrow baselines were captured with a comma inside
   an ID; the visual review also exposed duplicate legend entries and a stray
   internal `y` series, which the prerelease view must remove.
+- Prerelease contribution cards show nonblank IDs on separate lines, preserving
+  their order and duplicates. The existing narrow overview extends beyond the
+  viewport; both the baseline and changed card require horizontal scrolling.
 
 ## Visual evidence
 
-[Story chart desktop and narrow captures](https://github.com/robertfmurdock/Coupling/issues/3525)
-show the baseline and prerelease result. The final captures scroll to include the
-legend; the baseline captures retain the initial page position.
+[Story chart and card desktop and narrow captures](https://github.com/robertfmurdock/Coupling/issues/3525)
+show the baseline and prerelease result. The final chart captures scroll to
+include the legend; its baseline captures retain the initial page position.

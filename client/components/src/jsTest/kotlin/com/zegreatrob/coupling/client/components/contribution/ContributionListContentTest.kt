@@ -35,6 +35,7 @@ class ContributionListContentTest {
                 {},
                 emptyList(),
                 StubDispatcher().func(),
+                false,
             ),
         )
     } verify {
@@ -66,6 +67,7 @@ class ContributionListContentTest {
                 {},
                 emptyList(),
                 StubDispatcher().func(),
+                false,
             ),
         )
     } exercise {
@@ -95,6 +97,7 @@ class ContributionListContentTest {
                 {},
                 emptyList(),
                 StubDispatcher().func(),
+                false,
             ),
             RenderOptions(wrapper = MemoryRouter),
         )

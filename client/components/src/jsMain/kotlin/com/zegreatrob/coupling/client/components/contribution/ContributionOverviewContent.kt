@@ -23,6 +23,7 @@ external interface ContributionOverviewContentProps : Props {
     var contributions: List<Contribution>
     var players: List<Player>
     var dispatchFunc: DispatchFunc<SavePlayerCommand.Dispatcher>
+    var useStoryIds: Boolean
 }
 
 @ReactFunc
@@ -47,6 +48,7 @@ val ContributionOverviewContent by nfc<ContributionOverviewContentProps> { props
                         contribution = contribution,
                         players = players,
                         onPlayerClick = onPlayerClick,
+                        useStoryIds = props.useStoryIds,
                     )
                 }
             }
