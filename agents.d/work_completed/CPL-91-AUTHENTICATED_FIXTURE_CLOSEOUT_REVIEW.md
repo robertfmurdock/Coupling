@@ -138,9 +138,9 @@ sandbox readback covers the successful save and delete path.
   and dispatcher behavior were restored.
 
 [`captureNamedFixture`]: ../../e2e/src/jsVisualEvidence/kotlin/com/zegreatrob/coupling/e2e/visual/CaptureFixture.kt#L31
-[`overlappingUsesOfOneFixtureOwnSeparateParties`]: ../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/DisposablePartyTest.kt#L21
-[`failingUseCleansUpItsPartyAndPreservesTheFailure`]: ../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/DisposablePartyTest.kt#L37
-[`cancelledUseLetsTheDeleteCommandFinish`]: ../../e2e/src/jsE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/DisposablePartyTest.kt#L49
+[`overlappingUsesOfOneFixtureOwnSeparateParties`]: ../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/DisposablePartyTest.kt#L21
+[`failingUseCleansUpItsPartyAndPreservesTheFailure`]: ../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/DisposablePartyTest.kt#L37
+[`cancelledUseLetsTheDeleteCommandFinish`]: ../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/DisposablePartyTest.kt#L49
 [`verifySandbox`]: ../../e2e/src/jsSandboxSmoke/kotlin/com/zegreatrob/coupling/e2e/test/SandboxWebSocketSmoke.kt#L45
 [`partyListReadinessIsRecordedAfterItsDestinationActionRenders`]: ../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/ClientNavigationTest.kt#L56
 [`readinessObservesTheSavedPairsAndPrepareLinkTogether`]: ../../client/components/src/jsTest/kotlin/com/zegreatrob/coupling/client/components/pairassignments/PairAssignmentsTest.kt#L34

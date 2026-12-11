@@ -46,3 +46,6 @@ Playwright.
    and the unauthenticated welcome content.
 
 ## Execution Log
+
+- Moved the three disposable-party fixture scenarios unchanged into the shared
+  source set, so each runner exercises isolation and cleanup.
