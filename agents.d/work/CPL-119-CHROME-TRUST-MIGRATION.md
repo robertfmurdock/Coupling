@@ -19,6 +19,10 @@ found that all seven Coupling-owned viewer names currently chain through
 P-256 Amazon CA keys. The Coupling maintainer owns the AWS attachments and DNS;
 AWS owns ACM issuance and renewal. Preserve navigation, assets, REST, SDK,
 CLI, OAuth and webhook callbacks, and WebSocket live updates.
+Supported Coupling clients may be required to upgrade their connectivity;
+most are Chrome, and the distributed CLI can require a version update. Verify
+the actual minimum versions and any independently operated callback clients
+before selecting and deploying a certificate.
 
 ## Feature flow
 
@@ -118,3 +122,8 @@ expected schedule. Certificate ARNs can be supplied privately with the case.
   for a candidate, not an AWS guarantee or proof of Coupling client support.
   API Gateway's [documented 2048-bit public-key limit](https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-specify-certificate-for-custom-domain-name.html)
   remains ambiguous about algorithms; confirm it with AWS and test our policy.
+- 2026-12-11. The maintainer accepts requiring Coupling clients to upgrade
+  their connectivity, including a mandatory CLI version update. This makes
+  P-384 a practical candidate without preserving every older client; establish
+  supported versions and verify browser, CLI, SDK and callback connectivity
+  before rollout. The issuer and renewal guarantees remain unresolved.
