@@ -69,18 +69,25 @@ so a malformed socket token probably fails the same way. That isn't verified.
    it as an authentication failure instead of throwing a `TypeError`. Make
    sure that failure reaches a 401 response. Check whether express-jwt's
    `UnauthorizedError` already maps to 401 in this app, and add the smallest
-   handler if it doesn't. Cover a malformed socket token if the same fix
-   handles it.
-2. **Decide on stack traces in error responses.** The 500 page shows the stack
-   because Express's default error handler does that unless `NODE_ENV` is
-   `production`. Decide whether this card makes unhandled errors return a body
-   without the stack, or whether that gets its own card. Either way, record
-   what the deployed Lambdas set for `NODE_ENV`.
+   handler if it doesn't. Verify the status of the local WebSocket upgrade
+   with an undecodable query token.
+2. **Keep general error handling as follow-up work.** Inspect the deployed
+   Lambda configuration for `NODE_ENV`. This card covers authentication
+   failures. Sanitizing other unhandled Express errors requires its own work
+   card and response contract.
 3. **Confirm after deployment.** Record the sandbox and production 401
    probes, then close.
 
 ## Execution Log
 
+- 2026-12-11 — The local WebSocket upgrade through Caddy and Express returned
+  HTTP 401 with an empty body for an undecodable query token. The socket
+  adapter forwards the Express status and emits its own empty rejection.
+  AWS Lambda configuration confirms that neither the API nor the WebSocket
+  connect function explicitly sets `NODE_ENV` in sandbox or production.
+  Keep general unhandled-error response handling as follow-up work. The
+  remaining acceptance gate is the sandbox and production HTTP check after
+  an authorized deployment of the fix.
 - 2026-12-11 — Added `AuthenticationEndpointTest` at the SDK local Express
   boundary: the undecodable token reproduced 500, and then a 401 with a stack
   trace. The shared JWT secret callback now lets verification reject a null
