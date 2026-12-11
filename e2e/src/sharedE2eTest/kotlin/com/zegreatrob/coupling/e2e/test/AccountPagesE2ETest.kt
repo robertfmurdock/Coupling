@@ -20,6 +20,7 @@ class AccountPagesE2ETest {
     fun loadingWillShowBasicInformationAboutTheUser() = signedInBrowser {} exercise {
         goTo("/user")
         waitForText("User Config")
+        textbox("User Email").waitForVisible()
         textbox("User Email").value()
     } verify { email ->
         email.assertIsEqualTo(PRIMARY_AUTHORIZED_USERNAME)

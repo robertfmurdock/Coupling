@@ -58,3 +58,5 @@ Playwright.
   welcome button text made both runners fail to find it; the text was restored.
   Run WDIO and Playwright separately: WDIO bootstrap clears parties and can
   otherwise remove Playwright fixtures during a concurrent run.
+- Whole-change review restored the original visible-email-field wait through a
+  generic input primitive in both adapters.

@@ -92,6 +92,7 @@ private fun clickable(description: String = "element", find: suspend () -> Webdr
 }
 
 private fun input(find: suspend () -> WebdriverElement) = object : E2eInput {
+    override suspend fun waitForVisible() = clickable(find = find).waitForVisible()
     override suspend fun value(): String = find().innerElement().asDynamic().getValue().unsafeCast<Promise<String>>().await()
 
     override suspend fun fill(value: String) {

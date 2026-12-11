@@ -92,6 +92,7 @@ private fun clickable(locator: Locator) = object : E2eClickable {
 }
 
 private fun input(locator: Locator) = object : E2eInput {
+    override suspend fun waitForVisible() = locator.waitForVisible(timeoutMillis = 10_000)
     override suspend fun value(): String = locator.native.asDynamic().inputValue().unsafeCast<Promise<String>>().await()
 
     override suspend fun fill(value: String) {
