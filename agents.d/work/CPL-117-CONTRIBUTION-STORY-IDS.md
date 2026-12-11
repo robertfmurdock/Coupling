@@ -33,7 +33,7 @@ to existing consumers and presentation, as determined by the design.
 
 ## Plan and acceptance evidence
 
-1. Trace the existing save, batch, query, persistence, CLI and visualization
+1. Finish tracing the existing save, batch, query, persistence, CLI and visualization
    paths, deployed compatibility needs and Digger's collection contract. Decide
    the canonical representation, scalar API transition, precedence when both
    forms are supplied, and legacy data interpretation. Identify how story-based
@@ -59,9 +59,20 @@ to existing consumers and presentation, as determined by the design.
 
 - The [contribution model](../../libraries/model/src/commonMain/kotlin/com/zegreatrob/coupling/model/Contribution.kt)
   and [GraphQL schema](../../server/src/jsMain/resources/schema.graphqls) expose
-  a nullable scalar `story`. The current working-tree CLI adaptation to Digger's
+  a nullable scalar `story`. The CLI adaptation to Digger's
   `storyIds` joins IDs on input and wraps the scalar on output, which cannot
-  round-trip multiple IDs as separate values. Those CLI changes are uncommitted;
-  inspect their state and coordinate any overlap before implementation. The
+  round-trip multiple IDs as separate values. The
   [contribution data guidance](../context/ARCHITECTURE_CANONICAL.md#commit-subjects-and-contribution-data)
   describes releases containing commits from multiple stories.
+- The CLI adaptation was committed in `e2ec9eb00`; the checkout was clean at
+  the start of this work. It joins Digger IDs with `, ` on input and wraps the
+  scalar in a single-element list on export. DynamoDB stores only `story`;
+  the GraphQL input and output and SDK also carry only that scalar. A manually
+  supplied CLI story can contain punctuation, so the persisted scalar alone
+  does not establish whether a comma separates IDs or is part of one ID.
+- The story chart currently splits scalar values on commas and uses substring
+  matching for ranges. A collection-based chart needs exact ID membership and
+  an explicit decision for legacy scalar records. Old GraphQL clients must
+  continue to read and write `story`; a new client querying `storyIds` also
+  needs a server that exposes that field. Check deployment and client support
+  before finalizing the transition.
