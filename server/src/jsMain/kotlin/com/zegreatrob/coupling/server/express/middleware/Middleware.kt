@@ -13,5 +13,8 @@ fun Express.middleware() {
     }
     use(staticResourcesPublic())
     use(jwtMiddleware())
+    use { error, _, response, next ->
+        if (error.name == "UnauthorizedError") response.sendStatus(401) else next(error)
+    }
     use(compression())
 }

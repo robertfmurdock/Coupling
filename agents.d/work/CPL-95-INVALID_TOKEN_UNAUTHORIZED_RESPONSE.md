@@ -81,6 +81,13 @@ so a malformed socket token probably fails the same way. That isn't verified.
 
 ## Execution Log
 
+- 2026-12-11 — Added `AuthenticationEndpointTest` at the SDK local Express
+  boundary: the undecodable token reproduced 500, and then a 401 with a stack
+  trace. The shared JWT secret callback now lets verification reject a null
+  decode, and the HTTP middleware returns a plain 401 for authentication
+  errors. General unhandled-error responses remain outside this slice; deployed
+  Lambda `NODE_ENV` and malformed socket behavior still need verification.
+  Sandbox and production probes remain pending deployment authorization.
 - 2026-12-07 — Opened from the CPL-79 closeout observation of a 500 for an
   invalid CLI token. Read-only probes reproduced it on sandbox and production
   and located the crash in `signingSecret`.

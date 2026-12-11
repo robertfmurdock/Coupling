@@ -28,8 +28,8 @@ fun jwtMiddleware(getToken: ((Request) -> dynamic)? = null): Handler {
     )
 }
 
-private fun signingSecret(request: Request, token: dynamic): dynamic = when (token.payload.iss) {
-    Config.publicUrl -> Config.secretSigningSecret
+private fun signingSecret(request: Request, token: dynamic): dynamic = when {
+    token == null || token.payload.iss == Config.publicUrl -> Config.secretSigningSecret
     else -> auth0Secret(request, token)
 }
 

@@ -10,6 +10,7 @@ external fun express(): Express
 
 external interface Express {
     fun use(middlewareFunction: Handler)
+    fun use(middlewareFunction: ErrorHandler)
     fun set(key: String, value: dynamic)
     fun get(key: String): dynamic
     fun listen(port: Int, function: () -> Unit): Server<IncomingMessage, ServerResponse<IncomingMessage>>
@@ -22,4 +23,5 @@ external interface Express {
 }
 
 typealias Handler = (Request, Response, Next) -> Unit
+typealias ErrorHandler = (dynamic, Request, Response, (dynamic) -> Unit) -> Unit
 typealias Next = () -> Unit
