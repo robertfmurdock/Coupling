@@ -91,14 +91,12 @@ Today's exercisable operation is the Party Configuration load, which uses
 
 ## Plan
 
-0. **Record the work start** before investigation.
-1. **Locate the fixed per-request cost.** Read the middleware chain and
-   startup path for per-request awaits, such as JWT key fetches, secret or
-   configuration loads, catalog selection, or socket client construction.
-   Reproduce locally with the existing Compose stack and the request log
-   where possible. If the cost appears only in Lambda, propose the smallest
-   owning-boundary timing record and agree on it with the maintainer before
-   adding it.
+1. **Reduce secret authentication reads.** Investigate the historical-record
+   query and design a slice that removes the redundant read and bounds the
+   growing history cost while preserving revocation and last-used behavior.
+   Compare the same production request and Dynamo records after release.
+   Resolve the remaining health and middleware breakdown with existing evidence;
+   if Lambda-only timing is still needed, agree on its boundary before adding it.
 2. **Decide the PartyQuery fan-out.** Compare resolving `Party` details once
    on the parent node with keeping the per-field resolvers. Weigh log volume,
    cold-cache contention, and GraphQL contract risk. Ship it as its own
@@ -111,3 +109,30 @@ Today's exercisable operation is the Party Configuration load, which uses
 - 2026-12-07 — Opened from the CPL-66 production check. Starting evidence
   gathered with read-only Logs Insights queries against
   `/aws/lambda/coupling-server-prod-api`.
+- 2026-12-11 — Queried the same log group over 2026-12-04 19:31 to
+  2026-12-11 19:31 UTC. In one successful GraphQL request at 16:29:54 UTC
+  (trace `6c42a2a6-462f-4413-9f02-dba16709c081`), the request took 1,842 ms;
+  its first command started approximately 1,568 ms after request start and
+  `PartyListQuery` took 138 ms. Two sequential `DynamoLogger` `itemList`
+  operations before the command took 578 and 337 ms. Nine subsequent
+  `PartyQuery` calls were individually below 1 ms. A second successful request
+  (trace `a0f2b7ff-96b3-406f-b896-b3951c826780`) took 780 ms, with two
+  pre-command `itemList` operations of 261 ms each and a 153 ms command.
+  These are two examples, not population estimates; concurrent command times
+  cannot be summed as elapsed time. Reproduce by filtering `@message` for the
+  trace's Lambda request ID (`b8c424bf-cc66-4be4-8d01-da54a8aa4011` or
+  `75e450a9-13d9-4bc7-8f07-ec3081b14c71`) and sorting by `@timestamp`.
+- The code path for secret-authenticated requests reads all party secret records
+  to check revocation, then reads them again to update last-used time. Each use
+  writes another historical record, so that query can grow with traffic. The
+  trace alone does not identify all remaining middleware time or prove which
+  costs dominate other authentication paths. The migration ledger is also read
+  during catalog selection; do not cache it without preserving cutover safety.
+  A local Compose health request returned 200 in 10.7 ms (one curl sample);
+  it does not reproduce production latency. Five health request records appeared
+  in the seven-day window above; one on 2026-12-07 at 21:21:10 UTC took
+  81.8 ms, with no command records in its
+  invocation (`05aab7cf-a07f-4429-93d0-ca2306462f6a`). Health constructs a
+  dispatcher but bypasses user loading and GraphQL. Its individual stage times
+  remain unexplained. These findings identify an actionable cost without new
+  production instrumentation; the required full breakdown remains open.
