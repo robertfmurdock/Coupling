@@ -46,12 +46,11 @@ class DynamoSecretRepository private constructor(override val userId: UserId, ov
         it.toRecord().asDynamoJson(),
     )
 
-    override suspend fun save(used: SecretUsed) = getSecrets(used.partyId).elements
-        .firstOrNull { it.id == used.secretId }
-        ?.copy(lastUsedTimestamp = used.lastUsedTimestamp)
-        ?.let { used.partyId.with(it) }
-        ?.let { save(it) }
-        .let { }
+    override suspend fun save(used: SecretUsed): Boolean {
+        val secret = getSecrets(used.partyId).elements.firstOrNull { it.id == used.secretId } ?: return false
+        save(used.partyId.with(secret.copy(lastUsedTimestamp = used.lastUsedTimestamp)))
+        return true
+    }
 
     override suspend fun getSecrets(partyId: PartyId): List<PartyRecord<Secret>> = partyId.queryForItemList()
         .mapNotNull { it.toRecord() }

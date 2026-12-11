@@ -2,6 +2,7 @@ package com.zegreatrob.coupling.repository.dynamo.secret
 
 import com.zegreatrob.coupling.model.Record
 import com.zegreatrob.coupling.model.party.SecretId
+import com.zegreatrob.coupling.model.party.SecretUsed
 import com.zegreatrob.coupling.model.party.with
 import com.zegreatrob.coupling.model.partyRecord
 import com.zegreatrob.coupling.model.user.UserId
@@ -23,6 +24,59 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 class DynamoSecretRepositoryTest {
+
+    @Test
+    fun recordingUseOfActiveSecretReturnsTrueAndUpdatesTimestamp() = asyncSetup(object {
+        val partyId = stubPartyId()
+        val secret = stubSecret()
+        val clock = MagicClock()
+        val usedTime = now().plus(2.hours)
+        lateinit var repository: DynamoSecretRepository
+    }) {
+        repository = DynamoSecretRepository(UserId.new(), clock)
+        repository.save(partyId.with(secret))
+        clock.currentTime = usedTime
+    } exercise {
+        repository.save(SecretUsed(partyId, secret.id, usedTime))
+    } verify { result ->
+        result.assertIsEqualTo(true)
+        repository.getSecrets(partyId).map { it.data.element }
+            .assertIsEqualTo(listOf(secret.copy(lastUsedTimestamp = usedTime)))
+    }
+
+    @Test
+    fun recordingUseOfDeletedSecretReturnsFalseAndDoesNotRestoreIt() = asyncSetup(object {
+        val partyId = stubPartyId()
+        val secret = stubSecret()
+        val clock = MagicClock()
+        val deletedTime = now().plus(2.hours)
+        val usedTime = deletedTime.plus(2.hours)
+        lateinit var repository: DynamoSecretRepository
+    }) {
+        repository = DynamoSecretRepository(UserId.new(), clock)
+        repository.save(partyId.with(secret))
+        clock.currentTime = deletedTime
+        repository.deleteSecret(partyId, secret.id)
+        clock.currentTime = usedTime
+    } exercise {
+        repository.save(SecretUsed(partyId, secret.id, usedTime))
+    } verify { result ->
+        result.assertIsEqualTo(false)
+        repository.getSecrets(partyId).assertIsEqualTo(emptyList())
+    }
+
+    @Test
+    fun recordingUseOfMissingSecretReturnsFalse() = asyncSetup(object {
+        val partyId = stubPartyId()
+        lateinit var repository: DynamoSecretRepository
+    }) {
+        repository = DynamoSecretRepository(UserId.new(), MagicClock())
+    } exercise {
+        repository.save(SecretUsed(partyId, SecretId.new(), now()))
+    } verify { result ->
+        result.assertIsEqualTo(false)
+        repository.getSecrets(partyId).assertIsEqualTo(emptyList())
+    }
 
     @Test
     fun canSaveAndGetSecrets() = asyncSetup(object {

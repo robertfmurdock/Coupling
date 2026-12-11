@@ -18,7 +18,8 @@ class MemorySecretRepository(
     TypeRecordSyntax<PartyElement<Secret>>,
     RecordBackend<PartyElement<Secret>> by recordBackend {
     override suspend fun save(it: PartyElement<Secret>) = it.record().save()
-    override suspend fun save(used: SecretUsed) {
+    override suspend fun save(used: SecretUsed): Boolean {
+        if (getSecrets(used.partyId).none { it.data.element.id == used.secretId }) return false
         TODO("Not yet implemented")
     }
 

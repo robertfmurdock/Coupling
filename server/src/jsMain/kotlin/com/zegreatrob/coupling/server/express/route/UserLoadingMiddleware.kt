@@ -2,14 +2,11 @@ package com.zegreatrob.coupling.server.express.route
 
 import com.zegreatrob.coupling.action.LoggingActionPipe
 import com.zegreatrob.coupling.action.valueOrNull
-import com.zegreatrob.coupling.model.elements
 import com.zegreatrob.coupling.model.party.PartyId
-import com.zegreatrob.coupling.model.party.Secret
 import com.zegreatrob.coupling.model.party.SecretId
 import com.zegreatrob.coupling.model.party.SecretUsed
 import com.zegreatrob.coupling.model.user.UserDetails
 import com.zegreatrob.coupling.model.user.UserId
-import com.zegreatrob.coupling.repository.secret.SecretRepository
 import com.zegreatrob.coupling.server.UserDataService
 import com.zegreatrob.coupling.server.action.user.FindOrCreateUserAction
 import com.zegreatrob.coupling.server.express.async
@@ -48,11 +45,9 @@ fun userLoadingMiddleware(): Handler = { request, _, next ->
 private suspend fun userFromSecret(partyId: PartyId, secretId: SecretId): UserDetails? {
     val secretUserId = secretId.value
     val secretRepository = secretRepository(UserId(secretUserId))
-    return if (!secretRepository.secretIsNotDeleted(partyId, secretId)) {
+    return if (!secretRepository.save(SecretUsed(partyId, secretId, Clock.System.now()))) {
         null
     } else {
-        secretRepository.save(SecretUsed(partyId, secretId, Clock.System.now()))
-
         UserDetails(
             id = UserId(secretUserId),
             email = secretUserId,
@@ -68,11 +63,6 @@ private suspend fun authCannon(userEmail: Any?, traceId: Uuid) = ActionCannon(
     UserDataService.authActionDispatcher(UserId("$userEmail".toNotBlankString().getOrThrow()), traceId),
     LoggingActionPipe(traceId),
 )
-
-private suspend fun SecretRepository.secretIsNotDeleted(partyId: PartyId, secretId: SecretId): Boolean = getSecrets(partyId)
-    .elements
-    .map(Secret::id)
-    .contains(secretId)
 
 fun Request.setUser(user: UserDetails?) {
     with(asDynamic()) {

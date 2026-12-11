@@ -36,6 +36,7 @@ when the existing request and command records cannot locate the cost.
 ```text
 Browser / SDK  POST /api/graphql  (X-Request-ID)
   → Express middleware: Tracer, RequestLogger start, JWT, user loading, ApiGuard
+      → secret authentication: record use of an active secret (one list read)
   → GraphQL execution over CouplingResolvers
       → Party field resolvers: each scalar field dispatches PartyQuery(entity.id)
           → LoggingActionPipe → CachedPartyRepository.getDetails (per-request cache)
@@ -91,10 +92,10 @@ Today's exercisable operation is the Party Configuration load, which uses
 
 ## Plan
 
-1. **Reduce secret authentication reads.** Investigate the historical-record
-   query and design a slice that removes the redundant read and bounds the
-   growing history cost while preserving revocation and last-used behavior.
-   Compare the same production request and Dynamo records after release.
+1. **Investigate growing secret history.** The redundant read is removed; the
+   remaining read still scans historical records. Find a safe way to bound its
+   cost while preserving revocation and last-used behavior. Compare the same
+   production request and Dynamo records after release.
    Resolve the remaining health and middleware breakdown with existing evidence;
    if Lambda-only timing is still needed, agree on its boundary before adding it.
 2. **Decide the PartyQuery fan-out.** Compare resolving `Party` details once
@@ -136,3 +137,8 @@ Today's exercisable operation is the Party Configuration load, which uses
   dispatcher but bypasses user loading and GraphQL. Its individual stage times
   remain unexplained. These findings identify an actionable cost without new
   production instrumentation; the required full breakdown remains open.
+- 2026-12-11 — Secret authentication now uses the result of recording secret
+  use as its authorization decision, removing the preceding duplicate list
+  read. The repository returns false for a deleted or missing secret and true
+  after updating an active secret. The history scan and production comparison
+  remain open; no latency reduction is claimed before release measurement.
