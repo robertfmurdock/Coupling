@@ -9,6 +9,8 @@ issuance and existing DNS validation are available. Provider confirmation,
 certificate issuance and DNS access may add waiting; overlapping API Gateway
 wildcards and the shared certificate increase rollout uncertainty.
 
+**Started:** 2026-12-11 approximately 15:33 -0500.
+
 ## Goal and constraints
 
 Before February 15, 2027, preserve browser trust ahead of Chrome's announced
