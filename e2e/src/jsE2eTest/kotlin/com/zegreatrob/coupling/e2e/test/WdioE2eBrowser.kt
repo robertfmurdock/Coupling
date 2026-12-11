@@ -50,6 +50,7 @@ private class WdioE2eBrowser(private val dialogs: MutableList<String>) : E2eBrow
         override suspend fun selectOption(label: String) = byRole("combobox", name).selectByVisibleText(label)
         override suspend fun selectedLabel(): String = byRole("combobox", name).element("option:checked")
             .innerElement().asDynamic().getProperty("label").unsafeCast<Promise<String>>().await()
+        override suspend fun waitForVisible() = clickable { byRole("combobox", name) }.waitForVisible()
     }
 
     override suspend fun path() = WebdriverBrowser.currentUrl().pathname

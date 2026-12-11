@@ -136,3 +136,13 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   The first full gate lost its WDIO browser session during pin deletion; later
   tests then reported invalid sessions. No matching recent Chrome crash report
   was found, so the full gate was retried outside the sandbox.
+- Visualization smoke scenarios now wait for the named style control to be
+  visible and retain the one-call options collection. Missing-control faults
+  reached the intended bounded lookup on both runners; an earlier Playwright
+  fault attempt hit the overall test timeout before reaching that evidence.
+  A full gate encountered an approximately 15-minute interruption during an
+  unrelated navigation, causing a test timeout and subsequent failures; it was
+  retried once the environment resumed. The retry passed tests but log validation
+  picked up two unattributed events from the interrupted run under the reused run
+  ID; [CPL-109](CPL-109-PER_INVOCATION_TEST_RUN_ID.md) documents this cache
+  behavior and the no-configuration-cache workaround.

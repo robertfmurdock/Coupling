@@ -30,10 +30,10 @@ private class VisualizationContext(val sdk: ActionCannon<CouplingSdkDispatcher>,
         browser.waitForText("Visualization Style")
     }
 
-    suspend fun selectAllStyles(): Pair<List<String>, Boolean> {
+    suspend fun selectAllStyles(): List<String> {
         val styles = browser.evaluate(visualizationStyles).toList()
         styles.forEach { browser.select("Visualization Style").selectOption(it) }
-        return styles to browser.evaluate(visualizationStyleVisible)
+        return styles
     }
 }
 
@@ -123,9 +123,9 @@ class ContributionVisualizationPageE2ETest {
         open()
     } exercise {
         selectAllStyles()
-    } verify { (styles, visible) ->
+    } verify { styles ->
         (styles.isNotEmpty()).assertIsEqualTo(true)
-        visible.assertIsEqualTo(true)
+        browser.select("Visualization Style").waitForVisible()
     }
 
     @Test
@@ -137,9 +137,9 @@ class ContributionVisualizationPageE2ETest {
         browser.element("[data-player-id=\"${alex.id.value}\"]").click()
     } exercise {
         selectAllStyles()
-    } verify { (styles, visible) ->
+    } verify { styles ->
         (styles.isNotEmpty()).assertIsEqualTo(true)
-        visible.assertIsEqualTo(true)
+        browser.select("Visualization Style").waitForVisible()
     }
 }
 
@@ -177,13 +177,5 @@ private val visualizationStyles: () -> Array<String> = js(
         const label = Array.from(document.querySelectorAll('label')).find(item => item.textContent.includes('Visualization Style'));
         const select = label && (label.querySelector('select') || document.getElementById(label.htmlFor));
         return select ? Array.from(select.options).map(option => option.label) : [];
-    })""",
-)
-
-private val visualizationStyleVisible: () -> Boolean = js(
-    """(function() {
-        const label = Array.from(document.querySelectorAll('label')).find(item => item.textContent.includes('Visualization Style'));
-        const select = label && (label.querySelector('select') || document.getElementById(label.htmlFor));
-        return !!select && select.getClientRects().length > 0 && getComputedStyle(select).visibility !== 'hidden';
     })""",
 )

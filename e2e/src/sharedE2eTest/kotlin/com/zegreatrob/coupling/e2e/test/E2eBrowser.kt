@@ -37,6 +37,7 @@ internal interface E2eCheckbox : E2eClickable {
 internal interface E2eSelect {
     suspend fun selectOption(label: String)
     suspend fun selectedLabel(): String
+    suspend fun waitForVisible()
 }
 
 internal data class Navigation(val path: String, val dialogs: List<String>)
