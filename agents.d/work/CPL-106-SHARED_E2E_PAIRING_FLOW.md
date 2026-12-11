@@ -34,12 +34,16 @@ scenarios run once through the WDIO adapter.
 
 ## Plan and acceptance evidence
 
-1. Record the start of work.
-2. Inventory the discovered cases, their fixtures, assertions, dialogs and
+1. Inventory the remaining cases, their fixtures, assertions, dialogs and
    page operations.
-3. Move them in releasable commits, one page at a time. The WDIO count in
+2. Move the prepare-to-spin and pair-assignment pages in releasable commits. The WDIO count in
    `check` stays the same, and the Playwright count grows by the cases moved.
-4. Apply the same reversible fault on both runners for the spin result, a
+3. Apply the same reversible fault on both runners for the spin result, a
    saved-and-reloaded assignment and a dialog outcome.
 
 ## Execution Log
+
+- Moved the two history cases to shared tests, retaining the WDIO scenarios and
+  adding Playwright coverage. Deletion now checks the confirmation and the
+  surviving assignment ID. The remaining page migrations and cross-runner fault
+  checks are still needed.
