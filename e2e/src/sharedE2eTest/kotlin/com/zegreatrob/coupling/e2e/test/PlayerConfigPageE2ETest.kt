@@ -33,10 +33,9 @@ internal class PlayerConfigContext(
 
     suspend fun openNewPlayerConfig() = openPlayerConfig("new")
 
-    private suspend fun openPlayerConfig(playerPath: String): PlayerConfigView {
+    private suspend fun openPlayerConfig(playerPath: String) {
         browser.goTo("/${party.id.value}/player/$playerPath")
         browser.waitForText("Player Configuration")
-        return browser.readPlayerConfig()
     }
 
     /** A save finishes when the reloaded roster shows the name. If it never does, the assertion reports what is shown. */
@@ -118,7 +117,8 @@ class PlayerConfigPageE2ETest {
             browser.navigateBy { browser.element("[data-party-id]").click() }
         } verify { navigation ->
             navigation.assertIsEqualTo(Navigation(currentPairsPath, dialogs = emptyList()))
-            openPlayerConfig(morgan).name.assertIsEqualTo(RENAMED)
+            openPlayerConfig(morgan)
+            browser.textbox("Name").value().assertIsEqualTo(RENAMED)
         }
 
         @Test
@@ -130,7 +130,8 @@ class PlayerConfigPageE2ETest {
             browser.navigateBy { browser.element("[data-party-id]").click() }
         } verify { navigation ->
             navigation.assertIsEqualTo(Navigation(currentPairsPath, dialogs = emptyList()))
-            openPlayerConfig(morgan).cardName.assertIsEqualTo("Unknown")
+            openPlayerConfig(morgan)
+            browser.readPlayerConfig().cardName.assertIsEqualTo("Unknown")
         }
 
         @Test
@@ -152,6 +153,7 @@ class PlayerConfigPageE2ETest {
             savePlayers(*rosterOfFive.toTypedArray())
         } exercise {
             openPlayerConfig(rosterOfFive.first())
+            browser.readPlayerConfig()
         } verify { view ->
             view.rosterNames.assertIsEqualTo(rosterOfFive.map(Player::name))
         }
@@ -163,6 +165,7 @@ class PlayerConfigPageE2ETest {
             savePlayers(morgan)
         } exercise {
             openPlayerConfig(morgan)
+            browser.readPlayerConfig()
         } verify { view ->
             view.badgeOptions.assertIsEqualTo(emptyList())
         }
@@ -188,6 +191,7 @@ class PlayerConfigPageE2ETest {
             browser.button("Save").click()
             awaitRosterIncludes(morgan.name)
             openPlayerConfig(morgan)
+            browser.readPlayerConfig()
         } verify { view ->
             view.selectedBadge.assertIsEqualTo("Badge 2")
         }
@@ -204,7 +208,8 @@ class PlayerConfigPageE2ETest {
             browser.button("Save").click()
             awaitRosterIncludes(morgan.name)
         } verify {
-            openPlayerConfig(morgan).callSign
+            openPlayerConfig(morgan)
+            browser.readPlayerConfig().callSign
                 .assertIsEqualTo(CallSign(adjective = "Superior", noun = "Spider-Man"))
         }
     }
@@ -216,8 +221,8 @@ class PlayerConfigPageE2ETest {
             sdk.fire(DeletePlayerCommand(party.id, morgan.id))
         } exercise {
             openPlayerConfig(morgan)
-        } verify { view ->
-            view.name.assertIsEqualTo(morgan.name)
+        } verify {
+            browser.textbox("Name").value().assertIsEqualTo(morgan.name)
         }
     }
 
@@ -225,6 +230,7 @@ class PlayerConfigPageE2ETest {
         @Test
         fun willSuggestCallSign() = callSignParty() exercise {
             openNewPlayerConfig()
+            browser.readPlayerConfig()
         } verify { view ->
             view.callSign?.adjective.isNullOrBlank().assertIsEqualTo(false)
             view.callSign?.noun.isNullOrBlank().assertIsEqualTo(false)

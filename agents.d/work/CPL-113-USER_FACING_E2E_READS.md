@@ -113,3 +113,7 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   deletion. An incorrect icon failed the prior assertion before migration.
 - The party basic-information scenario reads the Name and Email controls; Email
   no longer has a snapshot consumer. An incorrect email failed before migration.
+- Player configuration navigation no longer takes an automatic snapshot. The
+  saved and retired-player name checks read the named input; remaining tests
+  explicitly request the roster, badge and call-sign snapshot they need. An
+  incorrect retired-player name failed before migration.

@@ -1,7 +1,6 @@
 package com.zegreatrob.coupling.e2e.test
 
 internal data class PlayerConfigView(
-    val name: String?,
     val cardName: String?,
     val callSign: CallSign?,
     val badgeOptions: List<String>,
@@ -14,7 +13,6 @@ internal data class CallSign(val adjective: String, val noun: String)
 internal suspend fun E2eBrowser.readPlayerConfig() = evaluate(readPlayerConfigSnapshot).toView()
 
 private external interface PlayerConfigSnapshot {
-    val name: String?
     val cardName: String?
     val adjective: String?
     val noun: String?
@@ -24,7 +22,6 @@ private external interface PlayerConfigSnapshot {
 }
 
 private fun PlayerConfigSnapshot.toView() = PlayerConfigView(
-    name = name,
     cardName = cardName,
     callSign = adjective?.let { adjective -> noun?.let { noun -> CallSign(adjective, noun) } },
     badgeOptions = badgeOptions.toList(),
@@ -41,7 +38,6 @@ private val readPlayerConfigSnapshot: () -> PlayerConfigSnapshot = js(
         const card = document.querySelector('[data-player-id]');
         const rosterCards = Array.from(document.querySelectorAll('[data-player-roster="Players"] [data-player-id]'));
         return {
-            name: value('player-name'),
             cardName: card ? card.innerText : null,
             adjective: value('adjective-input'),
             noun: value('noun-input'),
