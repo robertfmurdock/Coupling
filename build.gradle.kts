@@ -3,6 +3,7 @@ import com.avast.gradle.dockercompose.tasks.ComposeUp
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.zegreatrob.coupling.plugins.testlogging.readAttributionCoverage
 import com.zegreatrob.coupling.plugins.testlogging.registerTestLogCliTask
+import com.zegreatrob.coupling.plugins.testlogging.testRunIdentifier
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameter
 import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import com.zegreatrob.tools.dashboard.CollectJUnitCounts
@@ -171,7 +172,7 @@ dependencies {
 
 tasks {
     val testJsonlFilePath = rootProject.layout.buildDirectory.file("test-output/test.jsonl").map { it.asFile.absolutePath }
-    val testRunIdentifier = providers.provider { System.getProperty("testRunIdentifier") ?: "unknown-run" }
+    val testRunIdentifier = project.testRunIdentifier().map { it.value }
     val validateReportFilePath = rootProject.layout.buildDirectory.file("reports/test-logs/validate-test-jsonl.json").map { it.asFile.absolutePath }
     val analyzeReportFilePath = rootProject.layout.buildDirectory.file("reports/test-logs/analyze-test-jsonl.json").map { it.asFile.absolutePath }
     val validateTestJsonl = project.registerTestLogCliTask(

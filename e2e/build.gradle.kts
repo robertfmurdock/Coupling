@@ -1,5 +1,6 @@
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
+import com.zegreatrob.coupling.plugins.testlogging.testRunIdentifier
 import com.zegreatrob.coupling.plugins.util.fetchAwsSsmParameter
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
@@ -197,6 +198,8 @@ tasks {
     }
 
     e2eRun {
+        val testRunIdentifier = project.testRunIdentifier()
+        usesService(testRunIdentifier)
         dependsOn(":localExpressSmoke")
         inputs.property("testBackend", "express-local")
         val browserDownloadDirectory = rootProject.layout.buildDirectory.dir("test-downloads/e2e")
@@ -217,6 +220,7 @@ tasks {
             testLoggingLib
         )
         doFirst {
+            environment("COUPLING_TEST_RUN_ID", testRunIdentifier.get().value)
             environment("COUPLING_E2E_TEST_PASSWORD", testPassword.get())
             val downloadDirectory = browserDownloadDirectory.get().asFile
             downloadDirectory.mkdirs()
@@ -226,7 +230,6 @@ tasks {
         }
         environment(
             "NODE_TLS_REJECT_UNAUTHORIZED" to 0,
-            "COUPLING_TEST_RUN_ID" to (System.getProperty("testRunIdentifier") ?: "unknown-run"),
             "COUPLING_TEST_TASK" to path,
         )
     }

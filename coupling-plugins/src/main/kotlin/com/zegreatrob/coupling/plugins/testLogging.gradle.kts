@@ -3,13 +3,10 @@ package com.zegreatrob.coupling.plugins
 import com.zegreatrob.coupling.plugins.testlogging.JsonLoggingTestListener
 import com.zegreatrob.coupling.plugins.testlogging.TestLoggingFileAppender
 import com.zegreatrob.coupling.plugins.testlogging.WriteTestLog4j2Config
+import com.zegreatrob.coupling.plugins.testlogging.testRunIdentifier
 import org.apache.logging.log4j.core.config.Configurator
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
-import java.util.UUID
-
-val testRunIdentifier: String = getTestRunIdentifier()
-
-System.setProperty("testRunIdentifier", testRunIdentifier)
+val testRunIdentifier = testRunIdentifier()
 
 val logConfigFile = rootProject.layout.buildDirectory.file("test-output/log4j2-test.json")
 val logFilePathProvider = rootProject.layout.buildDirectory
@@ -55,14 +52,16 @@ tasks.withType(AbstractTestTask::class).configureEach {
     dependsOn(writeLogConfig)
     val taskPath = path
     val logFilePath = logFilePathProvider
-    val runIdentifier = testRunIdentifier
+    val runIdentifierService = testRunIdentifier
+    usesService(runIdentifierService)
     val configFile = logConfigFile
     inputs.property("couplingTestLogPath", logFilePath)
     inputs.property("couplingLogConfigPath", configFile.map { it.asFile.absolutePath })
     doFirst {
+        System.setProperty("testRunIdentifier", runIdentifierService.get().value)
         val jsonLoggingListener = JsonLoggingTestListener(
             taskPath,
-            runIdentifier,
+            runIdentifierService.get().value,
             inputs.properties.getValue("couplingTestLogPath").toString(),
         )
         addTestListener(jsonLoggingListener)
@@ -77,9 +76,11 @@ tasks.withType(AbstractTestTask::class).configureEach {
 }
 
 tasks.withType(Test::class).configureEach {
+    val runIdentifierService = testRunIdentifier
     systemProperty("log4j2.configurationFile", logConfigFile.map { it.asFile.absolutePath })
     systemProperty("junit.jupiter.extensions.autodetection.enabled", "true")
     useJUnitPlatform()
+    doFirst { systemProperty("testRunIdentifier", runIdentifierService.get().value) }
 }
 
 val slf4jTestBackend = "org.slf4j:slf4j-simple"
@@ -90,11 +91,12 @@ configurations.configureEach {
 }
 
 tasks.withType(KotlinJsTest::class).configureEach {
+    val runIdentifierService = testRunIdentifier
     val taskPath = path
     val logFilePath = logFilePathProvider
     inputs.property("couplingTestLogPath", logFilePath)
     doFirst {
-        val runId = System.getProperty("testRunIdentifier") ?: "unknown-run"
+        val runId = runIdentifierService.get().value
         TestLoggingFileAppender.appendTestmintsLog(
             inputs.properties.getValue("couplingTestLogPath").toString(),
             taskPath,
@@ -103,7 +105,7 @@ tasks.withType(KotlinJsTest::class).configureEach {
         )
     }
     doLast {
-        val runId = System.getProperty("testRunIdentifier") ?: "unknown-run"
+        val runId = runIdentifierService.get().value
         TestLoggingFileAppender.appendTestmintsLog(
             inputs.properties.getValue("couplingTestLogPath").toString(),
             taskPath,
@@ -111,14 +113,4 @@ tasks.withType(KotlinJsTest::class).configureEach {
             "js-test-finish",
         )
     }
-}
-
-fun Project.getTestRunIdentifier(): String {
-    val projectRunIdentifier = extra.properties["testRunIdentifier"]?.toString()
-    val rootRunIdentifier = rootProject.extra.properties["testRunIdentifier"]?.toString()
-    val runIdentifier = projectRunIdentifier ?: rootRunIdentifier ?: UUID.randomUUID().toString()
-    if (rootRunIdentifier == null) {
-        rootProject.extra.set("testRunIdentifier", runIdentifier)
-    }
-    return runIdentifier
 }

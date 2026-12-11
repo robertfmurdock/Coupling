@@ -49,3 +49,13 @@ validation sees two distinct runs.
    that test tasks stay up to date when nothing else changed.
 
 ## Execution Log
+
+- A TestKit fixture reproduced the cached UUID reuse with two JVM test tasks.
+  A shared Gradle build service now supplies the identifier at execution time;
+  test listeners, JS markers, E2E environment and current-run validation use
+  the same service without making the identifier a test input.
+- A full `check` recorded the same ID for JVM, JS and E2E events. A subsequent
+  cached `check` left those tasks up to date and selected a fresh ID for
+  validation. Two forced JVM/JS executions also shared an ID within each
+  invocation and produced distinct IDs across cached invocations. The focused
+  TestKit fixture covers reuse and up-to-date behavior.
