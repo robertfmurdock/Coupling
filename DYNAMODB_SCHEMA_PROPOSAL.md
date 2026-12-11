@@ -34,7 +34,7 @@ documents:
   or party history, sort it in memory, and select the latest record.
 - Secret-token authentication also reads party-wide secret history on every
   request to check revocation and record last use. Each use appends another
-  revision. [CPL-92](agents.d/work/CPL-92-GRAPHQL_REQUEST_TIME_OUTSIDE_COMMANDS.md)
+  revision. [CPL-92](agents.d/work_completed/CPL-92-GRAPHQL_REQUEST_TIME_OUTSIDE_COMMANDS.md)
   measured a remaining read of 633 ms in one production request after removing
   a duplicate read; the cost can grow with the history being written.
 - Contribution windows query all records in a party partition and apply a

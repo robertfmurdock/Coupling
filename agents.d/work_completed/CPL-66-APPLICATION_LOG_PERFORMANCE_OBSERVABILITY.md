@@ -195,13 +195,13 @@ the documented envelope extraction.
   `PartyQuery` commands each took about 0.1 ms, while the request took 1.75 s.
   A sandbox trace on 2026-12-05 showed five `PartyQuery` commands of about 40
   ms each in one request. The queries make this kind of repeated dispatch
-  visible. [CPL-92](../work/CPL-92-GRAPHQL_REQUEST_TIME_OUTSIDE_COMMANDS.md)
+  visible. [CPL-92](CPL-92-GRAPHQL_REQUEST_TIME_OUTSIDE_COMMANDS.md)
   follows up on it, along with the request time spent outside commands.
 - **Limits.** Command records carry no release field. Compare releases by
   deployment window. Log group retention is unset (never expire). The
   CloudWatch envelope check uses only the deployed API Lambda's text format.
 
-Follow-up: [CPL-92](../work/CPL-92-GRAPHQL_REQUEST_TIME_OUTSIDE_COMMANDS.md).
+Follow-up: [CPL-92](CPL-92-GRAPHQL_REQUEST_TIME_OUTSIDE_COMMANDS.md).
 
 ## Execution Log
 

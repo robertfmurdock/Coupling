@@ -17,6 +17,11 @@ available intervals are not calibrated forecasts.
 
 **Started:** 2026-12-11 approximately 14:30 -0500.
 
+**Completed:** 2026-12-11 approximately 15:20 -0500, integrated on `master`
+with the closeout commit. **Elapsed:** about 50 minutes, including about
+14 minutes between work sessions and the release wait. **Focused:** roughly
+25–35 minutes; the session record does not establish exact active time.
+
 ## Goal and constraints
 
 Find out where production API request time goes when commands account for
@@ -90,16 +95,43 @@ Today's exercisable operation is the Party Configuration load, which uses
 - Any shipped reduction is shown by the same queries over comparable windows
   before and after the release.
 
-## Plan
+## Outcome
 
-1. **Complete the remaining breakdown and release comparison.** Use existing
-   evidence for the health and middleware stages; if Lambda-only timing is still
-   needed, agree on its boundary before adding it. Compare concurrent table
-   initialization after its release with comparable cold requests.
-2. **Record the breakdown and follow-ups.** Close once each finding has a
-   disposition. The growing secret-history read belongs to the
-   [DynamoDB schema proposal](../../DYNAMODB_SCHEMA_PROPOSAL.md), which gives
-   secret authentication a direct current-state lookup.
+Secret authentication no longer reads the same history twice, and independent
+legacy repository checks overlap during catalog initialization. Production
+examples below show both changes in the logs; their sample sizes do not establish
+a latency distribution. The growing secret-history read belongs to the
+[DynamoDB schema proposal](../../DYNAMODB_SCHEMA_PROPOSAL.md). The maintainer
+accepted the remaining unattributed middleware and GraphQL time without adding
+stage timing.
+
+## Closeout Review
+
+- **Question → evidence → disposition:** Request and command records, with
+  existing Dynamo timing, identify the secret-history and table-check costs;
+  the dated traces and their unexplained portions are in the execution log.
+  The repeated Party field dispatches are retained for the recorded reason.
+- **Caller → middleware → repository:**
+  [`userFromSecret`](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/UserLoadingMiddleware.kt)
+  consumes the active-secret decision from the changed
+  [`DynamoSecretRepository`](../../libraries/repository/dynamo/src/jsMain/kotlin/com/zegreatrob/coupling/repository/dynamo/secret/DynamoSecretRepository.kt).
+  [`SdkSecretTest`](../../sdk/src/commonTest/kotlin/com/zegreatrob/coupling/sdk/SdkSecretTest.kt)
+  covers token use, timestamp updates and revocation; the
+  [`DynamoSecretRepositoryTest`](../../libraries/repository/dynamo/src/jsTest/kotlin/com/zegreatrob/coupling/repository/dynamo/secret/DynamoSecretRepositoryTest.kt)
+  covers active, deleted and missing secrets. The existing put helper can
+  suppress write failures, so success does not prove the timestamp persisted.
+- **Caller → catalog → repositories:** health and API dispatcher construction
+  use the changed [`DynamoRepositoryCatalog`](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/DynamoRepositoryCatalog.kt).
+  Existing server, SDK and end-to-end checks cover assembled behavior; the
+  cold production traces below show the checks overlapping. Fresh AWS table
+  creation was not independently exercised by this change.
+- **Whole-change review:** Reviewed the complete card diff for production
+  ownership and simplicity against architecture and code style, and reviewed
+  the changed and existing tests against Testing and Testmints guidance. No
+  further in-scope refactor was identified. The full `./gradlew check` passed
+  for the implementation slices and evidence updates. The release step for
+  concurrent initialization succeeded and the production health request
+  returned 200; the overall workflow was still running at closeout review.
 
 ## Execution Log
 
@@ -209,3 +241,5 @@ Today's exercisable operation is the Party Configuration load, which uses
   took longer in the concurrent sample. The Build + Release step of
   [the workflow](https://github.com/robertfmurdock/Coupling/actions/runs/48865838839)
   succeeded at 20:16:58 UTC.
+- 2026-12-11 — The maintainer accepted the documented unexplained middleware
+  and GraphQL time and chose closeout without additional stage instrumentation.
