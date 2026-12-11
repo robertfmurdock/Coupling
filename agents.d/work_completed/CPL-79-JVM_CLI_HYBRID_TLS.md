@@ -125,7 +125,7 @@ Adjacent observations, now owned by follow-up cards:
   [CPL-94](CPL-94-JVM_CLI_DOWNLOAD_ARTIFACT.md) owns the fix.
 - The sandbox API returned HTTP 500, not 401, for an invalid bearer token on
   every runtime.
-  [CPL-95](../work/CPL-95-INVALID_TOKEN_UNAUTHORIZED_RESPONSE.md) owns the fix.
+  [CPL-95](CPL-95-INVALID_TOKEN_UNAUTHORIZED_RESPONSE.md) owns the fix.
 
 ## Execution log
 

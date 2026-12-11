@@ -15,6 +15,11 @@ deployment change. The earlier remaining-work range is preserved in Git history.
 See the [timing evidence](../research/work-card-timing-retrospective.md); the
 available intervals are not calibrated forecasts.
 
+**Actual (approximate).** Elapsed about four days from the December 7 discovery
+around 19:45 EST to the December 11 deployed checks around 16:12 EST. Focused
+work is estimated at under an hour from the December 11 implementation and
+verification records. The gap after discovery was time between work sessions.
+
 ## Goal and constraints
 
 When a request carries a bearer token that can't be decoded as a JWT, the API
@@ -62,23 +67,29 @@ so a malformed socket token probably fails the same way. That isn't verified.
 - After deployment, the sandbox and production probes above return 401. This
   needs only a read-only request with a synthetic token.
 
-## Plan
+## Outcome and closeout review
 
-1. **401 for an undecodable token.** Handle a missing or undecodable token at
-   the middleware boundary that owns the decision, and let express-jwt report
-   it as an authentication failure instead of throwing a `TypeError`. Make
-   sure that failure reaches a 401 response. Check whether express-jwt's
-   `UnauthorizedError` already maps to 401 in this app, and add the smallest
-   handler if it doesn't. Verify the status of the local WebSocket upgrade
-   with an undecodable query token.
-2. **Keep general error handling as follow-up work.** Inspect the deployed
-   Lambda configuration for `NODE_ENV`. This card covers authentication
-   failures. Sanitizing other unhandled Express errors requires its own work
-   card and response contract.
-3. **Confirm after deployment.** Record the sandbox and production 401
-   probes, then close.
+- The [SDK endpoint test](../../sdk/src/commonTest/kotlin/com/zegreatrob/coupling/sdk/AuthenticationEndpointTest.kt)
+  posts an undecodable bearer token to local Express and asserts status 401
+  and the exact body `Unauthorized`.
+- The existing [JWT middleware](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/JwtMiddleware.kt)
+  handles a null decode in its signing-secret callback and lets express-jwt
+  reject the request. The added [Express error handler](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/middleware/Middleware.kt)
+  sends the plain 401 for authentication errors. The Express binding adds the
+  error-handler overload used for this handoff. The existing socket connect
+  route reuses the JWT callback for query tokens and its local adapter emits
+  an empty 401 on rejection.
+- The whole-change code-style and Testmints review traced the rejection from
+  SDK through Express and found no in-scope refactor. The valid-token SDK cases
+  still exercise Auth0 and Coupling-issued credentials. General unhandled
+  Express error responses are follow-up work.
 
 ## Execution Log
+
+- 2026-12-11 — The [release run](https://github.com/robertfmurdock/Coupling/actions/runs/48873295563)
+  deployed commit `811c29ddc` to sandbox and production. A deployed check of
+  `POST /api/graphql` with the synthetic undecodable bearer token returned
+  HTTP 401 with the exact body `Unauthorized` in both environments.
 
 - 2026-12-11 — The local WebSocket upgrade through Caddy and Express returned
   HTTP 401 with an empty body for an undecodable query token. The socket
