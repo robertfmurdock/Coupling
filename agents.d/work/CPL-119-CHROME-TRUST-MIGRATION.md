@@ -56,15 +56,20 @@ names share `*.zegreatrob.com`, also attached to `www.zegreatrob.com`.
 
 ## Plan
 
-1. Maintainer: send the prepared questions below to AWS Support and confirm
-   access to the authoritative DNS account. Reassess the response by January
-   15, 2027. Provider response and DNS administration access are unresolved.
+**Blocked:** AWS has not yet been shown to provide a supported, managed path
+with a compliant CA chain and continuing renewal guarantee. Use public AWS
+information to resolve the dependency; do not open a support case.
+
+1. On resume, check recent AWS/ACM and Amazon Trust Services announcements and
+   documentation for a supported migration, schedule, customer actions and
+   renewal-chain guarantees. Reassess by January 15, 2027. Confirm access to the
+   authoritative DNS account before relying on replacement validation.
 2. Establish AWS's supported compatible issuance and renewal path and supported
    key types. Test issuance and attachment without relying on overlapping
    regional wildcard certificates. Roll out and verify as quickly as practical,
    with recovery time before target where AWS's schedule permits.
 
-## Prepared AWS Support questions
+## Questions for public AWS information
 
 For the four ACM public certificates in `us-east-1` for `*.zegreatrob.com`,
 `*.coupling.zegreatrob.com`, `*.sandbox.coupling.zegreatrob.com`, and
@@ -88,8 +93,8 @@ Chrome plans to distrust P-256 CA keys on March 15, 2027.
    and are there service-specific propagation or renewal considerations for
    the shared wildcard attached to API Gateway, CloudFront and `www`?
 
-Please provide the applicable AWS documentation or written commitment and the
-expected schedule. Certificate ARNs can be supplied privately with the case.
+Find applicable public AWS documentation or commitments and the expected
+schedule. The maintainer does not plan to open an AWS Support case.
 
 ## Execution log
 
@@ -134,3 +139,7 @@ expected schedule. Certificate ARNs can be supplied privately with the case.
   issuance and renewal. Coupling will migrate promptly when AWS provides a
   compatible path; operating a separate certificate renewal process is out of
   scope. AWS's availability and guarantees therefore remain a dependency.
+- 2026-12-11. Paused migration pending evidence of an AWS-supported managed
+  path and its renewal continuity. The maintainer chose public information as
+  the source for AWS's response; no support case will be opened. Check public
+  announcements and documentation on resume.
