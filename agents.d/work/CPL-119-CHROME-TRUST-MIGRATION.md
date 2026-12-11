@@ -49,14 +49,40 @@ names share `*.zegreatrob.com`, also attached to `www.zegreatrob.com`.
 
 ## Plan
 
-1. Immediately ask AWS/ACM what issuer migration and renewal guarantees apply
-   to these existing wildcard certificates, when the change will be deployed,
-   and whether reissuance or attachment changes are required. Reassess by
-   January 15, 2027. Identify DNS administrator and validation records.
+1. Maintainer: send the prepared questions below to AWS Support and confirm
+   access to the authoritative DNS account. Reassess the response by January
+   15, 2027. Provider response and DNS administration access are unresolved.
 2. Compare a managed compatible issuance path and, if necessary, a separately
    managed imported certificate, including renewal and supported key types.
    Test issuance and attachment without relying on overlapping regional
    wildcard certificates. Roll out and verify with recovery time before target.
+
+## Prepared AWS Support questions
+
+For the four ACM public certificates in `us-east-1` for `*.zegreatrob.com`,
+`*.coupling.zegreatrob.com`, `*.sandbox.coupling.zegreatrob.com`, and
+`*.prerelease.coupling.zegreatrob.com`, the currently served chain includes
+P-256 Amazon CA keys and the certificates expire April 15, 2027. They are
+attached to regional API Gateway custom domains and CloudFront distributions.
+Chrome plans to distrust P-256 CA keys on March 15, 2027.
+
+1. Will AWS proactively reissue and deploy these existing certificates on
+   paths without P-256 CA keys before that date? When, and will their ARNs and
+   attachments remain unchanged? If not, what exact customer action is required?
+2. For new and renewed ACM public certificates, which leaf key algorithms and
+   issuing paths will ensure no P-256 CA key is in any client-built chain,
+   including the trust anchor and alternate paths? What continuing guarantee
+   applies to managed renewal, and when does it take effect?
+3. Which compatible leaf algorithms are supported for these regional API
+   Gateway custom domains and CloudFront distributions? How should we safely
+   migrate and roll back when API Gateway warns that overlapping certificates
+   can result in either certificate being served?
+4. Can existing DNS validation records be reused for replacement requests,
+   and are there service-specific propagation or renewal considerations for
+   the shared wildcard attached to API Gateway, CloudFront and `www`?
+
+Please provide the applicable AWS documentation or written commitment and the
+expected schedule. Certificate ARNs can be supplied privately with the case.
 
 ## Execution log
 
@@ -67,3 +93,10 @@ names share `*.zegreatrob.com`, also attached to `www.zegreatrob.com`.
   and [imported certificates](https://docs.aws.amazon.com/acm/latest/userguide/import-certificate-prerequisites.html),
   but neither fact guarantees a compliant renewed CA path. Provider confirmation
   and direct verification are needed before selecting the migration.
+- 2026-12-11. Prepared the support questions; the maintainer chose not to send
+  them in this session. ACM reports successful DNS validation and renewal for
+  all four wildcards, and their four validation CNAMEs resolve to the values ACM
+  reports. The zone delegates to `ns57.domaincontrol.com` and
+  `ns58.domaincontrol.com`; this identifies nameservers, not the administrator
+  or proof of write access. Confirm access before relying on replacement DNS.
+  No issuance or attachment was changed. Provider guarantees remain open.
