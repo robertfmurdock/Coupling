@@ -152,7 +152,8 @@ runners compile that source and provide adapters for the page operations.
   Use `./gradlew :e2e:e2eRun` to run the shared scenarios through WDIO and
   exercise the real WebDriver diagnostics fixture. Playwright retains traces
   in `e2e/build/reports/playwright/traces/`, with credential headers, cookies
-  and known tokens removed.
+  and known tokens removed. In CI, `collectResults` copies the traces to
+  `e2e/results/playwright/traces/` inside the 10-day `test-output` artifact.
 - For a focused Playwright scenario, run
   `./gradlew :e2e:jsNodePlaywrightTest --tests '*scenarioName*'` and confirm
   its XML report contains the intended test. The `playwrightRun` lifecycle task
@@ -171,7 +172,7 @@ WDIO's BiDi capture does not report browser-generated network errors, such as
 a failed WebSocket handshake, so the policy cannot fail on them. Playwright's
 console events include them.
 
-Failed tests write bounded, sanitized JSON evidence and best-effort page state
+Failed WDIO tests write bounded, sanitized JSON evidence and best-effort page state
 and screenshots under `e2e/build/reports/e2e/browser-diagnostics/`. Existing result
 collection places these under
 `build/test-output/e2e/results/e2e/browser-diagnostics/` for CI upload. An incomplete

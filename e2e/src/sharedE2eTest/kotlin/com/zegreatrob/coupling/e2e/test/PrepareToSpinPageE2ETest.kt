@@ -88,6 +88,7 @@ class PrepareToSpinPageE2ETest {
         sdk.fire(SavePairAssignmentsCommand(party.id, PairingSet(PairingSetId.new(), Clock.System.now(), pairs)))
         browser.goTo("/${party.id.value}/pairAssignments/new")
         browser.element(".current-pair-assignments").waitForVisible()
+        browser.waitForText("Users viewing this page: 1")
         browser.evaluate(disableControlAnimations)
     } exercise {
         browser.button(players[0].name).click()
@@ -119,6 +120,7 @@ class PrepareToSpinPageE2ETest {
         browser.element("[data-player-id='spin-player-5'] img").click()
     } exercise {
         val spinNavigation = spin()
+        browser.waitForText("Users viewing this page: 1")
         val before = browser.evaluate(readAssignedPairs).toView(emptyList())
         val unpairedBefore = browser.evaluate(unpairedPlayerIds).toList().sorted()
         val saveNavigation = browser.navigateBy { browser.button("Save!").click() }
