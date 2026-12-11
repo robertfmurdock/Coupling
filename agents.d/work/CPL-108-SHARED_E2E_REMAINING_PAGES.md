@@ -15,6 +15,8 @@ cases and three fixture cases:
 - `DisposablePartyTest` (3), which tests the shared fixture helper without
   page operations.
 
+**Started:** 2026-12-11 13:04 EST.
+
 ## Goal and constraints
 
 Move these cases to `src/sharedE2eTest`, following
