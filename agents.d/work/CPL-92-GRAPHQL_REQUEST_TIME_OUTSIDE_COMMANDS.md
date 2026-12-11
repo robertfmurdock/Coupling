@@ -15,6 +15,8 @@ remaining-work range is preserved in Git history.
 See the [timing evidence](../research/work-card-timing-retrospective.md); the
 available intervals are not calibrated forecasts.
 
+**Started:** 2026-12-11 approximately 14:30 -0500.
+
 ## Goal and constraints
 
 Find out where production API request time goes when commands account for
@@ -89,6 +91,7 @@ Today's exercisable operation is the Party Configuration load, which uses
 
 ## Plan
 
+0. **Record the work start** before investigation.
 1. **Locate the fixed per-request cost.** Read the middleware chain and
    startup path for per-request awaits, such as JWT key fetches, secret or
    configuration loads, catalog selection, or socket client construction.
