@@ -96,13 +96,14 @@ Today's exercisable operation is the Party Configuration load, which uses
    remaining read still scans historical records. Find a safe way to bound its
    cost while preserving revocation and last-used behavior. Compare the same
    production request and Dynamo records after release.
+   The legacy sort key is timestamp-first, so a descending query filtered by
+   secret ID could stop at the first match, including a deletion, while
+   continuing past empty filtered pages. It still scans all older pages for a
+   missing secret and needs coverage of pagination and ordering before use;
+   it is not a bound on worst-case work.
    Resolve the remaining health and middleware breakdown with existing evidence;
    if Lambda-only timing is still needed, agree on its boundary before adding it.
-2. **Decide the PartyQuery fan-out.** Compare resolving `Party` details once
-   on the parent node with keeping the per-field resolvers. Weigh log volume,
-   cold-cache contention, and GraphQL contract risk. Ship it as its own
-   slice only if the comparison justifies it.
-3. **Record the breakdown and follow-ups.** Close once each finding has a
+2. **Record the breakdown and follow-ups.** Close once each finding has a
    disposition.
 
 ## Execution Log
@@ -140,5 +141,25 @@ Today's exercisable operation is the Party Configuration load, which uses
 - 2026-12-11 — Secret authentication now uses the result of recording secret
   use as its authorization decision, removing the preceding duplicate list
   read. The repository returns false for a deleted or missing secret and true
-  after updating an active secret. The history scan and production comparison
-  remain open; no latency reduction is claimed before release measurement.
+  after attempting to update an active secret. The existing Dynamo put helper
+  logs and suppresses write errors, so true does not prove persistence. The
+  history scan and production comparison remain open; no latency reduction is
+  claimed before release measurement.
+- 2026-12-11 — In the 2026-12-05 14:33:55 UTC cold health request (one of
+  five health records in the seven-day window above), the request duration was
+  357.9 ms. Filtering the same log group by Lambda request ID
+  `b2d18623-cd33-4c57-83f6-b7721f056be0` shows ten sequential
+  `ensureTableExists` intervals totaling about 165 ms. These checks are inside
+  dispatcher construction; their nested `checkTableExists` intervals must not
+  be added again. Approximately 193 ms remains outside those intervals and is
+  not attributed to individual middleware or dispatcher stages. There are no
+  GraphQL or command intervals on this route. Lambda initialization was a
+  separate 1,388 ms and is outside the request duration.
+- 2026-12-11 — Keep the Party field resolvers for now. `PartyListQuery`
+  loads the party records and primes the per-request cache; the nine repeated
+  queries in the example above were each below 1 ms, although they produce
+  18 command records. Carrying details on every parent node would require
+  handling both the list and separately authorized `party` entry points and
+  could add work for selections that do not request details. The measured
+  request cost does not justify that contract change yet; revisit if log volume
+  or cold-cache latency becomes an observed problem.
