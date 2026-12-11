@@ -47,9 +47,11 @@ class ContributionOverviewPageE2ETest {
     fun whenThereAreNoContributionsWillShowSetup() = overviewParty() exercise {
         open()
         browser.waitForText("Want to get started with Contributions?")
-        browser.evaluate(overviewSummary).toList()
+        browser.evaluate(overviewSummary).toView()
     } verify { summary ->
-        summary.assertIsEqualTo(listOf("0", "0", "Unavailable", "0"))
+        summary.assertIsEqualTo(
+            OverviewSummary(recentContributions = "0", withCycleTime = "0", medianCycleTime = "Unavailable", contributors = "0"),
+        )
     }
 
     @Test
@@ -79,9 +81,11 @@ class ContributionOverviewPageE2ETest {
     } exercise {
         open()
         browser.waitForText("Most Recent 5 Contributions:")
-        browser.evaluate(overviewSummary).toList()
+        browser.evaluate(overviewSummary).toView()
     } verify { summary ->
-        summary.assertIsEqualTo(listOf("5", "3", "20m", "2"))
+        summary.assertIsEqualTo(
+            OverviewSummary(recentContributions = "5", withCycleTime = "3", medianCycleTime = "20m", contributors = "2"),
+        )
     }
 
     @Test
@@ -110,16 +114,38 @@ class ContributionOverviewPageE2ETest {
     }
 }
 
+private data class OverviewSummary(
+    val recentContributions: String?,
+    val withCycleTime: String?,
+    val medianCycleTime: String?,
+    val contributors: String?,
+)
+
+private external interface OverviewSummarySnapshot {
+    val recentContributions: String?
+    val withCycleTime: String?
+    val medianCycleTime: String?
+    val contributors: String?
+}
+
+private fun OverviewSummarySnapshot.toView() = OverviewSummary(recentContributions, withCycleTime, medianCycleTime, contributors)
+
 // Read the related label/value pairs together without separate browser calls for each metric.
-private val overviewSummary: () -> Array<String?> = js(
+private val overviewSummary: () -> OverviewSummarySnapshot = js(
     """(function() {
         const visible = element => element && element.getClientRects().length > 0 &&
             getComputedStyle(element).visibility !== 'hidden';
-        return ['Recent contributions', 'With cycle time', 'Median cycle time', 'Contributors'].map(label => {
+        const readValue = label => {
             const term = Array.from(document.querySelectorAll('dt')).find(item => item.textContent.trim() === label);
             const value = term && term.parentElement.querySelector('dd');
             return visible(term) && visible(value) ? value.innerText.trim() : null;
-        });
+        };
+        return {
+            recentContributions: readValue('Recent contributions'),
+            withCycleTime: readValue('With cycle time'),
+            medianCycleTime: readValue('Median cycle time'),
+            contributors: readValue('Contributors'),
+        };
     })""",
 )
 

@@ -73,6 +73,16 @@ improvements; then repeat whole-change closeout.
   WDIO alone and timed out in `existingPinAttributesAreShown` after a long
   stall; it did not report an assertion mismatch. The full gate passed on retry.
 
+- Reopened review surveyed contribution list, overview and visualization,
+  statistics, retired-player and touch-drag scenarios and their relevant read
+  adapters. Participant lists keep exact collection assertions; touch-drag
+  expectations name players, pins and open actions and the runner adapters own
+  the pointer mechanics. Retired-player setup names the retired players and
+  the result names both observed fields. The overview summary instead exposed
+  four unlabelled values; name the metrics while preserving the bulk read and
+  structural comparison. Statistics and participation also use positional
+  observations and remain to be assessed in focused follow-on slices.
+
 ## Previous closeout review
 
 **Component map and evidence.** The shared [player](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigPageE2ETest.kt)
