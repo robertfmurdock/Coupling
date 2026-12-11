@@ -207,8 +207,8 @@ class PlayerConfigPageE2ETest {
             awaitRosterIncludes(morgan.name)
         } verify {
             openPlayerConfig(morgan)
-            listOf(browser.combobox("Call-Sign Adjective").value(), browser.combobox("Call-Sign Noun").value())
-                .assertIsEqualTo(listOf("Superior", "Spider-Man"))
+            browser.combobox("Call-Sign Adjective").value().assertIsEqualTo("Superior")
+            browser.combobox("Call-Sign Noun").value().assertIsEqualTo("Spider-Man")
         }
     }
 

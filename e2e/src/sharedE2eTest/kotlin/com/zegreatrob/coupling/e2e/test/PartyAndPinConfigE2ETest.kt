@@ -141,8 +141,8 @@ class PartyAndPinConfigE2ETest {
     fun partyBasicInformationIsShown() = partyWithBasicInformation() exercise {
         openPartyConfig()
     } verify {
-        listOf(browser.textbox("Name").value(), browser.textbox("Email").value())
-            .assertIsEqualTo(listOf(party.name, party.email))
+        browser.textbox("Name").value().assertIsEqualTo(party.name)
+        browser.textbox("Email").value().assertIsEqualTo(party.email)
     }
 
     @Test
@@ -205,8 +205,8 @@ class PartyAndPinConfigE2ETest {
     } exercise {
         openPinConfig("pin-config-attributes-pin")
     } verify {
-        listOf(browser.textbox("Name").value(), browser.textbox("Icon").value())
-            .assertIsEqualTo(listOf("Named Pin", "icon-star"))
+        browser.textbox("Name").value().assertIsEqualTo("Named Pin")
+        browser.textbox("Icon").value().assertIsEqualTo("icon-star")
     }
 
     @Test

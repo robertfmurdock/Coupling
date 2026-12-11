@@ -10,6 +10,9 @@ improvements, guidance if the review yields a reusable principle, and full
 validation. The main uncertainty is how many improvements remain worthwhile
 after the user-facing read work in [CPL-113](../work_completed/CPL-113-USER_FACING_E2E_READS.md).
 
+**Started:** 2026-12-10 approximately 21:09 EST. The start was recorded after
+investigation began rather than in a separate start commit.
+
 ## Goal and constraints
 
 Make shared E2E scenarios easy to understand as a description of user behavior,
@@ -49,3 +52,34 @@ understand the behavior. WDIO and Playwright execute the same scenario.
   some shared scenarios lost concise page vocabulary or still expose selectors
   and structured reads. Review actual examples rather than assume either style
   is always clearer.
+- Compared the pre-sharing player, party and pin configuration tests at
+  CPL-104 and CPL-105 with their current shared scenarios. The named controls
+  make party edits and call-sign inputs explicit without a page object; the
+  roster-link wait names the visible save completion condition. Keep those
+  interactions and the navigation/dialog observations as they are. The older
+  individual field assertions showed the relationship between each field and
+  its expected value more clearly than the shared positional lists; restore
+  that expression for party information, pin attributes and call signs.
+  The roster list remains a structural comparison because its order and whole
+  contents are the contract. Party-card selectors remain for CPL-114.
+- The first combined runner invocation passed the changed scenarios in both
+  runners, but three unrelated WDIO pair-assignment scenarios failed while
+  both runners shared the local stack. A subsequent `./gradlew check` ran
+  WDIO alone and timed out in `existingPinAttributesAreShown` after a long
+  stall; it did not report an assertion mismatch. The full gate passed on retry.
+
+## Closeout review
+
+**Component map and evidence.** The shared [player](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PlayerConfigPageE2ETest.kt)
+and [party and pin](../../e2e/src/sharedE2eTest/kotlin/com/zegreatrob/coupling/e2e/test/PartyAndPinConfigE2ETest.kt)
+scenarios use the existing shared browser and its WDIO and Playwright adapters.
+`adjectiveAndNounCanBeSaved` checks the two saved call-sign controls after
+reopening; `partyBasicInformationIsShown` and `existingPinAttributesAreShown`
+check each named field against its corresponding fixture value. Both runners
+exercised these scenarios. The full check passed on retry as recorded above.
+
+**Whole-change review.** Reviewed the changes with Testing and Testmints for
+phase clarity and retained evidence. The field assertions preserve the same
+values; the ordered roster remains a whole-collection assertion. No new helper,
+production change, or guidance update was justified. CPL-114 retains ownership
+of party-link accessible names. The cause of the WDIO timeout remains unknown.
