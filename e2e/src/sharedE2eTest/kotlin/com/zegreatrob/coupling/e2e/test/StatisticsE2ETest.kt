@@ -75,17 +75,20 @@ private external interface StatisticsSnapshot {
 // A single bulk read preserves the exact visible card collection, including both heatmap axes.
 private val statisticsSnapshot: () -> StatisticsSnapshot = js(
     """(function() {
+        const visible = element => element && element.getClientRects().length > 0 &&
+            getComputedStyle(element).visibility !== 'hidden';
         const label = Array.from(document.querySelectorAll('*')).find(element =>
             element.textContent.trim() === 'Spins Until Full Rotation:' && element.children.length === 0);
         const stats = Array.from(document.querySelectorAll('*')).filter(element =>
-            element.textContent.trim() === 'Stats' && element.children.length === 0);
+            element.textContent.trim() === 'Stats' && element.children.length === 0 && visible(element));
         const party = document.querySelector('[data-party-id]');
+        const rotation = label && label.nextElementSibling;
         return {
-            partyName: party ? party.innerText : null,
-            rotation: label && label.nextElementSibling ? label.nextElementSibling.innerText.trim() : null,
+            partyName: visible(party) ? party.innerText : null,
+            rotation: visible(label) && visible(rotation) ? rotation.innerText.trim() : null,
             pairReports: stats.length,
             playerNames: Array.from(document.querySelectorAll('[data-player-id]'))
-                .filter(card => card.getClientRects().length > 0 && getComputedStyle(card).visibility !== 'hidden')
+                .filter(visible)
                 .map(card => card.innerText.trim()),
         };
     })""",

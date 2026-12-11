@@ -153,3 +153,6 @@ CPL-110, the remaining runner retains the same behavioral evidence.
   filtering hidden entries. A hidden percentage passed the old assertion and
   failed on both runners after the change. The deliberate WDIO failure produced
   malformed JUnit XML from the nested-list message; a restored run regenerated it.
+- Statistics bulk reads now count visible report headings and require visible
+  party and rotation values. Hiding a report heading passed the old assertion
+  and yielded 14 instead of 15 on both runners after the change.
