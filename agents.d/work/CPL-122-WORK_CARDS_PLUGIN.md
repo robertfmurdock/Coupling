@@ -49,3 +49,7 @@ remaining uses of the local task.
 - Dec 14 — Gradle abbreviated listWorkCards to listOpenWorkCards. The
   explicit :listWorkCards --card-status=archived failed because the root
   task was absent. Use the exact path to verify the new entry point.
+- Dec 14 — Replaced the local open-card report, the sole use of the
+  scripts:work-cards project. A tracked search across development, tests,
+  CI and release found no remaining callers after migrating AGENTS.md and
+  the checklist. Removed the task and settings include together.

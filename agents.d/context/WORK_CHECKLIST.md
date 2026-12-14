@@ -10,12 +10,26 @@ Create `agents.d/work/CPL-N-<description>.md` with title
 `**Work card protocol: 3**` below the title. Protocol 3 adds the closeout
 review and snapshot rules. Apply it when closing an active card, including a
 reopened card. Preserve the recorded protocol version on closed snapshots.
-Allocate above the highest number in `work/` and `work_completed/`; coordinate
-with other contributors. Keep the ID and filename when moving the card.
+Run `./gradlew -q nextWorkCardId --prefix=CPL` for the next number across
+`work/` and `work_completed/`. The suggestion does not reserve the ID.
+Coordinate with other contributors. Keep the ID and filename when moving the card.
+
+## Read a Card
+
+Run the Work Cards Gradle tasks from the repository root. They leave the
+Markdown files unchanged. Substitute the card ID and heading as needed.
+
+- `./gradlew -q listWorkCards --card-status=archived` lists completed work.
+  Use `--card-status=all` to include active work too.
+- `./gradlew -q explainWorkCard --card=CPL-82 --section="Execution Log"`
+  reads one section with line numbers. Omit `--section` for the whole card.
+- `./gradlew -q findWorkCardReferences --card=CPL-82` finds incoming inline
+  Markdown links. Before moving a card, also search for other link formats.
+- `./gradlew -q showWorkCardExample` prints a completed protocol 3 card.
 
 ## Estimate and Record Time
 
-Run `./gradlew -q :scripts:work-cards:listOpenWorkCards` to list open cards
+Run `./gradlew -q listWorkCards` to list open cards
 with their estimates and file paths. In the Time section, put each card-level
 estimate on its own line, using a label such as
 `**Initial estimate (2026-12-09):** 2 hours.` or

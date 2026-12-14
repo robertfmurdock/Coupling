@@ -23,9 +23,21 @@ plugins {
     alias(libs.plugins.gradle.docker.compose)
     alias(libs.plugins.distribution.sha)
     alias(libs.plugins.tools.digger)
+    alias(libs.plugins.tools.work.cards)
     alias(libs.plugins.version.catalog.update)
     alias(libs.plugins.apollo) apply false
     java
+}
+
+workCards {
+    exampleFile.set("agents.d/work_completed/CPL-82-CHROME_HTTPS_TRUST_READINESS.md")
+    field("estimate") {
+        section.set("Time")
+        pattern.set(
+            """(?i)^\s*(?:-\s+)?\*\*(?:(?:Initial|Revised) )?(?:remaining-work )?estimate\b[^:]*:\s*(?:\*\*\s*)?(\d+\s+(?:hours?|days?|weeks?))\b""",
+        )
+        missing.set("No estimate recorded")
+    }
 }
 
 plugins.withType<YarnPlugin> {

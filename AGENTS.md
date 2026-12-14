@@ -73,8 +73,8 @@ in-scope findings in the
 
 ## Commands and Constraints
 
-- For open work cards and their estimates, run
-  `./gradlew -q :scripts:work-cards:listOpenWorkCards`. See the
+- For open work cards and their latest estimates, run
+  `./gradlew -q listWorkCards`. See the
   [work-card checklist](agents.d/context/WORK_CHECKLIST.md#estimate-and-record-time)
   for the estimate format.
 
