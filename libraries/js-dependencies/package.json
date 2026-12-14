@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "@auth0/auth0-react": "2.31.0",
-    "@continuous-excellence/ze-great-dashboard-aws": "0.34.0",
+    "@continuous-excellence/ze-great-dashboard-aws": "0.34.2",
     "@aws-sdk/client-apigatewaymanagementapi": "~3.1189.0",
     "@aws-sdk/client-dynamodb": "3.1189.0",
     "@aws-sdk/client-lambda": "~3.1189.0",
@@ -12,7 +12,7 @@
     "@graphql-codegen/plugin-helpers": "^8.0.0",
     "@graphql-codegen/visitor-plugin-common": "8.0.4",
     "@graphql-tools/schema": "^11.0.10",
-    "@graphql-tools/stitch": "^12.0.6",
+    "@graphql-tools/stitch": "^12.0.7",
     "@log4js-node/log4js-api": "1.0.2",
     "@napi-rs/keyring": "^2.1.2",
     "@nivo/bar": "^0.99.0",
