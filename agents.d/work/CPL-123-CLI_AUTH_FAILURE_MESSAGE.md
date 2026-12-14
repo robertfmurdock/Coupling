@@ -58,7 +58,9 @@ Constraints:
   sent as `Bearer ` and produces the 401, instead of the existing "You are
   not currently logged in." path.
 - The existing not-logged-in path in `loadSdk` prints a message but
-  `withSdk` returns normally, so the command exits 0.
+  `withSdk` returns normally, so the command exits 0. Every command that
+  needs a login (all `party` subcommands) goes through `withSdk`; the root
+  command, `login` and `config` do not.
 
 ## Feature flow
 
@@ -87,27 +89,32 @@ Exercisable today through `cli(cannon).test("party list")` with a
   paths, and Clikt's `test()` lets any other exception escape.
 - A test that a blank `COUPLING_CLI_ACCESS_TOKEN` takes the not-logged-in
   path rather than sending an empty bearer token.
+- A test that a `party` command with no token exits 1 with the
+  not-logged-in message, and an existing root-command test still shows the
+  informational message with status 0.
 - Optional, not required: run the published JS CLI against production with an
   invalid token and record the output.
 
 ## Plan
 
 1. Record and commit the start timestamp.
-2. Decide with the maintainer: should the not-logged-in path (no token, or
-   blank env token) also exit non-zero? Today it exits 0, so a CI step with a
-   missing secret only fails because of the 401 that follows. Answering yes
-   changes behavior and belongs in the same slice as the blank-token check.
-3. Slice: blank env token is treated as absent, plus the not-logged-in exit
-   status according to step 2. Test first in the CLI test suite.
-4. Slice: `withSdk` converts an SDK authentication failure into a
+2. Slice: a blank env token is treated as absent, and `loadSdk`'s
+   not-logged-in path becomes a `CliktError` (status 1) so commands that
+   need a login fail. The root command's informational message and the
+   `login` and `config` commands are unchanged. Test first in the CLI test
+   suite.
+3. Slice: `withSdk` converts an SDK authentication failure into a
    `CliktError` with the actionable message. Prefer catching at `withSdk`
    (one owner, testable through `cli(cannon).test`) over a catch around
    `cli().main()` in `Main.kt`, which the CLI tests don't exercise. Keep the
    status-code check in one helper and avoid a hierarchy of error types.
-5. Closeout per [WORK_CLOSEOUT.md](../context/WORK_CLOSEOUT.md).
+4. Closeout per [WORK_CLOSEOUT.md](../context/WORK_CLOSEOUT.md).
 
 ## Execution Log
 
 - 2026-12-14: Opened after a Dependabot PR build's contribution step ran
   `coupling party list` with an empty secret and printed the 401 as a
   coroutines stack trace.
+- 2026-12-14: Maintainer decision: commands that require a login exit
+  non-zero when no token is available; commands that don't require one keep
+  exiting 0. This follows the existing `withSdk` boundary.
