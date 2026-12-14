@@ -57,7 +57,7 @@ jobs:
           DASHBOARD_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: ./gradlew check release -Pversion=${{ env.TAGGER_VERSION }} --scan --stacktrace
       - name: Update Contributions
-        uses: robertfmurdock/coupling-contribution-action@v3
+        uses: robertfmurdock/coupling-contribution-action@v4
         if: ${{ github.ref == 'refs/heads/master' }}
         with:
           coupling-secret: ${{ secrets.COUPLING_API_PARTY_SECRET }}
@@ -97,7 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
           java-version-file: .java-version
