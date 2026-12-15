@@ -16,7 +16,7 @@ kotlin-logging = "io.github.oshai:kotlin-logging:8.0.7"
 # Keep in sync with Kotlin in the coupling-plugins catalog.
 # @pin
 kotlin-test = "org.jetbrains.kotlin:kotlin-test:2.4.21"
-kotlin-wrappers-bom = "org.jetbrains.kotlin-wrappers:kotlin-wrappers-bom:2026.12.1"
+kotlin-wrappers-bom = "org.jetbrains.kotlin-wrappers:kotlin-wrappers-bom:2026.12.2"
 kotlincrypto-hash-bom = "org.kotlincrypto.hash:bom:0.8.0"
 kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "kotlinx" }
 kotlinx-datetime = "org.jetbrains.kotlinx:kotlinx-datetime:0.8.0-0.6.x-compat"
@@ -33,17 +33,17 @@ slf4j-simple = "org.slf4j:slf4j-simple:2.0.20"
 # which the pinned Kotlin 2.4.21 compiler cannot read. Remove this pin when Kotlin is unpinned to 2.5+.
 # @pin
 testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.11"
-tools-bom = "com.zegreatrob.tools:tools-bom:5.2.0"
+tools-bom = "com.zegreatrob.tools:tools-bom:5.4.0"
 
 [plugins]
 apollo = "com.apollographql.apollo:5.2.0"
 distribution-sha = "com.github.sghill.distribution-sha:0.4.0"
 gradle-docker-compose = "com.avast.gradle.docker-compose:0.17.21"
 seskar = "io.github.turansky.seskar:4.70.0"
-tools-certifier = "com.zegreatrob.tools.certifier:5.2.0"
-tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:5.2.0"
-tools-digger = "com.zegreatrob.tools.digger:5.2.0"
-tools-work-cards = "com.zegreatrob.tools.work-cards:5.3.0"
+tools-certifier = "com.zegreatrob.tools.certifier:5.4.0"
+tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:5.4.0"
+tools-digger = "com.zegreatrob.tools.digger:5.4.0"
+tools-work-cards = "com.zegreatrob.tools.work-cards:5.4.0"
 version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
 
 [versions]
