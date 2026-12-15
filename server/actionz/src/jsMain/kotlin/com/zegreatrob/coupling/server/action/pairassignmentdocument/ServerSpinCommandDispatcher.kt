@@ -45,7 +45,8 @@ interface ServerSpinCommandDispatcher<out D> :
     PartyIdLoadPlayersTrait,
     PartyIdHistoryTrait,
     PartyIdPinRecordsSyntax,
-    CannonProvider<D> where
+    CannonProvider<D>
+    where
           D : CreatePairCandidateReportListAction.Dispatcher<D>,
           D : NextPlayerAction.Dispatcher<D>,
           D : FindNewPairsAction.Dispatcher<D>,

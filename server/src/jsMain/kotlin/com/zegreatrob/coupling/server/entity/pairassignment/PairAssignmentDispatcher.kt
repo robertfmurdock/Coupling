@@ -14,7 +14,8 @@ interface PairAssignmentDispatcher<D> :
     NextPlayerAction.Dispatcher<D>,
     CreatePairCandidateReportListAction.Dispatcher<D>,
     CreatePairCandidateReportAction.Dispatcher,
-    Wheel where D : CreatePairCandidateReportAction.Dispatcher,
+    Wheel
+    where D : CreatePairCandidateReportAction.Dispatcher,
           D : CreatePairCandidateReportListAction.Dispatcher<D>,
           D : NextPlayerAction.Dispatcher<D>,
           D : AssignPinsAction.Dispatcher,
