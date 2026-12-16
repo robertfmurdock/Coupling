@@ -70,9 +70,9 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. Request a managed P-384 cert for `*.coupling.zegreatrob.com`. Verify its
-   chain and all three hostnames. Switch sandbox REST first, then prerelease
-   REST, then production socket CloudFront and regional attachments separately.
+1. Switch prerelease REST to `75becb5e` and verify the prerelease mapping,
+   Chrome chain, hybrid TLS and authenticated live updates. Then switch
+   production socket CloudFront and regional attachments separately.
    Capture rollback ARNs, preserve TLS policies and mappings, and verify
    actual handshakes and application behavior between changes. Recheck
    residual ACM attachments before retiring any certificate.
@@ -211,3 +211,13 @@ before and after reissue. AWS controls rollout timing.
   certificates around 11:35 -0500. By 11:36 sampled TLS 1.2 and 1.3 paths
   matched the new viewer leaf. ACM still listed three AWS load balancers
   on `fa80657f` at that point. Keep the old certificate for rollback.
+- 2026-12-16. The maintainer issued `75becb5e-6854-49f9-9fc8-1efd0c47fa55`
+  for `*.coupling.zegreatrob.com`. OpenSSL verified sandbox and prerelease
+  REST and the production socket names against the new leaf. Sandbox REST
+  switched from `26937bfc` in about ten minutes. Mapping `4vz4c457ji` to
+  sandbox and `SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09` remained unchanged.
+  ACM reported renewal eligibility. Five sampled addresses matched the leaf
+  on TLS 1.2 and 1.3. Chrome 159 loaded Coupling Sandbox over TLS 1.3 with
+  `X25519MLKEM768` and built the P-384 path through S29 to Root CA 4.
+  Authenticated GraphQL, presence, broadcast, reconnect and cleanup worked.
+  Chrome still observed P-256 M04 on prerelease REST.
