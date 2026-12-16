@@ -11,8 +11,8 @@ Local Express startup and tests use the Stripe and test-account parameters
 described in [Testing](TESTING_LOCAL_ENVIRONMENT.md).
 
 Use the configured AWS identity with `ssm:GetParameters` and key decryption access.
-If a required resource cannot be provisioned through the existing deployment,
-prepare exact CloudShell commands for the owner. Do not change AWS profiles or
+Follow the [project's read-only cloud rule](../../AGENTS.md#commands-and-constraints)
+for all changes, including existing deployment paths. Do not change AWS profiles or
 copy credentials into tracked files, task inputs or logs. Remote GitHub secret
 deletion and shell-profile edits are separate owner cleanup.
 

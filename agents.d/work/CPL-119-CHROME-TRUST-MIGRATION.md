@@ -28,7 +28,9 @@ AWS owns ACM issuance and renewal. Preserve navigation, assets, REST, SDK,
 CLI, OAuth and webhook callbacks, and WebSocket live updates.
 Coupling can require client upgrades, including a new CLI version. Check
 supported runtimes and independently operated callbacks before rollout.
-Keep issuance and renewal with ACM.
+Keep issuance and renewal with ACM. The maintainer reviews and runs all
+cloud changes in CloudShell. Codex supplies paste-ready commands in chat
+one step at a time and performs read-only AWS verification.
 
 ## Feature flow
 
@@ -38,7 +40,11 @@ regional socket custom domains also reference the socket certificates.
 Preserve API and socket routing. The production REST and asset
 names share `*.zegreatrob.com`, also attached to `www.zegreatrob.com`.
 
-ACM reissues four DNS-validated wildcards in us-east-1 → API Gateway and
+First migrate the sandbox socket viewer independently. Its CloudFront
+distribution uses the default execute-api origin. Keep the regional custom
+domain and original certificate intact during this trial.
+
+ACM issues four DNS-validated wildcard replacements in us-east-1 → API Gateway and
 CloudFront serve the replacements → clients validate the P-384 subordinate
 and Amazon Root CA 4. Compare actual attachments and client-built paths
 before and after reissue. AWS controls rollout timing.
@@ -64,16 +70,27 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. By January 15, 2027, recheck the full Health event for customer actions,
+1. **Waiting for maintainer issuance.** Request a non-exportable, DNS-validated
+   ACM `EC_secp384r1` certificate for `*.sandbox.coupling.zegreatrob.com`
+   in us-east-1. Verify issuance, SAN, P-384 intermediate and Root CA 4.
+2. Change only the viewer certificate on `E155H72X8X1574` using a fresh
+   ETag and checking the current alias and ARN. Preserve SNI and TLS policy.
+   After deployment, check Chrome and OpenSSL chains and renewal eligibility.
+   The maintainer runs `./gradlew :e2e:sandboxWebSocketSmoke` from the checkout
+   because it writes sandbox data. On failure the maintainer restores the prior
+   certificate (`8a33bf93-e412-4172-9c7e-fc33d6e442ef`) with a fresh ETag,
+   then repeats verification. Keep the old certificate available.
+3. Review the trial before proposing regional or shared attachment changes.
+   By January 15, 2027, recheck the full Health event for customer actions,
    API Gateway guidance, Slack callback compatibility and supported client
    versions. Resolve any restrictions before automatic reissue. Confirm DNS
    administrator access if replacement validation becomes necessary.
-2. **Waiting for AWS starting February 3.** Check new serials and compare key types,
+4. From February 3, track any remaining automatic reissues. Compare key types,
    DNS validation and attachments against the baseline below. Check each
    viewer and regional socket domain as it changes. Exercise sign-in, asset
    and CLI downloads, SDK and CLI API calls, Slack routing and a live update.
    Verify renewal eligibility and current AWS renewal guidance.
-3. Review outstanding replacements February 10 to leave recovery time before
+5. Review outstanding replacements February 10 to leave recovery time before
    February 15. For a stalled or incompatible chain, evaluate a separate
    ACM-managed certificate on sandbox first. Confirm a trusted path and
    client support before changing shared attachments. Avoid overlapping
@@ -158,3 +175,11 @@ before and after reissue. AWS controls rollout timing.
   application behavior and other client versions open. The [CLI requires
   Java 25](../../cli/README.md#jvm-runtime). Slack manifests target the REST
   command route; the provider's outbound TLS path remains unobserved.
+- 2026-12-16. The maintainer chose early managed issuance to test the
+  sandbox socket ahead of automatic replacement. The configured read-only
+  role cannot request certificates. AWS denied the request without issuing
+  one. This limits manual provisioning and does not establish a restriction
+  on ACM reissue. All cloud writes belong to the maintainer in CloudShell.
+  The sandbox distribution serves only the sandbox socket alias with
+  SNI and `TLSv1.2_2021`. Before migration, the authenticated smoke delivered
+  a live update and verified disposable party cleanup on the P-256 path.
