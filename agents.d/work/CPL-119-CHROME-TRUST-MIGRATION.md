@@ -70,13 +70,12 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. Switch the regional production socket domain to `75becb5e`. Preserve
-   `TLS_1_2` and mapping `ftg02i` to API `lv62oozfvf`, stage `prod`. Verify
-   socket SNI directly against `d-fgetvwq4p1.execute-api.us-east-1.amazonaws.com`
-   and recheck the public viewer separately. Retain the prior wildcard
-   `26937bfc-56e6-4ebd-bcc5-7fd3ce115fd0` for rollback. Recheck residual
-   ACM attachments before retiring any certificate.
-2. Plan the parent wildcard with production REST, assets and `www` together.
+1. Request a managed P-384 replacement for `*.zegreatrob.com` in us-east-1.
+   Verify the chain for production REST, assets and `www` before changing
+   any attachment. Keep `9b8d28a5-d6fe-40fe-8fb1-6ead2f66086b` for rollback.
+2. Coordinate the three consumers and switch one at a time. Check the
+   production API, asset loading and CLI download redirect, and verify
+   `www` with its owner. Recheck residual ACM attachments before retirement.
    By January 15, 2027, recheck the full Health event for customer actions,
    API Gateway guidance, Slack callback compatibility and supported client
    versions. Resolve any restrictions before automatic reissue. Confirm DNS
@@ -236,3 +235,12 @@ before and after reissue. AWS controls rollout timing.
   fixture temporarily targeted production and verified authenticated presence,
   pair broadcast, reconnect and cleanup through CloudFront. The separate
   regional custom domain still served M04 through Root CA 3.
+- 2026-12-16. The regional production socket switched to `75becb5e` with
+  policy `TLS_1_2` and mapping `ftg02i` to `lv62oozfvf` stage `prod` intact.
+  Direct socket SNI against `d-fgetvwq4p1.execute-api.us-east-1.amazonaws.com`
+  briefly returned mixed leaves. By 12:20 -0500 TLS 1.2 and 1.3 matched the
+  public viewer's P-384 S29 leaf across nine sampled addresses. Direct TLS
+  1.3 retained X25519 and CloudFront retained X25519MLKEM768. ACM showed
+  no attachments on `26937bfc` and renewal eligibility for `75becb5e`.
+  The separate old prerelease wildcard `fa80657f` still listed three AWS
+  load balancers. The parent wildcard validation CNAME matched ACM.
