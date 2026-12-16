@@ -70,10 +70,10 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. Switch prerelease REST to `75becb5e` and verify the prerelease mapping,
-   Chrome chain, hybrid TLS and authenticated live updates. Then switch
-   production socket CloudFront and regional attachments separately.
-   Capture rollback ARNs, preserve TLS policies and mappings, and verify
+1. Switch production socket distribution `E2FH0YT088QSVC` to `75becb5e`,
+   then the regional socket attachment separately. Retain the old wildcard
+   `26937bfc-56e6-4ebd-bcc5-7fd3ce115fd0` for rollback. Use a fresh ETag
+   for CloudFront updates. Preserve TLS policies and mappings and verify
    actual handshakes and application behavior between changes. Recheck
    residual ACM attachments before retiring any certificate.
 2. Plan the parent wildcard with production REST, assets and `www` together.
@@ -221,3 +221,11 @@ before and after reissue. AWS controls rollout timing.
   `X25519MLKEM768` and built the P-384 path through S29 to Root CA 4.
   Authenticated GraphQL, presence, broadcast, reconnect and cleanup worked.
   Chrome still observed P-256 M04 on prerelease REST.
+- 2026-12-16. Prerelease REST switched to `75becb5e` in about 11 minutes.
+  Direct probes briefly returned both leaves before TLS 1.2 and 1.3 matched
+  the new fingerprint. Mapping to `himnv4xhq6` stage `prerelease` and the
+  hybrid TLS policy stayed intact. Chrome 159 loaded both REST sites using
+  TLS 1.3, `X25519MLKEM768` and P-384 S29 through Root CA 4. The disposable
+  fixture temporarily targeted prerelease and verified authenticated GraphQL,
+  presence, broadcast, reconnect and cleanup. ACM reported renewal eligibility
+  with both REST domains attached. Production socket still served M04.
