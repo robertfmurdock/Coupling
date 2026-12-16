@@ -70,11 +70,11 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. Switch assets distribution `E3B4H38HNI9I4H` to `0a3dbf96`. Preserve
-   SNI and `TLSv1.3_2025`. Verify asset loading and both CLI downloads.
-   Keep `9b8d28a5-d6fe-40fe-8fb1-6ead2f66086b` for rollback.
-2. Coordinate the separate `www` attachment with its owner and verify it.
-   Recheck residual ACM attachments before retirement.
+1. Coordinate the separate `www.zegreatrob.com` distribution `E2BEN9GHMW51PO`
+   with its owner. Verify the P-384 chain, unchanged distribution settings
+   and homepage after switching to `0a3dbf96`. Keep the old parent wildcard
+   `9b8d28a5-d6fe-40fe-8fb1-6ead2f66086b` for rollback.
+2. Recheck residual ACM attachments before retirement, especially `fa80657f`.
    By January 15, 2027, recheck the full Health event for customer actions,
    API Gateway guidance, Slack callback compatibility and supported client
    versions. Resolve any restrictions before automatic reissue. Confirm DNS
@@ -253,3 +253,13 @@ before and after reissue. AWS controls rollout timing.
   The disposable production fixture verified authenticated GraphQL, presence,
   broadcast, reconnect and cleanup. Both CLI redirects delivered 1.1.1054
   archives. Chrome still saw M04 on assets over QUIC.
+- 2026-12-16. Assets distribution `E3B4H38HNI9I4H` deployed `0a3dbf96`
+  with only the viewer certificate changed. Chrome 159 rendered all three
+  welcome pages with successful shared asset responses, the P-384 S22 chain
+  to Root CA 4 and X25519MLKEM768 over QUIC or TLS 1.3. Java 25 accepted
+  the chain. Both CLI redirects delivered the same SHA-256 hashes for the
+  JVM and JS 1.1.1054 archives as before the switch.
+- 2026-12-16. ACM lists `www` as the only remaining attachment on the old
+  parent wildcard. Its homepage returned HTTP 200 with M04. The separate
+  old prerelease socket certificate still lists three AWS load balancers,
+  though all sampled regional TLS 1.2 and 1.3 connections returned S26.
