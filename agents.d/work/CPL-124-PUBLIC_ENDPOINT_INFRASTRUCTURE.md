@@ -1,0 +1,89 @@
+# CPL-124 — Simplify public endpoints and manage them with CloudFormation
+
+**Work card protocol: 3**
+
+## Time
+
+**Initial estimate (2026-12-16; low confidence):** 3 days. Covers the cost
+review, a sandbox import and staged adoption of similar resources. Assumes
+existing usage data and in-place imports suffice. Unknown consumers or
+redesign could add effort. Excludes waits for owner review and propagation.
+[CPL-74](../work_completed/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md)
+established the application deployment path but left public mappings intact.
+
+## Goal and constraints
+
+Reduce avoidable AWS spend and resources before putting the retained
+Coupling endpoints under version control. Manage long-lived routing in a
+separate CloudFormation stack, independent of routine application releases
+and their permissions. Preserve public URLs, stage isolation, callbacks,
+availability, managed renewal and the TLS protections from
+[CPL-77](../work_completed/CPL-77-COUPLING_TRANSPORT_CRYPTOGRAPHY.md).
+
+Reference ACM certificates by ARN. Leave external DNS and `www.zegreatrob.com`
+with their owners. Assess the shared asset distribution separately, including
+non-Coupling consumers. Coordinate attachment changes with
+[CPL-119](CPL-119-CHROME-TRUST-MIGRATION.md) and capture the effective
+configuration after migration before importing each affected resource.
+The maintainer reviews and executes cloud changes in CloudShell under the
+[project access rules](../../AGENTS.md#commands-and-constraints).
+
+## Feature flow
+
+- Browser, SDK, CLI and callbacks → REST custom domain and mapping →
+  stage API → Lambda. The [application stack](../../server/deploy/cloudformation.json)
+  continues to own APIs, stages, routes and functions.
+- Browser → socket hostname → CloudFront → WebSocket API → live updates.
+  Sandbox uses the default execute-api origin. Determine whether the regional
+  socket custom domain and mapping still serve any caller or recovery path.
+- Browser and CLI → shared asset hostname → CloudFront → versioned downloads.
+  Preserve cache behavior and access controls for each consumer.
+- Maintainer → reviewed change set → endpoint stack → retained domains,
+  mappings and distributions. Document how the stack obtains stage API IDs,
+  origins and certificate ARNs and how to update or recover them independently.
+
+## Acceptance evidence
+
+- For sandbox, prerelease and production, map each hostname to DNS, actual
+  origin, mapping, certificate, consumers, owner and recovery use. Record
+  what to retain, simplify, retire or leave external and why.
+- Rank opportunities by expected net monthly savings, resources removed,
+  maintenance effort and risk. Use a representative dated billing and traffic
+  window. Compare request, transfer and origin costs, including costs shifted
+  to another service. Separate measured spend, estimates and unknowns.
+  Report resource reductions even where dollar savings are zero or unclear.
+- For each adopted resource, compare live settings and physical IDs before
+  and after import. A subsequent unchanged change set should propose no
+  changes. Check drift where supported and compare configuration directly
+  elsewhere. Confirm ordinary releases leave endpoint ownership intact.
+- Verify hostname and chain, stage routing, callback URLs, asset and CLI
+  downloads and live updates on affected paths. In sandbox force a fresh
+  `./gradlew :e2e:sandboxWebSocketSmoke --rerun`. Record actual resource
+  count changes and the basis for any projected or observed savings.
+
+## Plan
+
+1. Record and commit the start time. Inventory live dependencies and costs.
+   Compare keeping the current socket route, removing unused mappings or
+   domains, and using regional endpoints directly. Check whether asset
+   caching or forwarding changes could reduce origin traffic safely.
+2. Trial worthwhile simplifications in sandbox with rollback prepared.
+   Verify consumers and fallback needs before retiring anything. Missing
+   traffic data alone cannot establish disuse. Keep redesigns that exceed
+   the estimate separate and document their expected benefit.
+3. Import retained sandbox resources in place using a reviewed template
+   and retention policies. Separate [import](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/import-resources-manually.html)
+   from behavior changes. Verify the route and a no-change update before
+   extending the approach to prerelease and production.
+4. Adopt the remaining agreed resources one stage at a time. Document
+   ownership, recovery and the cost outcome. Record any shared resources
+   left outside the stack and how to maintain their references.
+
+## Execution log
+
+- 2026-12-16. The three deployed application stacks own the APIs but omit
+  custom domains, mappings, distributions and certificates. Sandbox
+  distribution `E155H72X8X1574` targets `0utgt7xzyi.execute-api.us-east-1.amazonaws.com`
+  while the regional socket domain maps to that API's sandbox stage.
+  This makes the parallel route worth investigating. Its cost and other
+  consumers are unknown.
