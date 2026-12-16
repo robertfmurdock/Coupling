@@ -21,8 +21,9 @@ integration bootstrap targets localhost and deletes parties visible to its test
 accounts. A deployed check needs a fixture that owns one disposable party and
 cleans up only that party. Keep credential handling in the fixture harness.
 
-Run `./gradlew :e2e:sandboxWebSocketSmoke` for the opt-in deployed sandbox
-check. It uses Gradle's existing E2E credential provider and the disposable-party
+Run `./gradlew :e2e:sandboxWebSocketSmoke --rerun` for the opt-in deployed
+sandbox check. Force a fresh run because changes to the deployed service
+can leave the Gradle task up to date. It uses Gradle's existing E2E credential provider and the disposable-party
 fixture. It verifies API readback, presence, pair-assignment broadcast, disconnect,
 reconnect, and cleanup. The ordinary `check` suite stays local.
 

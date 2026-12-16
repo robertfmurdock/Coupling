@@ -40,9 +40,9 @@ regional socket custom domains also reference the socket certificates.
 Preserve API and socket routing. The production REST and asset
 names share `*.zegreatrob.com`, also attached to `www.zegreatrob.com`.
 
-First migrate the sandbox socket viewer independently. Its CloudFront
-distribution uses the default execute-api origin. Keep the regional custom
-domain and original certificate intact during this trial.
+The sandbox socket viewer migrated independently. Its CloudFront
+distribution uses the default execute-api origin. The regional custom domain
+has a separate certificate attachment.
 
 ACM issues four DNS-validated wildcard replacements in us-east-1 → API Gateway and
 CloudFront serve the replacements → clients validate the P-384 subordinate
@@ -70,27 +70,23 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. **Waiting for maintainer issuance.** Request a non-exportable, DNS-validated
-   ACM `EC_secp384r1` certificate for `*.sandbox.coupling.zegreatrob.com`
-   in us-east-1. Verify issuance, SAN, P-384 intermediate and Root CA 4.
-2. Change only the viewer certificate on `E155H72X8X1574` using a fresh
-   ETag and checking the current alias and ARN. Preserve SNI and TLS policy.
-   After deployment, check Chrome and OpenSSL chains and renewal eligibility.
-   The maintainer runs `./gradlew :e2e:sandboxWebSocketSmoke` from the checkout
-   because it writes sandbox data. On failure the maintainer restores the prior
-   certificate (`8a33bf93-e412-4172-9c7e-fc33d6e442ef`) with a fresh ETag,
-   then repeats verification. Keep the old certificate available.
-3. Review the trial before proposing regional or shared attachment changes.
+1. Have the maintainer attach the verified sandbox P-384 certificate to
+   the regional socket custom domain. Preserve the sandbox API mapping and
+   TLS policy. Verify directly with socket SNI against the regional target
+   and recheck the public viewer and live update. On regression, restore
+   the old attachment (`8a33bf93-e412-4172-9c7e-fc33d6e442ef`) where needed.
+   For CloudFront use a fresh ETag. Retain both certificates during rollout.
+2. Review the regional trial before proposing shared attachment changes.
    By January 15, 2027, recheck the full Health event for customer actions,
    API Gateway guidance, Slack callback compatibility and supported client
    versions. Resolve any restrictions before automatic reissue. Confirm DNS
    administrator access if replacement validation becomes necessary.
-4. From February 3, track any remaining automatic reissues. Compare key types,
+3. From February 3, track any remaining automatic reissues. Compare key types,
    DNS validation and attachments against the baseline below. Check each
    viewer and regional socket domain as it changes. Exercise sign-in, asset
    and CLI downloads, SDK and CLI API calls, Slack routing and a live update.
    Verify renewal eligibility and current AWS renewal guidance.
-5. Review outstanding replacements February 10 to leave recovery time before
+4. Review outstanding replacements February 10 to leave recovery time before
    February 15. For a stalled or incompatible chain, evaluate a separate
    ACM-managed certificate on sandbox first. Confirm a trusted path and
    client support before changing shared attachments. Avoid overlapping
@@ -183,3 +179,15 @@ before and after reissue. AWS controls rollout timing.
   The sandbox distribution serves only the sandbox socket alias with
   SNI and `TLSv1.2_2021`. Before migration, the authenticated smoke delivered
   a live update and verified disposable party cleanup on the P-256 path.
+- 2026-12-16. The maintainer issued `2d9cefab-4594-497b-af18-f2cfc219b962`
+  for `*.sandbox.coupling.zegreatrob.com` using existing DNS validation and
+  switched CloudFront `E155H72X8X1574`. Deployed with only certificate fields
+  changed. ACM reports renewal eligibility. Chrome 159 built a P-384 path
+  through Amazon ECDSA 384 S28 to Amazon Root CA 4. Node 24 also showed
+  the Starfield G2 cross-sign. OpenSSL matched the ACM leaf fingerprint
+  over TLS 1.2 and 1.3 with socket hostname verification. Direct socket SNI
+  to `d-dhx7ggoimc.execute-api.us-east-1.amazonaws.com` still served P-256.
+- 2026-12-16. Ordinary use of the deployed app with user credentials is
+  permitted. A fresh `./gradlew :e2e:sandboxWebSocketSmoke --rerun` verified
+  authenticated readback, presence, broadcast, disconnect, reconnect and
+  cleanup through the new viewer. Without `--rerun` Gradle skipped the task.

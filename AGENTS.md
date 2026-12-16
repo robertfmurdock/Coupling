@@ -104,11 +104,13 @@ in-scope findings in the
 - For GraphQL changes, keep schema, server, SDK, and tests synchronized. Deprecated
   APIs delegate through canonical command/mutation paths. Use
   `agents.d/utilities/graphql-ref-scan.sh <pattern>` for discovery, not verification.
-- Cloud access is **read-only** for agents across this project. Never perform
-  cloud writes, directly or through tooling, deployments or tests. Permission
-  to work on a card does not grant write access. Present exact, paste-ready
+- Cloud infrastructure access is **read-only** for agents across this project.
+  Never modify cloud resources directly or through tooling or deployments.
+  Permission to work on a card does not grant write access. Present exact, paste-ready
   commands in chat for the owner to review and run in CloudShell. Verify the
-  result with read-only checks.
+  result with read-only checks. Agents may use the deployed application with
+  normal user credentials, including tests that create and clean up their own
+  application data.
 - Do not modify or bypass configured AWS profiles. For AWS/Gradle failures, follow
   the credential and daemon diagnosis in the
   [agent execution environment](agents.d/context/AGENT_ENVIRONMENT.md).
