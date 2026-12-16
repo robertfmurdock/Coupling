@@ -70,12 +70,12 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. Switch production socket distribution `E2FH0YT088QSVC` to `75becb5e`,
-   then the regional socket attachment separately. Retain the old wildcard
-   `26937bfc-56e6-4ebd-bcc5-7fd3ce115fd0` for rollback. Use a fresh ETag
-   for CloudFront updates. Preserve TLS policies and mappings and verify
-   actual handshakes and application behavior between changes. Recheck
-   residual ACM attachments before retiring any certificate.
+1. Switch the regional production socket domain to `75becb5e`. Preserve
+   `TLS_1_2` and mapping `ftg02i` to API `lv62oozfvf`, stage `prod`. Verify
+   socket SNI directly against `d-fgetvwq4p1.execute-api.us-east-1.amazonaws.com`
+   and recheck the public viewer separately. Retain the prior wildcard
+   `26937bfc-56e6-4ebd-bcc5-7fd3ce115fd0` for rollback. Recheck residual
+   ACM attachments before retiring any certificate.
 2. Plan the parent wildcard with production REST, assets and `www` together.
    By January 15, 2027, recheck the full Health event for customer actions,
    API Gateway guidance, Slack callback compatibility and supported client
@@ -229,3 +229,10 @@ before and after reissue. AWS controls rollout timing.
   fixture temporarily targeted prerelease and verified authenticated GraphQL,
   presence, broadcast, reconnect and cleanup. ACM reported renewal eligibility
   with both REST domains attached. Production socket still served M04.
+- 2026-12-16. Production socket CloudFront distribution `E2FH0YT088QSVC`
+  deployed `75becb5e` with no other configuration changes. Chrome 159 built
+  the P-384 S29 path to Root CA 4. OpenSSL matched the ACM fingerprint
+  over TLS 1.2 and 1.3 and negotiated `X25519MLKEM768` on 1.3. The disposable
+  fixture temporarily targeted production and verified authenticated presence,
+  pair broadcast, reconnect and cleanup through CloudFront. The separate
+  regional custom domain still served M04 through Root CA 3.
