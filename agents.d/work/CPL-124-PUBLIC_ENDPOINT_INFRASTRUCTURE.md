@@ -94,3 +94,19 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   and CloudFront now reference `82b60dc5`. Check the full Health event
   for any additional instructions since the notification was truncated.
   Leave service-owned resources and rollback certificates intact.
+- 2026-12-16. The maintainer set continuous 90-day CloudWatch Logs retention
+  in us-east-1. Readback confirmed 90 days on all 15 Coupling Lambda log
+  groups, five each in sandbox, prerelease and production. The application
+  stacks own the groups. Retention stays outside the template because
+  `CouplingDeploy` lacks permission to set or remove it. We kept those
+  permissions out of routine deployments. The maintainer needs to set
+  retention separately for any new or recreated group.
+- 2026-12-16. The maintainer removed the inactive ECS log group
+  `/ecs/first-run-task-definition` (3.1 GB) and completed the
+  [CPL-74](../work_completed/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md)
+  cleanup. Verified removal of the SSM parameter `/local/SERVERLESS_ACCESS_KEY`
+  and the GitHub Actions secret `SERVERLESS_ACCESS_KEY`. Revocation at the
+  issuer was not verified. A one-time deletion removed 20,544 legacy
+  `serverless/` objects (17.84 GB) dated before September 17 UTC across
+  the three deployment buckets. Each retained 378 legacy objects and
+  all 54 current `cloudformation/` objects. No S3 expiration rule was added.
