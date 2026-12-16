@@ -6,7 +6,7 @@
 # @Serializable(with) scalar typealiases), and replace devNpm with npmDev in kotlin-react-router-dom-legacy.
 # @pin
 kotlin = "2.4.21"
-ksp = "2.3.15"
+ksp = "2.3.16"
 log4j = "2.26.1"
 
 [libraries]
@@ -30,7 +30,7 @@ slf4j-api = "org.slf4j:slf4j-api:2.0.20"
 # which the pinned Kotlin 2.4.21 compiler cannot read. Remove this pin when Kotlin is unpinned to 2.5+.
 # @pin
 testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.11"
-tools-bom = "com.zegreatrob.tools:tools-bom:5.5.0"
+tools-bom = "com.zegreatrob.tools:tools-bom:5.6.1"
 version-catalog-update-plugin = "nl.littlerobots.vcu:plugin:1.1.2"
 
 [plugins]
