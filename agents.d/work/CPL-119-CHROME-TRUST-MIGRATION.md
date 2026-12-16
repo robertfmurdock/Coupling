@@ -70,13 +70,13 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. Request a managed P-384 wildcard for `*.prerelease.coupling.zegreatrob.com`.
-   Verify the issued chain before switching the prerelease socket viewer
-   and regional domain separately. Capture rollback ARNs, preserve mappings
-   and TLS policies, and check actual handshakes after each change.
-2. Plan the shared wildcards next. Account for production socket traffic
-   on the wildcard shared by sandbox and prerelease REST, then production
-   REST, assets and `www` on the parent wildcard.
+1. Request a managed P-384 cert for `*.coupling.zegreatrob.com`. Verify its
+   chain and all three hostnames. Switch sandbox REST first, then prerelease
+   REST, then production socket CloudFront and regional attachments separately.
+   Capture rollback ARNs, preserve TLS policies and mappings, and verify
+   actual handshakes and application behavior between changes. Recheck
+   residual ACM attachments before retiring any certificate.
+2. Plan the parent wildcard with production REST, assets and `www` together.
    By January 15, 2027, recheck the full Health event for customer actions,
    API Gateway guidance, Slack callback compatibility and supported client
    versions. Resolve any restrictions before automatic reissue. Confirm DNS
@@ -199,3 +199,15 @@ before and after reissue. AWS controls rollout timing.
   mapping to `0utgt7xzyi` and TLS policy stayed intact. ACM showed no
   remaining attachments for `8a33bf93`, retained for rollback. Authenticated
   live updates through CloudFront worked during and after propagation.
+- 2026-12-16. The maintainer switched prerelease socket distribution
+  `EKLH7265XI24V` and its regional domain to `82b60dc5`. Only the viewer
+  certificate changed in the distribution. Chrome and Node saw P-384 S26
+  through Root CA 4. ACM reported renewal eligibility. The disposable-party
+  fixture temporarily targeted prerelease with its own audience and verified
+  presence, broadcast, reconnect and cleanup via CloudFront.
+- 2026-12-16. Regional mapping `94p9zs` still targets API `6rsh3iowef`,
+  stage `prerelease`, with TLS policy `TLS_1_2` on the domain. Direct socket
+  SNI to `d-1chrgfmxk7.execute-api.us-east-1.amazonaws.com` returned mixed
+  certificates around 11:35 -0500. By 11:36 sampled TLS 1.2 and 1.3 paths
+  matched the new viewer leaf. ACM still listed three AWS load balancers
+  on `fa80657f` at that point. Keep the old certificate for rollback.
