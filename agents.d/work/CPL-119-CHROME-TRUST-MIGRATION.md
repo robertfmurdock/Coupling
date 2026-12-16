@@ -70,13 +70,13 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. Have the maintainer attach the verified sandbox P-384 certificate to
-   the regional socket custom domain. Preserve the sandbox API mapping and
-   TLS policy. Verify directly with socket SNI against the regional target
-   and recheck the public viewer and live update. On regression, restore
-   the old attachment (`8a33bf93-e412-4172-9c7e-fc33d6e442ef`) where needed.
-   For CloudFront use a fresh ETag. Retain both certificates during rollout.
-2. Review the regional trial before proposing shared attachment changes.
+1. Request a managed P-384 wildcard for `*.prerelease.coupling.zegreatrob.com`.
+   Verify the issued chain before switching the prerelease socket viewer
+   and regional domain separately. Capture rollback ARNs, preserve mappings
+   and TLS policies, and check actual handshakes after each change.
+2. Plan the shared wildcards next. Account for production socket traffic
+   on the wildcard shared by sandbox and prerelease REST, then production
+   REST, assets and `www` on the parent wildcard.
    By January 15, 2027, recheck the full Health event for customer actions,
    API Gateway guidance, Slack callback compatibility and supported client
    versions. Resolve any restrictions before automatic reissue. Confirm DNS
@@ -191,3 +191,11 @@ before and after reissue. AWS controls rollout timing.
   permitted. A fresh `./gradlew :e2e:sandboxWebSocketSmoke --rerun` verified
   authenticated readback, presence, broadcast, disconnect, reconnect and
   cleanup through the new viewer. Without `--rerun` Gradle skipped the task.
+- 2026-12-16. The maintainer switched the regional sandbox socket to
+  `2d9cefab`. API Gateway reported `AVAILABLE` with the new ARN about five
+  minutes before direct socket SNI probes switched from P-256 to P-384.
+  By 11:18 -0500 all three sampled regional addresses served the same leaf
+  as CloudFront on TLS 1.2 and 1.3, through S28 to Root CA 4. The sandbox
+  mapping to `0utgt7xzyi` and TLS policy stayed intact. ACM showed no
+  remaining attachments for `8a33bf93`, retained for rollback. Authenticated
+  live updates through CloudFront worked during and after propagation.
