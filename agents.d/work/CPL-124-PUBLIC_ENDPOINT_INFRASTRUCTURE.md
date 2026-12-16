@@ -23,7 +23,7 @@ availability, managed renewal and the TLS protections from
 Reference ACM certificates by ARN. Leave external DNS and `www.zegreatrob.com`
 with their owners. Assess the shared asset distribution separately, including
 non-Coupling consumers. Coordinate attachment changes with
-[CPL-119](CPL-119-CHROME-TRUST-MIGRATION.md) and capture the effective
+[CPL-119](../work_completed/CPL-119-CHROME-TRUST-MIGRATION.md) and capture the effective
 configuration after migration before importing each affected resource.
 The maintainer reviews and executes cloud changes in CloudShell under the
 [project access rules](../../AGENTS.md#commands-and-constraints).
@@ -87,3 +87,10 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   while the regional socket domain maps to that API's sandbox stage.
   This makes the parallel route worth investigating. Its cost and other
   consumers are unknown.
+- 2026-12-16. Recheck ACM associations by January 15, 2027 before
+  considering cleanup. The prior prerelease socket wildcard `fa80657f`
+  still listed three load balancers in service account 392220576650
+  (`prod-iad-1-cdws-107`, `-115`, `-58`). Both the regional custom domain
+  and CloudFront now reference `82b60dc5`. Check the full Health event
+  for any additional instructions since the notification was truncated.
+  Leave service-owned resources and rollback certificates intact.

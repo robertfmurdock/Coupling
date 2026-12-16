@@ -18,11 +18,17 @@ inventory. Excludes the rollout wait and any recovery from client failures.
 
 **Resumed:** 2026-12-16 approximately 10:49 -0500 after waiting for AWS.
 
+**Completed:** 2026-12-16 approximately 13:40 -0500 on local master.
+**Elapsed:** about 4 days 22 hours including the AWS wait, owner handoffs
+and deployment propagation. **Focused:** roughly 1–1½ hours across both
+sessions. Existing DNS validation and client compatibility kept the work
+below the one-day estimate.
+
 ## Goal and constraints
 
 Before February 15, 2027, preserve browser trust ahead of Chrome's announced
 March 15 policy, allowing a month for recovery. [CPL-82](../work_completed/CPL-82-CHROME_HTTPS_TRUST_READINESS.md)
-found that all seven Coupling-owned viewer names currently chain through
+found that all seven Coupling-owned viewer names originally chained through
 P-256 Amazon CA keys. The Coupling maintainer owns the AWS attachments and DNS;
 AWS owns ACM issuance and renewal. Preserve navigation, assets, REST, SDK,
 CLI, OAuth and webhook callbacks, and WebSocket live updates.
@@ -68,29 +74,28 @@ before and after reissue. AWS controls rollout timing.
   Account for shared consumers and AWS's warning that overlapping certificates
   on regional custom domains can result in either certificate being served.
 
-## Plan
+## Outcome and closeout review
 
-1. Coordinate the separate `www.zegreatrob.com` distribution `E2BEN9GHMW51PO`
-   with its owner. Verify the P-384 chain, unchanged distribution settings
-   and homepage after switching to `0a3dbf96`. Keep the old parent wildcard
-   `9b8d28a5-d6fe-40fe-8fb1-6ead2f66086b` for rollback.
-2. Recheck residual ACM attachments before retirement, especially `fa80657f`.
-   By January 15, 2027, recheck the full Health event for customer actions,
-   API Gateway guidance, Slack callback compatibility and supported client
-   versions. Resolve any restrictions before automatic reissue. Confirm DNS
-   administrator access if replacement validation becomes necessary.
-3. From February 3, track any remaining automatic reissues. Compare key types,
-   DNS validation and attachments against the baseline below. Check each
-   viewer and regional socket domain as it changes. Exercise sign-in, asset
-   and CLI downloads, SDK and CLI API calls, Slack routing and a live update.
-   Verify renewal eligibility and current AWS renewal guidance.
-4. Review outstanding replacements February 10 to leave recovery time before
-   February 15. For a stalled or incompatible chain, evaluate a separate
-   ACM-managed certificate on sandbox first. Confirm a trusted path and
-   client support before changing shared attachments. Avoid overlapping
-   regional wildcards. Record prior ARNs and restore only if still usable.
-   In-place reissue can change the certificate behind an ARN, so restoring
-   that ARN alone cannot undo it. Keep routing and DNS intact. No support case.
+The maintainer applied four certificate replacements in CloudShell. ACM owns
+issuance and renewal. API Gateway and CloudFront own TLS termination. All
+seven viewer names and the shared website served P-384 chains through Amazon
+Root CA 4 in the final checks. The manual switches supersede the February
+reissue plan. Keep the four previous certificates for temporary recovery.
+Before reverting, check the actual leaf and trust path behind the old ARN
+and account for all shared consumers.
+
+The existing [deployed smoke fixture](../../e2e/src/jsSandboxSmoke/kotlin/com/zegreatrob/coupling/e2e/test/SandboxWebSocketSmoke.kt#L45)
+exercised the authenticated GraphQL and WebSocket boundaries in each stage.
+A disposable party joined from two sessions showed presence and an assignment
+broadcast, reconnected and was removed with an absence check. Browser and
+CLI checks covered the other paths below. Callback URLs and routing stayed
+intact. No interactive OAuth flow or signed Slack delivery was replayed.
+
+The repository changes clarify cloud access and normal application testing.
+Review found no application, stack or permanent test changes needed. Temporary
+probes and fixture retargeting stayed out of the repository. The
+[endpoint infrastructure review](../work/CPL-124-PUBLIC_ENDPOINT_INFRASTRUCTURE.md)
+owns the residual association check and potential route simplification.
 
 ## Execution log
 
@@ -263,3 +268,27 @@ before and after reissue. AWS controls rollout timing.
   parent wildcard. Its homepage returned HTTP 200 with M04. The separate
   old prerelease socket certificate still lists three AWS load balancers,
   though all sampled regional TLS 1.2 and 1.3 connections returned S26.
+
+- 2026-12-16. CloudFront reported Deployed for `www.zegreatrob.com`
+  (`E2BEN9GHMW51PO`, `0a3dbf96`). Configuration outside the viewer certificate
+  matched the baseline. The homepage returned HTTP 200 and 29,045 bytes.
+  OpenSSL matched the ACM leaf. Chrome 159 loaded RoB Murdock over QUIC
+  with X25519MLKEM768 and built the P-384 S22 path to Root CA 4.
+  JVM and JS CLI production party lists with a synthetic invalid token
+  reached the expected HTTP 401, confirming transport and routing only.
+- 2026-12-16. Listing all ACM key types across 17 enabled regions found ten
+  Amazon-issued certificates, all in us-east-1. IAM had no server certificates.
+  Dashboard and public-assets served RSA-2048 M01 and M04 respectively
+  through Root CA 1. The default CloudFront certificate also used RSA.
+  Of four P-256 predecessors, only `fa80657f` retained associations.
+  Neither API Gateway domain inventory nor any of seven CloudFront
+  distributions referenced it. All 18 regional prerelease socket probes
+  across nine addresses on TLS 1.2 and 1.3 returned S26.
+- 2026-12-16. All four P-384 and both RSA certificates were renewal eligible
+  with matching public validation CNAMEs. Keep these records in place for
+  [DNS renewal](https://docs.aws.amazon.com/acm/latest/userguide/dns-renewal-validation.html).
+  The Health notice specifies the new P-384 issuer path and January 6 end
+  of new P-256 issuance. The replacements expire July 2, 2027. Expect
+  [managed renewal](https://docs.aws.amazon.com/acm/latest/userguide/acm-renewal.html)
+  on the same ARNs under the new issuance policy. Verify the actual paths
+  again after renewal since future certificates have yet to be issued.

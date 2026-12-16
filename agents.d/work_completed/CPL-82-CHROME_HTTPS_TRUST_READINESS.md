@@ -92,7 +92,7 @@ Establish CA-path trust from the currently deployed chains. Reuse
 
 The currently served AWS paths are affected, as are sampled ECDSA paths for
 several browser dependencies. The maintainer owns remediation and confirmation
-through [CPL-119](../work/CPL-119-CHROME-TRUST-MIGRATION.md) and
+through [CPL-119](CPL-119-CHROME-TRUST-MIGRATION.md) and
 [CPL-120](../work/CPL-120-BROWSER-DEPENDENCY-TRUST.md). Provider guarantees and
 actual future browser trust are unresolved; these cards own the decisions and
 verification ahead of the deadline. This assessment does not claim that a
