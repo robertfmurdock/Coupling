@@ -9,7 +9,14 @@ issuance and existing DNS validation are available. Provider confirmation,
 certificate issuance and DNS access may add waiting; overlapping API Gateway
 wildcards and the shared certificate increase rollout uncertainty.
 
+**Revised remaining-work estimate (2026-12-16; low confidence):** 1 day.
+ACM plans automatic replacement. Allow time for compatibility and deployment
+checks across the [CPL-82](../work_completed/CPL-82-CHROME_HTTPS_TRUST_READINESS.md)
+inventory. Excludes the rollout wait and any recovery from client failures.
+
 **Started:** 2026-12-11 approximately 15:33 -0500.
+
+**Resumed:** 2026-12-16 approximately 10:49 -0500 after waiting for AWS.
 
 ## Goal and constraints
 
@@ -19,21 +26,22 @@ found that all seven Coupling-owned viewer names currently chain through
 P-256 Amazon CA keys. The Coupling maintainer owns the AWS attachments and DNS;
 AWS owns ACM issuance and renewal. Preserve navigation, assets, REST, SDK,
 CLI, OAuth and webhook callbacks, and WebSocket live updates.
-Supported Coupling clients may be required to upgrade their connectivity;
-most are Chrome, and the distributed CLI can require a version update. Verify
-the actual minimum versions and any independently operated callback clients
-before selecting and deploying a certificate.
-Use an AWS-supported, managed issuance and renewal path. Coupling will migrate
-as quickly as practical when AWS provides it; separately managed certificate
-issuance or renewal is outside this card's scope.
+Coupling can require client upgrades, including a new CLI version. Check
+supported runtimes and independently operated callbacks before rollout.
+Keep issuance and renewal with ACM.
 
 ## Feature flow
 
-Browser and API callers → three REST custom domains → regional API Gateway;
-browser → three socket names and shared asset name → CloudFront. Each viewer
-must receive a certificate with a Chrome-trusted CA path and a sustainable
-renewal, without changing API or socket routing. The production REST and asset
+Browser and API callers → three REST custom domains → regional API Gateway.
+Browser → three socket names and shared asset name → CloudFront. The three
+regional socket custom domains also reference the socket certificates.
+Preserve API and socket routing. The production REST and asset
 names share `*.zegreatrob.com`, also attached to `www.zegreatrob.com`.
+
+ACM reissues four DNS-validated wildcards in us-east-1 → API Gateway and
+CloudFront serve the replacements → clients validate the P-384 subordinate
+and Amazon Root CA 4. Compare actual attachments and client-built paths
+before and after reissue. AWS controls rollout timing.
 
 ## Acceptance evidence
 
@@ -56,45 +64,22 @@ names share `*.zegreatrob.com`, also attached to `www.zegreatrob.com`.
 
 ## Plan
 
-**Blocked:** AWS has not yet been shown to provide a supported, managed path
-with a compliant CA chain and continuing renewal guarantee. Use public AWS
-information to resolve the dependency; do not open a support case.
-
-1. On resume, check recent AWS/ACM and Amazon Trust Services announcements and
-   documentation for a supported migration, schedule, customer actions and
-   renewal-chain guarantees. Reassess by January 15, 2027. Confirm access to the
-   authoritative DNS account before relying on replacement validation.
-2. Establish AWS's supported compatible issuance and renewal path and supported
-   key types. Test issuance and attachment without relying on overlapping
-   regional wildcard certificates. Roll out and verify as quickly as practical,
-   with recovery time before target where AWS's schedule permits.
-
-## Questions for public AWS information
-
-For the four ACM public certificates in `us-east-1` for `*.zegreatrob.com`,
-`*.coupling.zegreatrob.com`, `*.sandbox.coupling.zegreatrob.com`, and
-`*.prerelease.coupling.zegreatrob.com`, the currently served chain includes
-P-256 Amazon CA keys and the certificates expire April 15, 2027. They are
-attached to regional API Gateway custom domains and CloudFront distributions.
-Chrome plans to distrust P-256 CA keys on March 15, 2027.
-
-1. Will AWS proactively reissue and deploy these existing certificates on
-   paths without P-256 CA keys before that date? When, and will their ARNs and
-   attachments remain unchanged? If not, what exact customer action is required?
-2. For new and renewed ACM public certificates, which leaf key algorithms and
-   issuing paths will ensure no P-256 CA key is in any client-built chain,
-   including the trust anchor and alternate paths? What continuing guarantee
-   applies to managed renewal, and when does it take effect?
-3. Which compatible leaf algorithms are supported for these regional API
-   Gateway custom domains and CloudFront distributions? How should we safely
-   migrate and roll back when API Gateway warns that overlapping certificates
-   can result in either certificate being served?
-4. Can existing DNS validation records be reused for replacement requests,
-   and are there service-specific propagation or renewal considerations for
-   the shared wildcard attached to API Gateway, CloudFront and `www`?
-
-Find applicable public AWS documentation or commitments and the expected
-schedule. The maintainer does not plan to open an AWS Support case.
+1. By January 15, 2027, recheck the full Health event for customer actions,
+   API Gateway guidance, Slack callback compatibility and supported client
+   versions. Resolve any restrictions before automatic reissue. Confirm DNS
+   administrator access if replacement validation becomes necessary.
+2. **Waiting for AWS starting February 3.** Check new serials and compare key types,
+   DNS validation and attachments against the baseline below. Check each
+   viewer and regional socket domain as it changes. Exercise sign-in, asset
+   and CLI downloads, SDK and CLI API calls, Slack routing and a live update.
+   Verify renewal eligibility and current AWS renewal guidance.
+3. Review outstanding replacements February 10 to leave recovery time before
+   February 15. For a stalled or incompatible chain, evaluate a separate
+   ACM-managed certificate on sandbox first. Confirm a trusted path and
+   client support before changing shared attachments. Avoid overlapping
+   regional wildcards. Record prior ARNs and restore only if still usable.
+   In-place reissue can change the certificate behind an ARN, so restoring
+   that ARN alone cannot undo it. Keep routing and DNS intact. No support case.
 
 ## Execution log
 
@@ -143,3 +128,33 @@ schedule. The maintainer does not plan to open an AWS Support case.
   path and its renewal continuity. The maintainer chose public information as
   the source for AWS's response; no support case will be opened. Check public
   announcements and documentation on resume.
+- 2026-12-16. Resumed after the [AWS Health event](https://health.aws.amazon.com/health/home#/account/event-log?eventID=arn:aws:health:us-east-1::event/ACM/AWS_ACM_PLANNED_LIFECYCLE_EVENT/AWS_ACM_PLANNED_LIFECYCLE_EVENT_f246226033da336261785376809b33950b87e5ec9a97f1ea4ac87ac2609aa7c3&eventTab=details)
+  resolved the December 11 issuance question. New managed P-256 requests
+  switch to P-384 January 6, 2027. Existing certificates start transitioning
+  February 3 if IAM permits. AWS specifies a P-384 subordinate and Root CA 4.
+  The notification copy ends early and gives no completion date. Keep the
+  February 15 target ahead of the reported February 23 Windows change and
+  March 15 browser cutoff. Verify deployment and renewal continuity separately.
+- 2026-12-16. Read-only baseline in us-east-1. All four Amazon-issued P-256
+  wildcards are in use, eligible for renewal and expire April 15, 2027.
+  Last renewals succeeded and all four public CNAMEs matched ACM. No ACM
+  key restrictions surfaced in customer-managed default policy versions or
+  inline user, group and role policies. No service control policies were
+  attached to the account or its root. This does not prove future issuance.
+- 2026-12-16. API Gateway and CloudFront match the CPL-82 viewer inventory.
+  ACM certificate ID prefixes under zegreatrob.com are `9b8d28a5` (apex
+  wildcard), `26937bfc` (coupling), `8a33bf93` (sandbox.coupling) and
+  `fa80657f` (prerelease.coupling). Regional REST domains use
+  `SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09`. Regional socket domains
+  use `TLS_1_2` and the same certificates as their CloudFront viewers.
+  [CloudFront supports P-384](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html).
+- 2026-12-16. Using each hostname as SNI, Chrome 159.0.8154.59 reported
+  a P-256 leaf → Amazon ECDSA 256 M04 → Amazon Root CA 3 on all eight
+  names. Node 24.16.0 also showed a Starfield G2 path through Root CA 3.
+  Socket checks used HTTPS fetch, so live updates remain unverified.
+  Chrome, Node and Corretto 25.0.5 accepted the [Amazon test host](https://valid.rootca4.demo.amazontrust.com/)
+  with P-384 leaf → Amazon ECDSA 384 M01 → Amazon Root CA 4. No Kotlin
+  certificate pinning found. These probes cover runtime TLS, leaving
+  application behavior and other client versions open. The [CLI requires
+  Java 25](../../cli/README.md#jvm-runtime). Slack manifests target the REST
+  command route; the provider's outbound TLS path remains unobserved.
