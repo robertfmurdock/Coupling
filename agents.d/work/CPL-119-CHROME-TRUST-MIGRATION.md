@@ -70,12 +70,11 @@ before and after reissue. AWS controls rollout timing.
 
 ## Plan
 
-1. Request a managed P-384 replacement for `*.zegreatrob.com` in us-east-1.
-   Verify the chain for production REST, assets and `www` before changing
-   any attachment. Keep `9b8d28a5-d6fe-40fe-8fb1-6ead2f66086b` for rollback.
-2. Coordinate the three consumers and switch one at a time. Check the
-   production API, asset loading and CLI download redirect, and verify
-   `www` with its owner. Recheck residual ACM attachments before retirement.
+1. Switch assets distribution `E3B4H38HNI9I4H` to `0a3dbf96`. Preserve
+   SNI and `TLSv1.3_2025`. Verify asset loading and both CLI downloads.
+   Keep `9b8d28a5-d6fe-40fe-8fb1-6ead2f66086b` for rollback.
+2. Coordinate the separate `www` attachment with its owner and verify it.
+   Recheck residual ACM attachments before retirement.
    By January 15, 2027, recheck the full Health event for customer actions,
    API Gateway guidance, Slack callback compatibility and supported client
    versions. Resolve any restrictions before automatic reissue. Confirm DNS
@@ -244,3 +243,13 @@ before and after reissue. AWS controls rollout timing.
   no attachments on `26937bfc` and renewal eligibility for `75becb5e`.
   The separate old prerelease wildcard `fa80657f` still listed three AWS
   load balancers. The parent wildcard validation CNAME matched ACM.
+- 2026-12-16. The maintainer issued `0a3dbf96-72f5-4c59-8f36-2cea92ac7176`
+  for `*.zegreatrob.com` and switched production REST. OpenSSL verified the
+  P-384 S22 chain to Root CA 4 for production REST, assets and `www`.
+  Handshakes briefly mixed M04 and S22 after API Gateway became available.
+  By 12:36 -0500 the five sampled addresses served S22 on TLS 1.2 and 1.3.
+  Mapping to `lgo7x7sx96` stage `prod` and TLS policy stayed intact. Chrome
+  negotiated TLS 1.3 with X25519MLKEM768 and Java 25 accepted the new chain.
+  The disposable production fixture verified authenticated GraphQL, presence,
+  broadcast, reconnect and cleanup. Both CLI redirects delivered 1.1.1054
+  archives. Chrome still saw M04 on assets over QUIC.
