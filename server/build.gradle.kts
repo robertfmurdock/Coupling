@@ -79,13 +79,6 @@ dependencies {
 }
 
 tasks {
-    compileProductionExecutableKotlinJs {
-        // TODO(KT-92360): Kotlin 2.5.0 per-file output crashes initializing Long in the server Webpack bundle.
-        // https://youtrack.jetbrains.com/issue/KT-92360
-        // Remove when :localExpressSmoke passes without this flag. Lambda loads the same app.js.
-        compilerOptions.freeCompilerArgs.add("-Xir-per-module")
-    }
-
     val cleanBuild = register<Delete>("cleanBuild") {
         setDelete(file("build"))
     }

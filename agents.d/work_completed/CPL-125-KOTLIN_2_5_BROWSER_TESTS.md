@@ -14,10 +14,15 @@ Assumes the local stack is available. The main uncertainty is compiler
 compatibility outside the client. CPL-80 covered a related Vite change but
 offers little calibration for a compiler upgrade.
 
-Completed approximately 2026-12-17 15:11 EST, observed on master at
+First closed approximately 2026-12-17 15:11 EST, observed on master at
 e3080b5f8 after validation. Elapsed about 45 minutes. Focused about
 40 minutes including experiments and validation, with a short interval
 between the viability check and the decision to proceed.
+
+Reopened at approximately 15:13 EST and completed on master at about
+15:20 EST on 2026-12-17, based on the local trial and integration session.
+Total elapsed about 55 minutes and focused about 45 minutes, including
+the production Webpack comparison and SDK reruns.
 
 ## Goal and constraints
 
@@ -30,7 +35,7 @@ Keep the workaround visible at upgrade time without pinning Kotlin again.
 ```text
 Gradle catalogs → Kotlin/JS link → browser test executable → Webpack → Chrome
                               ↘ application executables → Vite → browser
-Server production link → Webpack → app.js → local Express and Lambda archive
+Server per-file link → production Webpack → app.js → local Express and Lambda archive
 Playwright test → page context → staged failure trace → sanitized archive
 ```
 
@@ -46,8 +51,8 @@ deployed browser performance are outside this change.
 ## Outcome
 
 Kotlin 2.5.0 and both companion libraries are unpinned. Only the client
-browser-test and production server linkers use temporary per-module output.
-Revisit both on the next Kotlin release as described below.
+browser-test linker needs temporary per-module output. Revisit it on the
+next Kotlin release. The server uses production Webpack with per-file Kotlin.
 
 ## Execution Log
 
@@ -63,9 +68,7 @@ Revisit both on the next Kotlin release as described below.
   also reproduced on 2.4.21.
 - On the next Kotlin upgrade, check [KT-92360](https://youtrack.jetbrains.com/issue/KT-92360),
   remove the test flag and rerun `./gradlew :client:jsBrowserTest --rerun`.
-  Also retry the server without its flag using `./gradlew :localExpressSmoke`.
-  Remove each override when its check succeeds and the catalog reminder
-  once both can go.
+  Remove the catalog reminder when the browser tests work without the flag.
 - The upgraded JSMints runner restored dashboard task configuration. Its
   BrowserContext can start and stop tracing after login. Keep automatic
   retention disabled so only sanitized failures reach the upload directory.
@@ -89,7 +92,14 @@ Revisit both on the next Kotlin release as described below.
   functions. No cloud resources were changed.
 - Integrated Kotlin 2.5.0, JSMints 6.19.11 and Testmints 12.7.32 together.
   The plugin catalog flags the next Kotlin review without blocking upgrades.
-  Both Webpack workarounds have independent removal checks.
+  The initial integration included separate removal checks for both overrides.
+- Reopened 2026-12-17 around 15:13 EST to investigate whether development
+  Webpack was needed for the server. Commit c2f345cad switched modes during
+  an AWS SDK rollback in 2022 without recording a continuing requirement.
+- Production Webpack with per-file Kotlin reduced app.js from 14.02 MB to
+  3.33 MB and the Lambda ZIP from 2,035,288 to 1,003,089 bytes. Node 24
+  loaded the same six exports. Removed the server linker override and
+  narrowed the upgrade reminder to the browser tests.
 
 ## Closeout review
 
@@ -112,11 +122,14 @@ was introduced.
   [whenMultipleSelectedPinsAreClickedWillDeselectAll](../../client/components/src/jsTest/kotlin/com/zegreatrob/coupling/client/components/PrepareSpinTest.kt)
   waits for both clicked IDs in the deselected group.
 - **Server verification and packaging.** [Server tasks](../../server/build.gradle.kts)
-  link the executable per module before Webpack. The existing
+  link per file. [Production Webpack](../../server/webpack.config.js) bundles
+  the Kotlin output for Node. The existing
   [localExpressSmoke](../../build.gradle.kts) checks the health response and
   runner header through Caddy. [cloudFormationArchive](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy.gradle.kts)
   consumes the same directory. Local export inspection covers module startup.
-  Lambda invocation and publication remain outside this card.
+  The final ZIP matched the trial archive byte for byte. The trial exercised
+  Playwright and explicitly reran the JVM and JS SDK suites against local
+  Express. Lambda invocation and publication remain outside this card.
 - **Trace consumer.** [ShareableTraceRecording](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTrace.kt)
   delegates recording to the page context and retains ownership of sanitization.
   In [ShareableTraceTest](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTraceTest.kt),
@@ -130,5 +143,7 @@ compiler flags confined to their owning tasks. The Testmints and testing
 review traced the two-pin exercise through the awaited assertion and
 checked trace cleanup on both outcomes. The architecture and code-style
 review found no need for a shared linker convention or production UI edits.
+The follow-up build review confirmed that the existing server compile task
+tracks the Webpack configuration and no longer overrides Kotlin output.
 The implementation started before the card request, so the initial card
 commit records prior work. No release or push was part of this change.

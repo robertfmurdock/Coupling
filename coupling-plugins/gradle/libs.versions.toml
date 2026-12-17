@@ -1,5 +1,5 @@
 [versions]
-# TODO(KT-92360): Recheck the :client browser-test and :server production linker workarounds on the next Kotlin upgrade.
+# TODO(KT-92360): Recheck the :client browser-test workaround on the next Kotlin upgrade.
 kotlin = "2.5.0"
 ksp = "2.3.16"
 log4j = "2.26.1"
