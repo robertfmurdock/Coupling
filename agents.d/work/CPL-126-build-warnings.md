@@ -48,3 +48,13 @@ inspect actual output as well as exit status.
 - KFC 19.21.0 supplies the remaining webMain Vite declaration. Its plugin
   source calls implementation(devNpm(...)). Leave the warning visible until
   the plugin adopts npmDev.
+- Rebuilding exposed generated Kotlin warnings missed by incremental checks.
+  Strict JVM and JS compilation reproduced 76 diagnostics. Kept serializer
+  aliases on properties and used their underlying model IDs in constructor
+  casts. Applied the existing constructor-level unchecked cast annotation to
+  scalar lists as well as maps. Removed the JSON module's opt-out from strict
+  compilation and tracked the local generator as a Gradle input.
+- Compared old and new generator output for both schema orders. The same
+  84 classes matched after accounting for the intended cast and annotation
+  changes. Separate CLI runs can reorder fields of types extended in the
+  prerelease schema. No schema or property changes were needed.

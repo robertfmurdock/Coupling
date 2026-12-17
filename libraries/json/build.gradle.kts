@@ -1,7 +1,6 @@
 import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon
@@ -16,10 +15,6 @@ kotlin {
     jvm()
     js {
         nodejs()
-    }
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
-    compilerOptions {
-        allWarningsAsErrors = false
     }
     sourceSets {
         commonMain { kotlin.srcDir("build/generated/codegen") }
@@ -67,6 +62,7 @@ tasks {
         setup(project)
         nodeCommand.set("graphql-codegen")
         inputs.file("codegen.yml")
+        inputs.dir("gql-kotlin-generator-fork/cjs")
         inputs.dir("../../server/src/jsMain/resources")
         outputs.dir(file("build/generated/codegen"))
     }

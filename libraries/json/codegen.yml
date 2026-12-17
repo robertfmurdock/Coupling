@@ -24,6 +24,15 @@ generates:
         PlayerId: PlayerIdString
         SecretId: SecretIdString
         UserId: UserIdString
+      # Cast map arguments to model types. Only properties need serializer aliases.
+      scalarCastTypes:
+        ContributionId: com.zegreatrob.coupling.model.ContributionId
+        PairingSetId: com.zegreatrob.coupling.model.pairassignmentdocument.PairingSetId
+        PartyId: com.zegreatrob.coupling.model.party.PartyId
+        SecretId: com.zegreatrob.coupling.model.party.SecretId
+        PinId: com.zegreatrob.coupling.model.pin.PinId
+        PlayerId: com.zegreatrob.coupling.model.player.PlayerId
+        UserId: com.zegreatrob.coupling.model.user.UserId
       typesPrefix: Gql
       omitJvmStatic: true
       serializable: true

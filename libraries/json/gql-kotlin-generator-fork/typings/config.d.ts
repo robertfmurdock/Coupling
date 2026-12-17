@@ -15,6 +15,8 @@ export interface KotlinResolversPluginRawConfig extends RawConfig {
      * ```
      */
     package?: string;
+    /** Kotlin types for map constructor casts when properties use serializer aliases. */
+    scalarCastTypes?: Record<string, string>;
     /**
      * @description Overrides the default value of enum values declared in your GraphQL schema.
      *

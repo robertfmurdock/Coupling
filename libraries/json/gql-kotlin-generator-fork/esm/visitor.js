@@ -28,6 +28,7 @@ export class KotlinResolversVisitor extends BaseVisitor {
             omitJvmStatic: rawConfig.omitJvmStatic || false,
         });
         this._schema = _schema;
+        this.scalarCastTypes = rawConfig.scalarCastTypes || {};
     }
     getPackageName() {
         return `package ${this.config.package}\n`;
@@ -66,7 +67,7 @@ ${enumValues}
   }
 }`;
     }
-    resolveInputFieldType(typeNode) {
+    resolveInputFieldType(typeNode, scalarTypes = {}) {
         const innerType = getBaseTypeNode(typeNode);
         const schemaType = this._schema.getType(innerType.name.value);
         const isArray = typeNode.kind === Kind.LIST_TYPE ||
@@ -77,7 +78,7 @@ ${enumValues}
             if (this.config.scalars[schemaType.name]) {
                 result = {
                     baseType: this.scalars[schemaType.name].input,
-                    typeName: this.scalars[schemaType.name].input,
+                    typeName: scalarTypes[schemaType.name] ?? this.scalars[schemaType.name].input,
                     isScalar: true,
                     isArray,
                     nullable,
@@ -127,21 +128,21 @@ ${enumValues}
         let suppress = '';
         const ctorSet = inputValueArray
             .map(arg => {
-            const typeToUse = this.resolveInputFieldType(arg.type);
+            const typeToUse = this.resolveInputFieldType(arg.type, this.scalarCastTypes);
             const initialValue = this.initialValue(typeToUse.typeName, arg.defaultValue);
             const fallback = initialValue ? ` ?: ${initialValue}` : '';
-            if (typeToUse.isArray && !typeToUse.isScalar) {
+            if (typeToUse.isArray || !typeToUse.isScalar) {
                 suppress = '@Suppress("UNCHECKED_CAST")\n  ';
+            }
+            if (typeToUse.isArray && !typeToUse.isScalar) {
                 return indent(`args["${arg.name.value}"]${typeToUse.nullable || fallback ? '?' : '!!'}.let { ${arg.name.value} -> (${arg.name.value} as List<Map<String, Any>>).map { ${typeToUse.baseType}(it) } }${fallback}`, 3);
             }
             if (typeToUse.isScalar) {
                 return indent(`args["${arg.name.value}"] as ${typeToUse.typeName}${typeToUse.nullable || fallback ? '?' : ''}${fallback}`, 3);
             }
             if (typeToUse.nullable || fallback) {
-                suppress = '@Suppress("UNCHECKED_CAST")\n  ';
                 return indent(`args["${arg.name.value}"]?.let { ${typeToUse.typeName}(it as Map<String, Any>) }${fallback}`, 3);
             }
-            suppress = '@Suppress("UNCHECKED_CAST")\n  ';
             return indent(`${typeToUse.typeName}(args["${arg.name.value}"] as Map<String, Any>)`, 3);
         })
             .join(',\n');
