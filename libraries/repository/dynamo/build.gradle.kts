@@ -20,6 +20,7 @@ kotlin {
 }
 
 dockerCompose {
+    buildBeforeUp.set(false) // All services use prebuilt images.
     tcpPortsToIgnoreWhenWaiting.set(listOf(5555))
     setProjectName("Coupling-root")
     startedServices.set(listOf("dynamo"))

@@ -114,14 +114,16 @@ tasks {
     withType<KotlinPackageJsonTask>().configureEach {
         inputs.property("cliVersion", project.version.toString())
     }
+    // Mordant's terminal detection and ksafe's keychain load native libraries through JNA.
+    val jnaNativeAccess = "--enable-native-access=ALL-UNNAMED"
     named<Test>("jvmTest") {
+        jvmArgs(jnaNativeAccess)
         environment("COUPLING_VERSION", project.version.toString())
         environment("COUPLING_CLI_ACCESS_TOKEN" to "fake")
     }
     withType<CreateStartScripts> {
         applicationName = "coupling"
-        // JNA, used by Mordant's terminal detection and ksafe's keychain, loads native libraries.
-        defaultJvmOpts = listOf("--enable-native-access=ALL-UNNAMED")
+        defaultJvmOpts = listOf(jnaNativeAccess)
     }
     val jvmDistTar = named<Tar>("jvmDistTar") {
         compression = Compression.GZIP

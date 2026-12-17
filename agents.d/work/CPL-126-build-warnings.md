@@ -58,3 +58,8 @@ inspect actual output as well as exit status.
   84 classes matched after accounting for the intended cast and annotation
   changes. Separate CLI runs can reorder fields of types extended in the
   prerelease schema. No schema or property changes were needed.
+- Isolated JNA's restricted method warning to :cli:jvmTest and reused the
+  packaged launcher's native access argument there. Both Compose paths now
+  skip automatic image builds because docker-compose.yml specifies only
+  prebuilt images. Both composeUp tasks still ran and localExpressSmoke
+  reached express-local without the two empty-build warnings.

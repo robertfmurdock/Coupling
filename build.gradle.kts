@@ -100,6 +100,7 @@ allprojects {
 }
 
 dockerCompose {
+    buildBeforeUp.set(false) // All services use prebuilt images.
     setProjectName("Coupling-root")
     startedServices.set(listOf("express", "caddy", "dynamo"))
     removeOrphans.set(true) // Retires the old Offline container on the first Express startup.
