@@ -1,8 +1,8 @@
 package com.zegreatrob.coupling.e2e.test
 
+import com.zegreatrob.wrapper.playwright.BrowserContext
 import com.zegreatrob.wrapper.playwright.Page
 import kotlinx.coroutines.await
-import kotlin.js.Promise
 import kotlin.js.json
 
 private const val REDACTED = "[redacted]"
@@ -17,7 +17,7 @@ internal fun configuredTracePath(): String? = Process.getEnv("JSMINTS_PLAYWRIGHT
  * directory and is always deleted, so a capture or sanitization failure leaves no archive behind.
  */
 internal class ShareableTraceRecording private constructor(
-    private val tracing: dynamic,
+    private val context: BrowserContext,
     private val secrets: List<String>,
     private val tracePath: String,
     private val stagingParent: String,
@@ -25,10 +25,10 @@ internal class ShareableTraceRecording private constructor(
     /** Retains a sanitized archive at the trace path if [failed]; otherwise discards the recording. */
     suspend fun finish(failed: Boolean) {
         if (failed) {
-            retainShareableTrace(tracing, secrets, tracePath, stagingParent)
+            retainShareableTrace(context, secrets, tracePath, stagingParent)
             println("Playwright trace: $tracePath")
         } else {
-            tracing.stop().unsafeCast<Promise<Unit>>().await()
+            context.stopTracing()
         }
     }
 
@@ -39,21 +39,18 @@ internal class ShareableTraceRecording private constructor(
             tracePath: String,
             stagingParent: String = TraceOs.tmpdir(),
         ): ShareableTraceRecording {
-            // Native tracing: JSMints 6.14.41 cannot delay its recording. Once Kotlin is unpinned, upgrade JSMints
-            // and replace these calls with 6.17.0's page.context.startTracing() and stopTracing(path). Keep JSMints'
-            // own failure retention off, since it would write the raw archive to the uploadable trace directory.
-            val tracing = page.native.asDynamic().context().tracing
-            tracing.start(json("screenshots" to true, "snapshots" to true)).unsafeCast<Promise<Unit>>().await()
-            return ShareableTraceRecording(tracing, secrets.filter(String::isNotBlank), tracePath, stagingParent)
+            // Keep automatic failure retention off. Only sanitized archives may enter the upload directory.
+            page.context.startTracing()
+            return ShareableTraceRecording(page.context, secrets.filter(String::isNotBlank), tracePath, stagingParent)
         }
     }
 }
 
-private suspend fun retainShareableTrace(tracing: dynamic, secrets: List<String>, tracePath: String, stagingParent: String) {
+private suspend fun retainShareableTrace(context: BrowserContext, secrets: List<String>, tracePath: String, stagingParent: String) {
     val staging = TraceFiles.mkdtemp(TracePath.join(stagingParent, "coupling-trace-")).await()
     try {
         val raw = TracePath.join(staging, "raw.zip")
-        tracing.stop(json("path" to raw)).unsafeCast<Promise<Unit>>().await()
+        context.stopTracing(raw)
         val shareable = sanitizeTrace(TraceFiles.readFile(raw).await(), secrets)
         TraceFiles.mkdir(TracePath.dirname(tracePath), json("recursive" to true)).await()
         TraceFiles.writeFile(tracePath, shareable).await()

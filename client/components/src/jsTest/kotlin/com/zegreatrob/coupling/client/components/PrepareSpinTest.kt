@@ -19,7 +19,6 @@ import com.zegreatrob.testmints.async.asyncTestTemplate
 import com.zegreatrob.testmints.setup
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact
 import com.zegreatrob.wrapper.testinglibrary.react.external.RenderOptions
-import com.zegreatrob.wrapper.testinglibrary.react.external.reactTestingLibrary
 import com.zegreatrob.wrapper.testinglibrary.userevent.UserEvent
 import js.globals.globalThis
 import kotools.types.collection.notEmptyListOf
@@ -78,24 +77,19 @@ class PrepareSpinTest {
         val party = stubPartyDetails()
         val players = emptyList<Player>()
         val pins = listOf(stubPin(), stubPin())
-        val firstPin = pins[0]
         val wrapper = TestingLibraryReact.render(RenderOptions(wrapper = TestRouter)) {
             PrepareSpin(party, players, null, pins, { {} })
         }
     }) exercise {
-        wrapper.container.querySelector(".$selectedPinsClass")
-            ?.querySelectorAll("[data-pin-button=\"${firstPin.id.value}\"]")
-            ?.asList()
-            ?.map { it as? HTMLElement }
-            ?.forEach { user.click(it) }
+        pins.forEach { pin ->
+            user.click(wrapper.container.querySelector(".$selectedPinsClass [data-pin-button='${pin.id.value}']") as HTMLElement)
+        }
     } verify {
-        reactTestingLibrary.waitFor {
-            wrapper.container.querySelector(".$deselectedPinsClass")
-                ?.querySelectorAll("[data-pin-button='${firstPin.id.value}']")
-                ?.asList()
-                ?.map { it as? HTMLElement }
-                ?.size
-                .assertIsEqualTo(pins.size)
+        TestingLibraryReact.waitFor {
+            wrapper.container.querySelectorAll(".$deselectedPinsClass [data-pin-button]")
+                .asList()
+                .map { (it as HTMLElement).getAttribute("data-pin-button") }
+                .assertIsEqualTo(pins.map { it.id.value.toString() })
         }
     }
 

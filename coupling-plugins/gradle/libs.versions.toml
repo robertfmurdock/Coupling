@@ -1,11 +1,6 @@
 [versions]
-# Kotlin 2.5.0 crashes per-file dev webpack bundles (jsBrowserTest, dev server) at startup:
-# https://youtrack.jetbrains.com/issue/KT-92360. Unpin with JSMints and Testmints when fixed.
-# Also needed on 2.5: in :client main and :e2e e2eTest compilations, add
-# -Xwarning-level=SERIALIZABLE_WITH_ON_TYPE_HAS_NO_EFFECT:disabled (Apollo-generated code uses the
-# @Serializable(with) scalar typealiases), and replace devNpm with npmDev in kotlin-react-router-dom-legacy.
-# @pin
-kotlin = "2.4.21"
+# TODO(KT-92360): Recheck the :client browser-test and :server production linker workarounds on the next Kotlin upgrade.
+kotlin = "2.5.0"
 ksp = "2.3.16"
 log4j = "2.26.1"
 
@@ -13,10 +8,7 @@ log4j = "2.26.1"
 aws-sdk-s3 = "software.amazon.awssdk:s3:2.61.1"
 commons-compress = "org.apache.commons:commons-compress:1.28.0"
 jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.23.1"
-# JSMints 6.14.42 requires Kotlin 2.5.0. When upgrading, move the e2e Playwright pilot's native tracing
-# (ShareableTrace.kt) to JSMints 6.17.0's page.context tracing.
-# @pin
-jsmints-bom = "com.zegreatrob.jsmints:jsmints-bom:6.14.41"
+jsmints-bom = "com.zegreatrob.jsmints:jsmints-bom:6.19.11"
 kfc-gradle-plugin = "io.github.turansky.kfc:kfc-gradle-plugin:19.21.0"
 kotlin-js-plain-objects = { module = "org.jetbrains.kotlin:js-plain-objects", version.ref = "kotlin" }
 kotlin-serialization = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
@@ -26,10 +18,7 @@ ksp-symbol-processing-gradle-plugin = { module = "com.google.devtools.ksp:symbol
 log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
 log4j-iostreams = { module = "org.apache.logging.log4j:log4j-iostreams", version.ref = "log4j" }
 slf4j-api = "org.slf4j:slf4j-api:2.0.20"
-# Testmints 12.7.12+ is compiled with Kotlin 2.5 (requires kotlin-stdlib 2.5.0 / KLIB ABI 2.5),
-# which the pinned Kotlin 2.4.21 compiler cannot read. Remove this pin when Kotlin is unpinned to 2.5+.
-# @pin
-testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.11"
+testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.32"
 tools-bom = "com.zegreatrob.tools:tools-bom:5.6.1"
 version-catalog-update-plugin = "nl.littlerobots.vcu:plugin:1.1.2"
 

@@ -82,3 +82,6 @@ deployed browser performance are outside this change.
   The 2.5 app.js went from 19.7 MB failing to 14.0 MB loadable. The local
   Lambda archive contained the same executable and exposed all six expected
   functions. No cloud resources were changed.
+- Integrated Kotlin 2.5.0, JSMints 6.19.11 and Testmints 12.7.32 together.
+  The catalogs flag the next Kotlin review without blocking upgrades.
+  Both Webpack workarounds have independent removal checks.

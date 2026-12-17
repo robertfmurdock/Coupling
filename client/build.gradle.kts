@@ -8,6 +8,7 @@ import com.zegreatrob.coupling.plugins.deploy.isClientRelease
 import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
 import com.zegreatrob.tools.tagger.ReleaseVersion
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrLink
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.yarn.yarn
 import org.jmailen.gradle.kotlinter.tasks.FormatTask
@@ -26,6 +27,12 @@ plugins {
 kotlin {
     js {
         useEsModules()
+        compilations.named("main") {
+            compileTaskProvider.configure {
+                // Apollo-generated queries use scalar typealiases annotated with @Serializable(with = ...).
+                compilerOptions.freeCompilerArgs.add("-Xwarning-level=SERIALIZABLE_WITH_ON_TYPE_HAS_NO_EFFECT:disabled")
+            }
+        }
         compilerOptions {
             target = "es2015"
             freeCompilerArgs.add("-Xcontext-parameters")
@@ -172,7 +179,11 @@ tasks {
         dependsOn(copyCdnJsonToResultDirectory)
     }
 
-    named("compileTestDevelopmentExecutableKotlinJs") {
+    named<KotlinJsIrLink>("compileTestDevelopmentExecutableKotlinJs") {
+        // TODO(KT-92360): Kotlin 2.5.0 crashes on VOID at startup in Webpack with per-file output.
+        // https://youtrack.jetbrains.com/issue/KT-92360
+        // Remove this test-only flag when :client:jsBrowserTest --rerun passes without it. Keep Vite per-file.
+        compilerOptions.freeCompilerArgs.add("-Xir-per-module")
         dependsOn(lookupCdnUrls)
     }
     compileProductionExecutableKotlinJs {}
