@@ -10,6 +10,10 @@ Started around 15:35 EST on 2026-12-17 by the local clock. This rough estimate
 includes recompilation and browser test waits. There is little comparison data.
 The main uncertainty is how many diagnostics originate in dependencies.
 
+Completed on master around 15:48 EST on 2026-12-17 by the local clock.
+Elapsed about 13 minutes, roughly 10 minutes focused including investigation.
+Gradle recompilation and browser tests accounted for most waiting.
+
 ## Goal and constraints
 
 Make actionable problems easier to see in a normal build. Fix safe causes in
@@ -29,11 +33,13 @@ where caching would hide warnings. Check that the targeted messages disappear
 and run the full check for regressions. Warnings can pass delivery checks, so
 inspect actual output as well as exit status.
 
-## Plan
+## Outcome
 
-1. Commit the start record.
-2. Identify repeated warnings and their owners. Fix mechanical causes in
-   independently verifiable groups and record remaining risks.
+Project-owned npm declarations, JSON compilation, CLI test startup and
+Compose startup no longer emit the targeted diagnostics. Fresh builds can
+still report KFC's Vite declaration, six SDK fragments unused by the CLI
+but referenced elsewhere, Express dynamic imports in webpack and large
+Vite chunks. Avoid suppressing those diagnostics or changing bundling here.
 
 ## Execution Log
 
@@ -63,3 +69,26 @@ inspect actual output as well as exit status.
   skip automatic image builds because docker-compose.yml specifies only
   prebuilt images. Both composeUp tasks still ran and localExpressSmoke
   reached express-local without the two empty-build warnings.
+- Two Playwright navigation cases caught a local WebSocket closing before
+  connection on the first rebuild. The same checks passed unchanged on
+  rerun and during JSON validation. CPL-110 documents similar timing.
+
+## Closeout review
+
+A developer running `./gradlew check` can distinguish the remaining
+third-party and bundle warnings from the fixed local causes. The review
+followed the build through verification. Publication was unchanged.
+
+- 3fdaeda62 moved 16 module scripts to the shared
+  [npm helper](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/js/NpmConstrained.kt).
+  Fresh configuration and manifest comparison verified package scope and
+  version preservation, including the [E2E suites](../../e2e/build.gradle.kts).
+- 1292b3e8f connected [generator inputs](../../libraries/json/build.gradle.kts)
+  to strict compilation. The [visitor](../../libraries/json/gql-kotlin-generator-fork/cjs/visitor.js)
+  uses one rule for unchecked map and list casts. The generator comparison
+  above checked properties and constructors independently of compiler output.
+- 9b2618c54 reused the [CLI](../../cli/build.gradle.kts) launcher option in
+  the test JVM. A forced test run verified JNA startup. The
+  [root](../../build.gradle.kts) and [Dynamo](../../libraries/repository/dynamo/build.gradle.kts)
+  configurations retained service startup without requesting image builds.
+  Revisit that setting if a service starts building its own image.
