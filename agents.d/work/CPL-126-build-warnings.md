@@ -1,0 +1,40 @@
+# CPL-126 — Reduce build warnings after upgrades
+
+**Work card protocol: 3**
+
+## Time
+
+**Initial estimate (2026-12-17):** 2 hours.
+
+Started around 15:35 EST on 2026-12-17 by the local clock. This rough estimate
+includes recompilation and browser test waits. There is little comparison data.
+The main uncertainty is how many diagnostics originate in dependencies.
+
+## Goal and constraints
+
+Make actionable problems easier to see in a normal build. Fix safe causes in
+our code and configuration. Preserve runtime behavior, supported targets,
+test coverage and diagnostic visibility. Document risky or upstream work.
+
+## Feature flow
+
+Developer runs `./gradlew check` → Gradle configures modules → compilers and
+test runners report diagnostics → developer sees remaining issues in the console.
+This card ends at local verification.
+
+## Acceptance evidence
+
+Compare output from the same emitting tasks before and after, forcing execution
+where caching would hide warnings. Check that the targeted messages disappear
+and run the full check for regressions. Warnings can pass delivery checks, so
+inspect actual output as well as exit status.
+
+## Plan
+
+1. Commit the start record.
+2. Identify repeated warnings and their owners. Fix mechanical causes in
+   independently verifiable groups and record remaining risks.
+
+## Execution Log
+
+- Opened after upgrade noise was reported. No baseline assumed.
