@@ -14,6 +14,11 @@ Assumes the local stack is available. The main uncertainty is compiler
 compatibility outside the client. CPL-80 covered a related Vite change but
 offers little calibration for a compiler upgrade.
 
+Completed approximately 2026-12-17 15:11 EST, observed on master at
+e3080b5f8 after validation. Elapsed about 45 minutes. Focused about
+40 minutes including experiments and validation, with a short interval
+between the viability check and the decision to proceed.
+
 ## Goal and constraints
 
 Resume normal catalog updates for Kotlin, JSMints and Testmints. Preserve
@@ -38,11 +43,11 @@ trace retention and cleanup. Load the archived server entry point, exercise
 local HTTPS health and run the repository check. Publication and
 deployed browser performance are outside this change.
 
-## Plan
+## Outcome
 
-1. Record the experiments and upgrade decision.
-2. Deliver both catalogs, lockfile, compiler compatibility and tracing in
-   one slice. Review the complete change and archive after integration.
+Kotlin 2.5.0 and both companion libraries are unpinned. Only the client
+browser-test and production server linkers use temporary per-module output.
+Revisit both on the next Kotlin release as described below.
 
 ## Execution Log
 
@@ -83,5 +88,47 @@ deployed browser performance are outside this change.
   Lambda archive contained the same executable and exposed all six expected
   functions. No cloud resources were changed.
 - Integrated Kotlin 2.5.0, JSMints 6.19.11 and Testmints 12.7.32 together.
-  The catalogs flag the next Kotlin review without blocking upgrades.
+  The plugin catalog flags the next Kotlin review without blocking upgrades.
   Both Webpack workarounds have independent removal checks.
+
+## Closeout review
+
+The same upgrade now exercises the browser, server and trace paths locally.
+All changes extend existing components. No new test runner or packaging task
+was introduced.
+
+- **Trigger and build.** [Plugin catalog](../../coupling-plugins/gradle/libs.versions.toml)
+  and [root catalog](../../gradle/libs.versions.toml) supply the compiler and
+  library versions. The [legacy router](../../libraries/kotlin-react-router-dom-legacy/build.gradle.kts)
+  declares its CSS tooling through npmDev. The existing Yarn lock tracks
+  the resolved tools.
+- **Browser verification.** [Client tasks](../../client/build.gradle.kts)
+  link Karma tests per module. In Chrome,
+  [contributionSummaryStaysVisibleWhenSurroundingPageOverflows](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/PageLayoutTest.kt)
+  renders a double-width host and checks the summary stays in the viewport.
+  A startup crash prevents this assertion. The separate Vite application
+  retained 117 JS chunks and a distinct Kotlin runtime after the library upgrades.
+  In Node,
+  [whenMultipleSelectedPinsAreClickedWillDeselectAll](../../client/components/src/jsTest/kotlin/com/zegreatrob/coupling/client/components/PrepareSpinTest.kt)
+  waits for both clicked IDs in the deselected group.
+- **Server verification and packaging.** [Server tasks](../../server/build.gradle.kts)
+  link the executable per module before Webpack. The existing
+  [localExpressSmoke](../../build.gradle.kts) checks the health response and
+  runner header through Caddy. [cloudFormationArchive](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy.gradle.kts)
+  consumes the same directory. Local export inspection covers module startup.
+  Lambda invocation and publication remain outside this card.
+- **Trace consumer.** [ShareableTraceRecording](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTrace.kt)
+  delegates recording to the page context and retains ownership of sanitization.
+  In [ShareableTraceTest](../../e2e/src/jsPlaywrightTest/kotlin/com/zegreatrob/coupling/e2e/test/ShareableTraceTest.kt),
+  `finishingAFailedRecordingRetainsDiagnosticsWithoutCredentials` checks
+  snapshots and redacted requests, `finishingAPassingRecordingLeavesNoArchive`
+  checks discard, and `aRetentionFailureLeavesNoArchiveOrStagedRecording`
+  checks cleanup after a failed write.
+
+The whole-change Gradle review confirmed lazy task configuration and
+compiler flags confined to their owning tasks. The Testmints and testing
+review traced the two-pin exercise through the awaited assertion and
+checked trace cleanup on both outcomes. The architecture and code-style
+review found no need for a shared linker convention or production UI edits.
+The implementation started before the card request, so the initial card
+commit records prior work. No release or push was part of this change.
