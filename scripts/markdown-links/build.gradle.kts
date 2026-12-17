@@ -1,3 +1,4 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.docs.CheckMarkdownLinks
 import com.zegreatrob.coupling.plugins.js.nodeModulesDir
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
@@ -12,9 +13,11 @@ kotlin {
     }
 }
 
-dependencies {
-    jsMainImplementation(npmConstrained("remark-cli"))
-    jsMainImplementation(npmConstrained("remark-validate-links"))
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("remark-cli")
+        npmConstrained("remark-validate-links")
+    }
 }
 
 tasks {

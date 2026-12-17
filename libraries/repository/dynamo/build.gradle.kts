@@ -1,3 +1,4 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import java.time.Duration
 
@@ -27,6 +28,14 @@ dockerCompose {
     waitAfterHealthyStateProbeFailure.set(Duration.ofMillis(100))
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("@aws-sdk/client-dynamodb")
+        npmConstrained("@aws-sdk/lib-dynamodb")
+        npmConstrained("ulid")
+    }
+}
+
 dependencies {
     jsMainApi(project(":libraries:model"))
     jsMainApi(project(":libraries:repository:core"))
@@ -34,9 +43,6 @@ dependencies {
     jsMainApi("org.jetbrains.kotlin-wrappers:kotlin-js")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     jsMainImplementation("io.github.oshai:kotlin-logging")
-    jsMainImplementation(npmConstrained("@aws-sdk/client-dynamodb"))
-    jsMainImplementation(npmConstrained("@aws-sdk/lib-dynamodb"))
-    jsMainImplementation(npmConstrained("ulid"))
 
     jsTestImplementation(project(":libraries:repository:validation"))
     jsTestImplementation(project(":libraries:stub-model"))

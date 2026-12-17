@@ -1,3 +1,4 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import org.jmailen.gradle.kotlinter.tasks.FormatTask
 import org.jmailen.gradle.kotlinter.tasks.LintTask
 import java.nio.file.Files
@@ -50,6 +51,27 @@ tasks {
     }
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("@stripe/react-stripe-js")
+        npmConstrained("@stripe/stripe-js")
+        npmConstrained("date-fns")
+        npmConstrained("fitty")
+        npmConstrained("html2canvas")
+        npmConstrained("marked")
+        npmConstrained("react-dnd")
+        npmConstrained("react-dnd-html5-backend")
+        npmConstrained("react-use-websocket")
+    }
+}
+
+kotlin.sourceSets.jsTest {
+    dependencies {
+        npmConstrained("jsdom")
+        npmConstrained("global-jsdom")
+    }
+}
+
 dependencies {
     jsMainApi(project("external"))
     jsMainApi(project("graphing"))
@@ -68,15 +90,6 @@ dependencies {
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
     jsMainImplementation("org.kotlincrypto.hash:md")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-datetime")
-    jsMainImplementation(npmConstrained("@stripe/react-stripe-js"))
-    jsMainImplementation(npmConstrained("@stripe/stripe-js"))
-    jsMainImplementation(npmConstrained("date-fns"))
-    jsMainImplementation(npmConstrained("fitty"))
-    jsMainImplementation(npmConstrained("html2canvas"))
-    jsMainImplementation(npmConstrained("marked"))
-    jsMainImplementation(npmConstrained("react-dnd"))
-    jsMainImplementation(npmConstrained("react-dnd-html5-backend"))
-    jsMainImplementation(npmConstrained("react-use-websocket"))
 
     jsTestImplementation(project(":libraries:test-react"))
     jsTestImplementation(project(":libraries:test-action"))
@@ -84,6 +97,4 @@ dependencies {
     jsTestImplementation(project(":libraries:test-logging"))
     jsTestImplementation("com.zegreatrob.testmints:async")
     jsTestImplementation("com.zegreatrob.testmints:minspy")
-    jsTestImplementation(npmConstrained("jsdom"))
-    jsTestImplementation(npmConstrained("global-jsdom"))
 }

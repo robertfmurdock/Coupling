@@ -1,3 +1,4 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.testlogging.testRunIdentifier
@@ -127,6 +128,32 @@ val sandboxSmokeCompilation = kotlin.js().compilations.create("sandboxSmoke") {
     defaultSourceSet.kotlin.srcDir("src/browserTestSupport/kotlin")
 }
 
+kotlin.sourceSets.named("jsE2eTest") {
+    dependencies {
+        npmConstrained("jwt-decode")
+        npmConstrained("fs-extra")
+    }
+}
+
+kotlin.sourceSets.named("jsPlaywrightTest") {
+    dependencies {
+        npmConstrained("jwt-decode")
+        npmConstrained("jszip")
+    }
+}
+
+kotlin.sourceSets.named("jsVisualEvidence") {
+    dependencies {
+        npmConstrained("jwt-decode")
+    }
+}
+
+kotlin.sourceSets.named("jsSandboxSmoke") {
+    dependencies {
+        npmConstrained("jwt-decode")
+    }
+}
+
 dependencies {
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json")
     listOf(
@@ -160,15 +187,12 @@ dependencies {
         add(supportImplementation, "io.ktor:ktor-client-core")
         add(supportImplementation, "io.ktor:ktor-client-logging")
         add(supportImplementation, "io.ktor:ktor-serialization-kotlinx-json")
-        add(supportImplementation, npmConstrained("jwt-decode"))
     }
     add("jsSandboxSmokeImplementation", project(":libraries:stub-model"))
     add("jsSandboxSmokeImplementation", "io.ktor:ktor-client-websockets")
     jsE2eTestImplementation(project(":libraries:test-logging"))
     jsE2eTestImplementation(project(":libraries:stub-model"))
-    jsE2eTestImplementation(npmConstrained("fs-extra"))
     add("jsPlaywrightTestImplementation", "com.zegreatrob.jsmints:playwright")
-    add("jsPlaywrightTestImplementation", npmConstrained("jszip"))
     add("jsPlaywrightTestImplementation", project(":libraries:test-logging"))
 }
 

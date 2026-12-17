@@ -1,3 +1,4 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.util.localStackRuntimeAttribute
@@ -18,9 +19,14 @@ kotlin {
     }
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("ws")
+    }
+}
+
 dependencies {
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-node")
-    jsMainImplementation(npmConstrained("ws"))
 }
 
 val localStackRuntime = configurations.create("localStackRuntime") {

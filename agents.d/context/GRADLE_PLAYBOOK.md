@@ -24,6 +24,9 @@ failures caused by the agent's execution environment, see the
 ## Source of Truth Conventions
 - Keep dependency versions in version catalog files unless an existing exception
   pattern already exists.
+- Declare Kotlin/JS npm packages with `npmConstrained("package-name")` inside
+  the owning Kotlin source set's `dependencies` block. It reads versions from
+  `libraries/js-dependencies/package.json` and registers the package directly.
 - Keep the Java major version only in the root `.java-version`. Gradle reads it
   through `javaMajorVersion()` (toolchains, launchers, the SDK certifier), and
   GitHub Actions reads it through `setup-java`'s `java-version-file`. Change

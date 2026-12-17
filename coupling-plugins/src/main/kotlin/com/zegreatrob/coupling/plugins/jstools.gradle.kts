@@ -1,7 +1,6 @@
 package com.zegreatrob.coupling.plugins
 
 import com.zegreatrob.coupling.plugins.conventions.KotlinConventions
-import com.zegreatrob.coupling.plugins.js.JsConstraintExtension
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
@@ -36,11 +35,6 @@ kotlin {
 version = "0.0.0"
 
 KotlinConventions.configureNodeRuntime(project)
-
-project.extensions.create<JsConstraintExtension>("npmConstrained")
-configure<JsConstraintExtension> {
-    json = File(project(":libraries:js-dependencies").projectDir, "package.json")
-}
 
 dependencies {
     jsMainImplementation(enforcedPlatform(project(":libraries:dependency-bom")))

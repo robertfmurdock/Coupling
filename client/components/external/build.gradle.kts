@@ -1,4 +1,4 @@
-
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import org.jmailen.gradle.kotlinter.tasks.FormatTask
 import org.jmailen.gradle.kotlinter.tasks.LintTask
 
@@ -35,6 +35,8 @@ tasks {
     }
 }
 
-dependencies {
-    jsMainImplementation(npmConstrained("react-flip-toolkit"))
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("react-flip-toolkit")
+    }
 }

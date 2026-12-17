@@ -1,3 +1,4 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
@@ -36,6 +37,34 @@ val localStackRuntime = configurations.create("localStackRuntime") {
     attributes.attribute(localStackRuntimeAttribute, "directory")
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("@aws-sdk/client-apigatewaymanagementapi")
+        npmConstrained("@aws-sdk/client-lambda")
+        npmConstrained("@graphql-tools/schema")
+        npmConstrained("@graphql-tools/stitch")
+        npmConstrained("compression")
+        npmConstrained("express")
+        npmConstrained("express-jwt")
+        npmConstrained("fs-extra")
+        npmConstrained("graphql")
+        npmConstrained("jose")
+        npmConstrained("jwks-rsa")
+        npmConstrained("lru-memoizer")
+        npmConstrained("on-finished")
+        npmConstrained("parse5")
+        npmConstrained("parse5-html-rewriting-stream")
+        npmConstrained("serverless-http")
+        npmConstrained("stripe")
+    }
+}
+
+kotlin.sourceSets.jsTest {
+    dependencies {
+        npmConstrained("webpack-cli")
+    }
+}
+
 dependencies {
     jsMainImplementation(project("actionz"))
     jsMainImplementation(project("cache-repository"))
@@ -52,30 +81,12 @@ dependencies {
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-node")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json")
-    jsMainImplementation(npmConstrained("@aws-sdk/client-apigatewaymanagementapi"))
-    jsMainImplementation(npmConstrained("@aws-sdk/client-lambda"))
-    jsMainImplementation(npmConstrained("@graphql-tools/schema"))
-    jsMainImplementation(npmConstrained("@graphql-tools/stitch"))
-    jsMainImplementation(npmConstrained("compression"))
-    jsMainImplementation(npmConstrained("express"))
-    jsMainImplementation(npmConstrained("express-jwt"))
-    jsMainImplementation(npmConstrained("fs-extra"))
-    jsMainImplementation(npmConstrained("graphql"))
-    jsMainImplementation(npmConstrained("jose"))
-    jsMainImplementation(npmConstrained("jwks-rsa"))
-    jsMainImplementation(npmConstrained("lru-memoizer"))
-    jsMainImplementation(npmConstrained("on-finished"))
-    jsMainImplementation(npmConstrained("parse5"))
-    jsMainImplementation(npmConstrained("parse5-html-rewriting-stream"))
-    jsMainImplementation(npmConstrained("serverless-http"))
-    jsMainImplementation(npmConstrained("stripe"))
 
     jsTestImplementation(project(":libraries:stub-model"))
     jsTestImplementation(kotlin("test"))
     jsTestImplementation("com.zegreatrob.testmints:async")
     jsTestImplementation("com.zegreatrob.testmints:minassert")
     jsTestImplementation("com.zegreatrob.testmints:standard")
-    jsTestImplementation(npmConstrained("webpack-cli"))
 }
 
 tasks {

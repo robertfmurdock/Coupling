@@ -1,3 +1,4 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.dashboard.DashboardApplicationParametersTask
 import com.zegreatrob.coupling.plugins.dashboard.setup
 import com.zegreatrob.coupling.plugins.js.NodeExec
@@ -17,8 +18,10 @@ kotlin {
     }
 }
 
-dependencies {
-    jsMainImplementation(npmConstrained("@continuous-excellence/ze-great-dashboard-aws"))
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("@continuous-excellence/ze-great-dashboard-aws")
+    }
 }
 
 val dashboardRegion = "us-east-1"

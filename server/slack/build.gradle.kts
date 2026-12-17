@@ -1,3 +1,5 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
+
 plugins {
     id("com.zegreatrob.coupling.plugins.jstools")
     kotlin("plugin.serialization")
@@ -11,9 +13,14 @@ kotlin {
 }
 
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("@slack/webhook")
+        npmConstrained("@slack/oauth")
+    }
+}
+
 dependencies {
-    jsMainImplementation(npmConstrained("@slack/webhook"))
-    jsMainImplementation(npmConstrained("@slack/oauth"))
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-node")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json")
     jsTestImplementation("com.zegreatrob.testmints:async")

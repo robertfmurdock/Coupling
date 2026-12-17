@@ -1,3 +1,4 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.js.NpmPackTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinPackageJsonTask
 import com.zegreatrob.coupling.plugins.js.NodeExec
@@ -46,6 +47,20 @@ kotlin {
     }
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("resolve-pkg")
+        npmConstrained("read-pkg-up")
+    }
+}
+
+kotlin.sourceSets.jsTest {
+    dependencies {
+        npmConstrained("@auth0/auth0-react")
+        npmConstrained("react-router")
+    }
+}
+
 dependencies {
     jsMainImplementation("com.github.ajalt.clikt:clikt")
     jsMainImplementation("io.ktor:ktor-client-content-negotiation")
@@ -55,15 +70,11 @@ dependencies {
     jsMainImplementation("io.ktor:ktor-serialization-kotlinx-json")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-node")
-    jsMainImplementation(npmConstrained("resolve-pkg"))
-    jsMainImplementation(npmConstrained("read-pkg-up"))
 
     jsTestImplementation(kotlin("test"))
     jsTestImplementation("com.zegreatrob.testmints:standard")
     jsTestImplementation("com.zegreatrob.testmints:async")
     jsTestImplementation("com.zegreatrob.testmints:minassert")
-    jsTestImplementation(npmConstrained("@auth0/auth0-react"))
-    jsTestImplementation(npmConstrained("react-router"))
     jsTestImplementation("org.jetbrains.kotlin-wrappers:kotlin-react")
     jsTestImplementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
 }

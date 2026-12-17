@@ -38,3 +38,13 @@ inspect actual output as well as exit status.
 ## Execution Log
 
 - Opened after upgrade noise was reported. No baseline assumed.
+- Fresh configuration produced 16 Kotlin warning blocks with 83 suggested
+  replacements. Migrated all 82 project-owned declarations to source-set
+  dependencies, including webMain and four custom E2E source sets. Removed
+  the duplicate d3-array entry and retired JsConstraintExtension and its
+  deprecated Gradle DSL adapter after the last caller moved. Source search
+  found no remaining consumers. All 79 generated package manifests matched
+  the baseline byte for byte after kotlinNpmInstall.
+- KFC 19.21.0 supplies the remaining webMain Vite declaration. Its plugin
+  source calls implementation(devNpm(...)). Leave the warning visible until
+  the plugin adopts npmDev.

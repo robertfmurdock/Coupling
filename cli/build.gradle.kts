@@ -6,6 +6,7 @@ import com.zegreatrob.coupling.plugins.deploy.CliDownloadPublicationTask
 import com.zegreatrob.coupling.plugins.deploy.VerifyCliDownloadsTask
 import com.zegreatrob.coupling.plugins.util.javaMajorVersion
 import com.zegreatrob.coupling.plugins.js.NpmPackTask
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.js.VerifyNpmPackageTask
 import com.zegreatrob.coupling.plugins.js.registerCliNpmPublication
 import org.apache.tools.ant.filters.ReplaceTokens
@@ -68,6 +69,14 @@ apollo {
     }
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("open")
+        npmConstrained("jwt-decode")
+        npmConstrained("@napi-rs/keyring")
+    }
+}
+
 dependencies {
     commonMainImplementation(project(":libraries:auth0-management"))
     commonMainImplementation(project(":libraries:action"))
@@ -81,9 +90,6 @@ dependencies {
     commonMainImplementation("io.ktor:ktor-serialization-kotlinx-json")
     commonMainImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-node")
-    jsMainImplementation(npmConstrained("open"))
-    jsMainImplementation(npmConstrained("jwt-decode"))
-    jsMainImplementation(npmConstrained("@napi-rs/keyring"))
     "jvmMainImplementation"("com.auth0:java-jwt")
     "jvmMainImplementation"("org.slf4j:slf4j-api")
     "jvmMainImplementation"("org.slf4j:slf4j-simple")

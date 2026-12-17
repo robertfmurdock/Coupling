@@ -1,4 +1,4 @@
-
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
 import com.zegreatrob.coupling.plugins.js.setup
@@ -86,6 +86,26 @@ val cdnLookupConfiguration: Configuration = configurations.create("cdnLookupConf
     }
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("@auth0/auth0-react")
+        npmConstrained("date-fns")
+        npmConstrained("mobile-drag-drop")
+        npmConstrained("favicons")
+        npmConstrained("fitty")
+        npmConstrained("react-dnd")
+        npmConstrained("react-dnd-html5-backend")
+        npmConstrained("react-use-websocket")
+        npmConstrained("vite-plugin-html")
+    }
+}
+
+kotlin.sourceSets.jsTest {
+    dependencies {
+        npmConstrained("sonda")
+    }
+}
+
 dependencies {
     cdnLookupConfiguration(project(":scripts:cdn-lookup"))
     jsMainImplementation(project("components"))
@@ -109,16 +129,6 @@ dependencies {
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-datetime")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-serialization-core")
-    jsMainImplementation(npmConstrained("@auth0/auth0-react"))
-    jsMainImplementation(npmConstrained("date-fns"))
-    jsMainImplementation(npmConstrained("mobile-drag-drop"))
-    jsMainImplementation(npmConstrained("favicons"))
-    jsMainImplementation(npmConstrained("fitty"))
-    jsMainImplementation(npmConstrained("react-dnd"))
-    jsMainImplementation(npmConstrained("react-dnd-html5-backend"))
-    jsMainImplementation(npmConstrained("react-use-websocket"))
-    jsTestImplementation(npmConstrained("sonda"))
-    jsMainImplementation(npmConstrained("vite-plugin-html"))
 
     jsTestImplementation(project(":libraries:stub-model"))
     jsTestImplementation(project(":libraries:test-action"))

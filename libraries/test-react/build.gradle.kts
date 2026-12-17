@@ -1,3 +1,5 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
+
 plugins {
     id("com.zegreatrob.coupling.plugins.jstools")
 }
@@ -16,6 +18,13 @@ kotlin {
         }
     }
 }
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("jsdom")
+        npmConstrained("global-jsdom")
+    }
+}
+
 dependencies {
     jsMainApi("com.zegreatrob.jsmints:minreact")
     jsMainApi("com.zegreatrob.jsmints:react-testing-library")
@@ -25,6 +34,4 @@ dependencies {
     jsMainApi("org.jetbrains.kotlin-wrappers:kotlin-react")
     jsMainApi("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
     jsMainApi("org.jetbrains.kotlin:kotlin-test")
-    jsMainImplementation(npmConstrained("jsdom"))
-    jsMainImplementation(npmConstrained("global-jsdom"))
 }

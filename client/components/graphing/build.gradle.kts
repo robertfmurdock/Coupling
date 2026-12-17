@@ -1,4 +1,4 @@
-
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import org.jmailen.gradle.kotlinter.tasks.FormatTask
 import org.jmailen.gradle.kotlinter.tasks.LintTask
 
@@ -31,6 +31,28 @@ tasks {
     }
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("@nivo/bar")
+        npmConstrained("@nivo/boxplot")
+        npmConstrained("@nivo/core")
+        npmConstrained("@nivo/heatmap")
+        npmConstrained("@nivo/line")
+        npmConstrained("d3")
+        npmConstrained("d3-array")
+        npmConstrained("d3-color")
+        npmConstrained("d3-selection")
+        npmConstrained("recharts")
+    }
+}
+
+kotlin.sourceSets.jsTest {
+    dependencies {
+        npmConstrained("jsdom")
+        npmConstrained("global-jsdom")
+    }
+}
+
 dependencies {
     jsMainImplementation(project(":libraries:json"))
     jsMainImplementation(project(":libraries:model"))
@@ -38,17 +60,6 @@ dependencies {
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-emotion-styled")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
-    jsMainImplementation(npmConstrained("@nivo/bar"))
-    jsMainImplementation(npmConstrained("@nivo/boxplot"))
-    jsMainImplementation(npmConstrained("@nivo/core"))
-    jsMainImplementation(npmConstrained("@nivo/heatmap"))
-    jsMainImplementation(npmConstrained("@nivo/line"))
-    jsMainImplementation(npmConstrained("d3"))
-    jsMainImplementation(npmConstrained("d3-array"))
-    jsMainImplementation(npmConstrained("d3-array"))
-    jsMainImplementation(npmConstrained("d3-color"))
-    jsMainImplementation(npmConstrained("d3-selection"))
-    jsMainImplementation(npmConstrained("recharts"))
 
     jsTestImplementation(project(":libraries:stub-model"))
     jsTestImplementation(project(":libraries:test-action"))
@@ -56,6 +67,4 @@ dependencies {
     jsTestImplementation(project(":libraries:test-react"))
     jsTestImplementation("com.zegreatrob.testmints:async")
     jsTestImplementation("com.zegreatrob.testmints:minspy")
-    jsTestImplementation(npmConstrained("jsdom"))
-    jsTestImplementation(npmConstrained("global-jsdom"))
 }

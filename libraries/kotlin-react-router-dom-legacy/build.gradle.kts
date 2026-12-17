@@ -1,3 +1,5 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
+
 plugins {
     id("com.zegreatrob.coupling.plugins.jstools")
     alias(libs.plugins.seskar)
@@ -60,6 +62,7 @@ kotlin {
         }
     }
     sourceSets.webMain {
+        dependencies { npmConstrained("react-router") }
         kotlin.srcDir(projectDir.resolve("src/webMain/generated"))
     }
 
@@ -70,7 +73,6 @@ kotlin {
 
 dependencies {
     "webMainApi"("org.jetbrains.kotlin-wrappers:kotlin-browser")
-    "webMainApi"(npmConstrained("react-router"))
     "jsMainApi"("org.jetbrains.kotlin-wrappers:kotlin-js")
     "jsMainApi"("org.jetbrains.kotlin-wrappers:kotlin-react")
     "jsMainApi"("org.jetbrains.kotlin-wrappers:kotlin-react-dom")

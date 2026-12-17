@@ -1,3 +1,4 @@
+import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -25,6 +26,16 @@ kotlin {
     }
 }
 
+kotlin.sourceSets.jsTest {
+    dependencies {
+        npmConstrained("@graphql-codegen/cli")
+        npmConstrained("@graphql-codegen/kotlin")
+        npmConstrained("@graphql-codegen/java-common")
+        npmConstrained("@graphql-codegen/plugin-helpers")
+        npmConstrained("@graphql-codegen/visitor-plugin-common")
+    }
+}
+
 dependencies {
     commonMainApi(project(":libraries:model"))
     commonMainImplementation("io.ktor:ktor-client-content-negotiation")
@@ -45,11 +56,6 @@ dependencies {
     "jvmTestImplementation"("org.junit.jupiter:junit-jupiter-api")
     "jvmTestImplementation"("org.junit.jupiter:junit-jupiter-engine")
 
-    "jsTestImplementation"(npmConstrained("@graphql-codegen/cli"))
-    "jsTestImplementation"(npmConstrained("@graphql-codegen/kotlin"))
-    "jsTestImplementation"(npmConstrained("@graphql-codegen/java-common"))
-    "jsTestImplementation"(npmConstrained("@graphql-codegen/plugin-helpers"))
-    "jsTestImplementation"(npmConstrained("@graphql-codegen/visitor-plugin-common"))
 }
 
 tasks {
