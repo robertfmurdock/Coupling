@@ -33,9 +33,19 @@ Coupling helps team leads compare observed collaboration with expectations groun
 in their team's decisions and context. Observations support inquiry and coaching;
 people decide what they mean and whether to act.
 
-Accurate reporting is essential. Wording, visuals and incentives must leave people
-free to report what happened without pressure to withhold, relabel or distort it,
-or avoid appropriate work to improve a statistic.
+Truthful reporting takes precedence over the outcomes we hope to encourage.
+Treat any pressure to withhold, relabel or distort what happened, or to avoid
+appropriate work to improve a statistic, as a potential design defect. Check
+the incentives in automation and APIs as well as in the UI. An agent can
+repeat a misleading inference across an entire history.
+
+Keep pairing assignments and recorded participation independent. A pair can
+split up during the day. Copying assigned names into a contribution would hide
+that possibility. Preserve unknowns and let observations disagree, even when
+filling the gaps would make a report easier to interpret.
+
+See the [conversation about truth and trust](../research/contribution-truth-and-trust.md)
+for the reasoning behind these choices.
 
 - Make observations and suggestions understandable. Explain what they mean, why
   they appear and their limits where that helps a decision. Use concise copy and
