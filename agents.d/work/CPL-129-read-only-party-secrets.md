@@ -4,6 +4,8 @@
 
 ## Time
 
+**Started:** 2026-12-18 14:44 EST.
+
 **Initial estimate (2026-12-18, low confidence):** 3 days.
 
 Includes enforcement, SDK and Party Secrets UI. Assumes the existing party
