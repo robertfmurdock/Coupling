@@ -1,11 +1,11 @@
 {
   "dependencies": {
-    "@auth0/auth0-react": "2.31.0",
-    "@continuous-excellence/ze-great-dashboard-aws": "0.38.0",
-    "@aws-sdk/client-apigatewaymanagementapi": "~3.1193.0",
-    "@aws-sdk/client-dynamodb": "3.1193.0",
-    "@aws-sdk/client-lambda": "~3.1193.0",
-    "@aws-sdk/lib-dynamodb": "3.1193.0",
+    "@auth0/auth0-react": "2.32.0",
+    "@continuous-excellence/ze-great-dashboard-aws": "0.38.1",
+    "@aws-sdk/client-apigatewaymanagementapi": "~3.1194.0",
+    "@aws-sdk/client-dynamodb": "3.1194.0",
+    "@aws-sdk/client-lambda": "~3.1194.0",
+    "@aws-sdk/lib-dynamodb": "3.1194.0",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/java-common": "^5.0.0",
     "@graphql-codegen/kotlin": "^5.0.0",
@@ -23,8 +23,8 @@
     "@nivo/line": "^0.99.0",
     "@nivo/tooltip": "^0.99.0",
     "@slack/bolt": "^5.2.1",
-    "@slack/oauth": "^4.0.2",
-    "@slack/web-api": "^8.9.0",
+    "@slack/oauth": "^4.0.3",
+    "@slack/web-api": "^8.10.0",
     "@slack/webhook": "^8.1.2",
     "@stripe/react-stripe-js": "^8.0.1",
     "@stripe/stripe-js": "^10.5.1",
@@ -74,8 +74,8 @@
     "ulid": "3.0.2",
     "unified-engine": "^12.0.1",
     "vite-plugin-html": "^3.2.2",
-    "webpack": "5.113.0",
+    "webpack": "5.114.1",
     "webpack-cli": "^7.3.3",
-    "ws": "^8.23.3"
+    "ws": "^8.23.4"
   }
 }
