@@ -12,7 +12,7 @@ available for local SSM secrets:
 Supported fixtures are `contribution-overview`, `contribution-participation`,
 `contribution-participation-baseline`, `contribution-participation-table`,
 `contribution-stories`, `contribution-story-cards`,
-`developer-settings`, `demo-party-callout`, `demo-player-callout` and
+`party-secrets`, `developer-settings`, `demo-party-callout`, `demo-player-callout` and
 `about-page`. The
 participation fixtures use the same records and players to capture the existing
 pair frequency view or the percentage chart and its daily values. Use the table
@@ -22,6 +22,9 @@ Contribution fixtures use `withDisposableParty` from browser test support.
 Each capture uses a unique party ID and keeps the same fixture data and
 manifest seed across runs. The helper removes the owned party after capture,
 including when preparation or capture fails.
+
+The Party Secrets fixture loads a disposable party with full and read-only
+credentials. It captures the list and creation form without revealing tokens.
 
 The Developer settings fixture authenticates with the E2E test account, clears only
 the app-owned client-log namespace for a stable status count, and frames the

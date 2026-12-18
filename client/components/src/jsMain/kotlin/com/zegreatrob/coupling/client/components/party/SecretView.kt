@@ -46,6 +46,7 @@ val SecretView by nfc<SecretViewProps> { props ->
                         th { +"Index" }
                         th { +"Id" }
                         th { +"Description" }
+                        th { +"Access" }
                         th { +"Last Used" }
                         th { +"Delete" }
                     }
@@ -56,6 +57,7 @@ val SecretView by nfc<SecretViewProps> { props ->
                             td { +"$index" }
                             td { +secret.id.value.toString() }
                             td { +secret.description }
+                            td { +if (secret.readOnly) "Read-only" else "Full access" }
                             td { +(secret.lastUsedTimestamp?.format() ?: "Never used.") }
                             td {
                                 DeleteSecretButton(

@@ -19,6 +19,7 @@ import react.useState
 import web.clipboard.writeText
 import web.cssom.ClassName
 import web.html.InputType
+import web.html.radio
 import web.html.text
 import web.navigator.navigator
 import web.prompts.alert
@@ -32,11 +33,12 @@ external interface CreateSecretPanelProps : Props {
 @ReactFunc
 val CreateSecretPanel by nfc<CreateSecretPanelProps> { props ->
     var description by useState("")
+    var readOnly by useState(false)
     var secretValue by useState("")
     var createdSecret by useState<Secret?>(null)
     ReactHTML.div {
         ReactHTML.h2 { +"Need another secret?" }
-        ReactHTML.h4 { +"Enter a description, and then hit the create button." }
+        ReactHTML.h4 { +"Enter a description and choose what this secret can do." }
         CouplingInput {
             label = ReactNode("Description")
             backgroundColor = partySecretBackgroundColor
@@ -46,6 +48,30 @@ val CreateSecretPanel by nfc<CreateSecretPanelProps> { props ->
             }
         }
 
+        ReactHTML.fieldset {
+            ReactHTML.legend { +"Access" }
+            ReactHTML.label {
+                ReactHTML.input {
+                    type = InputType.radio
+                    name = "secretAccess"
+                    checked = !readOnly
+                    onChange = { readOnly = false }
+                }
+                +"Full access"
+            }
+            ReactHTML.label {
+                ReactHTML.input {
+                    type = InputType.radio
+                    name = "secretAccess"
+                    checked = readOnly
+                    onChange = { readOnly = true }
+                }
+                +"Read-only"
+            }
+            ReactHTML.div { +"Both can read this party’s data, including email addresses and history." }
+            ReactHTML.div { +"Only full access can change party data or create and delete secrets." }
+        }
+
         CouplingButton {
             sizeRuleSet = large
             colorRuleSet = lightGreen
@@ -53,7 +79,7 @@ val CreateSecretPanel by nfc<CreateSecretPanelProps> { props ->
                 if (description.isBlank()) {
                     alert("Please enter a description for your secret.")
                 } else {
-                    val result = fire(CreateSecretCommand(props.partyId, description))
+                    val result = fire(CreateSecretCommand(props.partyId, description, readOnly))
                     createdSecret = result?.first
                     secretValue = result?.second ?: ""
                 }
@@ -62,8 +88,10 @@ val CreateSecretPanel by nfc<CreateSecretPanelProps> { props ->
             +"Create New Secret"
         }
 
-        ReactHTML.h4 { +"Your secret value will show up in the value box below." }
-        +"Copy it quick! This will be your only chance to see it."
+        createdSecret?.let { secret ->
+            ReactHTML.h4 { +if (secret.readOnly) "Created with read-only access." else "Created with full access." }
+        }
+        ReactHTML.p { +"Copy the secret value now. You won’t see it again after leaving this page." }
         ReactHTML.div {
             CouplingInput {
                 label = ReactNode("Secret ID")

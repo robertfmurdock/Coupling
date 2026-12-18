@@ -81,3 +81,13 @@ identity can reach the same party commands as an authorized human.
   matched the secret ID. Restricted identities now skip email-based grants
   in direct and list queries. The SDK also reports a denied player save
   instead of always reporting success.
+- 2026-12-18 — Extended the Party Secrets panel and table with access
+  choices, scope guidance and a confirmation tied to the returned secret.
+  Added the `party-secrets` capture fixture using two credentials on a
+  disposable party. The page is loaded fresh without displaying tokens.
+
+## Visual evidence
+
+[Before and after in #3541](https://github.com/robertfmurdock/Coupling/issues/3541)
+show the same fixture at a measured 1280 × 1000 viewport and image size.
+Generated secret IDs differ between runs.

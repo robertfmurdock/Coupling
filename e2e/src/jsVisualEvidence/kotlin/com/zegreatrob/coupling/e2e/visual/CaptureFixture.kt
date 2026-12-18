@@ -4,6 +4,8 @@ import com.zegreatrob.coupling.action.party.SaveContributionCommand
 import com.zegreatrob.coupling.action.party.fire
 import com.zegreatrob.coupling.action.player.SavePlayerCommand
 import com.zegreatrob.coupling.action.player.fire
+import com.zegreatrob.coupling.action.secret.CreateSecretCommand
+import com.zegreatrob.coupling.action.secret.fire
 import com.zegreatrob.coupling.e2e.test.ContributionOverviewPage
 import com.zegreatrob.coupling.e2e.test.TestLogin
 import com.zegreatrob.coupling.e2e.test.sdk
@@ -36,6 +38,8 @@ class CaptureFixture {
     } exercise {
         val manifest = readManifest(manifestPath)
         when (request.fixture) {
+            PARTY_SECRETS_FIXTURE -> capturePartyEvidence(request, manifest, secretsPartyTemplate, ::preparePartySecrets)
+
             CAPTURE_FIXTURE -> capturePartyEvidence(request, manifest, contributionPartyTemplate) { partyId ->
                 prepareContributionOverview(partyId)
             }
@@ -69,6 +73,26 @@ private suspend fun capturePartyEvidence(
     prepare: suspend (PartyId) -> Unit,
 ) = sdk().withDisposableParty(template) { party ->
     captureEvidence(WdioEvidenceBrowser(), request, manifest) { prepare(party.id) }
+}
+
+private val secretsPartyTemplate = PartyDetails(
+    id = PartyId("visual-evidence-party-secrets-v1"),
+    name = "Example team",
+    animationEnabled = false,
+)
+
+private suspend fun preparePartySecrets(partyId: PartyId) {
+    val sdk = sdk()
+    sdk.fire(CreateSecretCommand(partyId, "Automation"))
+    sdk.fire(CreateSecretCommand(partyId, "Reporting", readOnly = true))
+    WebdriverBrowser.setUrl("https://localhost/")
+    TestLogin.login {
+        WebdriverBrowser.setLocation("/${partyId.value}/secrets/")
+        WebdriverBrowser.waitUntil({
+            TestingLibraryBrowser.getByText("Automation").isDisplayed() && TestingLibraryBrowser.getByText("Reporting").isDisplayed()
+        }, timeout = 30000, timeoutMessage = "Party secrets did not become ready")
+    }
+    awaitVisualReadiness()
 }
 
 private suspend fun prepareDeveloperSettings() {
