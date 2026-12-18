@@ -27,6 +27,7 @@ interface ServerCreateSecretCommandDispatcher : CreateSecretCommand.Dispatcher {
         Secret(
             id = SecretId.new(),
             description = description,
+            readOnly = readOnly,
             createdTimestamp = Clock.System.now(),
             lastUsedTimestamp = null,
         ),

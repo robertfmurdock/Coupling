@@ -5,6 +5,8 @@ import com.zegreatrob.coupling.action.pairassignmentdocument.fire
 import com.zegreatrob.coupling.action.party.DeletePartyCommand
 import com.zegreatrob.coupling.action.party.SavePartyCommand
 import com.zegreatrob.coupling.action.party.fire
+import com.zegreatrob.coupling.action.secret.CreateSecretCommand
+import com.zegreatrob.coupling.action.secret.fire
 import com.zegreatrob.coupling.json.JsonCouplingSocketMessage
 import com.zegreatrob.coupling.json.JsonMessage
 import com.zegreatrob.coupling.json.fromJsonString
@@ -151,6 +153,23 @@ class WebsocketTest {
     }
 
     @Test
+    fun readOnlySecretCannotJoinPartyPresence() = asyncSetup.with({
+        object : SocketContext(it) {
+            lateinit var token: String
+        }
+    }) {
+        sdk.fire(SavePartyCommand(party))
+        token = sdk.fire(CreateSecretCommand(party.id, "reporting", readOnly = true))!!.second
+    } exercise {
+        runCatching { couplingSocketSession(token, party.id).also(sockets::add) }
+    } verifyAnd { result ->
+        result.isFailure.assertIsEqualTo(true)
+        openSocket().nextCouplingMessage().assertIsEqualTo(presence(1, username))
+    } teardown {
+        cleanUp()
+    }
+
+    @Test
     fun whenNotAuthorizedForThePartyWillNotTalkToYou() = asyncSetup.with({
         object : SocketContext(it) {
             suspend fun owner() = altAuthorizedSdkDeferred.await()
@@ -198,9 +217,11 @@ private suspend fun couplingSocketSession(
     partyId: PartyId,
 ): DefaultClientWebSocketSession {
     val token = ((user as DispatcherPipeCannon).dispatcher as KtorCouplingSdkDispatcher).getIdTokenFunc()
-    return generalPurposeClient.webSocketSession {
-        url("wss://$SOCKET_HOST/api/websocket?partyId=${partyId.value}&token=$token")
-    }
+    return couplingSocketSession(token, partyId)
+}
+
+private suspend fun couplingSocketSession(token: String, partyId: PartyId): DefaultClientWebSocketSession = generalPurposeClient.webSocketSession {
+    url("wss://$SOCKET_HOST/api/websocket?partyId=${partyId.value}&token=$token")
 }
 
 private suspend fun DefaultClientWebSocketSession.nextText() = withTimeout(2_000) {

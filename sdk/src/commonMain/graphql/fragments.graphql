@@ -58,6 +58,7 @@ fragment UserDetails on User {
 }
 
 fragment PartySecret on PartySecret {
+    readOnly
     id
     partyId
     description

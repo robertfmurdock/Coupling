@@ -111,6 +111,7 @@ type PairingSet {
 }
 
 type PartySecret {
+    readOnly: Boolean!
     id: SecretId!
     partyId: PartyId!
     description: String!
@@ -469,9 +470,11 @@ input GrantDiscordAccessInput {
 input CreateSecretInput {
     partyId: PartyId!
     description: String!
+    readOnly: Boolean
 }
 
 type SecretToken {
+    readOnly: Boolean!
     secretId: SecretId!
     description: String!,
     createdTimestamp: DateTimeISO!

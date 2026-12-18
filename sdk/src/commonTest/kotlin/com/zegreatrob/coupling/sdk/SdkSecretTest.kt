@@ -2,8 +2,14 @@
 
 package com.zegreatrob.coupling.sdk
 
+import com.zegreatrob.coupling.action.CommandResult
+import com.zegreatrob.coupling.action.VoidResult
+import com.zegreatrob.coupling.action.pairassignmentdocument.SavePairAssignmentsCommand
+import com.zegreatrob.coupling.action.pairassignmentdocument.fire
 import com.zegreatrob.coupling.action.party.SavePartyCommand
 import com.zegreatrob.coupling.action.party.fire
+import com.zegreatrob.coupling.action.player.SavePlayerCommand
+import com.zegreatrob.coupling.action.player.fire
 import com.zegreatrob.coupling.action.secret.CreateSecretCommand
 import com.zegreatrob.coupling.action.secret.DeleteSecretCommand
 import com.zegreatrob.coupling.action.secret.fire
@@ -12,12 +18,16 @@ import com.zegreatrob.coupling.model.party.Secret
 import com.zegreatrob.coupling.sdk.gql.GqlQuery
 import com.zegreatrob.coupling.sdk.mapper.toDomain
 import com.zegreatrob.coupling.sdk.schema.CreateSecretsForTwoPartiesMutation
+import com.zegreatrob.coupling.sdk.schema.CurrentPairAssignmentsQuery
 import com.zegreatrob.coupling.sdk.schema.PartyDetailsAndListQuery
 import com.zegreatrob.coupling.sdk.schema.PartyDetailsQuery
+import com.zegreatrob.coupling.sdk.schema.PartyPlayersDetailsQuery
 import com.zegreatrob.coupling.sdk.schema.PartySecretListQuery
 import com.zegreatrob.coupling.sdk.schema.type.CreateSecretInput
+import com.zegreatrob.coupling.stubmodel.stubPairAssignmentDoc
 import com.zegreatrob.coupling.stubmodel.stubPartyDetails
 import com.zegreatrob.coupling.stubmodel.stubPartyId
+import com.zegreatrob.coupling.stubmodel.stubPlayer
 import com.zegreatrob.coupling.stubmodel.uuidString
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.minassert.assertIsNotEqualTo
@@ -33,6 +43,100 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 class SdkSecretTest {
+
+    private class SecretFixture(val readOnly: Boolean = true) {
+        val party = stubPartyDetails()
+        val other = stubPartyDetails()
+        val player = stubPlayer()
+        val pairs = stubPairAssignmentDoc()
+        lateinit var tokenSdk: DispatcherPipeCannon<CouplingSdkDispatcher>
+        lateinit var secret: Secret
+
+        suspend fun issue() {
+            sdk().fire(SavePartyCommand(party))
+            val issued = sdk().fire(CreateSecretCommand(party.id, "reporting", readOnly))!!
+            secret = issued.first
+            tokenSdk = couplingSdk({ issued.second }, buildClient(traceId = Uuid.random()))
+        }
+
+        suspend fun players() = sdk().fire(GqlQuery(PartyPlayersDetailsQuery(party.id)))
+            ?.party?.playerList?.map { it.playerDetails.toDomain().id }
+
+        suspend fun secrets() = sdk().fire(GqlQuery(PartySecretListQuery(party.id)))
+            ?.party?.secretList?.map { it.partySecret.toDomain() }
+    }
+
+    @Test
+    fun readOnlyCanReadCurrentPairsAndRetainsAccessLevelAfterUse() = asyncSetup(SecretFixture()) {
+        issue()
+        sdk().fire(SavePairAssignmentsCommand(party.id, pairs))
+    } exercise {
+        tokenSdk.fire(GqlQuery(CurrentPairAssignmentsQuery(party.id)))?.party?.currentPairingSet to secrets()
+    } verify { (current, stored) ->
+        current?.pairingSetDetails?.toDomain()?.id.assertIsEqualTo(pairs.id)
+        secret.readOnly.assertIsEqualTo(true)
+        stored?.single()?.readOnly.assertIsEqualTo(true)
+        stored?.single()?.lastUsedTimestamp.assertIsNotEqualTo(null)
+    }
+
+    @Test
+    fun readOnlyCannotGainAnotherPartyThroughMatchingPlayerEmail() = asyncSetup(SecretFixture()) {
+        issue()
+        sdk().fire(SavePartyCommand(other))
+        sdk().fire(SavePlayerCommand(other.id, player.copy(email = secret.id.value.toString())))
+    } exercise {
+        tokenSdk.fire(GqlQuery(PartyDetailsAndListQuery(other.id)))
+    } verify { result ->
+        result?.partyList?.map { it.partyDetails.toDomain() }.assertIsEqualTo(listOf(party))
+        result?.party.assertIsEqualTo(null)
+    }
+
+    @Test
+    fun readOnlyCannotSavePlayer() = asyncSetup(SecretFixture()) {
+        issue()
+    } exercise {
+        tokenSdk.fire(SavePlayerCommand(party.id, player)) to players()
+    } verify { (result, ids) ->
+        ids.assertIsEqualTo(emptyList())
+        result.assertIsEqualTo(CommandResult.Unauthorized)
+    }
+
+    @Test
+    fun fullAccessCanSavePlayer() = asyncSetup(SecretFixture(readOnly = false)) {
+        issue()
+    } exercise {
+        tokenSdk.fire(SavePlayerCommand(party.id, player)) to players()
+    } verify { (result, ids) ->
+        ids.assertIsEqualTo(listOf(player.id))
+        result.assertIsEqualTo(VoidResult.Accepted)
+    }
+
+    @Test
+    fun readOnlyCannotDeleteSecret() = asyncSetup(SecretFixture()) {
+        issue()
+    } exercise {
+        tokenSdk.fire(DeleteSecretCommand(party.id, secret.id)) to secrets()
+    } verify { (result, stored) ->
+        stored?.map { it.id }.assertIsEqualTo(listOf(secret.id))
+        result.assertIsEqualTo(CommandResult.Unauthorized)
+    }
+
+    @Test
+    fun readOnlySecretCannotDelegateThroughMultipleMutationFields() = asyncSetup(SecretFixture()) {
+        issue()
+    } exercise {
+        val response = tokenSdk.executeMutation(
+            CreateSecretsForTwoPartiesMutation(
+                CreateSecretInput(party.id, "first"),
+                CreateSecretInput(party.id, "second"),
+            ),
+        )
+        response to secrets()
+    } verify { (response, secrets) ->
+        secrets?.map { it.id }.assertIsEqualTo(listOf(secret.id))
+        (response.data == null).assertIsEqualTo(true)
+        response.errors.isNullOrEmpty().assertIsEqualTo(false)
+    }
 
     @Test
     fun canGenerateSecretThatCanBeUsedInSdk() = asyncSetup(object {
@@ -97,7 +201,7 @@ class SdkSecretTest {
         lateinit var token: String
     }) {
         sdk().fire(SavePartyCommand(party))
-        val result = sdk().fire(CreateSecretCommand(party.id, secretDescription))!!
+        val result = sdk().fire(CreateSecretCommand(party.id, secretDescription, readOnly = true))!!
         secret = result.first
         token = result.second
     } exercise {

@@ -31,6 +31,7 @@ fun userLoadingMiddleware(): Handler = { request, _, next ->
                 userFromSecret(
                     partyId = PartyId("${auth["sub"]}"),
                     secretId = secretId,
+                    readOnly = request.isReadOnlySecret,
                 )
             } else {
                 authCannon(userEmail, request.traceId)
@@ -42,7 +43,7 @@ fun userLoadingMiddleware(): Handler = { request, _, next ->
     }
 }
 
-private suspend fun userFromSecret(partyId: PartyId, secretId: SecretId): UserDetails? {
+private suspend fun userFromSecret(partyId: PartyId, secretId: SecretId, readOnly: Boolean): UserDetails? {
     val secretUserId = secretId.value
     val secretRepository = secretRepository(UserId(secretUserId))
     return if (!secretRepository.save(SecretUsed(partyId, secretId, Clock.System.now()))) {
@@ -55,6 +56,7 @@ private suspend fun userFromSecret(partyId: PartyId, secretId: SecretId): UserDe
             authorizedPartyIds = setOf(partyId),
             stripeCustomerId = null,
             connectSecretId = null,
+            isReadOnlySecret = readOnly,
         )
     }
 }

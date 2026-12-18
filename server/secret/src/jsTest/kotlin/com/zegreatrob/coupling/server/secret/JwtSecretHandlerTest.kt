@@ -27,6 +27,20 @@ class JwtSecretHandlerTest {
     private val testSecretSigningSecret = Random.nextBytes(256).decodeToString()
 
     @Test
+    fun readOnlyPartyTokenFailsNormalAudienceValidation() = asyncSetup(object : JwtSecretHandler {
+        override val secretIssuer = "test-issuer"
+        override val secretAudience = "https://test.coupling.zegreatrob.com"
+        override val secretSigningSecret = testSecretSigningSecret
+        lateinit var token: String
+    }) {
+        token = createSecret(stubPartyId().with(stubSecret().copy(readOnly = true)))
+    } exercise {
+        validateSubject(token)
+    } verify { result ->
+        result.assertIsEqualTo(null)
+    }
+
+    @Test
     fun canGeneratePartySecretValue() = asyncSetup(object : JwtSecretHandler {
         override val secretIssuer: String = "test-issuer"
         override val secretAudience: String = "https://test.coupling.zegreatrob.com"

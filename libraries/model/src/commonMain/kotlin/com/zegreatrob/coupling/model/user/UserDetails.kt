@@ -31,4 +31,5 @@ data class UserDetails(
     val authorizedPartyIds: Set<PartyId>,
     val stripeCustomerId: String?,
     var connectSecretId: SecretId?,
+    val isReadOnlySecret: Boolean = false,
 )

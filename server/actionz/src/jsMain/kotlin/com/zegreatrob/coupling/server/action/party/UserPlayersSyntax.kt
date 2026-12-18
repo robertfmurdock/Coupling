@@ -6,5 +6,9 @@ import com.zegreatrob.coupling.repository.player.PlayerListGetByEmail
 
 interface UserPlayersSyntax : UserIdProvider {
     val playerRepository: PlayerListGetByEmail
-    suspend fun UserDetails.loadPlayers() = playerRepository.getPlayersByEmail(listOf(email) + connectedEmails)
+    suspend fun UserDetails.loadPlayers() = if (isReadOnlySecret) {
+        emptyList()
+    } else {
+        playerRepository.getPlayersByEmail(listOf(email) + connectedEmails)
+    }
 }

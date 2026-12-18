@@ -27,11 +27,12 @@ class CreateSecretCommandTest {
         val partyId = stubPartyId()
         val description = uuidString()
     }) exercise {
-        perform(CreateSecretCommand(partyId, description))
+        perform(CreateSecretCommand(partyId, description, readOnly = true))
     } verify { result ->
         val (secret, token) = result
         token.assertIsEqualTo(expectedSecretToken)
         secret.description.assertIsEqualTo(description)
+        secret.readOnly.assertIsEqualTo(true)
         secretRepository.getSecrets(partyId).elements
             .assertIsEqualTo(listOf(secret))
         spy.spyReceivedValues

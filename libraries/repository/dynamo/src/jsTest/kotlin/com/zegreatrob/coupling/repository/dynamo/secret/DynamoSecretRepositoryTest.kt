@@ -6,6 +6,7 @@ import com.zegreatrob.coupling.model.party.SecretUsed
 import com.zegreatrob.coupling.model.party.with
 import com.zegreatrob.coupling.model.partyRecord
 import com.zegreatrob.coupling.model.user.UserId
+import com.zegreatrob.coupling.repository.dynamo.DynamoSecretJsonMapping
 import com.zegreatrob.coupling.repository.dynamo.now
 import com.zegreatrob.coupling.repository.dynamo.pairs.months
 import com.zegreatrob.coupling.repository.dynamo.pairs.years
@@ -19,11 +20,23 @@ import com.zegreatrob.minassert.assertContains
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.async.asyncSetup
 import kotools.types.text.toNotBlankString
+import kotlin.js.json
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 class DynamoSecretRepositoryTest {
+
+    @Test
+    fun legacySecretRetainsFullAccess() = asyncSetup(object : DynamoSecretJsonMapping {
+        override val userId = UserId.new()
+        override val clock = MagicClock()
+        val record = json("id" to uuidString())
+    }) exercise {
+        record.toSecret()
+    } verify { result ->
+        result?.readOnly.assertIsEqualTo(false)
+    }
 
     @Test
     fun recordingUseOfActiveSecretReturnsTrueAndUpdatesTimestamp() = asyncSetup(object {

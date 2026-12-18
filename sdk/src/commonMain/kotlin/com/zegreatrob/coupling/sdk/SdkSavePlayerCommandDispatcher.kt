@@ -1,8 +1,9 @@
 package com.zegreatrob.coupling.sdk
 
 import com.apollographql.apollo.api.Optional.Companion.presentIfNotNull
-import com.zegreatrob.coupling.action.VoidResult
+import com.zegreatrob.coupling.action.CommandResult
 import com.zegreatrob.coupling.action.player.SavePlayerCommand
+import com.zegreatrob.coupling.action.voidResult
 import com.zegreatrob.coupling.model.party.PartyElement
 import com.zegreatrob.coupling.model.party.with
 import com.zegreatrob.coupling.model.player.Player
@@ -15,7 +16,8 @@ interface SdkSavePlayerCommandDispatcher :
     GqlTrait {
     override suspend fun perform(command: SavePlayerCommand) = with(command) {
         SavePlayerMutation(partyId.with(player).input()).execute()
-        VoidResult.Accepted
+            .data?.savePlayer?.voidResult()
+            ?: CommandResult.Unauthorized
     }
 }
 

@@ -70,3 +70,14 @@ identity can reach the same party commands as an authorized human.
 
 - 2026-12-18 — Planned independently of dashboard authentication. Limit
   the choice to whether the integration can write.
+- 2026-12-18 — Added optional `readOnly` to creation and returned it on
+  creation and listing. Missing input and legacy records mean full access.
+  The JWT audience binds the restriction at issuance. Only HTTP accepts the
+  additional audience. Older servers, both socket token paths and user-link
+  validation reject it. HTTP still checks the active record and records use.
+  The restricted GraphQL schema omits the mutation root, including prerelease
+  and non-party commands. Slack uses independent signature verification.
+- Endpoint investigation exposed a second party when its player email
+  matched the secret ID. Restricted identities now skip email-based grants
+  in direct and list queries. The SDK also reports a denied player save
+  instead of always reporting success.

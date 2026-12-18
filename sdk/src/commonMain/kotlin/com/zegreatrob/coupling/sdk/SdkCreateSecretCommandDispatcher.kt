@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.sdk
 
+import com.apollographql.apollo.api.Optional
 import com.zegreatrob.coupling.action.secret.CreateSecretCommand
 import com.zegreatrob.coupling.model.party.Secret
 import com.zegreatrob.coupling.sdk.gql.GqlTrait
@@ -18,11 +19,13 @@ interface SdkCreateSecretCommandDispatcher :
     private fun createSecretInput(command: CreateSecretCommand) = CreateSecretInput(
         partyId = command.partyId,
         description = command.description,
+        readOnly = Optional.present(command.readOnly),
     )
 }
 
 internal fun CreateSecretMutation.CreateSecret.toDomain(): Pair<Secret, String> = Secret(
     id = secretId,
+    readOnly = readOnly,
     description = description,
     createdTimestamp = createdTimestamp,
     lastUsedTimestamp = lastUsedTimestamp,

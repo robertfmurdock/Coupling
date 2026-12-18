@@ -8,6 +8,7 @@ fun GqlPartySecret.toModel(): PartyRecord<Secret> = PartyRecord(
     partyId.with(
         Secret(
             id = id,
+            readOnly = readOnly,
             createdTimestamp = createdTimestamp,
             description = description,
             lastUsedTimestamp = lastUsedTimestamp,
@@ -20,6 +21,7 @@ fun GqlPartySecret.toModel(): PartyRecord<Secret> = PartyRecord(
 
 fun PartyRecord<Secret>.toSerializable() = GqlPartySecret(
     id = data.element.id,
+    readOnly = data.element.readOnly,
     createdTimestamp = data.element.createdTimestamp,
     lastUsedTimestamp = data.element.lastUsedTimestamp,
     description = data.element.description,

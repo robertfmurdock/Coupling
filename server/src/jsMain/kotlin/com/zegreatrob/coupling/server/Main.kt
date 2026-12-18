@@ -19,7 +19,7 @@ internal fun buildApp(communicator: SocketCommunicator? = null) = express().appl
             next()
         }
     }
-    middleware()
+    middleware(allowReadOnly = true)
     routes()
 }
 

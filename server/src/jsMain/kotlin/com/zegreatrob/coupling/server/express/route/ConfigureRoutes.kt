@@ -4,6 +4,7 @@ import com.zegreatrob.coupling.server.CommandDispatcher
 import com.zegreatrob.coupling.server.external.express.Express
 import com.zegreatrob.coupling.server.external.express.raw
 import com.zegreatrob.coupling.server.external.express.urlencoded
+import com.zegreatrob.coupling.server.external.graphql.GraphQLSchema
 import com.zegreatrob.coupling.server.external.graphql.http.GqlHttpExpressOptions
 import com.zegreatrob.coupling.server.external.graphql.http.createHandler
 import com.zegreatrob.coupling.server.graphql.unifiedSchema
@@ -23,16 +24,21 @@ fun Express.routes() {
     )
     all("/api/*path", apiGuard())
     use("/api/graphql", urlencoded(json("extended" to true)), com.zegreatrob.coupling.server.external.express.json())
-    use(
-        "/api/graphql",
-        createHandler(
-            GqlHttpExpressOptions(
-                schema = unifiedSchema(),
-                context = { request -> CouplingContext(request.raw.scope, request.raw.commandDispatcher) },
-            ),
-        ),
-    )
+    val schema = unifiedSchema()
+    val full = graphqlHandler(schema)
+    val readOnly = graphqlHandler(GraphQLSchema(schema.toConfig().add(json("mutation" to null))))
+    use("/api/graphql") { request, response, next ->
+        val handler = if (request.isReadOnlySecret) readOnly else full
+        handler(request, response, next)
+    }
     get("*path", indexRoute())
 }
+
+private fun graphqlHandler(schema: GraphQLSchema) = createHandler(
+    GqlHttpExpressOptions(
+        schema = schema,
+        context = { request -> CouplingContext(request.raw.scope, request.raw.commandDispatcher) },
+    ),
+)
 
 data class CouplingContext(val scope: CoroutineScope, val commandDispatcher: CommandDispatcher)

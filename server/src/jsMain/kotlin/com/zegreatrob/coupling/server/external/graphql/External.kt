@@ -6,7 +6,9 @@ package com.zegreatrob.coupling.server.external.graphql
 import kotlinx.js.JsPlainObject
 import kotlin.js.Json
 
-external class GraphQLSchema(config: Json)
+external class GraphQLSchema(config: Json) {
+    fun toConfig(): Json
+}
 
 external class GraphQLScalarType<T>(config: GraphQLScalarTypeConfig<T>)
 

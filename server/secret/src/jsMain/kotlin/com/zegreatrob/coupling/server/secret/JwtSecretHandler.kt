@@ -29,6 +29,7 @@ interface JwtSecretHandler :
         subject = secret.partyId.value,
         secretId = secret.element.id,
         exp = null,
+        audience = if (secret.element.readOnly) readOnlyAudience(secretAudience) else secretAudience,
     )
 
     override suspend fun createSecret(secret: Pair<NotBlankString, SecretId>): String = jwt(
@@ -37,8 +38,8 @@ interface JwtSecretHandler :
         "2h",
     )
 
-    private suspend fun jwt(subject: NotBlankString, secretId: SecretId, exp: String?): String = SignJWT(customClaims(secretId))
-        .setAudience(secretAudience)
+    private suspend fun jwt(subject: NotBlankString, secretId: SecretId, exp: String?, audience: String = secretAudience): String = SignJWT(customClaims(secretId))
+        .setAudience(audience)
         .setSubject(subject.toString())
         .setIssuedAt()
         .also { if (exp != null) it.setExpirationTime(exp) }
@@ -75,6 +76,8 @@ interface JwtSecretHandler :
         null
     }
 }
+
+fun readOnlyAudience(audience: String) = "$audience/read-only"
 
 external class TextEncoder {
     fun encode(input: String = definedExternally): Uint8Array<*>

@@ -202,7 +202,7 @@ class CurrentPartyDispatcher(
     private suspend fun PartyId.currentUserIsAuthorized(): Boolean = loadCurrentConnectedUsers()
         .any { it.userIsAuthorized(this) }
 
-    private suspend fun UserDetails.userIsAuthorized(partyId: PartyId) = authorizedPartyIds.contains(partyId) || userIsAlsoPlayer()
+    private suspend fun UserDetails.userIsAuthorized(partyId: PartyId) = authorizedPartyIds.contains(partyId) || (!isReadOnlySecret && userIsAlsoPlayer())
 
     private suspend fun UserDetails.userIsAlsoPlayer() = players()
         .flatMap { it.additionalEmails + it.email }
