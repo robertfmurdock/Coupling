@@ -4,6 +4,8 @@
 
 ## Time
 
+**Started:** 2026-12-18 12:20 EST (local clock).
+
 **Initial estimate (2026-12-18, low confidence):** 4 hours.
 
 Covers contract review, a focused local browser experiment and a recommendation.
