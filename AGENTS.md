@@ -5,6 +5,16 @@ client, backend services, and shared libraries.
 
 ## Contribution Protocol
 
+**Integrate continuously. Expose deliberately.** Assume every commit will be
+pushed to `master` and released immediately. Even a technically correct change
+can be unsafe to release if it exposes users to behavior that hasn't received
+the appropriate review.
+
+Before every commit, including intermediate ones, answer this question in
+your review. **If this commit went live right now, what would change for
+existing users, and has that change been authorized?** If authorization is
+missing or unclear, preserve the existing experience until approval.
+
 Deliver meaningful features as small, independently releasable test-plus-
 implementation commits. Start each commit subject for card work with its card in
 brackets, for example `[CPL-94] Publish the JVM CLI download`. Use one card per
