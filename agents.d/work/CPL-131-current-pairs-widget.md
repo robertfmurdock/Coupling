@@ -6,9 +6,8 @@
 
 **Initial estimate (2026-12-18, low confidence):** 3 days.
 
-Covers a compact renderer, refresh behavior, avatar integration, packaging
-and a real board trial. Assumes dashboard image permissions are available
-for final verification. Excludes waiting for that feature. Expect Kotlin
+Covers a compact renderer, refresh behavior, avatar fallbacks, packaging
+and a real board trial under the existing sandbox. Expect Kotlin
 build and browser test waits. The largest uncertainty is how much existing
 card presentation fits a self-contained module. [CPL-128](../work_completed/CPL-128-current-pairs-dashboard-panel.md)
 tested the earlier sandbox only and offers little implementation timing evidence.
@@ -50,7 +49,8 @@ history. Never embed the secret in client assets, board YAML or screenshots.
    `config.resource` as the party ID variable through `request(body)`.
    The dashboard adds the bearer. Coupling enforces party access.
    Select only fields needed for the cards. Use the roster and snapshot
-   IDs internally. Show names grouped with their avatars.
+   IDs internally. Show grouped names immediately. Use familiar avatars
+   where permitted and a local fallback wherever an image is unavailable.
 5. The widget owns refresh. Start with one request every 30 seconds per
    mounted panel, no overlaps. Stop on teardown and ignore late results.
    Clear names on denied or failed reads, including GraphQL errors in HTTP
@@ -67,13 +67,10 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   on the next poll. Distinguish an authorized empty set from unavailable
   data. Check wrong-party credentials, revocation, stale responses and
   recovery. Verify the old names and images disappear together.
-- With [dashboard image approval](https://github.com/robertfmurdock/ze-great-dashboard/issues/109),
-  show familiar avatars from reviewed providers. Respect disabled third-party
-  avatars. Use a local fallback when permission is withheld, an image fails
-  or a custom origin is unapproved. Review [PlayerCard](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/player/PlayerCard.kt)
-  URL inputs before reuse. Some providers receive raw email today. Document
-  exactly what leaves the frame and avoid sending raw email by default.
-  Demonstrate allowed and blocked loads in the actual frame.
+- Run the panel in the current sandbox with all external images blocked.
+  Verify that each card remains legible with a local fallback and that
+  loading or losing an avatar never delays a rotation or marks a successful
+  reading as failed. Respect disabled third-party avatars.
 - Install from the built distribution using the documented steps. Verify
   integrity against served bytes, cross-origin downloads, independent loading
   without the app shell or external scripts, and immutable publication on
@@ -86,10 +83,7 @@ history. Never embed the secret in client assets, board YAML or screenshots.
 2. Deliver a locally installable prerelease widget with the compact cards,
    local fallback, live query, refresh and failure states. Exercise it in
    the sibling checkout. Reuse page presentation where it fits the sandbox.
-3. Add approved avatars and verify disclosure and fallback against the
-   implemented image contract. Issue #109 is open. Keep this step pending
-   until the dashboard supports it.
-4. Integrate the reviewed package into client publication with the install
+3. Integrate the reviewed package into client publication with the install
    example and artifact checks. Verify a clean install from release output.
 
 ## Execution Log
@@ -98,3 +92,9 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   CPL-129 supplies read-only credentials. This replaces the need for the
   new display API proposed in CPL-128 for boards with a trusted audience.
   Keep the requested party explicit and leave credentials with the host.
+- 2026-12-18 — [Dashboard #109](https://github.com/robertfmurdock/ze-great-dashboard/issues/109)
+  would allow more avatars to load. The widget can ship and this card can
+  close under the current image policy. If enabling external providers,
+  review [PlayerCard](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/player/PlayerCard.kt)
+  URL inputs, disclose what leaves the frame and avoid sending raw email
+  by default.
