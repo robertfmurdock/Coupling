@@ -81,6 +81,10 @@ application layers, in the same outside-in order:
 For a refactor or investigation, the test walkthrough becomes an evidence
 walkthrough: the check or measurement behind each claim.
 
+- **Release state.** For user-visible changes, answer “What will users see
+  with `ENABLE_PRERELEASE_FEATURES` disabled?” Link to code or a test that
+  demonstrates that behavior. If the change is already visible with the flag
+  disabled, identify the owner's approval for promotion.
 - **Component map.** Expand the Feature Flow with the meaningful components
   added or materially changed by the card. Say what the card introduced,
   extracted from existing code, or changed in place. Identify reused components

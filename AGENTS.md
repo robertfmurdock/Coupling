@@ -40,12 +40,19 @@ release, and remove obsolete declarations, wiring, and documentation with it.
 Record on the owning work card what changed, which use was the last, and how
 you verified it was gone.
 
-Before tests, call the shot: state the behavior, affected boundary, proposed
-contract/design, scenarios, and expected failure. After confirming a meaningful
-failure and before production edits, state the smallest implementation, ownership,
-and data flow. Use concise prose or a diagram when useful. These are visible
-updates, not approval gates; continue within agreed scope and resolve material
-ambiguity or scope changes with the user.
+Gate new user-visible UI changes behind the shared `ENABLE_PRERELEASE_FEATURES`
+flag. Preserve the existing experience when the flag is disabled. Incorporate
+the owner's feedback and remove the gate only after the owner approves promotion.
+
+Before writing or running tests, call the shot. State the behavior, affected boundary,
+proposed contract/design, scenarios, and expected failure. For user-visible
+changes, describe what users will see with `ENABLE_PRERELEASE_FEATURES` enabled
+and what they will see with it disabled.
+
+After confirming a meaningful failure and before production edits, state the
+smallest implementation, ownership, and data flow. Use concise prose or a
+diagram when useful. Continue after these updates within the agreed scope.
+Resolve material ambiguity or scope changes with the user.
 
 Run focused checks during red–green–refactor, then `./gradlew check` and review the
 complete slice before committing. Commit passing tests and implementation together
