@@ -14,7 +14,7 @@ kotlin-test = "org.jetbrains.kotlin:kotlin-test:2.5.0"
 kotlin-wrappers-bom = "org.jetbrains.kotlin-wrappers:kotlin-wrappers-bom:2026.12.2"
 kotlincrypto-hash-bom = "org.kotlincrypto.hash:bom:0.8.0"
 kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "kotlinx" }
-kotlinx-datetime = "org.jetbrains.kotlinx:kotlinx-datetime:0.8.0-0.6.x-compat"
+kotlinx-datetime = "org.jetbrains.kotlinx:kotlinx-datetime:0.9.0-0.6.x-compat"
 kotlinx-serialization-bom = "org.jetbrains.kotlinx:kotlinx-serialization-bom:1.13.0"
 kotools-types = { module = "org.kotools:types", version.ref = "kotools" }
 kotools-types-kotlinx-serialization = { module = "org.kotools:types-kotlinx-serialization", version.ref = "kotools" }
@@ -25,17 +25,17 @@ log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "lo
 log4j-slf4j2-impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl", version.ref = "log4j" }
 slf4j-simple = "org.slf4j:slf4j-simple:2.0.20"
 testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.7.33"
-tools-bom = "com.zegreatrob.tools:tools-bom:5.7.1"
+tools-bom = "com.zegreatrob.tools:tools-bom:5.9.0"
 
 [plugins]
 apollo = "com.apollographql.apollo:5.2.0"
 distribution-sha = "com.github.sghill.distribution-sha:0.4.0"
 gradle-docker-compose = "com.avast.gradle.docker-compose:0.17.21"
 seskar = "io.github.turansky.seskar:4.70.0"
-tools-certifier = "com.zegreatrob.tools.certifier:5.7.1"
-tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:5.7.1"
-tools-digger = "com.zegreatrob.tools.digger:5.7.1"
-tools-work-cards = "com.zegreatrob.tools.work-cards:5.7.1"
+tools-certifier = "com.zegreatrob.tools.certifier:5.9.0"
+tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:5.9.0"
+tools-digger = "com.zegreatrob.tools.digger:5.9.0"
+tools-work-cards = "com.zegreatrob.tools.work-cards:5.9.0"
 version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
 
 [versions]
