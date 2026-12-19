@@ -26,7 +26,8 @@ import js.objects.Object
 import js.objects.recordOf
 import js.objects.unsafeJso
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import react.Key
@@ -188,7 +189,8 @@ internal fun dateContributionCountByStory(
     byPercent: Boolean,
 ): LinePoint = Object.assign(
     LinePoint(
-        x = date.atTime(0, 0).toInstant(TimeZone.currentSystemDefault()).toJSDate().getTime(),
+        x = date.atTime(0, 0).toInstant(TimeZoneContext.System.currentTimeZone(), TransitionHandler.USE_OFFSET_BEFORE)
+            .toJSDate().getTime(),
         y = 0.0,
     ),
     dateContributions.fold(recordOf<String, Double>()) { record, contribution ->

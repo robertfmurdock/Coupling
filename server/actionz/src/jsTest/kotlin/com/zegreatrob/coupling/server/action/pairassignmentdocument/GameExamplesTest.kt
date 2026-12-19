@@ -26,7 +26,8 @@ import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.action.ActionCannon
 import com.zegreatrob.testmints.async.asyncSetup
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import kotools.types.collection.NotEmptyList
 import kotools.types.collection.notEmptyListOf
@@ -259,4 +260,7 @@ private fun CouplingPair.toPinnedPair() = PinnedCouplingPair(toPinnedPlayers())
 
 private fun CouplingPair.toPinnedPlayers() = toNotEmptyList().map { player -> player.withPins(emptyList()) }
 
-private fun dateTime(year: Int, month: Int, day: Int) = LocalDateTime(year, month, day, 0, 0, 0).toInstant(TimeZone.currentSystemDefault())
+private fun dateTime(year: Int, month: Int, day: Int) = LocalDateTime(year, month, day, 0, 0, 0).toInstant(
+    TimeZoneContext.System.currentTimeZone(),
+    TransitionHandler.USE_OFFSET_BEFORE,
+)

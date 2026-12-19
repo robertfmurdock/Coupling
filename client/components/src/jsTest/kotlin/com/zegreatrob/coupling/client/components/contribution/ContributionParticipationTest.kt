@@ -8,7 +8,8 @@ import com.zegreatrob.coupling.stubmodel.stubPlayer
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.setup
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlin.js.Json
@@ -167,4 +168,5 @@ private fun <T> withNodeTimeZone(timeZone: String, exercise: () -> T): T {
 
 private fun Player.series(qualifier: String? = null) = ParticipationSeries("player-${id.value}", displayName, qualifier)
 
-internal fun localNoon(day: Int) = LocalDate(2026, 7, day).atTime(12, 0).toInstant(TimeZone.currentSystemDefault())
+internal fun localNoon(day: Int) = LocalDate(2026, 7, day).atTime(12, 0)
+    .toInstant(TimeZoneContext.System.currentTimeZone(), TransitionHandler.USE_OFFSET_BEFORE)

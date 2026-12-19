@@ -1,7 +1,7 @@
 package com.zegreatrob.coupling.client.components
 
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
@@ -19,4 +19,4 @@ private val dateTimeFormat = LocalDateTime.Format {
     day()
 }
 
-fun Instant.format() = dateTimeFormat.format(toLocalDateTime(TimeZone.currentSystemDefault()))
+fun Instant.format() = dateTimeFormat.format(toLocalDateTime(TimeZoneContext.System.currentTimeZone()))
