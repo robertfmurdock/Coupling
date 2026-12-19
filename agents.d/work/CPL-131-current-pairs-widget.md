@@ -4,6 +4,8 @@
 
 ## Time
 
+Started 2026-12-18 21:37 EST.
+
 **Initial estimate (2026-12-18, low confidence):** 3 days.
 
 Covers a compact renderer, refresh behavior, avatar fallbacks, packaging
