@@ -298,3 +298,19 @@ history. Never embed the secret in client assets, board YAML or screenshots.
 - The authenticated board, owner visual review and hosted checks remain
   open. No deployment or promotion. The dashboard validator accepted the
   restricted example in prerelease mode and rejected it in stable mode.
+
+### 2026-12-18 — Derive sandbox exports from the widget
+
+- Removed the second package and export inventory. The page’s existing
+  cdn.settings.json identifies externals. During module loading Vite walks
+  the widget’s local dependencies and uses its parser to collect their named
+  and default imports. The final emitted graph still determines the files
+  to pin. This keeps discovery separate from hashing and handles aliases
+  using the imported name. Namespace imports from CDN packages would need
+  different CommonJS handling and currently fail with a build diagnostic.
+- A temporary import of React’s version and marked reproduced the missing
+  package error with the old config. The new build supplied both bindings
+  without a config edit. Removed the probe. The normal package compared
+  byte-for-byte equal to the previous build, including every pin. The
+  fixture now checks resolved module URLs against the pinned files so a
+  locally installed npm dependency cannot mask a missing mapping.

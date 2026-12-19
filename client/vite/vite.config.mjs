@@ -51,35 +51,64 @@ function generateCdnInformation(isServing, cdnJsonPath) {
 
 // The page uses its CDN import map. The sandbox maps those same specifiers
 // to pinned modules emitted from the installed packages in this build.
-const widgetPackages = {
-    react: "Fragment, createContext, useCallback, useLayoutEffect, useRef",
-    "react/jsx-runtime": "jsx, jsxs",
-    "react-dom": "flushSync",
-    "react-dom/client": "createRoot",
-    "@emotion/css": "css, cx",
-    fitty: "default",
+async function collectWidgetImports(context, entry, cdnSettings) {
+    const packages = new Map()
+    const modules = new Set([entry])
+    for (const id of modules) {
+        const module = await context.load({id, resolveDependencies: true})
+        for (const dependency of [...module.importedIds, ...module.dynamicallyImportedIds]) {
+            if (!Object.hasOwn(cdnSettings, dependency)) modules.add(dependency)
+        }
+        if (!module.importedIds.some(name => Object.hasOwn(cdnSettings, name))) continue
+        for (const statement of context.parse(module.code).body) {
+            if (statement.type !== "ImportDeclaration") continue
+            const name = statement.source.value
+            if (!Object.hasOwn(cdnSettings, name)) continue
+            const bindings = packages.get(name) ?? new Set()
+            for (const specifier of statement.specifiers) {
+                if (specifier.type === "ImportNamespaceSpecifier") {
+                    context.error(`Use named or default imports from ${name} in the widget (${id})`)
+                }
+                bindings.add(specifier.imported?.name ?? "default")
+            }
+            packages.set(name, bindings)
+        }
+    }
+    return packages
 }
 
-function currentPairsWidget() {
+function currentPairsWidget(cdnSettings) {
     const vendor = new Map()
     let entry
+    let packages
     return {
         name: "current-pairs",
         apply: "build",
         buildStart() {
-            const chunk = (name, id) => this.emitFile({type: "chunk", name, id, preserveSignature: "strict"})
-            entry = chunk("current-pairs", path.resolve("kotlin/current-pairs.mjs"))
-            for (const name of Object.keys(widgetPackages)) {
-                vendor.set(name, chunk(name.replace(/[@/]/g, "-"), "widget:" + name))
-            }
+            entry = this.emitFile({
+                type: "chunk", name: "current-pairs", id: "virtual:current-pairs", preserveSignature: "strict",
+            })
         },
         resolveId(id) {
-            if (id.startsWith("widget:")) return id
+            if (id === "virtual:current-pairs" || id.startsWith("widget:")) return id
         },
-        load(id) {
+        async load(id) {
+            // Rolldown permits this.load during module loading, before chunking.
+            if (id === "virtual:current-pairs") {
+                const source = path.resolve("kotlin/current-pairs.mjs")
+                packages = await collectWidgetImports(this, source, cdnSettings)
+                for (const name of packages.keys()) {
+                    vendor.set(name, this.emitFile({
+                        type: "chunk", name: name.replace(/[@/]/g, "-"), id: "widget:" + name, preserveSignature: "strict",
+                    }))
+                }
+                return `export {render} from ${JSON.stringify(source)}`
+            }
             if (id.startsWith("widget:")) {
                 const name = id.slice(7)
-                return `export {${widgetPackages[name]}} from "${name}"`
+                // Wildcard re-exports lose CommonJS named exports.
+                const bindings = [...packages.get(name)].sort().join(", ")
+                return `export {${bindings}} from ${JSON.stringify(name)}`
             }
         },
         generateBundle(options, bundle) {
@@ -141,7 +170,7 @@ export default defineConfig(async ({command, mode}) => {
             },
         },
         plugins: [
-            currentPairsWidget(),
+            currentPairsWidget(cdnSettings),
             createHtmlPlugin({
                 template: 'index.html',
                 inject: {

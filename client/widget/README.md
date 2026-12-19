@@ -24,11 +24,13 @@ the application root also starts the app. Both use the same roster lookup,
 group layout, PlayerCard and CardHeader. The widget supplies the portrait
 slot to avoid app-only assets and email-based requests.
 
-The page keeps its CDN import map. For the frame, Vite emits the named
-exports listed in `widgetPackages` from the installed packages. If a shared
-component needs another external export, include it there and exercise the
-built entry with `:client:testCurrentPairsWidget`. The package task follows
-the graph Vite recorded and pins the resulting bytes without rebundling.
+The page keeps its CDN import map. Vite follows the widget’s modules and
+collects named and default imports from packages in `cdn.settings.json`.
+It emits those bindings from installed packages for the sandbox. Use named
+or default imports for these dependencies so Vite can generate explicit
+CommonJS re-exports. The package task pins the final reachable chunks.
+Run `:client:testCurrentPairsWidget` to load the result through the manifest
+mappings and check that every loaded module is pinned.
 
 ## Prepare a restricted board
 

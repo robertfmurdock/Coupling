@@ -12,13 +12,21 @@ const {window} = new JSDOM('<main></main>')
 Object.assign(globalThis, {window, document: window.document, IS_JSDOM: true})
 const local = file => pathToFileURL(join(directory, basename(file.url))).href
 const mappings = new Map(widget.imports.filter(file => file.name).map(file => [file.name, local(file)]))
+const loaded = new Set()
 const hooks = registerHooks({
     resolve(name, context, next) {
-        return mappings.has(name) ? {shortCircuit: true, url: mappings.get(name)} : next(name, context)
+        const url = mappings.get(name) ?? next(name, context).url
+        loaded.add(url)
+        return {shortCircuit: true, url}
     },
 })
 const {render} = await import(local(widget))
 hooks.deregister()
+
+test('the widget loads only pinned files through the manifest mappings', () => {
+    const pinned = new Set([widget, ...widget.imports].map(local))
+    for (const url of loaded) assert.ok(pinned.has(url), 'Unpinned module ' + url)
+})
 
 const player = (id, name) => ({id, name})
 const ada = player('a', 'Ada')
