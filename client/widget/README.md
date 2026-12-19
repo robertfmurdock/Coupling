@@ -1,8 +1,20 @@
 # Current Pairs package review
 
 Run `./gradlew :client:testCurrentPairsWidget` from Coupling. It builds
-`client/build/current-pairs/` and checks the module and package. This is a local
-preview. The asset URLs are publication targets and may not serve these bytes yet.
+`client/build/current-pairs/` and checks the module and package. Regular client
+releases publish the package under
+`https://assets.zegreatrob.com/coupling/widgets/current-pairs/`. Append
+`<client-version>/manifest.json`, `<client-version>/manifest.integrity`,
+`<client-version>/board.yaml` or `<client-version>/grants.json`. Code and
+policy live directly under the package root, keyed by content. Use the
+released examples together from one version. Local output may be newer.
+
+Before installation verify that the dedicated CDN path is configured.
+The default client CORS rule excludes sandbox frames. Require credential-free
+CORS for the null origin on 200 and 304, no-referrer, JavaScript MIME,
+no-cache on code and no-store on the policy. These are separate from
+write-once publication. A content-addressed key can still require a browser
+to revalidate its cached copy.
 
 ## Prepare a restricted board
 

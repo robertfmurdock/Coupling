@@ -13,7 +13,7 @@ function artifact(source, extension) {
     const name = 'current-pairs-' + hash.toString('hex') + extension
     write(name, bytes)
     return {
-        url: 'https://assets.zegreatrob.com/coupling/shared/assets/' + name,
+        url: 'https://assets.zegreatrob.com/coupling/widgets/current-pairs/' + name,
         integrity: pin(hash),
     }
 }

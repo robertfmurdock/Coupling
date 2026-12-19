@@ -18,7 +18,7 @@ test('the operator pin covers the manifest and both published files', () => {
     assert.deepEqual(readdirSync(directory).sort(),
         ['board.yaml', 'grants.json', 'manifest.json', 'manifest.integrity', ...files.map(file => basename(file.url))].sort())
     for (const {url, integrity} of files) {
-        assert.equal(url, 'https://assets.zegreatrob.com/coupling/shared/assets/' + basename(url))
+        assert.equal(url, 'https://assets.zegreatrob.com/coupling/widgets/current-pairs/' + basename(url))
         assert.equal(pin(read(basename(url))), integrity)
     }
     assert.deepEqual(read(basename(widget.url)), readFileSync('current-pairs.mjs'))

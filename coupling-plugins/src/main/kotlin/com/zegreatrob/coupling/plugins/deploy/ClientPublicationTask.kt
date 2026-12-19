@@ -34,6 +34,10 @@ abstract class ClientPublicationTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sourceDirectory: DirectoryProperty
 
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val currentPairsDirectory: DirectoryProperty
+
     @get:Input
     abstract val bucket: Property<String>
 
@@ -86,7 +90,22 @@ abstract class ClientPublicationTask : DefaultTask() {
             }
         }
         logger.lifecycle("Client asset verification: ${elapsedSeconds(verificationStarted)} s")
+        publishCurrentPairs(objects)
         objects.put(index, "coupling/${version.get()}/index.html", contentType(index))
+    }
+
+    private fun publishCurrentPairs(objects: ImmutableS3Objects) {
+        val directory = currentPairsDirectory.get().asFile
+        val root = "coupling/widgets/current-pairs"
+        val files = directory.listFiles().orEmpty()
+        val entry = files.single { it.extension == "js" }
+        val policy = files.single { it.extension == "txt" }
+        objects.put(entry, "$root/${entry.name}", "text/javascript", "no-cache")
+        objects.put(policy, "$root/${policy.name}", "text/plain", "no-store")
+        for (name in listOf("manifest.json", "manifest.integrity", "board.yaml", "grants.json")) {
+            val file = directory.resolve(name)
+            objects.put(file, "$root/${version.get()}/$name", contentType(file), "no-cache")
+        }
     }
 
     private fun verifyAsset(s3: S3Client, file: File, key: String) {
@@ -109,6 +128,7 @@ private fun elapsedSeconds(started: Long): Long = TimeUnit.NANOSECONDS.toSeconds
 
 private fun contentType(file: File): String = when (file.extension.lowercase()) {
     "js", "mjs" -> "text/javascript"
+    "integrity", "yaml" -> "text/plain"
     "css" -> "text/css"
     "html" -> "text/html"
     "json", "map" -> "application/json"

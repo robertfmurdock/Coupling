@@ -208,3 +208,41 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   party, real rotation and revocation, page comparison, trusted HTTPS cache
   trial and immutable release retry. Check hosted headers before promising
   installation. This package is outside the release directory.
+
+### 2026-12-18 — Dedicated CDN path and transfer cost
+
+- Owner selected a dedicated path on the client CDN. A read-only GET of
+  rolldown-runtime-Dl_DZoUm.js under coupling/shared/assets with Origin null
+  gave JavaScript MIME and one-year immutable caching. Neither 200 nor the
+  conditional 304 included CORS permission or Referrer-Policy. CloudFront
+  E3B4H38HNI9I4H had only the default behavior. CouplingAssetsCORS lists
+  three app hosts. Do not widen access for unrelated files.
+- Publish through ClientPublicationTask under coupling/widgets/current-pairs/.
+  Reuse ImmutableS3Objects for create-only writes and byte comparisons on
+  retry. Code and statement have content keys. Board, grant, manifest and
+  pin share the release version. Upload the index last. A conflicting widget
+  now stops the client release. Keep the stable page and its requests
+  unchanged. The dashboard gates installation. The artifacts are public
+  and include no credentials or party data. The final manifest is 744 bytes.
+- Trusted local HTTPS, Chrome 159.0.8154.113, dashboard 8c0a092 frame,
+  fresh profile, localhost:57493 and static.localhost:57492. Same tab,
+  cache enabled, no interception, strong quoted SHA-256 ETags, no-cache,
+  wildcard CORS and no-referrer. Tested the entry bytes directly with local
+  URLs and real integrity pins. Loading, Getting, Getting each showed the
+  expected label then Ada. Browser and edge both saw 200 on all three.
+  No If-None-Match, no Referer, 4,714 uncompressed body bytes each, 14,142
+  total. Even a repeat saved zero bytes here. This supersedes the earlier
+  assumption that splitting the entry might save warm transfers in this
+  frame. The statement was outside this frame trial. Recheck on hosted
+  displays before assuming identical caching.
+- Local release fixture covers identical retry and conflicting code. Owner
+  CDN configuration, hosted header checks, actual release, authenticated
+  board trial and page comparison remain open. No cloud writes or push.
+- Capacity at dashboard 8c0a092 ([widget exchange](https://github.com/robertfmurdock/ze-great-dashboard/blob/8c0a092f5295efc18fb185e90e2106b600280cf7/packages/server/src/widget-exchange.ts)):
+  60 starts per rolling minute and four concurrent calls per instance,
+  shared across viewers and grants. Five-second upstream timeout and
+  256 KiB response cap. Ten steady displays consume 20 starts/minute
+  before resumes or other panels. Thirty leave no headroom. Even five
+  synchronized starts can hit the concurrency limit. Keep 30 seconds
+  for the small trial. If real boards synchronize, measure busy responses
+  before adding jitter or a coordinator.

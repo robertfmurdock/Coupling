@@ -109,8 +109,40 @@ class ClientPublicationTest {
         commands.none { it.contains("coupling/$version/index.html") && it.contains("--cache-control") }.assertIsEqualTo(true)
     }
 
+    @Test
+    fun `widget retry preserves shared code and versioned instructions`() = setup(World()) {
+        prepare()
+        publish().build()
+    } exercise {
+        publish().build()
+    } verify {
+        val root = directory.resolve("objects/coupling/widgets/current-pairs")
+        root.resolve("current-pairs-abc.js").readText().assertIsEqualTo("entry")
+        root.resolve("current-pairs-def.txt").readText().assertIsEqualTo("policy")
+        for (name in listOf("board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
+            root.resolve("$version/$name").readText().assertIsEqualTo(name)
+        }
+        val puts = commands().filter { it.startsWith("s3api put-object") }
+        puts.first { it.contains("current-pairs-abc.js") }.contains("--cache-control no-cache").assertIsEqualTo(true)
+        puts.first { it.contains("current-pairs-def.txt") }.contains("--cache-control no-store").assertIsEqualTo(true)
+        puts.last().contains("coupling/$version/index.html").assertIsEqualTo(true)
+    }
+
+    @Test
+    fun `a conflicting widget prevents publication of the client index`() = setup(World()) {
+        prepare()
+        existing.parentFile.mkdirs()
+        existing.writeText("original")
+    } exercise {
+        publish().buildAndFail()
+    } verify {
+        existing.readText().assertIsEqualTo("original")
+        publishedIndex.exists().assertIsEqualTo(false)
+    }
+
     private class World(val version: String = "1.2.3") : AutoCloseable {
         val directory = Files.createTempDirectory("client-publication-test").toFile().canonicalFile
+        val existing = directory.resolve("objects/coupling/widgets/current-pairs/current-pairs-abc.js")
         val index = directory.resolve("client/index.html")
         val asset = directory.resolve("client/assets/app-123.js")
         val publishedIndex = directory.resolve("objects/coupling/$version/index.html")
@@ -128,6 +160,12 @@ class ClientPublicationTest {
             index.writeText("new index")
             publishedIndex.parentFile.mkdirs()
             publishedAsset.parentFile.mkdirs()
+            val widget = directory.resolve("widget").apply { mkdirs() }
+            widget.resolve("current-pairs-abc.js").writeText("entry")
+            widget.resolve("current-pairs-def.txt").writeText("policy")
+            for (name in listOf("board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
+                widget.resolve(name).writeText(name)
+            }
             writeFakeAws(directory)
             s3Server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
                 executor = java.util.concurrent.Executors.newCachedThreadPool()
@@ -167,6 +205,7 @@ class ClientPublicationTest {
                 plugins { id("com.zegreatrob.coupling.plugins.linter") }
                 tasks.register<ClientPublicationTask>("publishClient") {
                     sourceDirectory.set(layout.projectDirectory.dir("client"))
+                    currentPairsDirectory.set(layout.projectDirectory.dir("widget"))
                     bucket.set("bucket")
                     version.set("$version")
                     awsExecutable.set(layout.projectDirectory.file("aws").asFile.absolutePath)

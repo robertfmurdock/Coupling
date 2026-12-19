@@ -256,6 +256,8 @@ tasks {
         group = "deployment"
         enabled = isClientRelease(rootProject.version.toString())
         sourceDirectory.set(jsBrowserProductionVite.flatMap { it.outputDirectory })
+        currentPairsDirectory.set(widgetDirectory)
+        dependsOn(packageCurrentPairsWidget)
         bucket.set("assets.zegreatrob.com")
         version.set(clientReleaseVersion)
     }

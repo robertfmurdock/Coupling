@@ -14,13 +14,14 @@ internal class ImmutableS3Objects(
     private val bucket: String,
     private val scratchDirectory: File,
 ) {
-    fun put(file: File, key: String, contentType: String) {
+    fun put(file: File, key: String, contentType: String, cacheControl: String? = null) {
         val error = ByteArrayOutputStream()
         val result = execOperations.exec {
             commandLine(
                 awsExecutable, "s3api", "put-object", "--bucket", bucket, "--key", key,
                 "--body", file.absolutePath, "--if-none-match", "*", "--content-type", contentType,
             )
+            if (cacheControl != null) args("--cache-control", cacheControl)
             isIgnoreExitValue = true
             standardOutput = ByteArrayOutputStream()
             errorOutput = error
