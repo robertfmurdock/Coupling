@@ -16,6 +16,9 @@ import react.dom.html.ReactHTML.h2
 import web.cssom.AlignItems
 import web.cssom.Display
 import web.cssom.FlexDirection
+import web.cssom.center
+import web.cssom.column
+import web.cssom.inlineFlex
 import web.html.HTMLElement
 
 external interface ContributionOverviewContentProps : Props {

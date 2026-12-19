@@ -37,14 +37,23 @@ import web.cssom.Clear
 import web.cssom.Display
 import web.cssom.FontSize
 import web.cssom.LineStyle
-import web.cssom.NamedColor
-import web.cssom.None
 import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
+import web.cssom.both
+import web.cssom.center
+import web.cssom.color.black
+import web.cssom.color.tan
+import web.cssom.color.wheat
+import web.cssom.constants.none
+import web.cssom.inlineBlock
 import web.cssom.invoke
+import web.cssom.large
 import web.cssom.number
+import web.cssom.outset
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.top
 import web.dom.ElementId
 import web.html.InputType
 import web.html.text
@@ -88,8 +97,8 @@ val PlayerConfigContent by nfc<PlayerConfigContentProps> { props ->
                         clear = Clear.both
                         display = Display.inlineBlock
                         textAlign = TextAlign.center
-                        textDecoration = None.none
-                        color = NamedColor.black
+                        textDecoration = none
+                        color = black
                     }
                     playerConfigForm(player, party, onChange, onSubmit, onRemove, onPlayerChange)
                 }
@@ -101,8 +110,8 @@ val PlayerConfigContent by nfc<PlayerConfigContentProps> { props ->
                 display = Display.inlineBlock
                 borderRadius = 20.px
                 padding = 10.px
-                border = Border(11.px, LineStyle.outset, NamedColor.tan)
-                backgroundColor = NamedColor.wheat
+                border = Border(11.px, LineStyle.outset, tan)
+                backgroundColor = wheat
             })
         }
     }

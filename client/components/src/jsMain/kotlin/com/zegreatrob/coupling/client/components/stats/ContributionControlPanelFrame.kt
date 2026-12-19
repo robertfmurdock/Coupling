@@ -7,9 +7,12 @@ import react.dom.html.ReactHTML.div
 import web.cssom.AlignItems
 import web.cssom.Display
 import web.cssom.FontSize
+import web.cssom.baseline
 import web.cssom.fr
+import web.cssom.grid
 import web.cssom.invoke
 import web.cssom.px
+import web.cssom.smaller
 
 external interface ContributionControlPanelFrameProps : PropsWithChildren {
     var stackAtNarrowWidths: Boolean?

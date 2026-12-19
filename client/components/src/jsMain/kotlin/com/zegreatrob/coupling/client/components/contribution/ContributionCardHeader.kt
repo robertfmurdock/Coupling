@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalKotoolsTypesApi::class)
-
 package com.zegreatrob.coupling.client.components.contribution
 
 import com.zegreatrob.coupling.client.components.CouplingImages
@@ -15,7 +13,6 @@ import com.zegreatrob.coupling.model.player.emails
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
-import org.kotools.types.ExperimentalKotoolsTypesApi
 import react.Key
 import react.Props
 import react.dom.html.ReactHTML.button
@@ -28,24 +25,36 @@ import web.cssom.Cursor
 import web.cssom.Display
 import web.cssom.FlexDirection
 import web.cssom.FontWeight
-import web.cssom.Globals
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.None
 import web.cssom.Overflow
 import web.cssom.Position
 import web.cssom.TextWrap
 import web.cssom.VerticalAlign
+import web.cssom.absolute
+import web.cssom.bold
+import web.cssom.center
+import web.cssom.column
+import web.cssom.constants.none
 import web.cssom.deg
 import web.cssom.em
+import web.cssom.flex
+import web.cssom.globals.inherit
+import web.cssom.hidden
 import web.cssom.integer
+import web.cssom.nowrap
 import web.cssom.pct
+import web.cssom.pointer
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.repeatX
 import web.cssom.rgb
 import web.cssom.rotatex
 import web.cssom.scale
+import web.cssom.top
 import web.cssom.translate
 import web.cssom.url
+import web.cssom.visible
 import web.html.ButtonType
 import web.html.HTMLElement
 import web.html.button
@@ -143,12 +152,12 @@ val ContributionCardHeader by nfc<ContributionCardHeaderProps> { props ->
                         key = participantKey
                         type = ButtonType.button
                         css {
-                            border = None.none
+                            border = none
                             padding = 0.px
                             margin = 0.px
-                            background = None.none
-                            font = Globals.inherit
-                            color = Globals.inherit
+                            background = none
+                            font = inherit
+                            color = inherit
                             cursor = Cursor.pointer
                         }
                         onClick = { onPlayerClick(player, it.currentTarget) }

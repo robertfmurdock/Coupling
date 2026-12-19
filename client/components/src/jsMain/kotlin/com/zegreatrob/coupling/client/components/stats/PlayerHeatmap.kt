@@ -15,9 +15,14 @@ import react.useMemo
 import web.cssom.Display
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
+import web.cssom.block
+import web.cssom.center
 import web.cssom.deg
+import web.cssom.inlineBlock
 import web.cssom.invoke
+import web.cssom.middle
 import web.cssom.px
+import web.cssom.top
 import kotlin.random.Random
 
 val heatmapTopRowClass = ClassName {

@@ -25,7 +25,12 @@ import web.cssom.Color
 import web.cssom.Display
 import web.cssom.WhiteSpace
 import web.cssom.Width
+import web.cssom.block
+import web.cssom.center
+import web.cssom.inlineBlock
+import web.cssom.inlineFlex
 import web.cssom.invoke
+import web.cssom.nowrap
 import web.cssom.pct
 import web.cssom.px
 import web.html.InputType

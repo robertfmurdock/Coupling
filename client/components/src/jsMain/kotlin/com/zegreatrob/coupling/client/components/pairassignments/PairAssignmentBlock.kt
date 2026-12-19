@@ -6,6 +6,8 @@ import react.PropsWithChildren
 import react.dom.html.ReactHTML
 import web.cssom.Display
 import web.cssom.FontWeight
+import web.cssom.bold
+import web.cssom.inlineBlock
 import web.cssom.px
 
 val PairAssignmentBlock by nfc<PropsWithChildren> { props ->

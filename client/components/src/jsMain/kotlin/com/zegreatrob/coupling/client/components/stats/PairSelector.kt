@@ -18,8 +18,9 @@ import react.dom.html.ReactHTML.div
 import react.dom.html.ReactHTML.input
 import react.dom.html.ReactHTML.label
 import web.cssom.Angle
-import web.cssom.Normal
 import web.cssom.OverflowWrap
+import web.cssom.anywhere
+import web.cssom.constants.normal
 import web.cssom.px
 import web.html.InputType
 import web.html.checkbox
@@ -73,7 +74,7 @@ val PairSelector by nfc<PairSelectorProps> { props ->
                         div {
                             css {
                                 width = 200.px
-                                whiteSpace = Normal.normal
+                                whiteSpace = normal
                                 overflowWrap = OverflowWrap.anywhere
                             }
                             +pairLabel

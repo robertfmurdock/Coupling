@@ -10,6 +10,7 @@ import react.PropsWithClassName
 import react.router.dom.Link
 import web.cssom.VerticalAlign
 import web.cssom.invoke
+import web.cssom.middle
 
 external interface CouplingLinkProps :
     PropsWithChildren,

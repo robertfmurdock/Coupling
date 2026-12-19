@@ -22,9 +22,13 @@ import web.cssom.Color
 import web.cssom.Display
 import web.cssom.FontSize
 import web.cssom.Margin
-import web.cssom.NamedColor
+import web.cssom.color.darkred
+import web.cssom.color.lightcoral
+import web.cssom.inlineBlock
 import web.cssom.px
+import web.cssom.repeatX
 import web.cssom.url
+import web.cssom.xxLarge
 
 external interface RetiredPlayersProps : Props {
     var party: PartyDetails
@@ -45,10 +49,10 @@ val RetiredPlayers by nfc<RetiredPlayersProps> { (party, players) ->
                     fontSize = FontSize.xxLarge
                     backgroundRepeat = BackgroundRepeat.repeatX
                     backgroundImage = url(CouplingImages.images.overlayPng)
-                    backgroundColor = NamedColor.lightcoral
+                    backgroundColor = lightcoral
                     asDynamic()["text-fill-color"] = Color("white")
                     asDynamic()["text-stroke-width"] = 1.5.px
-                    asDynamic()["text-stroke-color"] = NamedColor.darkred
+                    asDynamic()["text-stroke-color"] = darkred
                 }
 
                 i {

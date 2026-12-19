@@ -10,6 +10,7 @@ import web.cssom.BoxShadow
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.Margin
+import web.cssom.inlineBlock
 import web.cssom.px
 import web.cssom.rgb
 

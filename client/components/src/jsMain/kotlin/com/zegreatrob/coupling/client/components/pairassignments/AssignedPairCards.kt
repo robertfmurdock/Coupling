@@ -16,12 +16,18 @@ import web.cssom.Display
 import web.cssom.FlexDirection
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.NamedColor
 import web.cssom.Position
+import web.cssom.absolute
+import web.cssom.color.aliceblue
+import web.cssom.color.dimgray
+import web.cssom.column
 import web.cssom.deg
 import web.cssom.em
+import web.cssom.hidden
+import web.cssom.inlineFlex
 import web.cssom.number
 import web.cssom.px
+import web.cssom.relative
 import web.cssom.rotatex
 import web.html.HTMLElement
 
@@ -59,12 +65,12 @@ fun ChildrenBuilder.assignedPairCards(
                 borderWidth = 3.px
                 borderRadius = 40.px
                 borderStyle = LineStyle.hidden
-                borderColor = NamedColor.dimgray
+                borderColor = dimgray
                 margin = 10.px
                 backgroundColor = if (pinIsOver) {
                     Color("#cff8ff")
                 } else {
-                    NamedColor.aliceblue
+                    aliceblue
                 }
                 flexGrow = number(1.0)
             }

@@ -12,12 +12,15 @@ import web.cssom.AlignItems
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.JustifyContent
-import web.cssom.LineStyle.Companion.solid
-import web.cssom.None
+import web.cssom.LineStyle
+import web.cssom.center
+import web.cssom.constants.none
+import web.cssom.inlineFlex
 import web.cssom.integer
 import web.cssom.invoke
 import web.cssom.px
 import web.cssom.rgb
+import web.cssom.solid
 import web.cssom.string
 
 external interface AddToSlackButtonProps : Props {
@@ -32,7 +35,7 @@ val AddToSlackButton by nfc<AddToSlackButtonProps> { props ->
             color = rgb(0, 0, 0)
             backgroundColor = Color("#fff")
             borderWidth = 1.px
-            borderStyle = solid
+            borderStyle = LineStyle.solid
             borderColor = Color("#ddd")
             borderRadius = 56.px
             display = Display.inlineFlex
@@ -41,7 +44,7 @@ val AddToSlackButton by nfc<AddToSlackButtonProps> { props ->
             fontWeight = integer(600)
             height = 56.px
             justifyContent = JustifyContent.center
-            textDecoration = None.none
+            textDecoration = none
             width = 276.px
             `&:hover` {
                 backgroundColor = Color("#f7f7f7")

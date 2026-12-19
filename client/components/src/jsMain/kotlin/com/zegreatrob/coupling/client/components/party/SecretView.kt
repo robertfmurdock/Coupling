@@ -19,6 +19,7 @@ import react.dom.html.ReactHTML.th
 import react.dom.html.ReactHTML.thead
 import react.dom.html.ReactHTML.tr
 import web.cssom.Display
+import web.cssom.flex
 import web.cssom.number
 
 external interface SecretViewProps : Props {

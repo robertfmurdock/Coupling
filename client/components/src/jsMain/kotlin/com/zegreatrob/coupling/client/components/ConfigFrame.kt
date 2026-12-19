@@ -4,7 +4,7 @@ import com.zegreatrob.minreact.nfc
 import react.PropsWithChildren
 import react.PropsWithClassName
 import web.cssom.Color
-import web.cssom.NamedColor
+import web.cssom.color.black
 
 external interface ConfigFrameProps :
     PropsWithClassName,
@@ -16,7 +16,7 @@ external interface ConfigFrameProps :
 val ConfigFrame by nfc<ConfigFrameProps> { props ->
     PageFrame(
         className = props.className,
-        borderColor = props.borderColor ?: NamedColor.black,
+        borderColor = props.borderColor ?: black,
         backgroundColor = props.backgroundColor ?: Color("hsla(45, 80%, 96%, 1)"),
     ) {
         +props.children

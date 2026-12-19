@@ -28,11 +28,14 @@ import kotlinx.coroutines.await
 import kotools.types.collection.notEmptyListOf
 import react.dom.html.ReactHTML.div
 import react.dom.html.ReactHTML.p
-import web.cssom.Auto
 import web.cssom.Position
 import web.cssom.TextAlign
+import web.cssom.center
+import web.cssom.constants.auto
+import web.cssom.fixed
 import web.cssom.integer
 import web.cssom.px
+import web.cssom.relative
 import web.dom.ElementId
 import kotlin.math.abs
 import kotlin.test.AfterTest
@@ -123,7 +126,7 @@ class PageLayoutTest {
     }) {
         renderEditablePairs {
             height = 150.px
-            overflowY = Auto.auto
+            overflowY = auto
         }
         actor.click(screen.getByRole("button", RoleOptions(name = "Alex"))).await()
     } exercise {

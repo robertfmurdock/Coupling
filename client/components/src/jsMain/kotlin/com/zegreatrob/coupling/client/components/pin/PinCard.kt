@@ -19,12 +19,19 @@ import web.cssom.Color
 import web.cssom.Display
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.NamedColor
-import web.cssom.None
 import web.cssom.Overflow
 import web.cssom.Position
 import web.cssom.TextAlign
+import web.cssom.both
+import web.cssom.center
+import web.cssom.color.black
+import web.cssom.constants.none
+import web.cssom.hidden
+import web.cssom.inlineBlock
+import web.cssom.outset
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.repeatX
 import web.cssom.rgb
 import web.cssom.url
 
@@ -46,15 +53,15 @@ val PinCard by nfc<PinCardProps> { props ->
                 clear = Clear.both
                 display = Display.inlineBlock
                 overflow = Overflow.hidden
-                border = Border(3.px, LineStyle.outset, NamedColor.black)
+                border = Border(3.px, LineStyle.outset, black)
                 backgroundColor = Color("#E0DCD2FF")
                 backgroundImage = url(CouplingImages.images.overlayPng)
                 backgroundRepeat = BackgroundRepeat.repeatX
                 textAlign = TextAlign.center
-                textDecoration = None.none
+                textDecoration = none
                 borderRadius = 6.px
                 boxShadow = BoxShadow(1.px, 2.px, 2.px, rgb(0, 0, 0, 0.6))
-                color = NamedColor.black
+                color = black
                 margin = Margin(0.px, 2.px, 0.px, 2.px)
                 top = 0.px
                 padding = 2.px

@@ -25,16 +25,25 @@ import web.cssom.Display
 import web.cssom.FontWeight
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.NamedColor
-import web.cssom.None
 import web.cssom.Padding
 import web.cssom.Position
 import web.cssom.TextShadow
 import web.cssom.VerticalAlign
+import web.cssom.bold
+import web.cssom.center
+import web.cssom.color.white
+import web.cssom.constants.none
+import web.cssom.inlineFlex
 import web.cssom.invoke
+import web.cssom.middle
 import web.cssom.number
+import web.cssom.paused
+import web.cssom.pointer
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.repeatX
 import web.cssom.rgb
+import web.cssom.solid
 import web.cssom.url
 import web.html.ButtonType
 import web.html.HTMLButtonElement
@@ -47,8 +56,8 @@ val buttonRuleset: CSSObject.() -> Unit = {
     display = Display.inlineFlex
     alignItems = AlignItems.center
     padding = Padding(5.px, 10.px, 6.px)
-    color = NamedColor.white
-    textDecoration = None.none
+    color = white
+    textDecoration = none
     borderRadius = 6.px
     boxShadow = BoxShadow(offsetX = 0.px, offsetY = 1.px, blurRadius = 3.px, color = rgb(0, 0, 0, 0.6))
     textShadow = TextShadow(0.px, (-1).px, 1.px, rgb(0, 0, 0, 0.25))
@@ -101,7 +110,7 @@ val pink: CSSObject = unsafeJso {
 val lightGreen: CSSObject = unsafeJso {
     backgroundColor = Color("#7fd8be")
     color = Color("#3e474c")
-    textShadow = None.none
+    textShadow = none
     `&:hover` {
         backgroundColor = Color("#68b39d")
     }
@@ -135,7 +144,7 @@ val white: CSSObject = unsafeJso {
         backgroundColor = Color("#f3ffff"),
         color = Color("#3e474c"),
     )
-    textShadow = None.none
+    textShadow = none
     ":hover" {
         backgroundColor = Color("#cdd7d7")
     }
@@ -145,7 +154,7 @@ val yellow: CSSObject = unsafeJso {
         backgroundColor = Color("#eac435"),
         color = Color("#3e474c"),
     )
-    textShadow = None.none
+    textShadow = none
     ":hover" {
         backgroundColor = Color("#cbaa2d")
     }

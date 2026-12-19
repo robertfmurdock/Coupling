@@ -9,8 +9,10 @@ import emotion.react.css
 import react.Props
 import react.dom.html.ReactHTML.div
 import web.cssom.Display
-import web.cssom.Normal
 import web.cssom.TextAlign
+import web.cssom.block
+import web.cssom.constants.normal
+import web.cssom.left
 import web.cssom.px
 
 external interface PartyBrowserProps : Props {
@@ -22,7 +24,7 @@ external interface PartyBrowserProps : Props {
 val PartyBrowser by nfc<PartyBrowserProps> { (party, boost) ->
     div {
         css {
-            whiteSpace = Normal.normal
+            whiteSpace = normal
             display = Display.block
             margin = 5.px
             textAlign = TextAlign.left

@@ -18,10 +18,20 @@ import web.cssom.Margin
 import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
+import web.cssom.absolute
+import web.cssom.bold
+import web.cssom.center
 import web.cssom.em
+import web.cssom.flex
+import web.cssom.inline
+import web.cssom.inlineFlex
 import web.cssom.invoke
+import web.cssom.left
+import web.cssom.middle
 import web.cssom.number
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.wrap
 
 external interface GeneralControlBarProps : PropsWithChildren {
     var title: String

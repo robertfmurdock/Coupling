@@ -18,22 +18,34 @@ import web.cssom.ClassName
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.FontSize
-import web.cssom.Length
 import web.cssom.LineStyle
-import web.cssom.NamedColor
-import web.cssom.Normal
 import web.cssom.Padding
 import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.Visibility
 import web.cssom.WhiteSpace
+import web.cssom.absolute
+import web.cssom.center
+import web.cssom.color.black
+import web.cssom.color.transparent
+import web.cssom.color.white
+import web.cssom.constants.normal
+import web.cssom.double
+import web.cssom.hidden
+import web.cssom.inlineBlock
 import web.cssom.integer
 import web.cssom.invoke
+import web.cssom.larger
+import web.cssom.nowrap
 import web.cssom.pct
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.repeatX
+import web.cssom.solid
 import web.cssom.string
 import web.cssom.translatex
 import web.cssom.url
+import web.cssom.visible
 
 enum class PinButtonScale(val faTag: String, val factor: Double) {
     Normal("fa-3x", 3.0),
@@ -94,7 +106,7 @@ private val tooltipStyles = emotion.css.ClassName {
     backgroundColor = Color("#222222")
     color = Color("#fff")
     display = Display.inlineBlock
-    lineHeight = Normal.normal
+    lineHeight = normal
     fontSize = FontSize.larger
     whiteSpace = WhiteSpace.nowrap
     `&::after` {
@@ -106,17 +118,17 @@ private val tooltipStyles = emotion.css.ClassName {
         borderWidth = 5.px
         borderStyle = LineStyle.solid
         borderTopColor = Color("#222222")
-        borderRightColor = Color.transparent
-        borderLeftColor = Color.transparent
-        borderBottomColor = Color.transparent
+        borderRightColor = transparent
+        borderLeftColor = transparent
+        borderBottomColor = transparent
     }
 }
 
 private fun CSSObject.pinButtonStyles() {
     display = Display.inlineBlock
-    backgroundColor = NamedColor.white
+    backgroundColor = white
     borderStyle = LineStyle.double
-    borderColor = NamedColor.black
+    borderColor = black
     textAlign = TextAlign.center
     position = Position.relative
     `&:hover` {

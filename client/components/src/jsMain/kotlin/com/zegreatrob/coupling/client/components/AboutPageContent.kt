@@ -20,11 +20,15 @@ import web.cssom.Display
 import web.cssom.FlexWrap
 import web.cssom.JustifyContent
 import web.cssom.TextAlign
+import web.cssom.borderBox
+import web.cssom.center
 import web.cssom.deg
 import web.cssom.em
+import web.cssom.flex
 import web.cssom.pct
 import web.cssom.px
 import web.cssom.rem
+import web.cssom.wrap
 
 private val frameColor = Color("rgb(94, 84, 102)")
 

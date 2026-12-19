@@ -26,12 +26,17 @@ import react.dom.html.ReactHTML.span
 import web.cssom.ClassName
 import web.cssom.Clear
 import web.cssom.Display
-import web.cssom.NamedColor
-import web.cssom.None
 import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
+import web.cssom.both
+import web.cssom.center
+import web.cssom.color.black
+import web.cssom.constants.none
+import web.cssom.inlineBlock
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.top
 import web.dom.ElementId
 import web.html.InputType
 import web.html.text
@@ -63,10 +68,10 @@ val PinConfigContent by nfc<PinConfigContentProps> { (party, boost, pin, pinList
                     clear = Clear.both
                     display = Display.inlineBlock
                     textAlign = TextAlign.center
-                    textDecoration = None.none
+                    textDecoration = none
                     verticalAlign = VerticalAlign.top
                     borderWidth = 11.px
-                    color = NamedColor.black
+                    color = black
                 }
                 pinConfigForm(pin, onChange, onSubmit, onRemove)
             }

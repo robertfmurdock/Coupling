@@ -16,12 +16,16 @@ import web.cssom.Color
 import web.cssom.Display
 import web.cssom.Gradient
 import web.cssom.LinearColorStop
-import web.cssom.NamedColor
 import web.cssom.Position
+import web.cssom.absolute
+import web.cssom.center
+import web.cssom.color.yellow
+import web.cssom.flex
 import web.cssom.ident
 import web.cssom.integer
 import web.cssom.number
 import web.cssom.px
+import web.cssom.relative
 import web.cssom.s
 
 val returnToCouplingButton by nfc<Props> {
@@ -70,7 +74,7 @@ private val couplingLogo by nfc<Props> {
                     width = 36.px
                     height = 36.px
                     backgroundImage = radialGradient(
-                        NamedColor.yellow,
+                        yellow,
                         Color("#ffff003d"),
                         Color("#e22092"),
                     )

@@ -17,29 +17,42 @@ import react.dom.html.ReactHTML.i
 import react.useRef
 import react.useState
 import web.cssom.AlignItems
-import web.cssom.Auto
 import web.cssom.Border
 import web.cssom.ClassName
 import web.cssom.Display
 import web.cssom.FlexDirection
 import web.cssom.Float
-import web.cssom.Globals
 import web.cssom.JustifyContent
 import web.cssom.LineStyle
-import web.cssom.NamedColor
-import web.cssom.None
-import web.cssom.Normal
 import web.cssom.Overflow
 import web.cssom.OverflowWrap
 import web.cssom.OverscrollBehavior
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
+import web.cssom.anywhere
+import web.cssom.baseline
+import web.cssom.center
+import web.cssom.color.black
+import web.cssom.color.crimson
+import web.cssom.color.darkcyan
+import web.cssom.color.white
+import web.cssom.column
+import web.cssom.constants.auto
+import web.cssom.constants.none
+import web.cssom.constants.normal
+import web.cssom.contain
+import web.cssom.flex
+import web.cssom.globals.inherit
+import web.cssom.hidden
 import web.cssom.ident
 import web.cssom.invoke
+import web.cssom.middle
 import web.cssom.number
 import web.cssom.px
 import web.cssom.rgb
+import web.cssom.right
 import web.cssom.s
+import web.cssom.solid
 import web.cssom.vh
 import web.cssom.vw
 import web.dom.document
@@ -86,7 +99,7 @@ val NotificationButton by nfc<Props> {
             }
             css {
                 borderRadius = 30.px
-                border = Border(1.px, LineStyle.solid, NamedColor.black)
+                border = Border(1.px, LineStyle.solid, black)
                 padding = 5.px
                 width = 50.vw
                 maxWidth = 90.vw
@@ -117,11 +130,11 @@ private fun ChildrenBuilder.recentInformationContent(recentInfoMd: String, dialo
     div {
         css {
             fontSize = 14.px
-            fontWeight = Normal.normal
+            fontWeight = normal
             verticalAlign = VerticalAlign.baseline
             borderRadius = 20.px
             minHeight = 0.px
-            overflowY = Auto.auto
+            overflowY = auto
             overflowWrap = OverflowWrap.anywhere
             overscrollBehavior = OverscrollBehavior.contain
             "*" {
@@ -155,21 +168,21 @@ private fun notificationButton(seenNotification: Boolean, animationsDisabled: Bo
     ariaLabel = "Recent information"
     onClick = { onOpen() }
     css {
-        font = Globals.inherit
+        font = inherit
         padding = 0.px
-        border = None.none
+        border = none
         val buttonSize = if (seenNotification) 50.px else 75.px
-        backgroundColor = if (seenNotification) NamedColor.darkcyan else NamedColor.crimson
+        backgroundColor = if (seenNotification) darkcyan else crimson
         if (!seenNotification && !animationsDisabled) {
             animationName = ident("pulsate")
             animationIterationCount = number(4.0)
             animationDuration = 0.75.s
         }
-        color = NamedColor.white
+        color = white
         height = buttonSize
         width = buttonSize
         display = Display.flex
-        borderColor = NamedColor.black
+        borderColor = black
         borderRadius = 40.px
         textAlign = TextAlign.center
         verticalAlign = VerticalAlign.middle

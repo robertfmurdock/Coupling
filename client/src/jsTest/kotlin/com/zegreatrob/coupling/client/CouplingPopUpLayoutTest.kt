@@ -23,8 +23,9 @@ import react.Props
 import react.dom.html.ReactHTML.button
 import react.dom.html.ReactHTML.div
 import react.useState
-import web.cssom.Auto
 import web.cssom.Position
+import web.cssom.constants.auto
+import web.cssom.fixed
 import web.cssom.px
 import web.dom.ElementId
 import kotlin.math.abs
@@ -137,7 +138,7 @@ class CouplingPopUpLayoutTest {
                 id = ElementId("scrolling-contributors")
                 css {
                     height = 120.px
-                    overflowY = Auto.auto
+                    overflowY = auto
                 }
                 ContributionPopUpMenu(PartyId("popup-layout-party"), listOf(participant), { {} }) { selectPlayer ->
                     div { css { height = 60.px } }

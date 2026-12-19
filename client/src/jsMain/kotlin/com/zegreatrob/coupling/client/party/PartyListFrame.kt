@@ -7,6 +7,7 @@ import react.PropsWithChildren
 import web.cssom.Color
 import web.cssom.VerticalAlign
 import web.cssom.invoke
+import web.cssom.middle
 import web.cssom.px
 
 val PartyListFrame by nfc<PropsWithChildren> { props ->

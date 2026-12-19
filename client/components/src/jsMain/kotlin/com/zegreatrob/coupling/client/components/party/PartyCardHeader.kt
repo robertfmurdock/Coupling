@@ -6,8 +6,8 @@ import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
 import react.Props
-import web.cssom.Globals
-import web.cssom.None
+import web.cssom.constants.none
+import web.cssom.globals.inherit
 import web.cssom.invoke
 
 external interface PartyCardHeaderProps : Props {
@@ -21,8 +21,8 @@ val PartyCardHeader by nfc<PartyCardHeaderProps> { (party, size) ->
         this.size = size
         css {
             "a" {
-                color = Globals.inherit
-                textDecoration = None.none
+                color = inherit
+                textDecoration = none
             }
         }
         this.headerContent = party.name ?: ""

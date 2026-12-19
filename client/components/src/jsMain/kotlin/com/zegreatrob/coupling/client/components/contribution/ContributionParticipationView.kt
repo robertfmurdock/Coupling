@@ -41,7 +41,6 @@ import react.useState
 import web.aria.AriaRole
 import web.aria.region
 import web.cssom.AlignItems
-import web.cssom.Auto
 import web.cssom.Border
 import web.cssom.BorderCollapse
 import web.cssom.Color
@@ -50,17 +49,32 @@ import web.cssom.FlexWrap
 import web.cssom.FontWeight
 import web.cssom.JustifyContent
 import web.cssom.LineStyle
-import web.cssom.Normal
 import web.cssom.OverflowWrap
 import web.cssom.Padding
 import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.WhiteSpace
+import web.cssom.anywhere
+import web.cssom.block
+import web.cssom.bold
+import web.cssom.center
+import web.cssom.collapse
+import web.cssom.constants.auto
+import web.cssom.constants.normal
+import web.cssom.flex
+import web.cssom.flexStart
+import web.cssom.inlineBlock
 import web.cssom.integer
 import web.cssom.invoke
+import web.cssom.left
+import web.cssom.nowrap
 import web.cssom.pct
 import web.cssom.px
 import web.cssom.rem
+import web.cssom.solid
+import web.cssom.spaceBetween
+import web.cssom.sticky
+import web.cssom.wrap
 
 external interface ContributionParticipationViewProps : Props {
     var contributions: List<Contribution>
@@ -268,7 +282,7 @@ private fun ChildrenBuilder.participationTable(history: ParticipationHistory, mo
         ariaLabel = "Scrollable daily participation values"
         tabIndex = 0
         css {
-            overflow = Auto.auto
+            overflow = auto
             maxHeight = 420.px
         }
         table {
@@ -346,7 +360,7 @@ private fun ChildrenBuilder.participationLabel(participant: ParticipationSeries)
                     display = Display.block
                     color = Color("#5d4037")
                     fontSize = 0.85.rem
-                    fontWeight = Normal.normal
+                    fontWeight = normal
                 }
                 +" ($qualifier)"
             }

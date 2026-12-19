@@ -11,12 +11,16 @@ import react.useState
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.FontWeight
-import web.cssom.NamedColor
 import web.cssom.Padding
 import web.cssom.Position
+import web.cssom.absolute
+import web.cssom.bold
+import web.cssom.color.white
 import web.cssom.em
+import web.cssom.inlineBlock
 import web.cssom.integer
 import web.cssom.px
+import web.cssom.relative
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -42,7 +46,7 @@ val Reminder by nfc<ReminderProps> { props ->
         ReactHTML.div {
             css {
                 background = Color("#333333eb")
-                color = NamedColor.white
+                color = white
                 fontWeight = FontWeight.bold
                 padding = Padding(4.px, 8.px)
                 borderRadius = 20.px

@@ -16,7 +16,11 @@ import web.cssom.AnimationIterationCount
 import web.cssom.Display
 import web.cssom.TransitionProperty
 import web.cssom.TransitionTimingFunction
+import web.cssom.all
+import web.cssom.easeIn
 import web.cssom.ident
+import web.cssom.infinite
+import web.cssom.inlineBlock
 import web.cssom.s
 import web.html.HTMLElement
 import kotlin.js.Json

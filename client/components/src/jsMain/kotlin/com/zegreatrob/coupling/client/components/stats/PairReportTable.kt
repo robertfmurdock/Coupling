@@ -23,11 +23,15 @@ import web.cssom.ClassName
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.LineStyle
-import web.cssom.Normal
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
+import web.cssom.constants.normal
 import web.cssom.deg
+import web.cssom.inlineBlock
+import web.cssom.left
 import web.cssom.px
+import web.cssom.solid
+import web.cssom.top
 import kotlin.random.Random
 
 external interface PairReportTableProps : Props {
@@ -40,7 +44,7 @@ val PairReportTable by nfc<PairReportTableProps> { (pairReports) ->
         css {
             display = Display.inlineBlock
             textAlign = TextAlign.left
-            whiteSpace = Normal.normal
+            whiteSpace = normal
         }
         pairReports.forEachIndexed { index, pairReport ->
             PairReportView(pairReport, key = Key("$index"))

@@ -38,6 +38,7 @@ import react.dom.html.ReactHTML.div
 import react.unaryPlus
 import web.cssom.WhiteSpace
 import web.cssom.pct
+import web.cssom.preWrap
 import kotlin.math.max
 import kotlin.time.toJSDate
 

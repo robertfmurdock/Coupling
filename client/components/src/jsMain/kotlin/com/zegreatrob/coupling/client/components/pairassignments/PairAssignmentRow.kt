@@ -26,7 +26,6 @@ import react.Props
 import react.dom.html.ReactHTML.div
 import react.dom.html.ReactHTML.span
 import react.useCallback
-import web.cssom.Auto
 import web.cssom.BackgroundRepeat
 import web.cssom.Border
 import web.cssom.BoxShadow
@@ -36,12 +35,27 @@ import web.cssom.Display
 import web.cssom.FontWeight
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.NamedColor
-import web.cssom.None
 import web.cssom.Overflow
 import web.cssom.Position
 import web.cssom.TextAlign
+import web.cssom.bold
+import web.cssom.both
+import web.cssom.center
+import web.cssom.color.aliceblue
+import web.cssom.color.black
+import web.cssom.color.darkcyan
+import web.cssom.color.darkseagreen
+import web.cssom.color.dimgray
+import web.cssom.color.gold
+import web.cssom.constants.auto
+import web.cssom.constants.none
+import web.cssom.double
+import web.cssom.hidden
+import web.cssom.inlineBlock
+import web.cssom.outset
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.repeatX
 import web.cssom.rgb
 import web.cssom.url
 
@@ -96,8 +110,8 @@ private fun ChildrenBuilder.showPairs(document: PairingSet) = div {
     document.pairs.toList().mapIndexed { index, pair ->
         span {
             css {
-                border = Border(3.px, LineStyle.double, NamedColor.dimgray)
-                backgroundColor = NamedColor.aliceblue
+                border = Border(3.px, LineStyle.double, dimgray)
+                backgroundColor = aliceblue
                 padding = 5.px
                 display = Display.inlineBlock
                 borderRadius = 40.px
@@ -119,28 +133,28 @@ private fun ChildrenBuilder.showPairs(document: PairingSet) = div {
 
 private fun ChildrenBuilder.showPlayer(pinnedPlayer: PinnedPlayer) = span {
     css {
-        width = Auto.auto
-        height = Auto.auto
+        width = auto
+        height = auto
         position = Position.relative
         clear = Clear.both
         display = Display.inlineBlock
         overflow = Overflow.hidden
-        border = Border(3.px, LineStyle.outset, NamedColor.gold)
-        backgroundColor = NamedColor.darkseagreen
+        border = Border(3.px, LineStyle.outset, gold)
+        backgroundColor = darkseagreen
         backgroundImage = url(CouplingImages.images.overlayPng)
         backgroundRepeat = BackgroundRepeat.repeatX
         padding = 6.px
         textAlign = TextAlign.center
-        textDecoration = None.none
+        textDecoration = none
         borderRadius = 6.px
         boxShadow = BoxShadow(0.px, 1.px, 3.px, rgb(0, 0, 0, 0.6))
-        color = NamedColor.black
+        color = black
         margin = Margin(0.px, 2.px, 0.px, 2.px)
     }
     key = Key(pinnedPlayer.player.id.value.toString())
     div {
         css {
-            backgroundColor = NamedColor.darkcyan
+            backgroundColor = darkcyan
             backgroundImage = url(CouplingImages.images.overlayPng)
             backgroundRepeat = BackgroundRepeat.repeatX
             asDynamic()["margin-before"] = "6px"

@@ -13,6 +13,7 @@ import react.dom.html.HTMLAttributes
 import react.dom.html.ReactHTML
 import react.useRef
 import web.cssom.Display
+import web.cssom.inlineBlock
 import web.html.HTMLElement
 import kotlin.js.Json
 import kotlin.js.json

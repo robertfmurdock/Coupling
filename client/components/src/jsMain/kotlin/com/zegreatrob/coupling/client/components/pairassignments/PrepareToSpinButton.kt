@@ -12,6 +12,7 @@ import web.cssom.`&:hover`
 import web.cssom.AnimationIterationCount
 import web.cssom.ClassName
 import web.cssom.ident
+import web.cssom.infinite
 import web.cssom.invoke
 import web.cssom.s
 

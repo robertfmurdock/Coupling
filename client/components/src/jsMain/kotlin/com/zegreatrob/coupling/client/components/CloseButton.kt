@@ -7,10 +7,11 @@ import react.dom.html.ReactHTML
 import web.cssom.`&:hover`
 import web.cssom.ClassName
 import web.cssom.Cursor
-import web.cssom.Globals
-import web.cssom.None
+import web.cssom.constants.none
 import web.cssom.em
+import web.cssom.globals.inherit
 import web.cssom.invoke
+import web.cssom.pointer
 import web.cssom.rgb
 import web.html.ButtonType
 import web.html.button
@@ -25,10 +26,10 @@ val CloseButton = FC<CloseButtonProps> { props ->
         type = ButtonType.button
         autoFocus = props.autoFocus
         css {
-            color = Globals.inherit
-            border = None.none
+            color = inherit
+            border = none
             padding = 0.em
-            backgroundColor = Globals.inherit
+            backgroundColor = inherit
             cursor = Cursor.pointer
             borderRadius = 0.2.em
             `&:hover` {

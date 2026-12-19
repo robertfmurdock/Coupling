@@ -17,6 +17,7 @@ import react.useState
 import web.aria.AriaRole
 import web.aria.dialog
 import web.cssom.Position
+import web.cssom.absolute
 import web.cssom.em
 import web.dom.Node
 import web.html.HTMLElement

@@ -19,9 +19,12 @@ import web.cssom.Border
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.LineStyle
-import web.cssom.NamedColor
 import web.cssom.TextAlign
+import web.cssom.color.black
+import web.cssom.inlineBlock
+import web.cssom.left
 import web.cssom.px
+import web.cssom.solid
 import web.cssom.vh
 
 external interface PinListProps : Props {
@@ -62,7 +65,7 @@ private fun CSSObject.pinListStyles() {
     backgroundColor = Color("#FDF9EDFF")
     padding = 25.px
     minHeight = 100.vh
-    border = Border(12.px, LineStyle.solid, NamedColor.black)
+    border = Border(12.px, LineStyle.solid, black)
     borderTop = 2.px
     borderBottom = 2.px
     borderRadius = 82.px

@@ -31,7 +31,11 @@ import web.cssom.ClassName
 import web.cssom.Display
 import web.cssom.Position
 import web.cssom.VerticalAlign
+import web.cssom.absolute
+import web.cssom.inlineBlock
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.top
 import web.html.HTMLElement
 import web.html.toBlob
 import kotlin.js.Json

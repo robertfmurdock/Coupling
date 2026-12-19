@@ -18,6 +18,8 @@ import react.dom.html.ReactHTML.li
 import react.dom.html.ReactHTML.p
 import web.cssom.Display
 import web.cssom.TextAlign
+import web.cssom.flex
+import web.cssom.left
 import web.cssom.number
 
 external interface IntegrationContentProps : Props {

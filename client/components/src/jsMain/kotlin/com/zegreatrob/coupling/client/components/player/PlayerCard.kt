@@ -22,7 +22,6 @@ import react.dom.html.ReactHTML
 import react.dom.html.ReactHTML.img
 import react.useCallback
 import web.cssom.Angle
-import web.cssom.Auto
 import web.cssom.BackgroundRepeat
 import web.cssom.Border
 import web.cssom.BoxShadow
@@ -33,20 +32,30 @@ import web.cssom.Display
 import web.cssom.Flex
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.NamedColor
-import web.cssom.None
 import web.cssom.Overflow
 import web.cssom.Position
 import web.cssom.TextAlign
+import web.cssom.block
+import web.cssom.both
+import web.cssom.center
+import web.cssom.color.black
+import web.cssom.color.darkseagreen
+import web.cssom.constants.auto
+import web.cssom.constants.none
 import web.cssom.deg
 import web.cssom.em
+import web.cssom.inlineBlock
 import web.cssom.invoke
 import web.cssom.number
+import web.cssom.outset
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.repeatX
 import web.cssom.rgb
 import web.cssom.rotate
 import web.cssom.s
 import web.cssom.url
+import web.cssom.visible
 import web.html.HTMLElement
 import kotlin.random.Random
 
@@ -100,8 +109,8 @@ private fun CSSObject.playerCardStyles(tilt: Angle, deselected: Boolean) {
     backgroundImage = url(CouplingImages.images.overlayPng)
     backgroundRepeat = BackgroundRepeat.repeatX
     textAlign = TextAlign.center
-    textDecoration = None.none
-    color = NamedColor.black
+    textDecoration = none
+    color = black
     margin = Margin(0.px, 2.px, 0.px, 2.px)
     transitionDuration = 0.25.s
     transform = rotate(tilt)
@@ -111,7 +120,7 @@ private fun CSSObject.playerCardStyles(tilt: Angle, deselected: Boolean) {
         backgroundColor = Color("#ca6363")
     } else {
         top = 0.px
-        backgroundColor = NamedColor.darkseagreen
+        backgroundColor = darkseagreen
     }
 }
 
@@ -123,7 +132,7 @@ private fun CSSObject.playerCardRuleSet(size: Int) {
     borderWidth = (sizeInEm * 0.04).em
     borderRadius = (sizeInEm * 0.08).em
     boxShadow = BoxShadow((sizeInEm * 0.02).em, (sizeInEm * 0.04).em, (sizeInEm * 0.04).em, rgb(0, 0, 0, 0.6))
-    flex = Flex(number(0.0), number(0.0), Auto.auto)
+    flex = Flex(number(0.0), number(0.0), auto)
 }
 
 fun Int.inCouplingEm(): Double = this / 14.0

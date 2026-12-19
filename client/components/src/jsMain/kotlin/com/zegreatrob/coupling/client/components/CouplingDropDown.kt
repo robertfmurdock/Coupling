@@ -7,6 +7,7 @@ import react.PropsWithChildren
 import react.dom.html.ReactHTML
 import web.cssom.Padding
 import web.cssom.Position
+import web.cssom.absolute
 import web.cssom.em
 import web.cssom.px
 

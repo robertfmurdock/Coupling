@@ -24,18 +24,23 @@ import web.cssom.`&::before`
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.FontWeight
-import web.cssom.Globals
-import web.cssom.NamedColor
-import web.cssom.None
 import web.cssom.Padding
 import web.cssom.Position
 import web.cssom.Visibility
+import web.cssom.absolute
+import web.cssom.bold
+import web.cssom.color.white
+import web.cssom.constants.none
 import web.cssom.deg
+import web.cssom.globals.inherit
+import web.cssom.hidden
+import web.cssom.inlineBlock
 import web.cssom.integer
 import web.cssom.invoke
 import web.cssom.px
 import web.cssom.rotate
 import web.cssom.string
+import web.cssom.visible
 import web.dom.Element
 import web.html.HTMLElement
 
@@ -69,12 +74,12 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
     val arrowData = floating.middlewareData.arrow
     div {
         css {
-            if (props.hide) display = None.none
+            if (props.hide) display = none
         }
         div {
             css {
                 background = Color("#333333eb")
-                color = NamedColor.white
+                color = white
                 fontWeight = FontWeight.bold
                 padding = Padding(4.px, 8.px)
                 borderRadius = 20.px
@@ -92,7 +97,7 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                     position = Position.absolute
                     width = 8.px
                     height = 8.px
-                    background = Globals.inherit
+                    background = inherit
                     when (floating.placement.side) {
                         Side.top -> bottom = (-4).px
                         Side.bottom -> top = (-4).px
@@ -105,7 +110,7 @@ val CouplingPopUp by nfc<CouplingPopUpProps> { props ->
                         position = Position.absolute
                         width = 8.px
                         height = 8.px
-                        background = Globals.inherit
+                        background = inherit
                         visibility = Visibility.visible
                         content = string("''")
                         transform = rotate(45.deg)

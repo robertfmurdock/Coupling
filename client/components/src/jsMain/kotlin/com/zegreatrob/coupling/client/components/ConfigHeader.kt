@@ -16,19 +16,31 @@ import web.cssom.AlignItems
 import web.cssom.Display
 import web.cssom.FlexDirection
 import web.cssom.FontWeight
-import web.cssom.Globals
-import web.cssom.Length
 import web.cssom.Position
 import web.cssom.TextAlign
 import web.cssom.TextDecoration
 import web.cssom.VerticalAlign
 import web.cssom.WhiteSpace
+import web.cssom.absolute
+import web.cssom.bold
+import web.cssom.center
 import web.cssom.em
 import web.cssom.fr
+import web.cssom.globals.inherit
+import web.cssom.grid
 import web.cssom.integer
 import web.cssom.invoke
+import web.cssom.left
+import web.cssom.length.maxContent
+import web.cssom.middle
+import web.cssom.nowrap
 import web.cssom.px
+import web.cssom.relative
 import web.cssom.repeat
+import web.cssom.right
+import web.cssom.row
+import web.cssom.start
+import web.cssom.underline
 
 external interface ConfigHeaderProps : PropsWithChildren {
     var party: PartyDetails
@@ -76,7 +88,7 @@ private fun ChildrenBuilder.partyHeader(props: ConfigHeaderProps, party: PartyDe
     div {
         css {
             position = Position.relative
-            minWidth = Length.maxContent
+            minWidth = maxContent
             display = Display.grid
             gridTemplateColumns = repeat(2, 1.fr)
             alignItems = AlignItems.start
@@ -92,7 +104,7 @@ private fun ChildrenBuilder.partyHeader(props: ConfigHeaderProps, party: PartyDe
             css {
                 gridColumn = integer(1)
                 gridRow = integer(1)
-                fontSize = Globals.inherit
+                fontSize = inherit
                 margin = 0.px
                 textDecoration = TextDecoration.underline
             }

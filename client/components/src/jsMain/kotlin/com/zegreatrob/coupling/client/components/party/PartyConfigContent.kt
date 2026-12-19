@@ -26,6 +26,8 @@ import react.dom.html.ReactHTML.span
 import web.cssom.ClassName
 import web.cssom.Color
 import web.cssom.Display
+import web.cssom.flex
+import web.cssom.inlineBlock
 import web.cssom.number
 import web.dom.ElementId
 import web.html.InputType

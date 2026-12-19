@@ -10,6 +10,7 @@ import react.ReactNode
 import react.dom.html.ReactHTML
 import web.cssom.ClassName
 import web.cssom.Position
+import web.cssom.absolute
 import web.cssom.pct
 import web.cssom.px
 import web.cssom.unaryMinus

@@ -15,6 +15,7 @@ import react.router.dom.Link
 import react.useState
 import web.cssom.ClassName
 import web.cssom.FontWeight
+import web.cssom.bold
 import web.cssom.deg
 import web.cssom.em
 import kotlin.js.Date

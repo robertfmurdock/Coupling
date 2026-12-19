@@ -19,6 +19,7 @@ import react.useState
 import web.cssom.Angle
 import web.cssom.Color
 import web.cssom.Display
+import web.cssom.inlineBlock
 import web.cssom.px
 import web.html.HTMLDivElement
 

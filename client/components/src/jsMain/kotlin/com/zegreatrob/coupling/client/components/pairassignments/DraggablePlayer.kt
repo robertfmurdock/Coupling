@@ -14,11 +14,14 @@ import react.useRef
 import web.cssom.`&:hover`
 import web.cssom.Angle
 import web.cssom.AnimationIterationCount
-import web.cssom.NamedColor
 import web.cssom.TransitionProperty
 import web.cssom.TransitionTimingFunction
+import web.cssom.all
+import web.cssom.color.orange
 import web.cssom.deg
+import web.cssom.easeIn
 import web.cssom.ident
+import web.cssom.infinite
 import web.cssom.invoke
 import web.cssom.rotate
 import web.cssom.s
@@ -75,7 +78,7 @@ val DraggablePlayer by nfc<DraggablePlayerProps> { props ->
                 }
 
                 if (isOver) {
-                    backgroundColor = NamedColor.orange
+                    backgroundColor = orange
                     animationDuration = 0.25.s
                     animationName = ident("wiggle")
                     animationIterationCount = AnimationIterationCount.infinite

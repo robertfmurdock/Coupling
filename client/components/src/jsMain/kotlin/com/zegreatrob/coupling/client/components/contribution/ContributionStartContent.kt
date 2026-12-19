@@ -13,7 +13,11 @@ import web.cssom.AlignItems
 import web.cssom.Display
 import web.cssom.FlexDirection
 import web.cssom.TextAlign
+import web.cssom.center
+import web.cssom.column
 import web.cssom.em
+import web.cssom.inlineFlex
+import web.cssom.left
 import web.html.HtmlSource
 
 external interface ContributionStartContentProps : Props {

@@ -10,7 +10,10 @@ import web.cssom.Color
 import web.cssom.Display
 import web.cssom.LineStyle
 import web.cssom.VerticalAlign
+import web.cssom.inlineBlock
 import web.cssom.px
+import web.cssom.solid
+import web.cssom.top
 import kotlin.time.Duration
 
 external interface TeamStatisticsProps : Props {

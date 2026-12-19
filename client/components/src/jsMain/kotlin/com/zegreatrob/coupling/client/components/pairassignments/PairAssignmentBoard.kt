@@ -45,10 +45,14 @@ import web.cssom.Color
 import web.cssom.LineStyle
 import web.cssom.Position
 import web.cssom.WhiteSpace
+import web.cssom.absolute
+import web.cssom.color.transparent
 import web.cssom.integer
 import web.cssom.invoke
 import web.cssom.pct
+import web.cssom.preLine
 import web.cssom.px
+import web.cssom.solid
 import web.dom.Element
 import web.dom.ElementId
 import web.html.ButtonType
@@ -342,7 +346,7 @@ private fun assignmentCardButton(
         height = 100.pct
         borderWidth = 0.px
         padding = 0.px
-        backgroundColor = Color.transparent
+        backgroundColor = transparent
         borderRadius = 5.px
         if (selected || validTarget) {
             boxShadow = BoxShadow(0.px, 0.px, 0.px, 3.px, Color(if (selected) "#151515" else "#23578b"))

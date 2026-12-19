@@ -19,11 +19,17 @@ import web.cssom.FlexWrap
 import web.cssom.FontWeight
 import web.cssom.JustifyContent
 import web.cssom.TextAlign
+import web.cssom.bold
+import web.cssom.borderBox
+import web.cssom.center
 import web.cssom.dvw
 import web.cssom.em
+import web.cssom.flex
+import web.cssom.inlineBlock
 import web.cssom.number
 import web.cssom.pct
 import web.cssom.px
+import web.cssom.wrap
 import kotlin.time.Duration
 
 external interface ContributionQuickStatsPanelProps : Props {

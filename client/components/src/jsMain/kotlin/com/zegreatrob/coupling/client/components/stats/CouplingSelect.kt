@@ -17,11 +17,16 @@ import web.cssom.Display
 import web.cssom.Float
 import web.cssom.FontSize
 import web.cssom.LineStyle
-import web.cssom.None
 import web.cssom.Overflow
 import web.cssom.Padding
 import web.cssom.Width
+import web.cssom.block
+import web.cssom.constants.none
 import web.cssom.em
+import web.cssom.hidden
+import web.cssom.larger
+import web.cssom.left
+import web.cssom.solid
 import web.cssom.string
 import web.html.HTMLInputElement
 import web.html.HTMLSelectElement
@@ -37,7 +42,7 @@ val CouplingSelect = FC<CouplingSelectProps> { props ->
         ReactHTML.select {
             css {
                 display = Display.block
-                border = None.none
+                border = none
                 fontSize = FontSize.larger
                 borderRadius = 0.41.em
                 width = "calc(100% - 0.7em)".unsafeCast<Width>()
@@ -70,7 +75,7 @@ val CouplingLabelWrapper = FC<CouplingLabelWrapperProps> { props ->
                 css {
                     backgroundColor = props.backgroundColor
                     display = Display.block
-                    float = Float.Companion.left
+                    float = Float.left
                     marginTop = (-1.05).em
                     padding = Padding(0.117.em, 0.29.em)
                     overflow = Overflow.hidden
@@ -95,7 +100,7 @@ val CouplingInput = FC<CouplingInputProps> { props ->
         ReactHTML.input {
             css {
                 display = Display.block
-                border = None.none
+                border = none
                 fontSize = FontSize.larger
                 borderRadius = 0.41.em
                 width = "calc(100% - 0.7em)".unsafeCast<Width>()

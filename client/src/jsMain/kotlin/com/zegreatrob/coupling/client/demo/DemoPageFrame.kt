@@ -26,9 +26,10 @@ import react.dom.DangerouslySetInnerHTML
 import react.dom.html.ReactHTML.div
 import react.useEffect
 import react.useState
-import web.cssom.Auto
 import web.cssom.Color
 import web.cssom.Position
+import web.cssom.absolute
+import web.cssom.constants.auto
 import web.cssom.invoke
 import web.cssom.px
 import web.cssom.vw
@@ -63,8 +64,8 @@ val DemoPageFrame by nfc<DemoPageFrameProps> { (state) ->
                 position = Position.absolute
                 backgroundColor = Color("#e3002b61")
                 width = 100.vw
-                marginLeft = Auto.auto
-                marginRight = Auto.auto
+                marginLeft = auto
+                marginRight = auto
             }
             +"-- DEMO MODE -- ALL BUTTONS WILL NOT WORK -- DON'T GET IT TWISTED --"
         }

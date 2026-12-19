@@ -34,11 +34,18 @@ import web.cssom.Display
 import web.cssom.FontSize
 import web.cssom.FontWeight
 import web.cssom.LineStyle
-import web.cssom.NamedColor
 import web.cssom.Position
 import web.cssom.Visibility
+import web.cssom.bold
+import web.cssom.color.black
+import web.cssom.dotted
+import web.cssom.hidden
+import web.cssom.inlineBlock
 import web.cssom.integer
+import web.cssom.large
 import web.cssom.px
+import web.cssom.relative
+import web.cssom.repeatX
 import web.cssom.url
 import web.html.HTMLElement
 import kotlin.js.Json
@@ -109,7 +116,7 @@ private fun ChildrenBuilder.callSign(callSign: CallSign) {
             borderRadius = 15.px
             borderWidth = 1.px
             borderStyle = LineStyle.dotted
-            borderColor = NamedColor.black
+            borderColor = black
             fontWeight = FontWeight.bold
             zIndex = integer(10)
         }

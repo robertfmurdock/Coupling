@@ -25,7 +25,9 @@ import react.useState
 import web.cssom.Display
 import web.cssom.em
 import web.cssom.fr
+import web.cssom.grid
 import web.cssom.ident
+import web.cssom.inlineBlock
 import web.html.HTMLElement
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds

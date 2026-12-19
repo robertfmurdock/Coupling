@@ -28,7 +28,9 @@ import web.cssom.Color
 import web.cssom.Display
 import web.cssom.LineStyle
 import web.cssom.Padding
+import web.cssom.inlineBlock
 import web.cssom.px
+import web.cssom.solid
 import web.cssom.vh
 
 val pairAssignmentsClassName = ClassName { pairAssignmentStyles() }

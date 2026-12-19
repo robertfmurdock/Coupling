@@ -8,6 +8,10 @@ import web.cssom.ClipPath
 import web.cssom.Overflow
 import web.cssom.Position
 import web.cssom.WhiteSpace
+import web.cssom.absolute
+import web.cssom.borderBox
+import web.cssom.hidden
+import web.cssom.nowrap
 import web.cssom.px
 
 val visuallyHidden by nfc<PropsWithChildren> { props ->

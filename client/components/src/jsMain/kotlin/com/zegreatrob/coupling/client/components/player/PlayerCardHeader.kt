@@ -7,10 +7,13 @@ import com.zegreatrob.minreact.nfc
 import emotion.react.css
 import react.Props
 import web.cssom.Display
-import web.cssom.Globals
-import web.cssom.None
 import web.cssom.TransitionProperty
 import web.cssom.TransitionTimingFunction
+import web.cssom.all
+import web.cssom.block
+import web.cssom.constants.none
+import web.cssom.easeOut
+import web.cssom.globals.inherit
 import web.cssom.invoke
 import web.cssom.s
 
@@ -29,8 +32,8 @@ val PlayerCardHeader by nfc<PlayerCardHeaderProps> { props ->
             transitionDuration = 0.4.s
 
             "a" {
-                color = Globals.inherit
-                textDecoration = None.none
+                color = inherit
+                textDecoration = none
                 display = Display.block
             }
         }

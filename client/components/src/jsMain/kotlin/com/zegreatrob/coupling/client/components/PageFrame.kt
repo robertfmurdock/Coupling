@@ -11,7 +11,9 @@ import web.cssom.Display
 import web.cssom.LineStyle
 import web.cssom.Margin
 import web.cssom.Padding
+import web.cssom.inlineBlock
 import web.cssom.px
+import web.cssom.solid
 import web.cssom.vh
 
 external interface PageFrameProps : PropsWithChildren {

@@ -31,7 +31,6 @@ import react.dom.html.ReactHTML.tr
 import web.aria.AriaRole
 import web.aria.group
 import web.cssom.AlignItems
-import web.cssom.Auto
 import web.cssom.Border
 import web.cssom.BorderCollapse
 import web.cssom.BoxShadow
@@ -43,11 +42,23 @@ import web.cssom.FlexWrap
 import web.cssom.FontWeight
 import web.cssom.JustifyContent
 import web.cssom.LineStyle
-import web.cssom.Normal
 import web.cssom.TextAlign
+import web.cssom.bold
+import web.cssom.center
+import web.cssom.collapse
+import web.cssom.column
+import web.cssom.constants.auto
+import web.cssom.constants.normal
+import web.cssom.flex
+import web.cssom.inlineBlock
 import web.cssom.invoke
+import web.cssom.left
 import web.cssom.pct
+import web.cssom.pointer
 import web.cssom.px
+import web.cssom.solid
+import web.cssom.spaceBetween
+import web.cssom.wrap
 
 external interface PairingHeatmapBaselineProps : Props {
     var players: List<Player>
@@ -68,7 +79,7 @@ val PairingHeatmapBaseline by nfc<PairingHeatmapBaselineProps> { props ->
             maxWidth = 100.pct
             minWidth = 220.px
             marginTop = 10.px
-            whiteSpace = Normal.normal
+            whiteSpace = normal
             textAlign = TextAlign.left
             color = Color("#34214f")
         }
@@ -183,7 +194,7 @@ private fun ChildrenBuilder.pairBreakdown(players: List<Player>, pairs: List<Pla
         span {
             css {
                 fontSize = 12.px
-                fontWeight = Normal.normal
+                fontWeight = normal
                 marginLeft = 8.px
             }
             +"${players.size * (players.size - 1) / 2} pairs"
@@ -194,7 +205,7 @@ private fun ChildrenBuilder.pairBreakdown(players: List<Player>, pairs: List<Pla
         ariaLabel = "Scrollable pair details"
         tabIndex = 0
         css {
-            overflowX = Auto.auto
+            overflowX = auto
             padding = 6.px
             minWidth = 0.px
         }

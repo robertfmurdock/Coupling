@@ -22,14 +22,24 @@ import web.cssom.FlexDirection
 import web.cssom.JustifySelf
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.NamedColor
-import web.cssom.None
 import web.cssom.TextAlign
+import web.cssom.center
+import web.cssom.color.black
+import web.cssom.column
+import web.cssom.constants.none
 import web.cssom.em
+import web.cssom.end
+import web.cssom.flex
 import web.cssom.fr
+import web.cssom.grid
+import web.cssom.inlineBlock
+import web.cssom.inlineFlex
+import web.cssom.left
+import web.cssom.outset
 import web.cssom.px
 import web.cssom.repeat
 import web.cssom.rgb
+import web.cssom.right
 import web.html.HTMLElement
 
 external interface ContributionCardProps : Props {
@@ -57,9 +67,9 @@ val ContributionCard by nfc<ContributionCardProps> { props ->
                 borderColor = Color("rgb(252 224 140 / 50%)")
                 backgroundColor = Color("rgb(252 224 140)")
                 textAlign = TextAlign.center
-                textDecoration = None.none
+                textDecoration = none
                 boxShadow = BoxShadow(0.px, 0.1.em, 0.3.em, rgb(0, 0, 0, 0.6))
-                color = NamedColor.black
+                color = black
                 margin = Margin(0.px, 0.2.em, 0.4.em, 0.2.em)
                 borderWidth = (0.2).em
                 borderRadius = 1.em

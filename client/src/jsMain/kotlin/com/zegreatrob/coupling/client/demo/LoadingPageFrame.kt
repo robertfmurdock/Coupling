@@ -24,7 +24,12 @@ import web.cssom.JustifyContent
 import web.cssom.Left
 import web.cssom.Position
 import web.cssom.Top
+import web.cssom.absolute
+import web.cssom.center
+import web.cssom.flex
+import web.cssom.inlineFlex
 import web.cssom.pct
+import web.cssom.relative
 import web.cssom.translate
 
 external interface LoadingPageFrameProps : Props {

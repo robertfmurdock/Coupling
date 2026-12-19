@@ -15,7 +15,8 @@ import react.useLayoutEffect
 import react.useRef
 import web.cssom.ClassName
 import web.cssom.Display
-import web.cssom.Normal
+import web.cssom.constants.normal
+import web.cssom.inlineBlock
 import web.cssom.px
 import web.html.HTMLElement
 
@@ -83,7 +84,7 @@ val Heatmap by nfc<HeatmapProps> { (data, className) ->
             lineHeight = 0.px
             width = rowSize.px
             height = rowSize.px
-            whiteSpace = Normal.normal
+            whiteSpace = normal
         }
         ref = rootRef
     }

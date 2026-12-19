@@ -20,10 +20,15 @@ import web.cssom.FontSize
 import web.cssom.FontWeight
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.NamedColor
 import web.cssom.Padding
+import web.cssom.bold
+import web.cssom.color.aliceblue
+import web.cssom.color.dimgray
+import web.cssom.inlineBlock
+import web.cssom.outset
 import web.cssom.px
 import web.cssom.rgb
+import web.cssom.xxLarge
 
 external interface PairSectionPanelProps : Props {
     var party: PartyDetails
@@ -71,8 +76,8 @@ private fun CSSObject.pairSectionCss() {
 
 private fun ChildrenBuilder.noPairsHeader() = div {
     css {
-        border = Border(8.px, LineStyle.outset, NamedColor.dimgray)
-        backgroundColor = NamedColor.aliceblue
+        border = Border(8.px, LineStyle.outset, dimgray)
+        backgroundColor = aliceblue
         display = Display.inlineBlock
         borderRadius = 40.px
         fontSize = FontSize.xxLarge

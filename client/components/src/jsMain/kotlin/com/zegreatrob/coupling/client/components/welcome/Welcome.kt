@@ -35,22 +35,34 @@ import web.cssom.Color
 import web.cssom.Display
 import web.cssom.FontWeight
 import web.cssom.LineStyle
-import web.cssom.NamedColor
 import web.cssom.Overflow
 import web.cssom.Padding
 import web.cssom.TransformFunction
 import web.cssom.TransitionProperty
 import web.cssom.TransitionTimingFunction
 import web.cssom.VerticalAlign
+import web.cssom.all
+import web.cssom.bold
+import web.cssom.color.darkorange
 import web.cssom.deg
+import web.cssom.easeIn
+import web.cssom.easeOut
 import web.cssom.em
+import web.cssom.hidden
 import web.cssom.ident
+import web.cssom.infinite
+import web.cssom.inlineBlock
+import web.cssom.inlineFlex
 import web.cssom.integer
 import web.cssom.invoke
 import web.cssom.number
+import web.cssom.paused
 import web.cssom.px
 import web.cssom.rotate
+import web.cssom.running
 import web.cssom.s
+import web.cssom.solid
+import web.cssom.top
 import web.html.HTMLElement
 
 external interface WelcomeProps : Props {
@@ -125,7 +137,7 @@ private fun ChildrenBuilder.welcomeSplash(
         verticalAlign = VerticalAlign.top
         borderRadius = 82.px
         padding = Padding(0.px, 42.px, 18.px)
-        border = Border(24.px, LineStyle.solid, NamedColor.darkorange)
+        border = Border(24.px, LineStyle.solid, darkorange)
         backgroundColor = Color("#faf0d2")
     }
     welcomeTitle(welcomeTitleRef)

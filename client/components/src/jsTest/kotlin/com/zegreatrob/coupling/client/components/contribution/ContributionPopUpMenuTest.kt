@@ -27,7 +27,7 @@ import react.create
 import react.dom.html.ReactHTML.button
 import react.dom.html.ReactHTML.div
 import react.unaryPlus
-import web.cssom.Auto
+import web.cssom.constants.auto
 import web.dom.ElementId
 import kotlin.test.Test
 
@@ -136,7 +136,7 @@ class ContributionPopUpMenuTest {
         render(
             div.create {
                 id = ElementId("scrolling-contributors")
-                css { overflowY = Auto.auto }
+                css { overflowY = auto }
                 +popupWithParticipant(stubPartyId(), stubPlayer())
             },
             RenderOptions(wrapper = MemoryRouter),

@@ -15,14 +15,21 @@ import web.cssom.BoxSizing
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.FlexWrap
-import web.cssom.FontWeight
 import web.cssom.JustifyContent
 import web.cssom.LineStyle
-import web.cssom.None
+import web.cssom.borderBox
+import web.cssom.center
+import web.cssom.constants.none
 import web.cssom.deg
+import web.cssom.flex
+import web.cssom.inlineBlock
+import web.cssom.inlineFlex
 import web.cssom.invoke
 import web.cssom.linearGradient
 import web.cssom.px
+import web.cssom.solid
+import web.cssom.spaceBetween
+import web.cssom.wrap
 
 internal fun CSSObject.heatmapInformationPanel(accent: Color) {
     boxSizing = BoxSizing.borderBox
@@ -35,7 +42,7 @@ internal fun CSSObject.heatmapInformationPanel(accent: Color) {
         color = Color("CanvasText")
         backgroundColor = Color("Canvas")
         borderColor = Color("CanvasText")
-        boxShadow = None.none
+        boxShadow = none
     }
 }
 

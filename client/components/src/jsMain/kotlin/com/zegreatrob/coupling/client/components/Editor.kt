@@ -13,15 +13,24 @@ import web.cssom.Float
 import web.cssom.FontSize
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.None
 import web.cssom.Overflow
 import web.cssom.Padding
 import web.cssom.TextAlign
 import web.cssom.VerticalAlign
+import web.cssom.block
+import web.cssom.borderBox
+import web.cssom.both
+import web.cssom.center
+import web.cssom.constants.none
+import web.cssom.hidden
 import web.cssom.invoke
+import web.cssom.large
+import web.cssom.left
 import web.cssom.pct
 import web.cssom.px
+import web.cssom.solid
 import web.cssom.string
+import web.cssom.top
 
 val Editor by nfc<PropsWithChildren> { props ->
     ul {
@@ -31,7 +40,7 @@ val Editor by nfc<PropsWithChildren> { props ->
             padding = Padding(0.px, 20.px, 0.px, 10.px)
 
             "ul" {
-                listStyle = None.none
+                listStyle = none
                 padding = 0.px
                 margin = 0.px
             }
@@ -74,7 +83,7 @@ val Editor by nfc<PropsWithChildren> { props ->
                 asDynamic()["-moz-box-sizing"] = "border-box"
                 width = 100.pct
                 display = Display.block
-                border = None.none
+                border = none
                 height = 25.px
                 lineHeight = 25.px
                 fontSize = 16.px
@@ -93,14 +102,14 @@ val Editor by nfc<PropsWithChildren> { props ->
             }
 
             "textarea" {
-                resize = None.none
+                resize = none
             }
             """
                 input[type="submit"],
                 input[type="button"] 
             """ {
                 backgroundColor = Color("#2471FF")
-                border = None.none
+                border = none
                 padding = Padding(10.px, 20.px, 10.px, 20.px)
                 borderBottom = Border(3.px, LineStyle.solid, Color("#5994FF"))
                 borderRadius = 3.px

@@ -24,7 +24,6 @@ import react.dom.html.ReactHTML.span
 import react.router.dom.Link
 import web.cssom.`&:hover`
 import web.cssom.AnimationIterationCount
-import web.cssom.Auto
 import web.cssom.BoxShadow
 import web.cssom.Color
 import web.cssom.Display
@@ -32,16 +31,24 @@ import web.cssom.Flex
 import web.cssom.Float
 import web.cssom.LineStyle
 import web.cssom.Margin
-import web.cssom.NamedColor
-import web.cssom.None
 import web.cssom.Position
 import web.cssom.TextAlign
+import web.cssom.center
+import web.cssom.color.black
+import web.cssom.color.lightsteelblue
+import web.cssom.constants.auto
+import web.cssom.constants.none
 import web.cssom.ident
+import web.cssom.infinite
+import web.cssom.inlineBlock
 import web.cssom.integer
 import web.cssom.invoke
 import web.cssom.number
+import web.cssom.outset
 import web.cssom.px
+import web.cssom.relative
 import web.cssom.rgb
+import web.cssom.right
 import web.cssom.s
 
 external interface PartyCardProps : Props {
@@ -92,7 +99,7 @@ private fun ChildrenBuilder.partyCardContent(props: PartyCardProps) {
 private fun ChildrenBuilder.boostIndicator(boost: Boost) {
     span {
         css {
-            float = Float.Companion.right
+            float = Float.right
             zIndex = integer(100)
             position = Position.relative
             animationName = ident("pulsate")
@@ -118,11 +125,11 @@ private fun CSSObject.staticCardStyles() {
     display = Display.inlineBlock
     borderStyle = LineStyle.outset
     borderColor = Color("#f5f5f5")
-    backgroundColor = NamedColor.lightsteelblue
+    backgroundColor = lightsteelblue
     textAlign = TextAlign.center
-    textDecoration = None.none
+    textDecoration = none
     boxShadow = BoxShadow(0.px, 1.px, 3.px, rgb(0, 0, 0, 0.6))
-    color = NamedColor.black
+    color = black
     margin = Margin(0.px, 2.px, 4.px, 2.px)
 
     "img" {
@@ -137,7 +144,7 @@ private fun CSSObject.partyCardCss(size: Int) {
     height = (size * 1.4).px
     borderWidth = (size * 0.01).px
     borderRadius = (size * 10.0 / 150).px
-    flex = Flex(number(0.0), number(0.0), Auto.auto)
+    flex = Flex(number(0.0), number(0.0), auto)
 }
 
 private fun ChildrenBuilder.partyGravatar(party: PartyDetails, size: Int) = if (party.imageURL != null) {
