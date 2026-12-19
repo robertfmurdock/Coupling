@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {once} from 'node:events'
 import {createRequire, registerHooks} from 'node:module'
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
@@ -7,22 +8,30 @@ import {pathToFileURL} from 'node:url'
 
 const directory = process.env.WIDGET_DIRECTORY
 const page = readFileSync(join(directory, 'index.html'), 'utf8')
-const {imports, integrity} = JSON.parse(page.match(/<script type="importmap">(.+?)<\/script>/)[1])
 const {JSDOM} = createRequire(import.meta.url)('jsdom')
-const {window} = new JSDOM('<main></main>')
+const {window} = new JSDOM(page)
+const {imports, integrity} = JSON.parse(window.document.querySelector('script[type=importmap]').textContent)
 Object.assign(globalThis, {window, document: window.document, IS_JSDOM: true})
 const local = url => pathToFileURL(join(process.env.VITE_ASSETS, basename(url))).href
 const mappings = new Map(Object.entries(imports).map(([name, url]) => [name, local(url)]))
-const loaded = new Set()
-const hooks = registerHooks({
-    resolve(name, context, next) {
-        const url = mappings.get(name) ?? next(name, context).url
-        loaded.add(url)
-        return {shortCircuit: true, url}
-    },
-})
-const {render} = await import('current-pairs')
-hooks.deregister()
+
+async function importFromPage(specifier) {
+    const loaded = new Set()
+    const hooks = registerHooks({
+        resolve(name, context, next) {
+            const url = mappings.get(name) ?? next(name, context).url
+            loaded.add(url)
+            return {shortCircuit: true, url}
+        },
+    })
+    try {
+        return {module: await import(specifier), loaded}
+    } finally {
+        hooks.deregister()
+    }
+}
+
+const {module: {render}, loaded} = await importFromPage('current-pairs')
 
 test('the widget loads only pinned files through the page import map', () => {
     const pinned = new Set(Object.keys(integrity).map(local))
@@ -41,6 +50,32 @@ const reading = (...groups) => ({
     }},
 })
 const settle = () => new Promise(resolve => setImmediate(resolve))
+
+test('the built page exchanges the selected party and its reading over the Dashboard port', {timeout: 3000}, async t => {
+    const greeting = t.mock.fn()
+    globalThis.parent = {postMessage: greeting}
+    t.after(() => {
+        window.dispatchEvent(new window.Event('pagehide'))
+        delete globalThis.parent
+    })
+    const bootstrap = document.querySelector('script[type=module]').textContent
+    await importFromPage('data:text/javascript,' + encodeURIComponent(bootstrap))
+    assert.equal(greeting.mock.callCount(), 1)
+    const [hello, origin, [port]] = greeting.mock.calls[0].arguments
+    t.after(() => port.close())
+    assert.equal(hello, 'widget-page-v1')
+    assert.equal(origin, 'https://dashboard.zegreatrob.com')
+
+    port.postMessage({resource: 'green'})
+    assert.deepEqual(await once(port, 'message'), ['ready'])
+    const [request] = await once(port, 'message')
+    assert.equal(request.type, 'request')
+    assert.ok(Number.isSafeInteger(request.id))
+    assert.deepEqual(JSON.parse(request.body).variables, {partyId: 'green'})
+    port.postMessage({reply: request.id + 1, result: reading([sam])})
+    port.postMessage({reply: request.id, result: reading([lee])})
+    await t.waitFor(() => assert.equal(document.querySelector('main').textContent, 'Lee'))
+})
 
 async function mount(t, ...replies) {
     t.mock.timers.enable({apis: ['setInterval', 'setTimeout', 'Date']})
@@ -73,6 +108,7 @@ test('uses the selected party and overlays current names within the saved groups
 
 test('replaces a rotation and leaves unchanged cards mounted', async t => {
     const {container, tick} = await mount(t, reading([ada]), reading([lee]), reading([lee]))
+    assert.equal(container.textContent, 'Adele')
     await tick()
     const card = container.querySelector('[data-player-id]')
     assert.equal(card.textContent, 'Lee')
@@ -87,6 +123,7 @@ for (const [reason, reply] of Object.entries({
 })) {
     test(reason + ' clears the reading until an authorized empty response', async t => {
         const {container, tick} = await mount(t, reading([ada]), reply, reading())
+        assert.equal(container.textContent, 'Adele')
         await tick()
         assert.equal(container.textContent, 'Pairs unavailable')
         await tick()
@@ -96,7 +133,9 @@ for (const [reason, reply] of Object.entries({
 
 test('a silent refresh expires the display without overlapping requests', async t => {
     const {container, requests, tick} = await mount(t, reading([ada]), new Promise(() => {}))
-    await tick(60000)
+    await tick(59999)
+    assert.equal(container.textContent, 'Adele')
+    await tick(1)
     assert.equal(requests.length, 2)
     assert.equal(container.textContent, 'Pairs unavailable')
 })
@@ -128,8 +167,9 @@ test('only a successful numeric GitHub avatar replaces the local fallback', asyn
 
 test('resuming after sleep hides stale cards before awaiting a new reading', async t => {
     const {container, requests} = await mount(t, reading([ada]), new Promise(() => {}))
+    assert.equal(container.textContent, 'Adele')
     const document = container.ownerDocument
-    Object.defineProperty(document, 'hidden', {value: false})
+    t.mock.getter(document, 'hidden', () => false)
     t.mock.timers.setTime(61000)
     document.dispatchEvent(new document.defaultView.Event('visibilitychange'))
     assert.equal(container.textContent, 'Pairs unavailable')

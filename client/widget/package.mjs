@@ -9,13 +9,14 @@ const write = (name, bytes) => writeFileSync(join(directory, name), bytes)
 
 mkdirSync(directory, {recursive: true})
 const graph = JSON.parse(readFileSync(join(vite, 'widget-graph.json')))
-const scripts = graph.map(([file, {name}]) => ({
-    name, url: root + 'shared/' + file, hash: pin(readFileSync(join(vite, file))),
-}))
-const importMap = JSON.stringify({
-    imports: Object.fromEntries(scripts.filter(({name}, i) => i === 0 || name).map(({name, url}) => [name ?? 'current-pairs', url])),
-    integrity: Object.fromEntries(scripts.map(({url, hash}) => [url, hash])),
-})
+const imports = {}
+const hashes = {}
+for (const [file, {name}] of graph) {
+    const url = root + 'shared/' + file
+    if (name) imports[name] = url
+    hashes[url] = pin(readFileSync(join(vite, file)))
+}
+const importMap = JSON.stringify({imports, integrity: hashes})
 const bootstrap = readFileSync('page.mjs', 'utf8')
 const policy = readFileSync('security.txt')
 const origin = 'https://prerelease.coupling.zegreatrob.com'

@@ -27,6 +27,8 @@ test('the operator pin covers the manifest and every published file', () => {
     const page = read('index.html').toString()
     assert.match(page, /img-src https:\/\/avatars\.githubusercontent\.com"/)
     const [, map] = page.match(/<script type="importmap">(.+?)<\/script>/)
+    const [, bootstrap] = page.match(/<script type="module">(.+?)<\/script>/s)
+    assert.ok(page.includes("'" + pin(bootstrap) + "'"))
     const {imports, integrity} = JSON.parse(map)
     assert.ok(page.includes("'" + pin(map) + "'"))
     assert.ok(Object.keys(integrity).some(url => index.includes('assets/' + basename(url))))

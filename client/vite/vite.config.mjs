@@ -49,13 +49,13 @@ function generateCdnInformation(isServing, cdnJsonPath) {
     return {isServing, cdnSettings, cdnImportMap};
 }
 
-// The page uses its CDN import map. The sandbox maps those same specifiers
-// to pinned modules emitted from the installed packages in this build.
+// The app uses external CDN URLs. The widget pins local builds of the same
+// imports, including explicit named exports for CommonJS packages.
 async function collectWidgetImports(context, entry, cdnSettings) {
     const packages = new Map()
-    const modules = new Set([entry])
+    const modules = new Set([entry.id])
     for (const id of modules) {
-        const module = await context.load({id, resolveDependencies: true})
+        const module = id === entry.id ? entry : await context.load({id, resolveDependencies: true})
         for (const dependency of [...module.importedIds, ...module.dynamicallyImportedIds]) {
             if (!Object.hasOwn(cdnSettings, dependency)) modules.add(dependency)
         }
@@ -78,46 +78,44 @@ async function collectWidgetImports(context, entry, cdnSettings) {
 }
 
 function currentPairsWidget(cdnSettings) {
+    const source = path.resolve("kotlin/current-pairs.mjs")
     const vendor = new Map()
     let entry
-    let packages
     return {
         name: "current-pairs",
         apply: "build",
         buildStart() {
             entry = this.emitFile({
-                type: "chunk", name: "current-pairs", id: "virtual:current-pairs", preserveSignature: "strict",
+                type: "chunk", name: "current-pairs", id: source, preserveSignature: "strict",
             })
         },
-        resolveId(id) {
-            if (id === "virtual:current-pairs" || id.startsWith("widget:")) return id
-        },
-        async load(id) {
-            // Rolldown permits this.load during module loading, before chunking.
-            if (id === "virtual:current-pairs") {
-                const source = path.resolve("kotlin/current-pairs.mjs")
-                packages = await collectWidgetImports(this, source, cdnSettings)
-                for (const name of packages.keys()) {
-                    vendor.set(name, this.emitFile({
-                        type: "chunk", name: name.replace(/[@/]/g, "-"), id: "widget:" + name, preserveSignature: "strict",
-                    }))
-                }
-                return `export {render} from ${JSON.stringify(source)}`
+        async moduleParsed(module) {
+            if (module.id !== source) return
+            const packages = await collectWidgetImports(this, module, cdnSettings)
+            for (const [name, bindings] of packages) {
+                const reference = this.emitFile({
+                    type: "chunk", name: name.replace(/[@/]/g, "-"), id: "widget:" + name, preserveSignature: "strict",
+                })
+                vendor.set(name, {reference, bindings})
             }
+        },
+        resolveId(id) {
+            if (id.startsWith("widget:")) return id
+        },
+        load(id) {
             if (id.startsWith("widget:")) {
                 const name = id.slice(7)
-                // Wildcard re-exports lose CommonJS named exports.
-                const bindings = [...packages.get(name)].sort().join(", ")
+                const bindings = [...vendor.get(name).bindings].sort().join(", ")
                 return `export {${bindings}} from ${JSON.stringify(name)}`
             }
         },
         generateBundle(options, bundle) {
-            const files = new Map([[this.getFileName(entry), {}]])
+            const files = new Map([[this.getFileName(entry), {name: "current-pairs"}]])
             for (const file of files.keys()) {
                 const chunk = bundle[file]
                 for (const dependency of [...chunk.imports, ...chunk.dynamicImports]) {
                     if (vendor.has(dependency)) {
-                        files.set(this.getFileName(vendor.get(dependency)), {name: dependency})
+                        files.set(this.getFileName(vendor.get(dependency).reference), {name: dependency})
                     } else {
                         if (!bundle[dependency]) this.error("Unpinned widget import: " + dependency)
                         files.set(dependency, {})

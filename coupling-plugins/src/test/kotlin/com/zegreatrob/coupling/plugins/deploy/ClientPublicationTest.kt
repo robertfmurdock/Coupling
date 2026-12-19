@@ -136,7 +136,8 @@ class ClientPublicationTest {
         existing.writeText("original")
     } exercise {
         publish().buildAndFail()
-    } verify {
+    } verify { result ->
+        result.output.contains("Unable to publish immutable object coupling/$version/widgets/current-pairs/manifest.json").assertIsEqualTo(true)
         existing.readText().assertIsEqualTo("original")
         publishedIndex.exists().assertIsEqualTo(false)
     }

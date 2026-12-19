@@ -399,3 +399,25 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   Pat. All four requests used the selected party and disposable bearer.
   The hosted page, actual Party Secret revocation and review of a real
   restricted board remain open. No automatic board or CDN change.
+
+### 2026-12-19 — Simplify the entry and protect the page contract
+
+- Vite can emit `current-pairs.mjs` directly. Discover the widget's
+  dependencies when Vite parses that entry and record its name in the
+  emitted graph. This removes the virtual entry wrapper and the package
+  script's reliance on the first file being the entry. The app index and
+  all six operator files compared byte for byte equal before and after.
+  Keep the dependency walk. The app maps packages to esm.sh, whose
+  transitive imports are outside our local pins. The widget still needs
+  explicit CommonJS exports from the installed packages.
+- Testmints review found that direct renderer tests bypassed the page
+  handshake. The client test now runs the generated bootstrap with a real
+  MessageChannel and simulated Dashboard parent. A wrong greeting failed
+  before startup. Removing reply ID matching displayed Sam instead of Lee.
+  Refresh cases establish a visible reading before failure or expiry.
+  The publication conflict must identify the exact manifest key.
+- `:server:testCurrentPairsPage` exercises the packaged Express application
+  with a loopback asset source. It compares the served bytes and checks
+  the frame, CORS, cache and content headers. A temporary wildcard frame
+  policy failed that check. These tests use existing Node runners and
+  do not require Dashboard installation, live data or hosting.
