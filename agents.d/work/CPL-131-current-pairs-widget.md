@@ -182,3 +182,29 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   against dashboard 8c0a092. ClientPublicationTask copies assets recursively
   but publishes only index.html by version. The flag belongs to the server
   at runtime. Keep prerelease discovery separate from immutable asset URLs.
+
+### 2026-12-18 — Local package and frame evidence
+
+- [Package review](../../client/widget/README.md) describes the generated
+  board and grant. Generate both from the same binding to preserve exact
+  manifest bytes including its newline. The dashboard example silently
+  defaults to public viewers. Its CLI exposed that on our first trial.
+  Added an explicit OIDC group placeholder and verified a non-public
+  fingerprint with incubation enabled and rejection when disabled. The
+  operator still has to verify membership. Never copy approval automatically.
+- The dashboard 8c0a092 reader accepted the 728-byte manifest. Chrome
+  159.0.8154.113 loaded the generated JS with the sibling's createWidgetFrame,
+  bootstrap, CSP and MessageChannel. Playwright intercepted HTTPS URLs locally
+  with JavaScript MIME, wildcard CORS and no-referrer. Synthetic host replies
+  advanced through a rotation and denial with a controlled browser clock.
+  Without approval no image reached the network. With approval one portrait
+  loaded and one failed. Denial removed both. The query validated against
+  the server SDL. This exercises the frame, not live grants or authentication.
+- Changing only “Loading” to “Getting” preserved the 1,053-byte statement
+  and changed the entry URL, manifest, pin, board and grant. No JS reuse
+  across that update. Interception disables browser caching, so no transfer
+  savings claimed. No release upload or cloud changes.
+- Remaining evidence includes a restricted authenticated board, disposable
+  party, real rotation and revocation, page comparison, trusted HTTPS cache
+  trial and immutable release retry. Check hosted headers before promising
+  installation. This package is outside the release directory.

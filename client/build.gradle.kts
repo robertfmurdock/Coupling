@@ -153,13 +153,29 @@ bundlerEnvironment {
 }
 
 tasks {
+    val widgetDirectory = layout.buildDirectory.dir("current-pairs")
+    val packageCurrentPairsWidget = register<NodeExec>("packageCurrentPairsWidget") {
+        group = "build"
+        description = "Builds the pinned dashboard package for local review"
+        setup(project)
+        dependsOn(":kotlinNodeJsSetup")
+        val sources = layout.projectDirectory.dir("widget")
+        taskWorkingDirectory.set(sources)
+        inputs.files(sources.files("current-pairs.mjs", "security.txt", "package.mjs"))
+        outputs.dir(widgetDirectory)
+        arguments.set(widgetDirectory.map { listOf("package.mjs", it.asFile.absolutePath) })
+    }
+
     val testCurrentPairsWidget = register<NodeExec>("testCurrentPairsWidget") {
         group = "verification"
         description = "Exercises the dashboard module through its request and cleanup contract"
         setup(project)
         dependsOn(":kotlinNpmInstall")
         taskWorkingDirectory.set(layout.projectDirectory.dir("widget"))
-        arguments.set(listOf("--test", "current-pairs.test.mjs"))
+        arguments.set(listOf("--test", "current-pairs.test.mjs", "package.test.mjs"))
+        inputs.files(packageCurrentPairsWidget)
+        inputs.files(fileTree("widget") { include("*.test.mjs") })
+        environment("WIDGET_DIRECTORY", widgetDirectory.get().asFile.absolutePath)
     }
     check { dependsOn(testCurrentPairsWidget) }
 

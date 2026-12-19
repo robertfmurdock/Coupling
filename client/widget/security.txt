@@ -1,0 +1,18 @@
+Coupling Current Pairs
+
+Trust the Coupling publisher at assets.zegreatrob.com for all executable
+code. The panel has no imported dependencies. It requests the selected
+party's current groups and roster on mount, every 30 seconds and on return
+to a visible tab. It receives the full JSON response and keeps the current
+display in memory. It requests player IDs, names and image URLs.
+
+Use a dedicated read-only Party Secret on a restricted board. Anyone who can
+view the board can submit other GraphQL requests with that credential and
+inspect all returned data, including emails and history. The resource label
+does not restrict access. Revoke the grant and secret when no longer needed.
+
+Optional images disclose the numeric GitHub user ID, viewer IP and request
+timing to avatars.githubusercontent.com and its hosting infrastructure.
+Only this origin is requested. No other redirect origin is approved.
+The provider is shared. Approving images allows code to send private data
+in image URLs to that origin. Withhold approval to keep initials locally.
