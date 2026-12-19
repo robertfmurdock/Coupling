@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotools.types.collection.NotEmptyList
 import kotlin.time.Duration.Companion.minutes
@@ -64,7 +64,7 @@ data class GlobalStatsQuery(val year: Int) {
 }
 
 private fun yearMatcher(year: Int) = { record: PartyRecord<PairingSet> ->
-    record.data.element.date.toLocalDateTime(TimeZone.currentSystemDefault()).year == year
+    record.data.element.date.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).year == year
 }
 
 private fun partyStats(
