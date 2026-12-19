@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.32.0/board-config.schema.json
+# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.38.0/board-config.schema.json
 
 auth:
   issuer: https://zegreatrob.us.auth0.com/
@@ -122,6 +122,9 @@ boards:
         attention: true
         source: ze-great-tools
         pipeline: main.yml
+        github_checks:
+          names: [Gradle]
+          progress: [Gradle]
         test_results:
           artifact: ci-evidence
           entry: test-summary.json
