@@ -13,7 +13,7 @@ import com.zegreatrob.coupling.server.action.slack.SlackRepository
 import com.zegreatrob.coupling.server.express.Config
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.js.json
@@ -151,6 +151,6 @@ fun PinnedCouplingPair.pairFieldText() = listOfNotNull(
         ?.let { "📍 $it" },
 ).joinToString("\n")
 
-fun PairingSet.dateText() = date.toLocalDateTime(TimeZone.currentSystemDefault()).dateText()
+fun PairingSet.dateText() = date.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).dateText()
 
 private fun LocalDateTime.dateText() = "$date - $time"

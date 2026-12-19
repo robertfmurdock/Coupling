@@ -18,7 +18,7 @@ import com.zegreatrob.minreact.nfc
 import emotion.css.ClassName
 import emotion.react.css
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import react.ChildrenBuilder
 import react.Key
@@ -152,6 +152,6 @@ private fun ChildrenBuilder.showPlayer(pinnedPlayer: PinnedPlayer) = span {
     }
 }
 
-fun PairingSet.dateText() = date.toLocalDateTime(TimeZone.currentSystemDefault()).dateText()
+fun PairingSet.dateText() = date.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).dateText()
 
 private fun LocalDateTime.dateText() = "$date - $time"

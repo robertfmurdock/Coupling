@@ -16,7 +16,8 @@ import com.zegreatrob.coupling.stubmodel.stubPlayers
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.async.asyncSetup
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import kotools.types.collection.NotEmptyList
 import kotools.types.collection.notEmptyListOf
@@ -33,7 +34,10 @@ class RecentTimesPairedQueryTest {
 
         fun NotEmptyList<CouplingPair>.pairAssignmentDocument(index: Int = 0) = PairingSet(
             id = PairingSetId.new(),
-            date = LocalDateTime(2016, 3, 1, 0, 0, 0).toInstant(TimeZone.currentSystemDefault())
+            date = LocalDateTime(2016, 3, 1, 0, 0, 0).toInstant(
+                TimeZoneContext.System.currentTimeZone(),
+                TransitionHandler.USE_OFFSET_BEFORE,
+            )
                 .plus(index.minutes),
             pairs = withPins(),
             null,

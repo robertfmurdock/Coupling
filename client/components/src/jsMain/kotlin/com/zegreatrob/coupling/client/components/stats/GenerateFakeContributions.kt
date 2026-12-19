@@ -23,7 +23,8 @@ import com.zegreatrob.coupling.model.partyRecord
 import com.zegreatrob.testmints.action.DispatcherPipeCannon
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -42,8 +43,8 @@ suspend fun generateFakeContributions(
     fakeStyle: FakeDataStyle,
 ): List<Pair<CouplingPair, ContributionReport>> = contributionStartDateTime(selectedWindow, pairsContributions)
     .let { startDateTime ->
-        val datesUntilNow = (1..(startDateTime.daysUntil(Clock.System.now(), TimeZone.currentSystemDefault())))
-            .map { dayCount -> (startDateTime + dayCount.days).toLocalDateTime(TimeZone.currentSystemDefault()) }
+        val datesUntilNow = (1..(startDateTime.daysUntil(Clock.System.now(), TimeZoneContext.System.currentTimeZone())))
+            .map { dayCount -> (startDateTime + dayCount.days).toLocalDateTime(TimeZoneContext.System.currentTimeZone()) }
 
         when (fakeStyle) {
             FakeDataStyle.RandomPairs -> generatePairsRandomlyNoSolos(pairsContributions, datesUntilNow, true)
@@ -116,7 +117,7 @@ private suspend fun generateStrongPairingTeam(
         }
         val pairAssignmentsNewestFirst = PairingSet(
             id = PairingSetId.new(),
-            date = date.toInstant(TimeZone.currentSystemDefault()),
+            date = date.toInstant(TimeZoneContext.System.currentTimeZone(), TransitionHandler.USE_OFFSET_BEFORE),
             pairs = dispatcher.perform(FindNewPairsAction(Game(players, history, PairingRule.LongestTime))).withPins(),
         )
         listOf(pairAssignmentsNewestFirst) + history
@@ -126,7 +127,7 @@ private suspend fun generateStrongPairingTeam(
             pairAssignments.pairs.map<PinnedCouplingPair, CouplingPair>(PinnedCouplingPair::toPair)
                 .map<CouplingPair, Pair<CouplingPair, List<Contribution>>> { pair ->
                     pair to generateSequence {
-                        pairAssignments.date.toLocalDateTime(TimeZone.currentSystemDefault()).toFakeContribution()
+                        pairAssignments.date.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).toFakeContribution()
                     }.take(random.nextInt(1, 8)).toList()
                 }.toList()
         }
@@ -168,7 +169,7 @@ private fun beginningOfWindow(selectedWindow: ContributionWindow) = selectedWind
 private fun LocalDateTime.toFakeContribution() = Contribution(
     id = ContributionId.new(),
     createdAt = Clock.System.now(),
-    dateTime = toInstant(TimeZone.currentSystemDefault()),
+    dateTime = toInstant(TimeZoneContext.System.currentTimeZone(), TransitionHandler.USE_OFFSET_BEFORE),
     hash = null,
     firstCommit = null,
     ease = (1..5).plus(null).random(),
@@ -176,8 +177,14 @@ private fun LocalDateTime.toFakeContribution() = Contribution(
     participantEmails = emptySet(),
     label = if (Random.nextBoolean()) "fake" else "alternate",
     semver = null,
-    firstCommitDateTime = this.toInstant(TimeZone.currentSystemDefault()) - 10.minutes,
-    integrationDateTime = this.toInstant(TimeZone.currentSystemDefault()) - 20.minutes,
+    firstCommitDateTime = toInstant(
+        TimeZoneContext.System.currentTimeZone(),
+        TransitionHandler.USE_OFFSET_BEFORE,
+    ) - 10.minutes,
+    integrationDateTime = toInstant(
+        TimeZoneContext.System.currentTimeZone(),
+        TransitionHandler.USE_OFFSET_BEFORE,
+    ) - 20.minutes,
     cycleTime = ((1..12).random() / 4.0).days,
     name = null,
     commitCount = null,

@@ -7,7 +7,7 @@ import com.zegreatrob.coupling.model.user.SubscriptionDetails
 import com.zegreatrob.coupling.model.user.UserDetails
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import react.Props
 import react.dom.html.ReactHTML.a
@@ -30,7 +30,7 @@ val SponsorCouplingButton by nfc<SponsorCouplingButtonProps> { props ->
     val subscription = props.subscription
     if (subscription?.isActive == true) {
         h3 { +"Subscription Live!" }
-        val nextBillDate = subscription.currentPeriodEnd?.toLocalDateTime(TimeZone.currentSystemDefault())?.date
+        val nextBillDate = subscription.currentPeriodEnd?.toLocalDateTime(TimeZoneContext.System.currentTimeZone())?.date
         div { +"You will be billed next on $nextBillDate." }
         div {
             a {

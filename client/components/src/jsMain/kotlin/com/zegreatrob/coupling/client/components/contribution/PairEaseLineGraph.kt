@@ -12,7 +12,8 @@ import com.zegreatrob.coupling.model.pairassignmentdocument.CouplingPair
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import react.Props
@@ -64,7 +65,8 @@ fun dateContributionGroupToAverageEasePoint(it: Map.Entry<LocalDate?, List<Contr
     if (easeValues.isEmpty()) return null
 
     return NivoPoint(
-        x = date.atTime(0, 0).toInstant(TimeZone.currentSystemDefault()).toJSDate(),
+        x = date.atTime(0, 0).toInstant(TimeZoneContext.System.currentTimeZone(), TransitionHandler.USE_OFFSET_BEFORE)
+            .toJSDate(),
         y = easeValues.average(),
         context = it.value.mapNotNull(Contribution::label).toSet().joinToString(", "),
     )

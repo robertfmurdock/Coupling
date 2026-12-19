@@ -9,7 +9,8 @@ import com.zegreatrob.coupling.stubmodel.stubPlayer
 import com.zegreatrob.minassert.assertIsEqualTo
 import com.zegreatrob.testmints.setup
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import kotools.types.collection.notEmptyListOf
 import kotlin.test.Test
@@ -31,7 +32,10 @@ class MedianSpinDurationTest {
             PinnedCouplingPair(notEmptyListOf(stubPlayer().withPins(emptyList())), emptySet()),
         )
 
-        private fun dateTime(year: Int, month: Int, day: Int, hour: Int = 0) = LocalDateTime(year, month, day, hour, 0, 0).toInstant(TimeZone.currentSystemDefault())
+        private fun dateTime(year: Int, month: Int, day: Int, hour: Int = 0) = LocalDateTime(year, month, day, hour, 0, 0).toInstant(
+            TimeZoneContext.System.currentTimeZone(),
+            TransitionHandler.USE_OFFSET_BEFORE,
+        )
     }
 
     @Test
