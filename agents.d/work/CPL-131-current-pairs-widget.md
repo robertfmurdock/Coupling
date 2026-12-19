@@ -143,3 +143,42 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   real local digests and placeholder CDN pins. It established format fit
   only. The React CDN responses import further modules, so the application's
   import map alone cannot establish a complete executable package.
+
+### 2026-12-18 — Local request panel
+
+- A direct import of PairAssignments would mount PartyBrowser, drag and
+  drop, editing controls, the unpaired roster and ServerMessage. PlayerCard
+  relies on Emotion, application assets and a session preference. Its
+  DiceBear, Multiavatar and Robohash paths can contain raw email. The
+  sandbox has neither the app context nor its session storage. Chose a
+  native [entry](../../client/widget/current-pairs.mjs) with zero imports,
+  mirroring the green cards, gold edges and saved group boundaries. This
+  costs a second view to maintain. Compare it against the page when the
+  overlay rule or card design changes.
+- The first cut weighs 4,714 bytes (1,775 with gzip -n). This is a file
+  measurement only. A label change invalidates the entire entry. At this
+  size a split would save at most that compressed payload on a warm update
+  and add a dependency to cold startup. Measure before introducing chunks.
+- One map per reply, one lookup per saved player. An absent roster member
+  keeps their snapshot. A present member without an image clears an old
+  image. Compare only the projected names and avatar URLs in group order
+  to avoid rebuilding the DOM and retrying blocked images on every poll.
+  A failed image therefore stays local until the view changes or remounts.
+  Only numeric GitHub avatar paths from imageURL qualify, dropping queries.
+  No email, avatar seed or guessed URL. This limits real avatar coverage.
+  The board controls approval independently of Coupling session storage.
+- One immediate read, then two attempts per minute per mounted panel plus
+  visibility returns. Skip pending reads. Start the minute of freshness
+  when sending, so slow replies spend their own budget. A separate timer
+  clears stale cards even if a promise hangs. A permanently pending request
+  needs host rejection or remount before polling can recover.
+- Chrome 159.0.8154.113, standalone synthetic fixture. At 280 px a 4.5rem
+  basis split the trio into two plus one, suggesting the wrong grouping.
+  At 4rem all three fit together, and six cards in three groups took 392
+  instead of 499 px vertically. At 850 px the same groups took 136 px.
+  No horizontal overflow. This was outside the dashboard frame.
+- The local module and its Node fixture stay outside Vite and publication.
+  Both flag states leave the app unchanged. Next verify a pinned package
+  against dashboard 8c0a092. ClientPublicationTask copies assets recursively
+  but publishes only index.html by version. The flag belongs to the server
+  at runtime. Keep prerelease discovery separate from immutable asset URLs.

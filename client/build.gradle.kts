@@ -1,6 +1,7 @@
 import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.zegreatrob.coupling.plugins.js.CacheableNodeExec
+import com.zegreatrob.coupling.plugins.js.NodeExec
 import com.zegreatrob.coupling.plugins.js.setup
 import com.zegreatrob.coupling.plugins.deploy.ClientPublicationTask
 import com.zegreatrob.coupling.plugins.deploy.clientReleaseVersion
@@ -103,6 +104,7 @@ kotlin.sourceSets.jsMain {
 kotlin.sourceSets.jsTest {
     dependencies {
         npmConstrained("sonda")
+        npmConstrained("jsdom")
     }
 }
 
@@ -151,6 +153,16 @@ bundlerEnvironment {
 }
 
 tasks {
+    val testCurrentPairsWidget = register<NodeExec>("testCurrentPairsWidget") {
+        group = "verification"
+        description = "Exercises the dashboard module through its request and cleanup contract"
+        setup(project)
+        dependsOn(":kotlinNpmInstall")
+        taskWorkingDirectory.set(layout.projectDirectory.dir("widget"))
+        arguments.set(listOf("--test", "current-pairs.test.mjs"))
+    }
+    check { dependsOn(testCurrentPairsWidget) }
+
     val npmProjectDir = kotlin.js().compilations.named("main").flatMap { it.npmProject.dir }
     val settingsFile = layout.projectDirectory.file("vite/cdn.settings.json")
     val lookupCdnUrls = register<CacheableNodeExec>("lookupCdnUrls") {
