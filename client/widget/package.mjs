@@ -1,35 +1,29 @@
 import {createHash} from 'node:crypto'
-import {mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync} from 'node:fs'
-import {basename, join} from 'node:path'
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
+import {join} from 'node:path'
 
-const [directory, vite] = process.argv.slice(2)
-const digest = bytes => createHash('sha256').update(bytes).digest()
-const pin = hash => 'sha256-' + hash.toString('base64')
+const [directory, vite, version] = process.argv.slice(2)
+const root = 'https://assets.zegreatrob.com/coupling/'
+const pin = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
 const write = (name, bytes) => writeFileSync(join(directory, name), bytes)
 
-function artifact(name, bytes) {
-    write(name, bytes)
-    return {
-        url: 'https://assets.zegreatrob.com/coupling/widgets/current-pairs/' + name,
-        integrity: pin(digest(bytes)),
-    }
-}
-
 mkdirSync(directory, {recursive: true})
-for (const file of readdirSync(directory)) {
-    if (file.endsWith('.js') || /^current-pairs-[a-f0-9]{64}\.txt$/.test(file)) unlinkSync(join(directory, file))
-}
 const graph = JSON.parse(readFileSync(join(vite, 'widget-graph.json')))
 const [entry, ...imports] = graph.map(([file, mapping]) => ({
     ...mapping,
-    ...artifact(basename(file), readFileSync(join(vite, file))),
+    url: root + 'shared/' + file,
+    integrity: pin(readFileSync(join(vite, file))),
 }))
 const policy = readFileSync('security.txt')
+write('security.txt', policy)
 const manifest = JSON.stringify({
     widget: {
         ...entry,
         imports,
-        security_policy: artifact('current-pairs-' + digest(policy).toString('hex') + '.txt', policy),
+        security_policy: {
+            url: root + version + '/widgets/current-pairs/security.txt',
+            integrity: pin(policy),
+        },
     },
     disclosure: 'full-json',
     images: {
@@ -38,7 +32,7 @@ const manifest = JSON.stringify({
     },
 }, null, 2) + '\n'
 write('manifest.json', manifest)
-const integrity = pin(digest(manifest))
+const integrity = pin(manifest)
 const endpoint = 'https://prerelease.coupling.zegreatrob.com/api/graphql'
 const resource = 'replace-with-party-id'
 write('manifest.integrity', integrity + '\n')

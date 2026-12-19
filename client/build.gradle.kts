@@ -154,7 +154,7 @@ bundlerEnvironment {
 
 tasks {
     val viteOutput = jsBrowserProductionVite.flatMap { it.outputDirectory }
-    val widgetDirectory = layout.buildDirectory.dir("current-pairs")
+    val widgetDirectory = layout.buildDirectory.dir("widgets/current-pairs")
     val packageCurrentPairsWidget = register<NodeExec>("packageCurrentPairsWidget") {
         group = "build"
         description = "Builds the pinned dashboard package for local review"
@@ -165,7 +165,9 @@ tasks {
         inputs.files(sources.files("security.txt", "package.mjs"))
         inputs.dir(viteOutput)
         outputs.dir(widgetDirectory)
-        arguments.set(widgetDirectory.zip(viteOutput) { out, vite -> listOf("package.mjs", out.asFile.absolutePath, vite.asFile.absolutePath) })
+        arguments.set(widgetDirectory.zip(viteOutput) { out, vite ->
+            listOf("package.mjs", out.asFile.absolutePath, vite.asFile.absolutePath, clientReleaseVersion)
+        })
     }
 
     val testCurrentPairsWidget = register<NodeExec>("testCurrentPairsWidget") {
@@ -176,6 +178,7 @@ tasks {
         taskWorkingDirectory.set(layout.projectDirectory.dir("widget"))
         arguments.set(listOf("--test", "current-pairs.test.mjs", "package.test.mjs"))
         inputs.files(packageCurrentPairsWidget)
+        inputs.dir(viteOutput)
         inputs.files(fileTree("widget") { include("*.test.mjs") })
         environment("VITE_ASSETS", viteOutput.get().dir("assets").asFile.absolutePath)
         environment("WIDGET_DIRECTORY", widgetDirectory.get().asFile.absolutePath)

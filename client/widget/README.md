@@ -1,20 +1,26 @@
 # Current Pairs package review
 
 Run `./gradlew :client:testCurrentPairsWidget` from Coupling. It builds
-`client/build/current-pairs/` and checks the module and package. Regular client
-releases publish the package under
-`https://assets.zegreatrob.com/coupling/widgets/current-pairs/`. Append
-`<client-version>/manifest.json`, `<client-version>/manifest.integrity`,
-`<client-version>/board.yaml` or `<client-version>/grants.json`. Code and
-policy live directly under the package root, keyed by content. Use the
-released examples together from one version. Local output may be newer.
+`client/build/widgets/current-pairs/` and checks the module and package.
+Client releases publish `manifest.json`, `manifest.integrity`, `board.yaml`,
+`grants.json` and `security.txt` together under
+`https://assets.zegreatrob.com/coupling/<client-version>/widgets/current-pairs/`.
+The version in the security statement URL changes the manifest pin on every
+release, even when all scripts are identical. Use the board and grant from
+one version and review upgrades together. Local output may be newer.
 
-Before installation verify that the dedicated CDN path is configured.
-The default client CORS rule excludes sandbox frames. Require credential-free
-CORS for the null origin on 200 and 304, no-referrer, JavaScript MIME,
-no-cache on code and no-store on the policy. These are separate from
-write-once publication. A content-addressed key can still require a browser
-to revalidate its cached copy.
+The page and widget use the same hashed JavaScript URLs under
+`https://assets.zegreatrob.com/coupling/shared/assets/`. Before installation
+verify JavaScript MIME, credential-free wildcard CORS (including requests
+from the null origin), and `Referrer-Policy: no-referrer` on the CDN.
+Check CORS on 200 and 304 responses. The security statement uses
+`no-store` and the other metadata uses `no-cache`.
+
+We deliberately keep the client's one-year immutable caching for scripts.
+This departs from the dashboard recommendation to revalidate code. Removing
+a script from the CDN cannot recall cached copies. To withdraw access,
+remove the server grant and revoke the dedicated Party Secret. Already
+delivered data can remain visible. Reload open boards after changes.
 
 ## How the build stays shared
 

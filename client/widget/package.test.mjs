@@ -14,17 +14,18 @@ test('the operator pin covers the manifest and every published file', () => {
     const {widget, disclosure, images} = JSON.parse(manifest)
     assert.equal(disclosure, 'full-json')
     assert.deepEqual(images.origins, ['https://avatars.githubusercontent.com'])
-    const files = [widget, widget.security_policy, ...widget.imports]
+    const assets = process.env.VITE_ASSETS
+    const index = readFileSync(join(assets, '..', 'index.html'), 'utf8')
+    const [, version] = index.match(/window\['clientVersion'\] = "([^"]+)"/)
+    const root = 'https://assets.zegreatrob.com/coupling/'
+    assert.equal(widget.security_policy.url, root + version + '/widgets/current-pairs/security.txt')
+    assert.equal(widget.security_policy.integrity, pin(read('security.txt')))
     assert.deepEqual(readdirSync(directory).sort(),
-        ['board.yaml', 'grants.json', 'manifest.json', 'manifest.integrity', ...files.map(file => basename(file.url))].sort())
-    for (const {url, integrity} of files) {
-        assert.equal(url, 'https://assets.zegreatrob.com/coupling/widgets/current-pairs/' + basename(url))
-        assert.equal(pin(read(basename(url))), integrity)
-    }
-    assert.ok(widget.imports.length > 0, 'expected shared Vite chunks')
-    for (const file of [widget, ...widget.imports]) {
-        const name = basename(file.url)
-        assert.deepEqual(read(name), readFileSync(join(process.env.VITE_ASSETS, name)))
+        ['board.yaml', 'grants.json', 'manifest.integrity', 'manifest.json', 'security.txt'])
+    assert.ok(widget.imports.some(file => index.includes('assets/' + basename(file.url))))
+    for (const {url, integrity} of [widget, ...widget.imports]) {
+        assert.equal(url, root + 'shared/assets/' + basename(url))
+        assert.equal(integrity, pin(readFileSync(join(assets, basename(url)))))
     }
 })
 

@@ -10,7 +10,7 @@ const {widget} = JSON.parse(readFileSync(join(directory, 'manifest.json')))
 const {JSDOM} = createRequire(import.meta.url)('jsdom')
 const {window} = new JSDOM('<main></main>')
 Object.assign(globalThis, {window, document: window.document, IS_JSDOM: true})
-const local = file => pathToFileURL(join(directory, basename(file.url))).href
+const local = file => pathToFileURL(join(process.env.VITE_ASSETS, basename(file.url))).href
 const mappings = new Map(widget.imports.filter(file => file.name).map(file => [file.name, local(file)]))
 const loaded = new Set()
 const hooks = registerHooks({

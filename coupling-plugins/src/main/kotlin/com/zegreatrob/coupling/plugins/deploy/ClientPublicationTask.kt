@@ -96,18 +96,11 @@ abstract class ClientPublicationTask : DefaultTask() {
 
     private fun publishCurrentPairs(objects: ImmutableS3Objects) {
         val directory = currentPairsDirectory.get().asFile
-        val root = "coupling/widgets/current-pairs"
-        val files = directory.listFiles().orEmpty()
-        val scripts = files.filter { it.extension == "js" }
-        require(scripts.isNotEmpty())
-        val policy = files.single { it.extension == "txt" }
-        for (script in scripts) {
-            objects.put(script, "$root/${script.name}", "text/javascript", "no-cache")
-        }
-        objects.put(policy, "$root/${policy.name}", "text/plain", "no-store")
+        val root = "coupling/${version.get()}/widgets/current-pairs"
+        objects.put(directory.resolve("security.txt"), "$root/security.txt", "text/plain", "no-store")
         for (name in listOf("manifest.json", "manifest.integrity", "board.yaml", "grants.json")) {
             val file = directory.resolve(name)
-            objects.put(file, "$root/${version.get()}/$name", contentType(file), "no-cache")
+            objects.put(file, "$root/$name", contentType(file), "no-cache")
         }
     }
 

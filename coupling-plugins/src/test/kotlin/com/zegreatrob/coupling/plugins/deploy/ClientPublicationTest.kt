@@ -112,20 +112,20 @@ class ClientPublicationTest {
     @Test
     fun `widget retry preserves shared code and versioned instructions`() = setup(World()) {
         prepare()
+        asset.parentFile.resolve("current-pairs-abc.js").writeText("entry")
         publish().build()
     } exercise {
         publish().build()
     } verify {
-        val root = directory.resolve("objects/coupling/widgets/current-pairs")
-        root.resolve("current-pairs-abc.js").readText().assertIsEqualTo("entry")
-        root.resolve("shared-def.js").readText().assertIsEqualTo("shared")
-        root.resolve("current-pairs-def.txt").readText().assertIsEqualTo("policy")
+        val root = directory.resolve("objects/coupling/$version/widgets/current-pairs")
+        publishedAsset.parentFile.resolve("current-pairs-abc.js").readText().assertIsEqualTo("entry")
+        root.resolve("security.txt").readText().assertIsEqualTo("policy")
         for (name in listOf("board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
-            root.resolve("$version/$name").readText().assertIsEqualTo(name)
+            root.resolve(name).readText().assertIsEqualTo(name)
         }
         val puts = commands().filter { it.startsWith("s3api put-object") }
-        puts.first { it.contains("current-pairs-abc.js") }.contains("--cache-control no-cache").assertIsEqualTo(true)
-        puts.first { it.contains("current-pairs-def.txt") }.contains("--cache-control no-store").assertIsEqualTo(true)
+        puts.none { it.contains(".js ") }.assertIsEqualTo(true)
+        puts.first { it.contains("security.txt") }.contains("--cache-control no-store").assertIsEqualTo(true)
         puts.last().contains("coupling/$version/index.html").assertIsEqualTo(true)
     }
 
@@ -143,7 +143,7 @@ class ClientPublicationTest {
 
     private class World(val version: String = "1.2.3") : AutoCloseable {
         val directory = Files.createTempDirectory("client-publication-test").toFile().canonicalFile
-        val existing = directory.resolve("objects/coupling/widgets/current-pairs/current-pairs-abc.js")
+        val existing = directory.resolve("objects/coupling/$version/widgets/current-pairs/manifest.json")
         val index = directory.resolve("client/index.html")
         val asset = directory.resolve("client/assets/app-123.js")
         val publishedIndex = directory.resolve("objects/coupling/$version/index.html")
@@ -162,9 +162,7 @@ class ClientPublicationTest {
             publishedIndex.parentFile.mkdirs()
             publishedAsset.parentFile.mkdirs()
             val widget = directory.resolve("widget").apply { mkdirs() }
-            widget.resolve("current-pairs-abc.js").writeText("entry")
-            widget.resolve("shared-def.js").writeText("shared")
-            widget.resolve("current-pairs-def.txt").writeText("policy")
+            widget.resolve("security.txt").writeText("policy")
             for (name in listOf("board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
                 widget.resolve(name).writeText(name)
             }

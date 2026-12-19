@@ -61,8 +61,9 @@ history. Never embed the secret in client assets, board YAML or screenshots.
 2. The [client build](../../client/build.gradle.kts) produces a widget entry,
    security statement and one pinned manifest. Generate `widget.imports`
    for static and dynamic dependencies from final output bytes. Reuse
-   unchanged content-addressed assets across releases. Publish through
-   the regular client release with a discoverable manifest and pin.
+   unchanged content-addressed assets across releases. Publish scripts
+   once under `coupling/shared/assets/` and the five review files under
+   `coupling/<client-version>/widgets/current-pairs/` with the regular client.
 3. Operator approves the viewer policy and package, binds the exact
    Coupling GraphQL endpoint and server-held credential, and explicitly
    selects the party ID as `resource`. Supply a paste-ready board and grant
@@ -314,3 +315,31 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   byte-for-byte equal to the previous build, including every pin. The
   fixture now checks resolved module URLs against the pinned files so a
   locally installed npm dependency cannot mask a missing mapping.
+
+### 2026-12-18 — One URL per Vite script
+
+- Supersedes the dedicated widget path decision. As publisher we chose
+  the client's one-year immutable caching for all hashed scripts. The
+  manifest pins the bytes in Vite output directly. Removed the widget
+  script copies, directory sweep and second upload loop. The release
+  verifies shared assets, writes the five review files, then the index.
+  The policy URL includes the version, so even an unchanged graph gets
+  a new manifest pin and needs a matching grant on upgrade. Existing
+  boards stay on their chosen version.
+- This departs from Dashboard's code revalidation advice. Withdrawing
+  cached code is unreliable. Revoke access at the grant and Party Secret,
+  and reload boards. A viewer can retain data already delivered.
+- Chrome 159.0.8154.113, Dashboard 8c0a092f, trusted local HTTPS with
+  wildcard CORS, no-referrer, strong ETags and no interception. Repeated
+  page modulepreloads of the nine common URLs (506,684 uncompressed
+  bytes) produced nine 304s under no-cache and zero requests under
+  immutable caching. After those preloads each of two fresh sandbox
+  mounts still fetched all 18 scripts with 200s under either policy.
+  Same URLs simplify publication. We saw no cross-frame transfer saving.
+  Separately, the frame with simulated replies rotated players and
+  cleared the display on denial with image approval both off and on.
+- Live CloudFront still uses one default behavior with restricted CORS.
+  Owner setup needs public credential-free CORS and no-referrer for
+  shared JS and versioned widget metadata, with caching disabled for
+  metadata. Verify hosted headers and pins after publication. Real
+  authenticated grant withdrawal and owner visual review remain open.

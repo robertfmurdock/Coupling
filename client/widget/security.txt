@@ -2,8 +2,11 @@ Coupling Current Pairs
 
 Trust the Coupling publisher at assets.zegreatrob.com for all executable
 code. The same publisher serves every pinned import, including the shared Kotlin
-runtime, React, Emotion and Fitty. It requests the selected
-party's current groups and roster on mount, every 30 seconds and on return
+runtime, React, Emotion and Fitty. Browsers may cache these immutable
+scripts for a year. Removing a script cannot revoke data access.
+
+The widget requests the selected party's current groups and roster on
+mount, every 30 seconds and on return
 to a visible tab. It receives the full JSON response and keeps the current
 display in memory. It requests player IDs, names and image URLs.
 
