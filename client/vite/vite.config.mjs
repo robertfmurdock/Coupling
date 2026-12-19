@@ -49,6 +49,57 @@ function generateCdnInformation(isServing, cdnJsonPath) {
     return {isServing, cdnSettings, cdnImportMap};
 }
 
+// The page uses its CDN import map. The sandbox maps those same specifiers
+// to pinned modules emitted from the installed packages in this build.
+const widgetPackages = {
+    react: "Fragment, createContext, useCallback, useLayoutEffect, useRef",
+    "react/jsx-runtime": "jsx, jsxs",
+    "react-dom": "flushSync",
+    "react-dom/client": "createRoot",
+    "@emotion/css": "css, cx",
+    fitty: "default",
+}
+
+function currentPairsWidget() {
+    const vendor = new Map()
+    let entry
+    return {
+        name: "current-pairs",
+        apply: "build",
+        buildStart() {
+            const chunk = (name, id) => this.emitFile({type: "chunk", name, id, preserveSignature: "strict"})
+            entry = chunk("current-pairs", path.resolve("kotlin/current-pairs.mjs"))
+            for (const name of Object.keys(widgetPackages)) {
+                vendor.set(name, chunk(name.replace(/[@/]/g, "-"), "widget:" + name))
+            }
+        },
+        resolveId(id) {
+            if (id.startsWith("widget:")) return id
+        },
+        load(id) {
+            if (id.startsWith("widget:")) {
+                const name = id.slice(7)
+                return `export {${widgetPackages[name]}} from "${name}"`
+            }
+        },
+        generateBundle(options, bundle) {
+            const files = new Map([[this.getFileName(entry), {}]])
+            for (const file of files.keys()) {
+                const chunk = bundle[file]
+                for (const dependency of [...chunk.imports, ...chunk.dynamicImports]) {
+                    if (vendor.has(dependency)) {
+                        files.set(this.getFileName(vendor.get(dependency)), {name: dependency})
+                    } else {
+                        if (!bundle[dependency]) this.error("Unpinned widget import: " + dependency)
+                        files.set(dependency, {})
+                    }
+                }
+            }
+            this.emitFile({type: "asset", fileName: "widget-graph.json", source: JSON.stringify([...files])})
+        },
+    }
+}
+
 export default defineConfig(async ({command, mode}) => {
     const isServing = command === 'serve';
     const env = loadEnv(mode, process.cwd(), '');
@@ -61,7 +112,9 @@ export default defineConfig(async ({command, mode}) => {
         },
         build: {
             rollupOptions: {
-                external: Object.keys(cdnSettings),
+                external: (id, importer) => Object.hasOwn(cdnSettings, id)
+                    && !importer?.startsWith("widget:")
+                    && !importer?.includes("/node_modules/react-dom/"),
                 output: {
                     globals: cdnSettings,
                     codeSplitting: {
@@ -88,6 +141,7 @@ export default defineConfig(async ({command, mode}) => {
             },
         },
         plugins: [
+            currentPairsWidget(),
             createHtmlPlugin({
                 template: 'index.html',
                 inject: {

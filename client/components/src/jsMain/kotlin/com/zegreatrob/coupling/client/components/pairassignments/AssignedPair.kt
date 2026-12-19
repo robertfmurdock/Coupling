@@ -21,7 +21,6 @@ import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
 import react.ChildrenBuilder
-import react.Fragment
 import react.Key
 import react.Props
 import react.ReactNode
@@ -32,29 +31,20 @@ import web.cssom.Angle
 import web.cssom.BackgroundRepeat
 import web.cssom.Color
 import web.cssom.Display
-import web.cssom.FlexDirection
 import web.cssom.FontSize
 import web.cssom.FontWeight
 import web.cssom.LineStyle
-import web.cssom.Margin
 import web.cssom.NamedColor
 import web.cssom.Position
 import web.cssom.Visibility
-import web.cssom.deg
-import web.cssom.em
 import web.cssom.integer
-import web.cssom.number
 import web.cssom.px
-import web.cssom.rotatex
 import web.cssom.url
 import web.html.HTMLElement
 import kotlin.js.Json
 import kotlin.js.json
 
 typealias PinMoveCallback = (PinId, String) -> Unit
-
-val tiltLeft = (-8).deg
-val tiltRight = 8.deg
 
 external interface AssignedPairProps : Props {
     var party: PartyDetails
@@ -87,61 +77,22 @@ val AssignedPair by nfc<AssignedPairProps> { props ->
     val playerCard = playerCardComponent(canDrag, swapCallback, props.playerAction, props.onAssignmentDragStarted)
 
     DroppableThing(itemType = PLAYER_DRAG_ITEM_TYPE, dropCallback = { }) {
-        ReactHTML.span {
-            asDynamic()["data-assigned-pair"] = pair.toPair().pairId
-            css {
-                padding = 5.px
-                display = Display.inlineFlex
-                margin = Margin(0.px, 2.px, 0.px, 2.px)
-                position = Position.relative
-                perspective = 10.em
-                flexDirection = FlexDirection.column
-            }
-            ref = pinDroppableRef
-
-            div {
-                css {
-                    position = Position.absolute
-                    top = 0.px
-                    left = 0.px
-                    right = 0.px
-                    bottom = 0.px
-                    transform = rotatex(15.deg)
-                    borderWidth = 3.px
-                    borderRadius = 40.px
-                    borderStyle = LineStyle.hidden
-                    borderColor = NamedColor.dimgray
-                    margin = 10.px
-                    backgroundColor = if (pinIsOver) {
-                        Color("#cff8ff")
-                    } else {
-                        NamedColor.aliceblue
-                    }
-                    flexGrow = number(1.0)
-                }
-            }
-            div {
-                if (party.callSignsEnabled) {
-                    callSign(callSign)
-                }
-            }
-            div {
-                pair.pinnedPlayers.toList().forEachIndexed { index, player ->
-                    Fragment {
-                        key = Key(player.player.id.value.toString())
-                        playerCard(player, if (index % 2 == 0) tiltLeft else tiltRight)
-                    }
-                }
-            }
-
-            PinSection(
-                pinList = pair.pins.toList(),
-                endCallback = onPinDropEnd,
-                pinAction = props.pinAction,
-                onDragStarted = props.onAssignmentDragStarted,
-            )
-            +props.pinDestination
-        }
+        assignedPairCards(
+            pair = pair,
+            groupRef = pinDroppableRef,
+            pinIsOver = pinIsOver,
+            header = { if (party.callSignsEnabled) callSign(callSign) },
+            footer = {
+                PinSection(
+                    pinList = pair.pins.toList(),
+                    endCallback = onPinDropEnd,
+                    pinAction = props.pinAction,
+                    onDragStarted = props.onAssignmentDragStarted,
+                )
+                +props.pinDestination
+            },
+            playerCard = playerCard,
+        )
     }
 }
 

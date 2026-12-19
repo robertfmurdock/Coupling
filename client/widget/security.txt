@@ -1,7 +1,8 @@
 Coupling Current Pairs
 
 Trust the Coupling publisher at assets.zegreatrob.com for all executable
-code. The panel has no imported dependencies. It requests the selected
+code. The same publisher serves every pinned import, including the shared Kotlin
+runtime, React, Emotion and Fitty. It requests the selected
 party's current groups and roster on mount, every 30 seconds and on return
 to a visible tab. It receives the full JSON response and keeps the current
 display in memory. It requests player IDs, names and image URLs.

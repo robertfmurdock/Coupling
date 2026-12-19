@@ -118,6 +118,7 @@ class ClientPublicationTest {
     } verify {
         val root = directory.resolve("objects/coupling/widgets/current-pairs")
         root.resolve("current-pairs-abc.js").readText().assertIsEqualTo("entry")
+        root.resolve("shared-def.js").readText().assertIsEqualTo("shared")
         root.resolve("current-pairs-def.txt").readText().assertIsEqualTo("policy")
         for (name in listOf("board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
             root.resolve("$version/$name").readText().assertIsEqualTo(name)
@@ -162,6 +163,7 @@ class ClientPublicationTest {
             publishedAsset.parentFile.mkdirs()
             val widget = directory.resolve("widget").apply { mkdirs() }
             widget.resolve("current-pairs-abc.js").writeText("entry")
+            widget.resolve("shared-def.js").writeText("shared")
             widget.resolve("current-pairs-def.txt").writeText("policy")
             for (name in listOf("board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
                 widget.resolve(name).writeText(name)

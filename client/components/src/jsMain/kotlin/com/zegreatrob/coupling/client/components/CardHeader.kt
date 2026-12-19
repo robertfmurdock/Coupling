@@ -80,6 +80,7 @@ val CardHeader by nfc<CardHeaderProps> { props ->
             }
             ref = headerContainerRef
             div {
+                asDynamic()["data-card-label"] = ""
                 css {
                     display = Display.flex
                     alignItems = AlignItems.center

@@ -151,7 +151,7 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   relies on Emotion, application assets and a session preference. Its
   DiceBear, Multiavatar and Robohash paths can contain raw email. The
   sandbox has neither the app context nor its session storage. Chose a
-  native [entry](../../client/widget/current-pairs.mjs) with zero imports,
+  native entry (removed in the shared Vite revision) with zero imports,
   mirroring the green cards, gold edges and saved group boundaries. This
   costs a second view to maintain. Compare it against the page when the
   overlay rule or card design changes.
@@ -246,3 +246,55 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   synchronized starts can hit the concurrency limit. Keep 30 seconds
   for the small trial. If real boards synchronize, measure busy responses
   before adding jitter or a coordinator.
+
+### 2026-12-18 — One Vite build, shared Kotlin cards
+
+- Owner rejected maintaining a second UI. Removed the hand-written DOM
+  renderer. Optimizing for a tiny entry first had left two places to change
+  the appearance and roster rules. Keep the shared implementation even
+  with a larger first load. Earlier single-file measurements describe the
+  discarded prototype.
+- The [Vite config](../../client/vite/vite.config.mjs) emits an additional
+  strict entry in the normal production build. The
+  [adapter](../../client/src/jsMain/javascript/current-pairs.mjs) owns
+  request, polling and React root lifetime. Import the compiler's per-file
+  export because the aggregate Kotlin module calls main. The
+  [Kotlin view](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/CurrentPairsWidget.kt)
+  builds the domain groups and uses the same currentPlayers lookup,
+  assignedPairCards layout, alternating tilts, PlayerCard and CardHeader
+  as the page. The lookup indexes the roster once and preserves the first
+  matching ID. Page editing, pin controls and drag providers stay outside.
+- Only the portrait slot is sandbox-specific. Replacing an image URL for
+  the same player needs a new image element so a previous successful load
+  cannot expose a broken replacement. The widget stylesheet drops the
+  page's decorative overlay request and allows multiline labels. In the
+  dashboard frame a long name went from 6.85px on one line to 11.2px on
+  two. A trio, solo and pair fit at 280 by 364 and 850 by 165 without
+  horizontal scrolling. Both image permission states, a failed avatar,
+  rotation and denial used synthetic host replies.
+- The page keeps its CDN map. The dashboard maps six bare imports to
+  Vite outputs built from installed packages. Wildcard re-exports lost
+  named CommonJS exports in the production build. Explicit named exports
+  worked. Review widgetPackages when a new external is used. The packaged
+  test loads the real graph with its mappings. Vite follows static and
+  dynamic edges and fails on unknown externals. The package task pins the
+  original bytes and filenames. The same create-only writer publishes all
+  scripts under the dedicated path. The page and widget can share build
+  output without sharing cache URLs.
+- Final local measurement, Vite production output. 123 JS files including
+  lazy chunks across the build. The frame uses 18, of which nine also
+  appear in the app HTML (506,684 bytes). Frame JS totals 745,427 bytes,
+  231,772 summing gzip level 6 per file, with a 4,217-byte manifest.
+  Compression is a size estimate. The frame loaded without the app shell.
+- Chrome 159.0.8154.113, dashboard 8c0a092 frame, trusted HTTPS on
+  localhost:60090 and static.localhost:60089. Same tab, fresh profile,
+  no interception, no-cache, strong ETags, wildcard CORS, no-referrer.
+  Loading → Getting changed only the JS entry among the scripts. All 17
+  imports were byte-identical. On first load, label change and repeat,
+  each displayed Ada, each delivered 18 scripts and 745,427 body bytes,
+  with zero conditional requests. Polls reuse the mounted code. Prioritize
+  avoiding unnecessary remounts and measuring hosted compression over
+  splitting more chunks. These observations cover script bodies only.
+- The authenticated board, owner visual review and hosted checks remain
+  open. No deployment or promotion. The dashboard validator accepted the
+  restricted example in prerelease mode and rejected it in stable mode.

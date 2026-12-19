@@ -1,9 +1,25 @@
 import assert from 'node:assert/strict'
-import {createRequire} from 'node:module'
+import {createRequire, registerHooks} from 'node:module'
 import {test} from 'node:test'
-import {render} from './current-pairs.mjs'
+import {readFileSync} from 'node:fs'
+import {basename, join} from 'node:path'
+import {pathToFileURL} from 'node:url'
 
+const directory = process.env.WIDGET_DIRECTORY
+const {widget} = JSON.parse(readFileSync(join(directory, 'manifest.json')))
 const {JSDOM} = createRequire(import.meta.url)('jsdom')
+const {window} = new JSDOM('<main></main>')
+Object.assign(globalThis, {window, document: window.document, IS_JSDOM: true})
+const local = file => pathToFileURL(join(directory, basename(file.url))).href
+const mappings = new Map(widget.imports.filter(file => file.name).map(file => [file.name, local(file)]))
+const hooks = registerHooks({
+    resolve(name, context, next) {
+        return mappings.has(name) ? {shortCircuit: true, url: mappings.get(name)} : next(name, context)
+    },
+})
+const {render} = await import(local(widget))
+hooks.deregister()
+
 const player = (id, name) => ({id, name})
 const ada = player('a', 'Ada')
 const lee = player('b', 'Lee')
@@ -11,7 +27,7 @@ const sam = player('c', 'Sam')
 const solo = player('d', 'Alexandria Longname')
 const reading = (...groups) => ({
     data: {party: {
-        playerList: [player('a', 'Adele'), lee, solo],
+        playerList: [player('a', 'Adele'), lee, solo, player('a', 'Duplicate')],
         currentPairingSet: {pairs: groups.map(players => ({players}))},
     }},
 })
@@ -19,8 +35,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve))
 
 async function mount(t, ...replies) {
     t.mock.timers.enable({apis: ['setInterval', 'setTimeout', 'Date']})
-    const {window} = new JSDOM()
-    const container = window.document.body
+    const container = window.document.querySelector('main')
     const requests = []
     const cleanup = render({
         container, config: {resource: 'blue'},
@@ -29,10 +44,7 @@ async function mount(t, ...replies) {
             return Promise.resolve(replies.shift())
         },
     })
-    t.after(() => {
-        cleanup()
-        window.close()
-    })
+    t.after(cleanup)
     await settle()
     return {container, requests, cleanup, async tick(ms = 30000) {
         t.mock.timers.tick(ms)
@@ -44,18 +56,19 @@ test('uses the selected party and overlays current names within the saved groups
     const {container, requests} = await mount(t, reading([ada, lee, sam], [solo]))
     assert.deepEqual(requests[0].variables, {partyId: 'blue'})
     assert.doesNotMatch(requests[0].query, /email/i)
-    const groups = Array.from(container.querySelectorAll('ul'), group =>
-        Array.from(group.querySelectorAll('li span'), card => card.textContent))
+    const groups = Array.from(container.querySelectorAll('[data-assigned-pair]'), group =>
+        Array.from(group.querySelectorAll('[data-player-id]'), card => card.textContent))
+    assert.deepEqual(Array.from(container.querySelectorAll('[data-player-id]'), card => card.dataset.playerId), ['a', 'b', 'c', 'd'])
     assert.deepEqual(groups, [['Adele', 'Lee', 'Sam'], [solo.name]])
 })
 
 test('replaces a rotation and leaves unchanged cards mounted', async t => {
     const {container, tick} = await mount(t, reading([ada]), reading([lee]), reading([lee]))
     await tick()
-    const card = container.querySelector('li')
-    assert.equal(card.querySelector('span').textContent, 'Lee')
+    const card = container.querySelector('[data-player-id]')
+    assert.equal(card.textContent, 'Lee')
     await tick()
-    assert.equal(container.querySelector('li'), card)
+    assert.equal(container.querySelector('[data-player-id]'), card)
 })
 
 for (const [reason, reply] of Object.entries({
@@ -93,7 +106,7 @@ test('only a successful numeric GitHub avatar replaces the local fallback', asyn
     const github = { ...player('e', 'Kai'), imageURL: 'https://avatars.githubusercontent.com/u/123?v=4' }
     const unsafe = { ...sam, imageURL: 'https://avatars.githubusercontent.com/u/raw@example.org' }
     const {container, tick} = await mount(t, reading([github, unsafe, {...lee, imageURL: github.imageURL}]), {data: null})
-    const cards = container.querySelectorAll('li')
+    const cards = container.querySelectorAll('[data-player-id]')
     assert.equal(container.querySelectorAll('img').length, 1)
     const image = cards[0].querySelector('img')
     assert.equal(image.hidden, true)
@@ -121,4 +134,12 @@ test('a reply delayed a full minute cannot restore expired cards', async t => {
     pending.resolve(reading([lee]))
     await settle()
     assert.equal(container.textContent, 'Pairs unavailable')
+})
+
+test('a new portrait must load before replacing the same player’s fallback', async t => {
+    const kai = id => ({...player('e', 'Kai'), imageURL: 'https://avatars.githubusercontent.com/u/' + id})
+    const {container, tick} = await mount(t, reading([kai(1)]), reading([kai(2)]))
+    container.querySelector('img').dispatchEvent(new window.Event('load'))
+    await tick()
+    assert.equal(container.querySelector('img').hidden, true)
 })

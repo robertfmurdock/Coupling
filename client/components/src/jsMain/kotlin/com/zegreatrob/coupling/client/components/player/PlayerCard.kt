@@ -59,6 +59,7 @@ external interface PlayerCardProps : Props {
     var tilt: Angle?
     var assignmentAction: ReactNode?
     var cardRef: RefObject<HTMLElement>?
+    var portrait: ReactNode?
 }
 
 @ReactFunc
@@ -83,7 +84,7 @@ val PlayerCard by nfc<PlayerCardProps> { props ->
                 margin = ((size * 0.02).px)
                 perspective = 15.em
             }
-            playerGravatarImage(player, size)
+            if (props.portrait == null) playerGravatarImage(player, size) else +props.portrait
             PlayerCardHeader(player, size)
         }
         +props.assignmentAction

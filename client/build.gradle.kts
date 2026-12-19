@@ -153,6 +153,7 @@ bundlerEnvironment {
 }
 
 tasks {
+    val viteOutput = jsBrowserProductionVite.flatMap { it.outputDirectory }
     val widgetDirectory = layout.buildDirectory.dir("current-pairs")
     val packageCurrentPairsWidget = register<NodeExec>("packageCurrentPairsWidget") {
         group = "build"
@@ -161,9 +162,10 @@ tasks {
         dependsOn(":kotlinNodeJsSetup")
         val sources = layout.projectDirectory.dir("widget")
         taskWorkingDirectory.set(sources)
-        inputs.files(sources.files("current-pairs.mjs", "security.txt", "package.mjs"))
+        inputs.files(sources.files("security.txt", "package.mjs"))
+        inputs.dir(viteOutput)
         outputs.dir(widgetDirectory)
-        arguments.set(widgetDirectory.map { listOf("package.mjs", it.asFile.absolutePath) })
+        arguments.set(widgetDirectory.zip(viteOutput) { out, vite -> listOf("package.mjs", out.asFile.absolutePath, vite.asFile.absolutePath) })
     }
 
     val testCurrentPairsWidget = register<NodeExec>("testCurrentPairsWidget") {
@@ -175,6 +177,7 @@ tasks {
         arguments.set(listOf("--test", "current-pairs.test.mjs", "package.test.mjs"))
         inputs.files(packageCurrentPairsWidget)
         inputs.files(fileTree("widget") { include("*.test.mjs") })
+        environment("VITE_ASSETS", viteOutput.get().dir("assets").asFile.absolutePath)
         environment("WIDGET_DIRECTORY", widgetDirectory.get().asFile.absolutePath)
     }
     check { dependsOn(testCurrentPairsWidget) }

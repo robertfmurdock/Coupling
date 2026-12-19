@@ -16,10 +16,25 @@ no-cache on code and no-store on the policy. These are separate from
 write-once publication. A content-addressed key can still require a browser
 to revalidate its cached copy.
 
+## How the build stays shared
+
+The production Vite invocation emits the page and the dashboard entry
+together. The adapter imports Kotlin’s per-file export because importing
+the application root also starts the app. Both use the same roster lookup,
+group layout, PlayerCard and CardHeader. The widget supplies the portrait
+slot to avoid app-only assets and email-based requests.
+
+The page keeps its CDN import map. For the frame, Vite emits the named
+exports listed in `widgetPackages` from the installed packages. If a shared
+component needs another external export, include it there and exercise the
+built entry with `:client:testCurrentPairsWidget`. The package task follows
+the graph Vite recorded and pins the resulting bytes without rebundling.
+
 ## Prepare a restricted board
 
 1. Review the generated JavaScript, security statement and `manifest.json`.
-   Verify the files at the two manifest URLs before granting access.
+   Verify the entry, every import and the security statement at their
+   manifest URLs before granting access.
    The browser needs cross-origin access and JavaScript MIME for the module.
    Configure no-referrer on code responses. Keep the final newline when
    copying the manifest. The pin in `manifest.integrity` covers that newline.

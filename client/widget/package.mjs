@@ -1,32 +1,35 @@
 import {createHash} from 'node:crypto'
 import {mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync} from 'node:fs'
-import {join} from 'node:path'
+import {basename, join} from 'node:path'
 
-const directory = process.argv[2]
+const [directory, vite] = process.argv.slice(2)
 const digest = bytes => createHash('sha256').update(bytes).digest()
 const pin = hash => 'sha256-' + hash.toString('base64')
 const write = (name, bytes) => writeFileSync(join(directory, name), bytes)
 
-function artifact(source, extension) {
-    const bytes = readFileSync(source)
-    const hash = digest(bytes)
-    const name = 'current-pairs-' + hash.toString('hex') + extension
+function artifact(name, bytes) {
     write(name, bytes)
     return {
         url: 'https://assets.zegreatrob.com/coupling/widgets/current-pairs/' + name,
-        integrity: pin(hash),
+        integrity: pin(digest(bytes)),
     }
 }
 
 mkdirSync(directory, {recursive: true})
 for (const file of readdirSync(directory)) {
-    if (/^current-pairs-[a-f0-9]{64}\.(js|txt)$/.test(file)) unlinkSync(join(directory, file))
+    if (file.endsWith('.js') || /^current-pairs-[a-f0-9]{64}\.txt$/.test(file)) unlinkSync(join(directory, file))
 }
+const graph = JSON.parse(readFileSync(join(vite, 'widget-graph.json')))
+const [entry, ...imports] = graph.map(([file, mapping]) => ({
+    ...mapping,
+    ...artifact(basename(file), readFileSync(join(vite, file))),
+}))
+const policy = readFileSync('security.txt')
 const manifest = JSON.stringify({
     widget: {
-        ...artifact('current-pairs.mjs', '.js'),
-        imports: [],
-        security_policy: artifact('security.txt', '.txt'),
+        ...entry,
+        imports,
+        security_policy: artifact('current-pairs-' + digest(policy).toString('hex') + '.txt', policy),
     },
     disclosure: 'full-json',
     images: {

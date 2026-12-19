@@ -83,18 +83,15 @@ private fun CSSObject.pairAssignmentStyles() {
     backgroundColor = Color("#faf0d2")
 }
 
-private fun PairingSet.overlayUpdatedPlayers(players: List<Player>) = copy(
-    pairs = pairs.map { pair ->
-        pair.copy(
-            pinnedPlayers = pair.pinnedPlayers.map { pinnedPlayer ->
-                pinnedPlayer.copy(
-                    player = players.firstOrNull { p -> p.id == pinnedPlayer.player.id }
-                        ?: pinnedPlayer.player,
-                )
-            },
-        )
-    },
-)
+private fun PairingSet.overlayUpdatedPlayers(players: List<Player>) = currentPlayers(players).let { current ->
+    copy(
+        pairs = pairs.map { pair ->
+            pair.copy(
+                pinnedPlayers = pair.pinnedPlayers.map { it.copy(player = current(it.player)) },
+            )
+        },
+    )
+}
 
 private fun notPairedPlayers(players: List<Player>, pairAssignments: PairingSet?) = if (pairAssignments == null) {
     players

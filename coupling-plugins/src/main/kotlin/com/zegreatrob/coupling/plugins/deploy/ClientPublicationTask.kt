@@ -98,9 +98,12 @@ abstract class ClientPublicationTask : DefaultTask() {
         val directory = currentPairsDirectory.get().asFile
         val root = "coupling/widgets/current-pairs"
         val files = directory.listFiles().orEmpty()
-        val entry = files.single { it.extension == "js" }
+        val scripts = files.filter { it.extension == "js" }
+        require(scripts.isNotEmpty())
         val policy = files.single { it.extension == "txt" }
-        objects.put(entry, "$root/${entry.name}", "text/javascript", "no-cache")
+        for (script in scripts) {
+            objects.put(script, "$root/${script.name}", "text/javascript", "no-cache")
+        }
         objects.put(policy, "$root/${policy.name}", "text/plain", "no-store")
         for (name in listOf("manifest.json", "manifest.integrity", "board.yaml", "grants.json")) {
             val file = directory.resolve(name)
