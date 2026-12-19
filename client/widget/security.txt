@@ -1,22 +1,23 @@
 Coupling Current Pairs
 
-Trust the Coupling publisher at assets.zegreatrob.com for all executable
-code. The same publisher serves every pinned import, including the shared Kotlin
-runtime, React, Emotion and Fitty. Browsers may cache these immutable
-scripts for a year. Removing a script cannot revoke data access.
+Approve this page only for a restricted board. It runs on Coupling's
+prerelease application origin and can access browser storage available
+to that origin, including possible sign-in data. It does not read tokens
+or sign in. Trust the Coupling application and assets.zegreatrob.com
+publishers with the full response. Dashboard checks a separate download
+of this page. The browser loads shared scripts with an integrity map.
+Browsers can retain scripts for a year.
 
-The widget requests the selected party's current groups and roster on
-mount, every 30 seconds and on return
-to a visible tab. It receives the full JSON response and keeps the current
-display in memory. It requests player IDs, names and image URLs.
+The page asks Dashboard for the selected party's groups and roster on
+mount, every 30 seconds and on return to a visible tab. It requests
+player IDs, names and image URLs and keeps the reading in memory.
+Anyone who can view the board can submit other GraphQL requests with
+the configured credential and inspect all returned data, including emails
+and history. The resource label does not restrict access. Use a dedicated
+read-only Party Secret. Revoke the grant and secret to withdraw access.
 
-Use a dedicated read-only Party Secret on a restricted board. Anyone who can
-view the board can submit other GraphQL requests with that credential and
-inspect all returned data, including emails and history. The resource label
-does not restrict access. Revoke the grant and secret when no longer needed.
-
-Optional images disclose the numeric GitHub user ID, viewer IP and request
-timing to avatars.githubusercontent.com and its hosting infrastructure.
-Only this origin is requested. No other redirect origin is approved.
-The provider is shared. Approving images allows code to send private data
-in image URLs to that origin. Withhold approval to keep initials locally.
+Approving this page allows requests to avatars.githubusercontent.com
+for numeric GitHub user IDs from saved avatar URLs. GitHub and its hosting
+infrastructure receive the ID, viewer IP and request timing. This shared
+origin could receive private data in image URLs. The page restricts
+images to this origin and shows initials when a portrait cannot load.

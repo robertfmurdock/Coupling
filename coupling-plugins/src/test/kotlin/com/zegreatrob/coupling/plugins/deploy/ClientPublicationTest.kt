@@ -120,7 +120,7 @@ class ClientPublicationTest {
         val root = directory.resolve("objects/coupling/$version/widgets/current-pairs")
         publishedAsset.parentFile.resolve("current-pairs-abc.js").readText().assertIsEqualTo("entry")
         root.resolve("security.txt").readText().assertIsEqualTo("policy")
-        for (name in listOf("board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
+        for (name in listOf("index.html", "board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
             root.resolve(name).readText().assertIsEqualTo(name)
         }
         val puts = commands().filter { it.startsWith("s3api put-object") }
@@ -163,7 +163,7 @@ class ClientPublicationTest {
             publishedAsset.parentFile.mkdirs()
             val widget = directory.resolve("widget").apply { mkdirs() }
             widget.resolve("security.txt").writeText("policy")
-            for (name in listOf("board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
+            for (name in listOf("index.html", "board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
                 widget.resolve(name).writeText(name)
             }
             writeFakeAws(directory)

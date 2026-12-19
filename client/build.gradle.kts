@@ -162,7 +162,7 @@ tasks {
         dependsOn(":kotlinNodeJsSetup")
         val sources = layout.projectDirectory.dir("widget")
         taskWorkingDirectory.set(sources)
-        inputs.files(sources.files("security.txt", "package.mjs"))
+        inputs.files(sources.files("security.txt", "package.mjs", "page.mjs"))
         inputs.dir(viteOutput)
         outputs.dir(widgetDirectory)
         arguments.set(widgetDirectory.zip(viteOutput) { out, vite ->

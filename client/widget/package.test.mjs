@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {readFileSync, readdirSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {basename, join} from 'node:path'
 import {test} from 'node:test'
 
@@ -13,19 +13,27 @@ test('the operator pin covers the manifest and every published file', () => {
     assert.equal(read('manifest.integrity').toString().trim(), pin(manifest))
     const {widget, disclosure, images} = JSON.parse(manifest)
     assert.equal(disclosure, 'full-json')
-    assert.deepEqual(images.origins, ['https://avatars.githubusercontent.com'])
+    assert.equal(widget.mode, 'page')
+    assert.equal(widget.imports, undefined)
+    assert.equal(images, undefined)
     const assets = process.env.VITE_ASSETS
     const index = readFileSync(join(assets, '..', 'index.html'), 'utf8')
     const [, version] = index.match(/window\['clientVersion'\] = "([^"]+)"/)
-    const root = 'https://assets.zegreatrob.com/coupling/'
-    assert.equal(widget.security_policy.url, root + version + '/widgets/current-pairs/security.txt')
+    const root = 'https://prerelease.coupling.zegreatrob.com/widgets/current-pairs/' + version + '/'
+    assert.equal(widget.security_policy.url, root + 'security.txt')
     assert.equal(widget.security_policy.integrity, pin(read('security.txt')))
-    assert.deepEqual(readdirSync(directory).sort(),
-        ['board.yaml', 'grants.json', 'manifest.integrity', 'manifest.json', 'security.txt'])
-    assert.ok(widget.imports.some(file => index.includes('assets/' + basename(file.url))))
-    for (const {url, integrity} of [widget, ...widget.imports]) {
-        assert.equal(url, root + 'shared/assets/' + basename(url))
-        assert.equal(integrity, pin(readFileSync(join(assets, basename(url)))))
+    assert.equal(widget.url, root + 'index.html')
+    assert.equal(widget.integrity, pin(read('index.html')))
+    const page = read('index.html').toString()
+    assert.match(page, /img-src https:\/\/avatars\.githubusercontent\.com"/)
+    const [, map] = page.match(/<script type="importmap">(.+?)<\/script>/)
+    const {imports, integrity} = JSON.parse(map)
+    assert.ok(page.includes("'" + pin(map) + "'"))
+    assert.ok(Object.keys(integrity).some(url => index.includes('assets/' + basename(url))))
+    for (const url of Object.values(imports)) assert.ok(integrity[url])
+    for (const [url, hash] of Object.entries(integrity)) {
+        assert.equal(url, 'https://assets.zegreatrob.com/coupling/shared/assets/' + basename(url))
+        assert.equal(hash, pin(readFileSync(join(assets, basename(url)))))
     }
 })
 
@@ -38,6 +46,7 @@ test('the board embeds the exact reviewed bytes and matches the server grant', (
     for (const key of ['endpoint', 'resource', 'integrity']) {
         assert.ok(board.includes('          ' + key + ': ' + grant[key] + '\n'))
     }
+    assert.equal(grant.page_origin, new URL(JSON.parse(manifest).widget.url).origin)
     assert.equal(grant.images_integrity, undefined)
 })
 

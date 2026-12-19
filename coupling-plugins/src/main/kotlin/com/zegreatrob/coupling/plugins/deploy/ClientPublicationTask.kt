@@ -98,7 +98,7 @@ abstract class ClientPublicationTask : DefaultTask() {
         val directory = currentPairsDirectory.get().asFile
         val root = "coupling/${version.get()}/widgets/current-pairs"
         objects.put(directory.resolve("security.txt"), "$root/security.txt", "text/plain", "no-store")
-        for (name in listOf("manifest.json", "manifest.integrity", "board.yaml", "grants.json")) {
+        for (name in listOf("index.html", "manifest.json", "manifest.integrity", "board.yaml", "grants.json")) {
             val file = directory.resolve(name)
             objects.put(file, "$root/$name", contentType(file), "no-cache")
         }

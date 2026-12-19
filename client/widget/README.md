@@ -1,26 +1,36 @@
 # Current Pairs package review
 
 Run `./gradlew :client:testCurrentPairsWidget` from Coupling. It builds
-`client/build/widgets/current-pairs/` and checks the module and package.
-Client releases publish `manifest.json`, `manifest.integrity`, `board.yaml`,
+`client/build/widgets/current-pairs/` and checks the renderer and package.
+Client releases publish `index.html`, `manifest.json`, `manifest.integrity`, `board.yaml`,
 `grants.json` and `security.txt` together under
 `https://assets.zegreatrob.com/coupling/<client-version>/widgets/current-pairs/`.
 The version in the security statement URL changes the manifest pin on every
 release, even when all scripts are identical. Use the board and grant from
 one version and review upgrades together. Local output may be newer.
 
-The page and widget use the same hashed JavaScript URLs under
-`https://assets.zegreatrob.com/coupling/shared/assets/`. Before installation
-verify JavaScript MIME, credential-free wildcard CORS (including requests
-from the null origin), and `Referrer-Policy: no-referrer` on the CDN.
-Check CORS on 200 and 304 responses. The security statement uses
-`no-store` and the other metadata uses `no-cache`.
+## Serving the page
 
-We deliberately keep the client's one-year immutable caching for scripts.
-This departs from the dashboard recommendation to revalidate code. Removing
-a script from the CDN cannot recall cached copies. To withdraw access,
-remove the server grant and revoke the dedicated Party Secret. Already
-delivered data can remain visible. Reload open boards after changes.
+The prerelease server serves the exact reviewed HTML and policy bytes at
+`https://prerelease.coupling.zegreatrob.com/widgets/current-pairs/<client-version>/`
+under the filenames `index.html` and `security.txt`. It allows only
+`https://dashboard.zegreatrob.com` to verify them and frame the page.
+Both servers need `ENABLE_PRERELEASE_FEATURES=true`. The page uses the
+existing client CDN permission for the prerelease origin. No wildcard
+CORS or per-widget script copies are needed.
+
+We trust the same publisher as the signed-in prerelease application.
+Available browser storage may include Auth0 credentials. The widget
+does not use them. Dashboard checks one HTML download before navigating
+the frame. Review the publisher and the page's network restrictions as
+well as the pins. Approval includes GitHub avatar requests. Missing
+or failed portraits show initials.
+
+To stop serving a vulnerable release, add its exact version to
+`retiredVersions` in `CurrentPairsPage.kt` and release the server change.
+The route sends `no-store`. Shared scripts can remain cached for a year.
+To withdraw data access, remove the server grant and revoke the dedicated
+Party Secret. Already delivered data can remain visible. Reload boards.
 
 ## How the build stays shared
 
@@ -32,27 +42,24 @@ slot to avoid app-only assets and email-based requests.
 
 The page keeps its CDN import map. Vite follows the widget’s modules and
 collects named and default imports from packages in `cdn.settings.json`.
-It emits those bindings from installed packages for the sandbox. Use named
+It emits those bindings from installed packages for the widget. Use named
 or default imports for these dependencies so Vite can generate explicit
 CommonJS re-exports. The package task pins the final reachable chunks.
-Run `:client:testCurrentPairsWidget` to load the result through the manifest
-mappings and check that every loaded module is pinned.
+Run `:client:testCurrentPairsWidget` to load the result through the HTML
+import map and check that every loaded module is pinned.
 
 ## Prepare a restricted board
 
-1. Review the generated JavaScript, security statement and `manifest.json`.
-   Verify the entry, every import and the security statement at their
-   manifest URLs before granting access.
-   The browser needs cross-origin access and JavaScript MIME for the module.
-   Configure no-referrer on code responses. Keep the final newline when
-   copying the manifest. The pin in `manifest.integrity` covers that newline.
+1. Verify the HTML and statement at the manifest URLs and every script
+   in the HTML import map. Check the exact `page_origin` in the grant.
+   Keep the manifest's final newline when copying it. The pin covers it.
 2. Copy `board.yaml` and `grants.json` outside the build directory. Replace
    the example schema URL, issuer, client ID, audience and authorized group
    with settings for your restricted dashboard. Set the same explicit party
    ID in both resource fields. Check the exact prerelease GraphQL endpoint
    in both files. Never put a bearer in either file.
-3. From the dashboard checkout, run
-   `ENABLE_PRERELEASE_FEATURES=true node packages/core/dist/cli.js validate --viewer-policy --board-config /path/to/board.yaml`.
+3. With Dashboard tools 0.43.0 installed, run
+   `ENABLE_PRERELEASE_FEATURES=true npx ze-great-dashboard-tools validate --viewer-policy --board-config /path/to/board.yaml`.
    Check membership with the identity provider. Everyone admitted to this
    deployment can submit arbitrary GraphQL requests and inspect the full
    response, including party emails and history. Use a separate deployment
@@ -63,8 +70,3 @@ mappings and check that every loaded module is pinned.
    server as `{"coupling":"REPLACE_WITH_DEDICATED_READ_ONLY_PARTY_SECRET"}`.
    Enable prerelease features on the dashboard. Remove obsolete grants on
    upgrades. Revoke the dedicated secret when retiring the panel.
-5. Start with initials. To allow GitHub avatars, review the image disclosure
-   and copy the grant's manifest pin into an additional `images_integrity`
-   field on that grant. Reconsider on every upgrade. Omit the field to
-   withhold or withdraw permission. Restart all replicas and reload every
-   open board after permission changes.

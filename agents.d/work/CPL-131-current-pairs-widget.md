@@ -36,21 +36,14 @@ history. Never embed the secret in client assets, board YAML or screenshots.
 
 ## Implementation boundary
 
-- Target the [native module contract](https://github.com/robertfmurdock/ze-great-dashboard/blob/8c0a092f5295efc18fb185e90e2106b600280cf7/docs/widget-author.md#reuse-code-across-request-panel-releases).
-  Export `render({ container, config, request })` and return cleanup. Keep
-  Coupling's existing card presentation and grouping rules wherever practical.
-  Leave application startup, routing, sign-in and sockets out of the widget.
-- Use ordinary relative imports, exact package names and fixed public
-  module URLs, preserving query strings. The manifest allows 64 KiB and
-  17 distinct script origins with no separate file count limit. Measure the
-  widget's actual graph before changing chunk boundaries.
-- Follow imports through CDN entry points as well as local files. Pin each
-  executable dependency or include it in a pinned build artifact. Disclose
-  every code publisher the operator must trust with the reading.
-- Declare optional avatar providers with `images.origins` and `images.reason`.
-  Review [PlayerCard](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/player/PlayerCard.kt)
-  URL inputs and disclose what providers receive. Avoid raw email by default.
-  Preserve a legible local fallback regardless of approval.
+- Use the [publisher page contract](https://github.com/robertfmurdock/ze-great-dashboard/blob/62c40c062b076a6abb5fce37d8af61ed47be49c8/docs/widget-author.md#publish-a-page).
+  Serve versioned HTML and policy from the prerelease application origin.
+  Limit framing and verification to https://dashboard.zegreatrob.com.
+  Keep application startup, sign-in, routing and sockets out of the page.
+- Pin the shared Vite chunks in the HTML import map, the HTML and policy
+  in the manifest, and the manifest in the board and page grant.
+- Disclose numeric GitHub avatar requests as part of page approval. Show
+  local initials while a portrait is missing, loading or unavailable.
 
 ## Feature flow
 
@@ -59,22 +52,21 @@ history. Never embed the secret in client assets, board YAML or screenshots.
    overlays current players by ID. Preserve that rule and the original
    groups, including players missing from today's roster.
 2. The [client build](../../client/build.gradle.kts) produces a widget entry,
-   security statement and one pinned manifest. Generate `widget.imports`
+   security statement and one pinned manifest. Generate the HTML import map
    for static and dynamic dependencies from final output bytes. Reuse
    unchanged content-addressed assets across releases. Publish scripts
-   once under `coupling/shared/assets/` and the five review files under
+   once under `coupling/shared/assets/` and the page and review files under
    `coupling/<client-version>/widgets/current-pairs/` with the regular client.
 3. Operator approves the viewer policy and package, binds the exact
    Coupling GraphQL endpoint and server-held credential, and explicitly
    selects the party ID as `resource`. Supply a paste-ready board and grant
-   example with placeholders. Explain [separate image approval](https://github.com/robertfmurdock/ze-great-dashboard/blob/8c0a092f5295efc18fb185e90e2106b600280cf7/docs/board-configuration.md#approve-external-images)
-   using `images_integrity`. Leave that choice to the operator on each upgrade.
+   example with placeholders. Require the exact page origin on the grant.
 4. On mount and refresh, the widget passes its own GraphQL query and
    `config.resource` as the party ID variable through `request(body)`.
    The dashboard adds the bearer. Coupling enforces party access.
    Select only fields needed for the cards. Use the roster and snapshot
-   IDs internally. Show grouped names immediately. Use familiar avatars
-   where permitted and a local fallback wherever an image is unavailable.
+   IDs internally. Show grouped names immediately with familiar avatars and a local
+   fallback wherever an image is unavailable.
 5. The widget owns refresh. Start with one request every 30 seconds per
    mounted panel, no overlaps. Stop on teardown and ignore late results.
    Clear names on denied or failed reads, including GraphQL errors in HTTP
@@ -87,15 +79,13 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   wide panel sizes. Capture readable names, recognizable card grouping,
   a solo player, a trio, long names, a rename and a missing roster entry.
   Review the visual result with the owner before promotion.
-- On a real sandboxed board, show a saved rotation replacing the old groups
+- On a restricted board, show a saved rotation replacing the old groups
   on the next poll. Distinguish an authorized empty set from unavailable
   data. Check wrong-party credentials, revocation, stale responses and
   recovery. Verify the old names and images disappear together.
-- In the real frame, exercise approved avatars, a failed image and a
-  working request grant with image approval withheld.
-  Verify that each card remains legible with a local fallback and that
-  loading or losing an avatar never delays a rotation or marks a successful
-  reading as failed. Respect disabled third-party avatars.
+- In the real frame, exercise a numeric GitHub portrait and a failed
+  image. Verify that the local fallback stays legible and loading or losing
+  a portrait never delays a rotation or invalidates a successful reading.
 - Install from the built distribution using the documented steps. Verify
   integrity against served bytes, cross-origin downloads, module MIME
   types, referrer policy, loading without the app shell and immutable
@@ -113,7 +103,7 @@ history. Never embed the secret in client assets, board YAML or screenshots.
    panel fixture. Verify the complete import graph and pins. Keep test data out of
    the release. Check that loading the cards does not start the app.
 3. Connect the explicit party query, refresh and failure states. Exercise
-   both image permission states on a restricted board in the sibling checkout.
+   the publisher page and real proxy using the installed Dashboard tools.
 4. Integrate the reviewed package into client publication with the install
    example and artifact checks. Verify a clean install from release output.
 
@@ -343,3 +333,69 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   shared JS and versioned widget metadata, with caching disabled for
   metadata. Verify hosted headers and pins after publication. Real
   authenticated grant withdrawal and owner visual review remain open.
+
+### 2026-12-19 — Installed Dashboard and publisher page trial
+
+- [Dashboard tools 0.43.0](https://www.npmjs.com/package/@continuous-excellence/ze-great-dashboard-tools/v/0.43.0)
+  with Playwright 1.66.1 and Chromium 161.0.8219.4 works without a sibling
+  checkout. Use `startDashboard` for this build. Give it the generated
+  manifest verbatim, its matching grant with the same test endpoint and
+  resource as the panel, and a disposable bearer. Serve the pinned files
+  at their manifest URLs with Playwright and use a local HTTPS service for
+  replies. Trust its test CA in the Dashboard child via `caFile`. Only use
+  synthetic data on the public loopback fixture.
+- The shorter `showWidget` helper rebuilds the manifest from relative
+  filenames and drops our six bare import names. No proxy request arrived.
+  Removing just those names and repinning reproduced the failure. With
+  the exact local manifest, the packaged sandbox displayed Ada, then Sam,
+  cleared names on 401 and recovered with Pat. The local service observed
+  the expected party ID and bearer through the real proxy. This exercised
+  simulated replies, not a saved Coupling rotation or Party Secret revocation.
+  [DASH-31](https://github.com/robertfmurdock/ze-great-dashboard/blob/62c40c062b076a6abb5fce37d8af61ed47be49c8/docs/work/active/DASH-31-vite-widget-plugin.md)
+  still describes a proposed plugin. Keep the automatic Vite pins for now.
+- [Publisher pages](https://github.com/robertfmurdock/ze-great-dashboard/blob/62c40c062b076a6abb5fce37d8af61ed47be49c8/docs/widget-author.md#publish-a-page)
+  worked in a temporary wrapper around the same render function. The page
+  used the manifest's import map and digests, a MessageChannel and a
+  page_origin grant. A separate trusted local HTTPS origin served the page
+  and all scripts. Only HTML and policy allowed the Dashboard origin via
+  CORS. With no request interception and real 30-second polls the same
+  rotation, denial and recovery worked. Server logs showed 18 immutable
+  script GETs on first load and zero on a second board navigation. Each
+  load fetched the policy once and HTML twice for verification and navigation.
+  This measures reuse within one board, not reuse after visiting Coupling.
+- A page would let us avoid wildcard CORS for scripts if we serve
+  scripts alongside it or allow its exact origin on the CDN. The existing
+  CDN is shared. A path does not isolate its storage or deployers. Before
+  adopting page mode, choose a dedicated publisher origin and review who
+  can deploy there. The page controls its own network access and avatars.
+  Dashboard's module image grant no longer protects viewers. A pinned HTML
+  verification fetch also cannot guarantee the subsequent navigation bytes.
+  No hosting or production permission changes made.
+- [Release 1.1.1064](https://assets.zegreatrob.com/coupling/1.1.1064/widgets/current-pairs/manifest.json)
+  served matching manifest, board, grant, policy and all 18 script pins.
+  The scripts had JavaScript MIME and one-year immutable caching, the
+  policy had no-store. None of those 19 responses supplied CORS permission
+  or Referrer-Policy for Origin null. The hosted module remains blocked.
+
+### 2026-12-19 — One prerelease publisher page
+
+- The owner accepted the shared application origin. The existing CDN
+  returned the exact prerelease origin on a shared script GET. This
+  supersedes the proposed wildcard CDN change. Express serves the reviewed
+  HTML and policy unchanged from the requested numeric release. No main
+  app initialization, Auth0 injection or request credential forwarding.
+  Only the designated Dashboard origin gets framing and verification
+  permission. Add vulnerable versions to the server's retired set to
+  withdraw them without forcing all boards onto the latest release.
+- This places trust in code on the prerelease origin, where Auth0 uses
+  local storage. The page confines network access to shared scripts
+  and numeric GitHub portraits and uses Dashboard's port for party data.
+  One approval covers the whole page. Dropped the separate image grant
+  and kept the existing renderer, including the initials fallback.
+- Dashboard tools 0.43.0 and Chromium 161 loaded the generated page with
+  local routes simulating the production origins, the real Dashboard
+  proxy and synthetic HTTPS replies. One portrait loaded and a second
+  failed. Real 30-second polls showed Ada, Sam, unavailable on 401, then
+  Pat. All four requests used the selected party and disposable bearer.
+  The hosted page, actual Party Secret revocation and review of a real
+  restricted board remain open. No automatic board or CDN change.

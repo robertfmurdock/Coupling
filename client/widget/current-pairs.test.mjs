@@ -6,12 +6,13 @@ import {basename, join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 
 const directory = process.env.WIDGET_DIRECTORY
-const {widget} = JSON.parse(readFileSync(join(directory, 'manifest.json')))
+const page = readFileSync(join(directory, 'index.html'), 'utf8')
+const {imports, integrity} = JSON.parse(page.match(/<script type="importmap">(.+?)<\/script>/)[1])
 const {JSDOM} = createRequire(import.meta.url)('jsdom')
 const {window} = new JSDOM('<main></main>')
 Object.assign(globalThis, {window, document: window.document, IS_JSDOM: true})
-const local = file => pathToFileURL(join(process.env.VITE_ASSETS, basename(file.url))).href
-const mappings = new Map(widget.imports.filter(file => file.name).map(file => [file.name, local(file)]))
+const local = url => pathToFileURL(join(process.env.VITE_ASSETS, basename(url))).href
+const mappings = new Map(Object.entries(imports).map(([name, url]) => [name, local(url)]))
 const loaded = new Set()
 const hooks = registerHooks({
     resolve(name, context, next) {
@@ -20,11 +21,11 @@ const hooks = registerHooks({
         return {shortCircuit: true, url}
     },
 })
-const {render} = await import(local(widget))
+const {render} = await import('current-pairs')
 hooks.deregister()
 
-test('the widget loads only pinned files through the manifest mappings', () => {
-    const pinned = new Set([widget, ...widget.imports].map(local))
+test('the widget loads only pinned files through the page import map', () => {
+    const pinned = new Set(Object.keys(integrity).map(local))
     for (const url of loaded) assert.ok(pinned.has(url), 'Unpinned module ' + url)
 })
 
