@@ -18,6 +18,16 @@ import kotlin.test.Test
 class PartyListCLITest {
 
     @Test
+    fun missingLoginFails() = asyncSetup(object : ScopeMint() {
+    }) exercise {
+        cli(accessToken = { null }).test("party list")
+    } verify { result ->
+        result.statusCode.assertIsEqualTo(1, result.output)
+        result.output.trim()
+            .assertIsEqualTo("You are not currently logged in. Run `coupling login` to log in.")
+    }
+
+    @Test
     fun willReturnFormattedPartyList() = asyncSetup(object : ScopeMint() {
         val partyId1 = stubPartyId()
         val partyId2 = stubPartyId()

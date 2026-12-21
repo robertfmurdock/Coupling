@@ -12,7 +12,7 @@ import com.zegreatrob.coupling.cli.SdkProvider
 import com.zegreatrob.coupling.model.party.PartyId
 import kotlin.time.Clock
 
-private class Party : SuspendingCliktCommand() {
+internal class Party : SuspendingCliktCommand() {
     init {
         context { valueSource = ConfigFileSource(readEnvvar) }
     }

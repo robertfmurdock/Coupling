@@ -1,5 +1,6 @@
 package com.zegreatrob.coupling.cli
 
+import com.github.ajalt.clikt.core.CliktError
 import com.zegreatrob.coupling.action.LoggingActionPipe
 import com.zegreatrob.coupling.sdk.CouplingSdkDispatcher
 import com.zegreatrob.coupling.sdk.couplingSdk
@@ -15,44 +16,37 @@ interface SdkProvider {
     ): ActionCannon<CouplingSdkDispatcher>?
 }
 
-object DefaultSdkProvider : SdkProvider {
+fun cannonSdkProvider(
+    cannon: ActionCannon<CouplingSdkDispatcher>?,
+    accessToken: suspend () -> String? = { getAccessToken() },
+): SdkProvider = object : SdkProvider {
     override suspend fun sdk(
         env: String,
         echo: (String) -> Unit,
-    ): ActionCannon<CouplingSdkDispatcher>? = loadSdk(env, echo)
-}
-
-fun cannonSdkProvider(cannon: ActionCannon<CouplingSdkDispatcher>?): SdkProvider = object : SdkProvider {
-    override suspend fun sdk(
-        env: String,
-        echo: (String) -> Unit,
-    ): ActionCannon<CouplingSdkDispatcher>? = cannon ?: loadSdk(env, echo)
+    ): ActionCannon<CouplingSdkDispatcher>? = cannon ?: loadSdk(env, echo, accessToken)
 }
 
 suspend fun withSdk(
     env: String,
     echo: (String) -> Unit,
-    sdkProvider: SdkProvider = DefaultSdkProvider,
+    sdkProvider: SdkProvider,
     doWork: suspend (ActionCannon<CouplingSdkDispatcher>) -> Unit,
 ) = sdkProvider.sdk(env, echo)
     ?.let { doWork(it) }
 
-suspend fun loadSdk(
+private suspend fun loadSdk(
     env: String,
     echo: (String) -> Unit,
+    readAccessToken: suspend () -> String?,
 ): ActionCannon<CouplingSdkDispatcher>? {
     val environment = Auth0Environment.map[env]
-    if (environment != null) {
-        val accessToken = getAccessToken()
-        if (accessToken == null) {
-            echo("You are not currently logged in.")
-        } else {
-            return actionCannon(accessToken, environment)
-        }
-    } else {
+    if (environment == null) {
         echo("Environment not found.")
+        return null
     }
-    return null
+    val accessToken = readAccessToken()
+        ?: throw CliktError("You are not currently logged in. Run `coupling login` to log in.", printError = true)
+    return actionCannon(accessToken, environment)
 }
 
 private fun actionCannon(

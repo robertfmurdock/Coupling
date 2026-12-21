@@ -17,12 +17,13 @@ suspend fun main(args: Array<String>) {
         .main(platformArgCorrection(args))
 }
 
-fun cli(cannon: ActionCannon<CouplingSdkDispatcher>? = null): CouplingCli = cli(cannonSdkProvider(cannon))
-
-fun cli(sdkProvider: SdkProvider): CouplingCli = CouplingCli()
+fun cli(
+    cannon: ActionCannon<CouplingSdkDispatcher>? = null,
+    accessToken: suspend () -> String? = { getAccessToken() },
+): CouplingCli = CouplingCli(accessToken)
     .subcommands(Login())
     .subcommands(ConfigCommand())
-    .subcommands(party(sdkProvider))
+    .subcommands(party(cannonSdkProvider(cannon, accessToken)))
 
 expect fun requireSupportedRuntime()
 
@@ -31,8 +32,10 @@ expect fun platformArgCorrection(args: Array<String>): Array<String>
 expect fun getEnv(variableName: String): String?
 expect fun readFileText(filePath: String): String?
 
-suspend fun getAccessToken() = getEnv("COUPLING_CLI_ACCESS_TOKEN")
-    ?: loadTokens()?.accessToken()
+suspend fun getAccessToken(
+    environmentToken: String? = getEnv("COUPLING_CLI_ACCESS_TOKEN"),
+    storedToken: suspend () -> String? = { loadTokens()?.accessToken() },
+) = environmentToken?.takeIf { it.isNotBlank() } ?: storedToken()?.takeIf { it.isNotBlank() }
 
 fun JsonElement.accessToken(): String? = jsonObject["accessToken"]?.jsonPrimitive?.contentOrNull
 

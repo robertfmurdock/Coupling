@@ -1,6 +1,6 @@
 # CPL-123 — Report CLI authentication failures as a clear error
 
-**Work card protocol: 3**
+**Work card protocol: 4**
 
 ## Time
 
@@ -99,18 +99,12 @@ Exercisable today through `cli(cannon).test("party list")` with a
 
 ## Plan
 
-1. Record and commit the start timestamp.
-2. Slice: a blank env token is treated as absent, and `loadSdk`'s
-   not-logged-in path becomes a `CliktError` (status 1) so commands that
-   need a login fail. The root command's informational message and the
-   `login` and `config` commands are unchanged. Test first in the CLI test
-   suite.
-3. Slice: `withSdk` converts an SDK authentication failure into a
+1. Slice: `withSdk` converts an SDK authentication failure into a
    `CliktError` with the actionable message. Prefer catching at `withSdk`
    (one owner, testable through `cli(cannon).test`) over a catch around
    `cli().main()` in `Main.kt`, which the CLI tests don't exercise. Keep the
    status-code check in one helper and avoid a hierarchy of error types.
-4. Closeout per [WORK_CLOSEOUT.md](../context/WORK_CLOSEOUT.md).
+2. Closeout per [WORK_CLOSEOUT.md](../context/WORK_CLOSEOUT.md).
 
 ## Execution Log
 
@@ -120,3 +114,8 @@ Exercisable today through `cli(cannon).test("party list")` with a
 - 2026-12-14: Maintainer decision: commands that require a login exit
   non-zero when no token is available; commands that don't require one keep
   exiting 0. This follows the existing `withSdk` boundary.
+- 2026-12-21: Blank environment values now fall back to stored credentials.
+  Without a usable token, SDK loading reports the login remedy once and
+  exits 1. The root keeps its informational output outside party commands.
+  The original root test covered only version output, so a separate test
+  exercises its signed-out behavior.

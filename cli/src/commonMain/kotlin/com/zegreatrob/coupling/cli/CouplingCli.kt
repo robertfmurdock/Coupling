@@ -6,11 +6,12 @@ import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.versionOption
 import com.zegreatrob.coupling.auth0.management.KtorAuth0Client
+import com.zegreatrob.coupling.cli.party.Party
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-class CouplingCli : SuspendingCliktCommand() {
+class CouplingCli(private val readAccessToken: suspend () -> String?) : SuspendingCliktCommand() {
 
     init {
         versionOption(couplingVersion())
@@ -20,8 +21,9 @@ class CouplingCli : SuspendingCliktCommand() {
     private val env by option().default("production")
 
     override suspend fun run() {
-        val accessToken = getAccessToken()
+        val accessToken = readAccessToken()
         if (accessToken == null) {
+            if (currentContext.invokedSubcommand is Party) return
             echo("You are not currently logged in. Some functions will not work.")
             echo("Run `coupling login` to log in.")
         } else {
