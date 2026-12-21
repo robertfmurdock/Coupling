@@ -4,6 +4,8 @@
 
 ## Time
 
+**Started:** 2026-12-21 14:10 EST (local clock).
+
 **Initial estimate (2026-12-21; low confidence):** 3 days. Assumes reuse
 of the AWS CLI and Gradle deployment patterns. Includes the approval
 boundary, IAM review and sandbox verification. Excludes waits for owner
