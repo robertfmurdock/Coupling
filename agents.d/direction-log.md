@@ -24,3 +24,10 @@ When I proposed sequential verification gates, RoB clarified “remember
 these environments don't represent promotion”. Include every environment
 in one run and preserve [independent configurations](context/ARCHITECTURE_CANONICAL.md#build-and-deployment).
 CPL-133 proposes a combined approval with independent parallel updates.
+
+## 2026-12-21 — Endpoint workflow credentials
+
+For [CPL-133](work/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB asked for “an aws user that only that gh action and master has the permission to act as”
+configured through CloudShell. The plan uses dedicated IAM roles with
+short-lived credentials and maintainer-run setup under the
+[cloud access rules](../AGENTS.md#commands-and-constraints).

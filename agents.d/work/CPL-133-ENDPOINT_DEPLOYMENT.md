@@ -42,8 +42,12 @@ Keep import and recovery manual. Leave CouplingDeploy unchanged.
 1. Add a manually dispatched preview using the [workflow conventions](../context/GITHUB_ACTIONS_PLAYBOOK.md).
    Test Gradle decisions with local CLI fixtures. Keep cloud writes with
    the maintainer under the [access rules](../../AGENTS.md#commands-and-constraints).
-2. Separate preview and execution credentials with GitHub OIDC. Restrict
-   the execution environment to master and required reviewers. Confirm
+2. Check in separate least-privilege IAM roles for preview and execution.
+   Supply exact CloudShell commands for the maintainer to provision,
+   inspect and revoke them. Use short-lived GitHub OIDC sessions without
+   IAM user keys. Limit both roles to this repository, refs/heads/master
+   and the endpoint workflow. Require the protected GitHub environment
+   and reviewer approval for execution. Confirm
    whether the maintainer should be able to approve their own dispatch.
    Document owner setup, permission boundaries and recovery.
 3. Exercise the complete rollout with the next owner-approved change.
@@ -53,6 +57,9 @@ Keep import and recovery manual. Leave CouplingDeploy unchanged.
 
 - Ordinary pushes and pull requests cannot deploy endpoints. Preview
   credentials cannot execute changes or obtain execution credentials.
+- Verify another workflow on master, a non-master ref and an unapproved
+  job cannot obtain deployment credentials. Check the caller as well as
+  the reusable job. A workflow display name alone is insufficient.
 - Cover all unchanged, mixed and all changed previews. Confirm one
   approval covers exactly the displayed changes. A bad
   preview in any stage must prevent all execution.
@@ -68,3 +75,8 @@ Keep import and recovery manual. Leave CouplingDeploy unchanged.
   uses a dedicated role. Its environment has only branch protection.
   Configure [required reviewers](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
   separately for endpoint execution.
+- 2026-12-21. [AWS trust conditions](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html)
+  include ref and job_workflow_ref. The latter identifies the
+  [reusable workflow](https://docs.github.com/en/actions/reference/security/oidc).
+  Verify the calling workflow path before requesting credentials in the
+  trusted job. Keep the existing application release trust unchanged.
