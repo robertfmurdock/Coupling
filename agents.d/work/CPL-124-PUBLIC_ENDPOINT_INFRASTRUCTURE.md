@@ -65,11 +65,11 @@ The maintainer reviews and executes cloud changes in CloudShell under the
 
 ## Plan
 
-1. Confirm sandbox ownership after the next ordinary application release.
-2. Review the [prerelease template](../../deploy/endpoints/prerelease.json)
-   and [manifest](../../deploy/endpoints/prerelease-import.json) against a
-   fresh snapshot. Maintainer to propose the prerelease import in CloudShell.
-3. Repeat ownership, route, drift and unchanged update checks before production.
+1. Check prerelease drift and the unchanged UPDATE preview
+   before proposing the production import.
+2. Confirm endpoint ownership after the next ordinary application release.
+3. Repeat the [import and checks](../../deploy/endpoints/README.md#import-one-stage-in-cloudshell)
+   for production.
 
 ## Execution log
 
@@ -145,3 +145,11 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   callback pages returned 200 and CLI downloads delivered 1.1.1072
   (JVM 27,000,440 bytes and JS 1,861,285 bytes). These probes do not
   exercise provider callbacks or authenticated broadcasts.
+- 2026-12-21 18:48 UTC. Prerelease reached IMPORT_COMPLETE. All five
+  physical IDs matched. Only the expected ownership tags on the two
+  domains differed from the snapshot. CloudFront reported Deployed.
+  DNS, hybrid TLS, health, callback page, asset index and CLI downloads
+  matched the baseline. No endpoint was added or removed.
+  Temporarily targeting the disposable sandbox fixture at both prerelease
+  URLs verified authenticated presence, two-client assignment broadcasts,
+  disconnect, reconnect and party cleanup. Restored sandbox targets.

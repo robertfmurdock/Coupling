@@ -5,9 +5,9 @@
 In us-east-1, each `coupling-server-<stage>` stack owns the two API IDs
 below (`ApiGatewayRestApi` and `WebsocketsApi`) and their stages. The
 maintainer manages five public resources per stage separately.
-`coupling-endpoints-sandbox` owns the sandbox resources. Prerelease and
-production remain manual. Keep DNS, ACM validation
-records, shared assets and www under their existing owners.
+`coupling-endpoints-sandbox` and `coupling-endpoints-prerelease` own
+their respective resources. Production remains manual. Keep DNS, ACM
+validation records, shared assets and www under their existing owners.
 
 Names below omit `.zegreatrob.com`. Regional targets and socket API origins
 omit `.execute-api.us-east-1.amazonaws.com`. CloudFront targets omit
@@ -85,7 +85,7 @@ preflight requests. No measured saving justifies a behavior change.
 ## Import one stage in CloudShell
 
 Maintainer only. Use the matching template and one-time manifest together.
-The commands below use prerelease as the example. Set `stage` once for
+The commands below use prod as the example. Set `stage` once for
 the intended target. Only import into a new stack. Keep endpoint edits
 paused during import and keep these stacks outside `cloudFormationUpdate`
 and routine release permissions.
@@ -103,7 +103,7 @@ uses API Gateway's literal `(none)`. Stop on any unexplained difference.
 
 ```bash
 export AWS_REGION=us-east-1 AWS_PAGER=""
-stage=prerelease
+stage=prod
 stack="coupling-endpoints-$stage"
 aws sts get-caller-identity
 # Expect account 174159267544
