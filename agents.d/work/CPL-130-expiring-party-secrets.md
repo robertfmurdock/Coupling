@@ -4,6 +4,8 @@
 
 ## Time
 
+**Started:** 2026-12-21 11:46 EST (local clock).
+
 **Initial estimate (2026-12-18, low confidence):** 1 day.
 
 Covers optional expiration through issuance, authentication, listing and
@@ -56,11 +58,10 @@ has a separate purpose and keeps its current behavior.
 
 ## Plan
 
-1. Record and commit the start timestamp before substantial work.
-2. Ship optional expiration and its enforcement together through the
+1. Ship optional expiration and its enforcement together through the
    model, persistence, token handling, GraphQL and SDK. Verify the time
    boundary and compatibility before offering the choice to users.
-3. Add the optional deadline to Party Secrets creation and show expiration
+2. Add the optional deadline to Party Secrets creation and show expiration
    in the list, including entries created through the SDK.
 
 ## Execution Log
