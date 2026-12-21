@@ -44,15 +44,39 @@ publisher page opens.
 
 ## Plan
 
-1. Record and commit the start time. Trace a party link through
-   `CouplingQueryLoadState` and its shared `notFoundContent` fallback.
-   Compare the available signals with the widget’s “Pairs unavailable”.
-2. Review a still and a motion study in context. Agree on the affected
-   surfaces and recovery action before implementing.
-3. Test the selected state transitions, implement behind the flag and
-   capture the comparisons. Seek owner approval before promotion.
+1. Review the local study with RoB. Decide scope, wording, movement
+   and destination before implementation. Proposal below.
+2. Capture the signed-in baseline at 375 px and desktop width. Test the
+   selected transitions at the page boundary, implement behind the flag
+   and capture both flag states. Check native keyboard navigation and
+   reduced motion. Seek owner approval before promotion.
 
 ## Execution log
 
-2026-12-21 — Planned from gallery feedback. The animation is an idea
-for review. No implementation started.
+2026-12-21 — A bare party link redirects to Current Pairs. The GraphQL
+`party` resolver returns null when authorization fails without confirming
+existence. The SDK rejects GraphQL errors. On an otherwise successful
+response with a null party, `CurrentPairsForParty` records the failure
+and renders no child. The provider still exists, so the shared loader
+does not reach `notFoundContent`. A thrown query error instead resolves
+through the loader's null error result and shows the generic home link.
+
+**Proposal for review.** Start with the signed-in Current Pairs page.
+Use “We couldn’t open this party” and “My parties” linking to `/parties/`
+for an unavailable party. Keep transport copy neutral. Never infer denial
+from null. A denial-specific message would need an explicit contract.
+Keep the normal board for a present party without a rotation. Leave other
+routes and the shared default alone.
+
+The local study at `build/CPL-134/index.html` pairs CPL-131 captures with
+a mock page. After loading, the dancers start to cross, miss a step and
+settle apart over half a second. Show the message and link immediately.
+Skip movement when disabled. The mock destination and simulated DOM checks
+do not establish application navigation or browser rendering. Build cleanup
+can remove the study.
+
+The widget uses the board credential. A personal party list cannot repair
+that grant. Keep “Pairs unavailable” and automatic refresh. The built
+widget tests demonstrate clearing on null, partial errors and transport
+failure, then recovery to “No current pairs”. CPL-131 also captured a
+wrong-party response, revocation and restoration. No product edits yet.
