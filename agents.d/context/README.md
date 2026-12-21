@@ -9,6 +9,8 @@ available before any build runs; edit Markdown directly without regeneration.
 | Document | When to read | Owns |
 | --- | --- | --- |
 | [Agent failure log](../failure-log.md) | Reporting a consequential error in agent judgment | Inclusion criteria, incident evidence and corrections |
+| [Direction log](../direction-log.md) | Recording or tracing lasting owner direction | Original wording, context and revisions |
+| [Work card observations](../work-card-observations.md) | A card practice or tool materially helps or hinders delivery | Observations and resulting process decisions |
 | [Architecture](ARCHITECTURE_CANONICAL.md) | Ownership or cross-module design | Module boundaries and system-specific paths |
 | [Testing](TESTING.md) | Behavior changes or test edits | Test-first development, TestMints, scenario design |
 | [Browser and UI testing](TESTING_BROWSER.md) | Rendered UI, client interaction or accessibility, browser/E2E suites, browser performance, or a browser that fails to start | UI suite choice, browser and visual evidence, E2E diagnostics |

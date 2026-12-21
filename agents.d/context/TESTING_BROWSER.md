@@ -77,6 +77,12 @@ explicitly and retain anomalous runs. A completed measurement sequence need not
 be error-free. Establish fixture, cache/content conditions and repeated-run
 variation before proposing timing budgets or making before/after speed claims.
 
+For each run, record how you know the intended workload occurred. For example,
+when timing a populated statistics page, confirm the expected series rendered
+during the measurement. A fast empty state answers a different question.
+If a defect distorted the workload, follow the
+[comparison guidance](TESTING.md#interpreting-test-results).
+
 ### Exercise the Production Composition
 
 For trigger, focus and navigation regressions, render the actual owning

@@ -5,16 +5,11 @@ are defined in [AGENTS.md](../../AGENTS.md).
 
 ## Tests Express Intent
 
-Declare the behavior and observable contract before writing a focused scenario.
-Confirm it fails for missing behavior, not syntax or setup. Implement the smallest
-solution, refactor with tests green, and commit tests with implementation.
+Confirm the focused scenario fails because the intended behavior is missing.
+Fix syntax or setup errors before treating a failure as evidence.
 
-Test at the behavior’s owning boundary. Anchor confidence at the highest affected
-level, with variations below it. Preserve existing constraints; do not invent
-failing tests for documentation, mechanical edits, or behavior-preserving refactors.
-Build, packaging and release wiring that changes an artifact users or deployments
-consume is behavior. Its owning boundary is usually a verification task on that
-artifact, run by `check`, as `verifyNpmPackage` and `verifyCliDownloads` are.
+For changes to what ships, verify the artifact that users or deployments
+consume. For example, `check` runs `verifyNpmPackage` and `verifyCliDownloads`.
 
 ### Resuming an Inherited Implementation
 
@@ -29,29 +24,22 @@ that add no evidence. Prior results do not replace the current full-suite gate.
 
 ## Verification Time
 
-When planning a change, estimate the extra work each contributor and CI run
-will incur. Count repeated setup and waits across fixture callers, browser
-scenarios and Kotlin targets. Choose the cheapest boundary that still catches
-the regression. If the cost could be substantial, state how you'll measure it.
+Estimate the extra work on each developer machine and CI run. Count setup
+and waits across all callers of a shared fixture, browser scenarios and Kotlin
+targets. If the cost could be substantial, plan how to measure it.
 
-For changes that could affect runtime, save comparable timings before
-overwriting reports. During review, inspect
-affected cases in `build/test-results/<task>/TEST-*.xml` and check which
-build tasks now run on each push. Cached results supply no fresh timings.
-Without a baseline, compare absolute times with nearby cases. Remove avoidable
-slowdowns before committing. If a material cost remains, show the owner the
-measured impact, what it proves and the alternatives for a decision.
+Save baseline timings before a run overwrites them. Review affected cases in
+`build/test-results/<task>/TEST-*.xml` and check which tasks now run on each
+push. Cached results give no fresh timings. If you lack a baseline, compare
+the new cases with similar ones. Remove avoidable delays. If a substantial
+cost remains, show the owner the measured impact, the coverage it buys and
+the alternatives for a decision before committing.
 
 ## Choosing a Test Boundary
 
-Treat hard setup, extensive mocks and real waits as design feedback. Ask what
-each proves. If they only reach a decision, consider separating that decision
-from orchestration and testing it directly. Keep integration coverage for the
-interaction itself. Prefer a controlled clock or a bounded wait for an
-observable event over a fixed delay.
-
-Choose the narrowest boundary that observes the behavior; add broader coverage
-when the contract crosses it:
+Keep a representative check at the highest affected level. Exercise each
+variation at the cheapest level that can catch its failure. Trim duplicate
+coverage from broader tests while preserving the interactions only they prove.
 
 - **Unit:** in-process logic, data rules, adapters, or actions at their local
   boundary, with collaborator doubles where useful. Put platform-specific behavior
@@ -64,26 +52,23 @@ when the contract crosses it:
 - **End-to-end/system:** browser flows through the assembled client and server for
   route/auth/service wiring. Keep diagnostic harness tests separate from product flows.
 
-Choose by the capabilities the assertion needs, not the suite’s label. For UI and
-client work, choose the suite with
-[Browser and UI Testing](TESTING_BROWSER.md#choose-the-ui-suite-before-writing-the-test).
-Endpoint and E2E suites run against the
-[local integration environment](TESTING_LOCAL_ENVIRONMENT.md).
+For client work, see [Choosing a UI suite](TESTING_BROWSER.md#choose-the-ui-suite-before-writing-the-test).
+Endpoint and E2E suites use the [local integration environment](TESTING_LOCAL_ENVIRONMENT.md).
 
 Exercise automatic work through the operation that promises it. For example,
 call the migration party repository's `load()` against local DynamoDB and verify
 the returned party and persisted changes before wiring in catalog selection.
 
-When adding lower-level coverage, consolidate redundant broader checks while
-preserving distinct integration evidence. Resolve any overlap the same way:
-trim the broader check and keep the cheaper one. A variation stays at the
-broader level only when it shows a problem only through the integration. Assert actual selection/state when that
-is the claim; an option’s existence does not prove it is selected.
+Ask what complicated setup, extensive mocks or real waits prove. If they
+only help reach a decision, consider separating it from orchestration and
+testing it directly. Prefer a controlled clock or a bounded wait for an
+observable event over a fixed delay.
 
-Find reusable patterns with `rg --files`. Verify behavior, not source text or
-plumbing: assert a rendered value rather than a query’s field name. Group related
-observations; keep distinct scenarios explicit. Avoid imagined edge-case matrices
-or passing tests with no additional intent.
+Find reusable patterns with `rg --files`. Assert the behavior the caller
+observes. For example, check the rendered value or which option is selected.
+A query field or a list of options alone cannot establish either result.
+Group related observations, keep distinct scenarios explicit and skip cases
+that add no evidence.
 
 If a test seems to need wider access to a helper, revisit the design. Exercise
 the owning operation or refactor the steps so their effects are observable there.
@@ -91,7 +76,28 @@ If a distinct responsibility emerges, extract a collaborator and test the
 contract its production caller uses. See
 [The Practical Test Pyramid](https://www.martinfowler.com/articles/practical-test-pyramid.html#but-i-really-need-to-test-this-private-method).
 
+## Interpreting Test Results
+
+**Changed behavior.** Before updating inputs or expectations, trace the
+first meaningful difference and identify the contract each assertion protects.
+A redesigned pairing flow may require different clicks. Keep the check that
+saved pairs survive a reload. Preserve the original inputs when compatibility
+with them is part of the contract.
+
+**Cross-target agreement.** JVM and JS can share a faulty calculation.
+Check agreement and verify both results against a small example whose
+expected outcome follows independently from the domain rule.
+
+**Distorted comparisons.** Set aside results affected by a known defect.
+If the fix is in scope, make it and repeat the comparison under equivalent
+conditions before drawing conclusions. Otherwise, report the limitation and
+leave the affected question open.
+
 ## TestMints Phase Discipline
+
+When designing an interface, sketch `exercise` from the caller's perspective
+first. What should the caller supply and what should they learn from the
+result? Use that example to shape the operation before building its fixture.
 
 - Use the module's existing TestMints patterns. Assert with minassert's
   `assertIsEqualTo` rather than `kotlin.test` assertions, and migrate a test's

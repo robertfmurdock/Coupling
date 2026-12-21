@@ -3,21 +3,16 @@
 Use this playbook when adding or changing GitHub Actions workflows.
 
 ## Core Principle
-- Keep workflow YAML thin and declarative.
-- Put durable logic in repository-owned automation (`./gradlew` tasks) so it can run locally and in CI.
-- Actions selects runners, permissions and GitHub integrations. Follow
-  [Build scheduling](GRADLE_PLAYBOOK.md#build-scheduling) when deciding which
-  Gradle invocations the workflow needs.
+
+Keep workflow YAML thin and declarative. GitHub Actions handles triggers,
+runners, permissions, checkout, setup, authentication, artifacts and pull requests.
+Use Gradle for [build scheduling](GRADLE_PLAYBOOK.md#build-scheduling),
+business rules and checks that gate builds or releases.
 
 ## Design Rules
-- Prefer `run: ./gradlew <task>` over multi-line shell scripts in workflow steps.
-- Keep GitHub-specific concerns in YAML only:
-  - triggers
-  - permissions
-  - checkout/setup/auth
-  - artifact and PR plumbing
-- Keep business rules and gating logic in Gradle tasks under version control.
-- Avoid embedding non-trivial parsing/branching in workflow shell blocks.
+
+- Prefer `run: ./gradlew <task>` to multi-line shell scripts. Keep parsing
+  and branching in repository tasks that run locally and in CI.
 - Make failure conditions explicit and terminal:
   - If a required precondition is missing (for example required repo vars/secrets), fail the step/job with a non-zero exit code.
   - If a declared safety gate fails, fail the step/job with a non-zero exit code.

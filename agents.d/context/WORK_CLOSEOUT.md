@@ -1,26 +1,21 @@
 # Closing a Work Card
 
-Read when a card's acceptance evidence is complete, when reviewing or closing an
-older card, or when reopening an archived one. [Work cards](WORK_CHECKLIST.md)
-owns opening, planning and delivering a card.
+Use this guide to close or reopen a card. See the [work checklist](WORK_CHECKLIST.md)
+for planning and delivery.
 
 ## Close the Card
 
-1. Once acceptance evidence is complete, do the
-   [whole-change refactor pass](#whole-change-refactor-pass) and draft the
-   [closeout review](#closeout-review) alongside it.
-2. Check that any convention or invariant the work established now lives in its
-   owning guidance document, not only on the card. Replace the remaining-work
-   plan with a brief outcome and any remaining scope or linked follow-ups.
-   Complete the [time record](WORK_CHECKLIST.md#estimate-and-record-time) and
-   preserve the Execution Log so the archived card still explains how the work
-   unfolded.
-3. Once the review and any resulting fixes are complete, move the card to
-   `agents.d/work_completed/` and update inbound links. Verify [visual
-   evidence](TESTING_BROWSER.md#record-visual-evidence) uploads, update the
-   issue’s card link, and close the issue. For consolidation, move the
-   superseded card there as a redirect to its active owner. Push or release only
-   with user authorization.
+1. Once acceptance evidence is complete, draft the [closeout review](#closeout-review)
+   during the [whole-change refactor pass](#whole-change-refactor-pass).
+2. Check that lasting conventions are in their owning guides. Replace the
+   remaining plan with a brief outcome, limitations and links to follow-ups.
+   Preserve the Execution Log.
+3. Write the [retro](#retro). After any resulting fixes, finish the
+   [time record](WORK_CHECKLIST.md#estimate-and-record-time).
+4. Move the card to `agents.d/work_completed/` and update inbound links.
+   For a consolidation, archive the superseded card as a redirect to its
+   active owner. If there is a [visual evidence](TESTING_BROWSER.md#record-visual-evidence)
+   issue, verify the uploads, update its card link and close it.
 
 ## Whole-Change Refactor Pass
 
@@ -128,6 +123,20 @@ hard to follow, consider a focused refactor at that boundary. When an example
 buries the behavior or its assertions miss the claimed outcome, look first for
 a focused improvement to the existing test. When a test exposes a product
 contract gap, fix the behavior at its owning boundary and verify it there.
+
+## Retro
+
+Once the review and outcome are complete, briefly tell RoB what you
+delivered. Without waiting for a reply, consider the question he might ask.
+
+> How do you feel about where the card ended up?
+
+Write a candid answer in a final `## Retro` section. Take as much or as little
+space as you need to reconsider your judgment. If you find another in-scope
+fix, validate and review it as usual, then revisit the outcome and retro.
+
+If the tool or process materially helped or hindered delivery, add a
+[work card observation](../work-card-observations.md).
 
 ## Archived Cards and Reopening
 

@@ -7,9 +7,10 @@ conversation. Follow [AGENTS.md](../../AGENTS.md) for delivery and validation.
 
 Create `agents.d/work/CPL-N-<description>.md` with title
 `# CPL-N — Specific outcome`. New or substantively revised cards put
-`**Work card protocol: 3**` below the title. Protocol 3 adds the closeout
-review and snapshot rules. Apply it when closing an active card, including a
-reopened card. Preserve the recorded protocol version on closed snapshots.
+`**Work card protocol: 4**` below the title. Protocol 4 adds a
+[retro](WORK_CLOSEOUT.md#retro) after the closeout review. Apply current
+closeout guidance to active and reopened cards. Preserve the recorded
+protocol version on closed snapshots.
 Run `./gradlew -q nextWorkCardId --prefix=CPL` for the next number across
 `work/` and `work_completed/`. The suggestion does not reserve the ID.
 Coordinate with other contributors. Keep the ID and filename when moving the card.
@@ -25,7 +26,8 @@ Markdown files unchanged. Substitute the card ID and heading as needed.
   reads one section with line numbers. Omit `--section` for the whole card.
 - `./gradlew -q findWorkCardReferences --card=CPL-82` finds incoming inline
   Markdown links. Before moving a card, also search for other link formats.
-- `./gradlew -q showWorkCardExample` prints a completed protocol 3 card.
+- `./gradlew -q showWorkCardExample` prints a completed protocol 3 card
+  that predates the retro.
 
 ## Estimate and Record Time
 
@@ -193,50 +195,38 @@ environment rollout steps or introduce environment-specific feature configuratio
 
 ## Investigations
 
-State the larger intent, the open question and who owns the decision. Separate
-required behavior from cases used to explore the problem. Identify where the
-intended audience will use the result, such as an existing design document,
-a reproducible example or a follow-up card with enough context to act.
+**Frame the question.** Explain why it matters, who owns the decision and
+which behavior must hold. Distinguish those requirements from exploratory
+cases. Choose a result the audience can use directly, such as a design note,
+a reproducible example or an actionable follow-up card.
 
-Check the original constraints before interpreting results. Distinguish
-observations, inferences and limits. When weighing a demonstrated failure
-against an assumed cost, label the assumption and explain which priority
-drives the answer. If the answer changes under another plausible priority,
-show how or resolve the ambiguity with the owner.
+**Weigh the evidence.** Revisit the original constraints. Separate observations
+from inferences and name the limits. If an assumed cost competes with a
+demonstrated failure, label the assumption and explain which priority drives
+the answer. Show how another plausible priority changes the answer or resolve
+the ambiguity with the owner.
 
-In the card and handoff, distinguish findings from requested recommendations.
-Tie advice to the agreed criteria. Record adoption as a decision only when
-the decision owner has authorized it.
+**Report the result.** Keep findings and requested advice distinct in both
+the card and handoff. Tie recommendations to the agreed criteria. Record
+adoption only when the decision owner authorizes it.
 
 ## Keep the Writing Focused
 
-Write for the next contributor deciding what to build, why, and how to know it
-works. Include the product contract, relevant findings, consequential decisions,
-delivery slices, evidence and concrete blockers or next actions. Scale detail to
-the work; a small feature does not need an exhaustive implementation manual.
+Write for the next contributor deciding what to do and why. State each
+contract and evidence requirement once. Record decisions, reasons, outcomes,
+blockers and next actions. Omit editing history, routine activity, pass
+counts and details already available in linked evidence.
 
-Record decisions and their reasons on the card, but never conventions. A rule
-later work must follow belongs in its owning guidance document, per
-[Maintaining Guidance](README.md#maintaining-guidance). The card links to it.
+Link shared procedures and describe only task-specific constraints or
+exceptions. Put lasting rules in their [owning guides](README.md#maintaining-guidance)
+and link them from the card.
 
-Omit commentary about writing or reviewing the card: what was rewritten, which
-standards were consulted, why headings or filenames were retained, or how the
-proposal was modernized. Record the resulting decision and its reason when they
-affect the work, rather than narrating the editing process.
+Include a revision only when it helps reproduce evidence or explains a
+decision. Link the issue or run if it already identifies the revision. Skip
+commits that only add the SHA of work already recorded.
 
-Link shared delivery, testing, approval and closeout procedures instead of
-restating them. Include task-specific constraints or exceptions where needed.
-Include an exact revision in a card or tracked log only when it helps reproduce
-evidence or explains a decision that depends on that revision. Use the evidence
-issue or run when it already holds that information. Skip follow-up commits
-whose sole purpose is to add the SHA of a commit that already contains the work.
-Card-only commits that record evidence, decisions or closeout follow the same
-[push authorization](../../AGENTS.md#contribution-protocol) as other commits.
+Card-only commits follow the usual [push authorization](../../AGENTS.md#contribution-protocol).
 Once authorized, don't batch them solely to avoid triggering a release.
-Keep each contract or evidence requirement in one place; avoid repeating it in
-the goal, plan and acceptance list. Keep execution log entries focused on
-outcomes, decisions and evidence that matter to the story. Omit routine activity,
-test-pass counts and details already available in linked evidence.
 
 ## Keep Cards Independently Deliverable
 

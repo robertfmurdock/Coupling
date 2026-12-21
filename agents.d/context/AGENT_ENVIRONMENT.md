@@ -1,24 +1,26 @@
 # Agent Execution Environment
 
-Read before release rehearsals, when a task needs AWS access or resources,
-or when a Gradle, AWS or browser command fails for environmental reasons
-such as a missing executable, expired credentials or a browser that won't
-start. The [Gradle playbook](GRADLE_PLAYBOOK.md)
-owns build logic.
+Read before rehearsing a release or deployment, accessing AWS, or diagnosing
+Gradle, AWS or browser failures caused by the local environment. For build
+logic, see the [Gradle playbook](GRADLE_PLAYBOOK.md).
 
 ## Release rehearsals
 
-Permission to rehearse covers simulation only. Trace the selected tasks and
-subprocesses to every external write, including tags, registry uploads and
-deployments. Prefer inspecting the graph or exercising local packaging alone.
-Before exercising delivery code, exclude live credentials and independently
-block writes to real destinations. Verify both controls before the first run.
+Authorization to rehearse covers simulation only. Trace every task and
+subprocess that could create tags, upload packages or deploy changes. Prefer
+inspecting the task graph or testing local packaging when that answers the
+question.
 
-A temporary checkout can inherit publishing credentials from Gradle user
-home or the environment. `--offline` leaves custom upload clients able to
-send requests. Mocking one destination leaves the others reachable. If you
-cannot establish isolation, limit verification to the safe steps and report
-which paths remain untested. The [cloud rule](../../AGENTS.md#commands-and-constraints)
+Before running delivery code, verify two independent safeguards.
+
+1. **Exclude live credentials.** Even a temporary checkout can inherit
+   publishing credentials from Gradle user home or the environment.
+2. **Block writes to every real destination.** Gradle's `--offline` flag
+   leaves custom upload clients free to send requests. Mocking one service
+   leaves the others reachable.
+
+If either safeguard is missing, run only the safe steps and report what
+remains untested. The [read-only cloud rule](../../AGENTS.md#commands-and-constraints)
 applies throughout.
 
 ## AWS Parameters and Provisioning
