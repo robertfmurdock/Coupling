@@ -5,9 +5,10 @@
 In us-east-1, each `coupling-server-<stage>` stack owns the two API IDs
 below (`ApiGatewayRestApi` and `WebsocketsApi`) and their stages. The
 maintainer manages five public resources per stage separately.
-`coupling-endpoints-sandbox` and `coupling-endpoints-prerelease` own
-their respective resources. Production remains manual. Keep DNS, ACM
-validation records, shared assets and www under their existing owners.
+Each `coupling-endpoints-<stage>` stack owns two regional domains,
+their root mappings and the socket distribution. All three stages have
+been imported. Keep DNS, ACM validation records, shared assets and www
+under their existing owners.
 
 Names below omit `.zegreatrob.com`. Regional targets and socket API origins
 omit `.execute-api.us-east-1.amazonaws.com`. CloudFront targets omit

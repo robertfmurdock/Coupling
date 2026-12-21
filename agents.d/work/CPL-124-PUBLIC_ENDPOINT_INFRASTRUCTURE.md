@@ -65,11 +65,8 @@ The maintainer reviews and executes cloud changes in CloudShell under the
 
 ## Plan
 
-1. Check prerelease drift and the unchanged UPDATE preview
-   before proposing the production import.
+1. Check production drift and the unchanged UPDATE preview.
 2. Confirm endpoint ownership after the next ordinary application release.
-3. Repeat the [import and checks](../../deploy/endpoints/README.md#import-one-stage-in-cloudshell)
-   for production.
 
 ## Execution log
 
@@ -153,3 +150,15 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   Temporarily targeting the disposable sandbox fixture at both prerelease
   URLs verified authenticated presence, two-client assignment broadcasts,
   disconnect, reconnect and party cleanup. Restored sandbox targets.
+- 2026-12-21 18:50 UTC. Prerelease drift detection reported IN_SYNC
+  for four resources. Direct readback matched for the REST domain too.
+  The unchanged UPDATE preview found no changes.
+- 2026-12-21 18:55 UTC. Production reached IMPORT_COMPLETE. All five IDs
+  and settings matched apart from expected domain ownership tags.
+  CloudFront reported Deployed. DNS, hybrid TLS, health, Slack callback
+  page, asset index and CLI downloads matched the baseline. Across all
+  three stages 15 resources changed ownership, zero were removed and
+  no cost saving is claimed.
+  Temporarily targeting the disposable fixture at production verified
+  authenticated presence, assignment broadcasts, reconnect and cleanup.
+  Restored sandbox targets.
