@@ -41,19 +41,14 @@ Keep import and recovery manual. Leave CouplingDeploy unchanged.
 
 ## Plan
 
-1. Add a manually dispatched preview using the [workflow conventions](../context/GITHUB_ACTIONS_PLAYBOOK.md).
-   Test Gradle decisions with local CLI fixtures. Keep cloud writes with
-   the maintainer under the [access rules](../../AGENTS.md#commands-and-constraints).
-2. Check in separate least-privilege IAM roles for preview and execution.
-   Supply exact CloudShell commands for the maintainer to provision,
-   inspect and revoke them. Use short-lived GitHub OIDC sessions without
-   IAM user keys. Limit both roles to this repository, refs/heads/master
-   and the endpoint workflow. Require the protected GitHub environment
-   and reviewer approval for execution. Confirm
-   whether the maintainer should be able to approve their own dispatch.
-   Document owner setup, permission boundaries and recovery.
-3. Exercise the complete rollout with the next owner-approved change.
-   Use fixtures for partial failures and stages with no changes.
+1. After authorized push, the maintainer follows the
+   [setup and review instructions](../../deploy/endpoints/README.md#update-public-endpoints).
+   Verify GitHub protection settings, inspect both roles and dispatch
+   the unchanged master templates. Verify all three no-change results.
+2. Check live negative authorization cases and rejection before accepting
+   the next owner-approved change. Observe parallel execution, recovery
+   evidence and authenticated sandbox live updates. Keep cloud writes
+   with the maintainer.
 
 ## Acceptance evidence
 
@@ -82,3 +77,14 @@ Keep import and recovery manual. Leave CouplingDeploy unchanged.
   [reusable workflow](https://docs.github.com/en/actions/reference/security/oidc).
   Verify the calling workflow path before requesting credentials in the
   trusted job. Keep the existing application release trust unchanged.
+- 2026-12-21. RoB chose to allow the dispatching maintainer to
+  approve after reviewing all three previews. Separate GitHub environments
+  isolate both OIDC subjects from ordinary branch trust. Existing stacks
+  have no service role. IAM pins their full IDs and the change set prefix.
+  Gradle rechecks the exact ARN and rejects an attached service role.
+  The [workflow](../../.github/workflows/endpoint-update.yml) uses separate
+  runners for preview and each approved job to isolate credentials.
+- 2026-12-21. Local CLI fixtures cover independent failures and no-ops.
+  Workflow and IAM checks were static, including read-only AWS validation.
+  Live OIDC issuance, reviewer behavior, provider permissions, rollback
+  and the end-to-end rollout remain unverified.

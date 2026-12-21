@@ -1,0 +1,138 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Manual public endpoint update roles for Coupling
+Resources:
+  Preview:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: CouplingEndpointPreview
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: arn:aws:iam::174159267544:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:repository_id: '18269766'
+                token.actions.githubusercontent.com:ref: refs/heads/master
+                token.actions.githubusercontent.com:job_workflow_ref: robertfmurdock/Coupling/.github/workflows/endpoint-update.yml@refs/heads/master
+                token.actions.githubusercontent.com:environment: endpoint-preview
+                token.actions.githubusercontent.com:sub:
+                  - repo:robertfmurdock/Coupling:environment:endpoint-preview
+                  - repo:robertfmurdock@6215634/Coupling@18269766:environment:endpoint-preview
+      Policies:
+        - PolicyName: EndpointPreview
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:GetTemplate
+                Resource:
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-sandbox/382462c0-fd6c-11f1-8860-12fff5aada77
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-prerelease/8aeace70-fd6e-11f1-ace7-12ffdfde0363
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-prod/a3d97250-fd6f-11f1-8e18-12ffec448e8f
+              - Effect: Allow
+                Action: cloudformation:CreateChangeSet
+                Resource:
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-sandbox/382462c0-fd6c-11f1-8860-12fff5aada77
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-prerelease/8aeace70-fd6e-11f1-ace7-12ffdfde0363
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-prod/a3d97250-fd6f-11f1-8e18-12ffec448e8f
+                Condition:
+                  StringLike:
+                    cloudformation:ChangeSetName:
+                      - endpoints-*
+                      - arn:aws:cloudformation:us-east-1:174159267544:changeSet/endpoints-*/*
+                  'Null':
+                    cloudformation:RoleArn: 'true'
+                    cloudformation:TemplateUrl: 'true'
+  Execution:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: CouplingEndpointExecution
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: arn:aws:iam::174159267544:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:repository_id: '18269766'
+                token.actions.githubusercontent.com:ref: refs/heads/master
+                token.actions.githubusercontent.com:job_workflow_ref: robertfmurdock/Coupling/.github/workflows/endpoint-update.yml@refs/heads/master
+                token.actions.githubusercontent.com:environment: endpoint-execution
+                token.actions.githubusercontent.com:sub:
+                  - repo:robertfmurdock/Coupling:environment:endpoint-execution
+                  - repo:robertfmurdock@6215634/Coupling@18269766:environment:endpoint-execution
+      Policies:
+        - PolicyName: EndpointExecution
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:DescribeStacks
+                  - cloudformation:ListStackResources
+                Resource:
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-sandbox/382462c0-fd6c-11f1-8860-12fff5aada77
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-prerelease/8aeace70-fd6e-11f1-ace7-12ffdfde0363
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-prod/a3d97250-fd6f-11f1-8e18-12ffec448e8f
+              - Effect: Allow
+                Action: cloudformation:ExecuteChangeSet
+                Resource:
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-sandbox/382462c0-fd6c-11f1-8860-12fff5aada77
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-prerelease/8aeace70-fd6e-11f1-ace7-12ffdfde0363
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/coupling-endpoints-prod/a3d97250-fd6f-11f1-8e18-12ffec448e8f
+                Condition:
+                  StringLike:
+                    cloudformation:ChangeSetName:
+                      - endpoints-*
+                      - arn:aws:cloudformation:us-east-1:174159267544:changeSet/endpoints-*/*
+              - Effect: Allow
+                Action: cloudformation:GetResource
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    aws:RequestedRegion: us-east-1
+              - Effect: Allow
+                Action:
+                  - cloudfront:GetDistribution
+                  - cloudfront:GetDistributionConfig
+                  - cloudfront:ListTagsForResource
+                  - cloudfront:UpdateDistribution
+                Resource:
+                  - arn:aws:cloudfront::174159267544:distribution/E155H72X8X1574
+                  - arn:aws:cloudfront::174159267544:distribution/EKLH7265XI24V
+                  - arn:aws:cloudfront::174159267544:distribution/E2FH0YT088QSVC
+              - Effect: Allow
+                Action:
+                  - apigateway:GET
+                  - apigateway:PATCH
+                Resource:
+                  - arn:aws:apigateway:us-east-1::/domainnames/sandbox.coupling.zegreatrob.com
+                  - arn:aws:apigateway:us-east-1::/domainnames/sandbox.coupling.zegreatrob.com/basepathmappings/(none)
+                  - arn:aws:apigateway:us-east-1::/domainnames/socket.sandbox.coupling.zegreatrob.com
+                  - arn:aws:apigateway:us-east-1::/domainnames/socket.sandbox.coupling.zegreatrob.com/apimappings/1hcw5l
+                  - arn:aws:apigateway:us-east-1::/domainnames/prerelease.coupling.zegreatrob.com
+                  - arn:aws:apigateway:us-east-1::/domainnames/prerelease.coupling.zegreatrob.com/basepathmappings/(none)
+                  - arn:aws:apigateway:us-east-1::/domainnames/socket.prerelease.coupling.zegreatrob.com
+                  - arn:aws:apigateway:us-east-1::/domainnames/socket.prerelease.coupling.zegreatrob.com/apimappings/94p9zs
+                  - arn:aws:apigateway:us-east-1::/domainnames/coupling.zegreatrob.com
+                  - arn:aws:apigateway:us-east-1::/domainnames/coupling.zegreatrob.com/basepathmappings/(none)
+                  - arn:aws:apigateway:us-east-1::/domainnames/socket.coupling.zegreatrob.com
+                  - arn:aws:apigateway:us-east-1::/domainnames/socket.coupling.zegreatrob.com/apimappings/ftg02i
+              - Effect: Deny
+                Action:
+                  - apigateway:PATCH
+                  - cloudfront:UpdateDistribution
+                Resource: '*'
+                Condition:
+                  StringNotEquals:
+                    aws:CalledViaFirst: cloudformation.amazonaws.com

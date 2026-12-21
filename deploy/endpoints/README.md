@@ -83,6 +83,133 @@ cookies or query strings. The three forwarded CORS headers also vary the
 cache key. Dropping them risks reusing a response across origins or
 preflight requests. No measured saving justifies a behavior change.
 
+## Update public endpoints
+
+The [manual dispatch](../../.github/workflows/deploy-endpoints.yml) calls
+[endpoint-update](../../.github/workflows/endpoint-update.yml) from the
+same master commit. Leave application releases, CouplingDeploy, import
+and incident recovery separate. Keep these templates public and free of
+secrets. Summaries show property values and the previous stack templates
+are downloadable for 90 days.
+
+### One-time owner setup
+
+1. In GitHub Settings → Environments create `endpoint-preview` and
+   `endpoint-execution`. Restrict both to the selected branch `master`
+   with no tag rule. Leave preview automatic. For execution require a
+   maintainer reviewer, include the dispatching maintainer among eligible
+   reviewers, leave **Prevent self-review** off and disable administrator
+   bypass. No AWS secrets are needed. Protect changes to master, including
+   workflow files, Gradle code and actions. These run with job credentials.
+2. Review [access.yaml](access.yaml) and the deployed stack IDs below
+   before provisioning. The account must already have the GitHub OIDC
+   provider. In CloudShell run the following from a clean directory.
+   Check that the printed commit is the reviewed master revision.
+
+```bash
+export AWS_REGION=us-east-1 AWS_PAGER=""
+git clone --depth 1 --branch master https://github.com/robertfmurdock/Coupling.git
+cd Coupling/deploy/endpoints
+git rev-parse HEAD
+aws sts get-caller-identity
+aws iam get-open-id-connect-provider --open-id-connect-provider-arn arn:aws:iam::174159267544:oidc-provider/token.actions.githubusercontent.com
+for stage in sandbox prerelease prod; do
+  aws cloudformation describe-stacks --stack-name "coupling-endpoints-$stage" \
+    --query 'Stacks[0].[StackId,RoleARN,StackStatus]'
+done
+cat access.yaml
+```
+
+Stop if any stack has a service role, a different ID or an update in
+progress. Provision only the two workflow roles.
+
+```bash
+test "$(aws sts get-caller-identity --query Account --output text)" = 174159267544 &&
+  aws cloudformation deploy --stack-name coupling-endpoint-access \
+    --template-file access.yaml --capabilities CAPABILITY_NAMED_IAM
+for phase in Preview Execution; do
+  role="CouplingEndpoint$phase"
+  aws iam get-role --role-name "$role" --query Role.AssumeRolePolicyDocument
+  aws iam get-role-policy --role-name "$role" --policy-name "Endpoint$phase"
+  aws iam list-attached-role-policies --role-name "$role"
+done
+```
+
+Both [trust policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html)
+bind repository ID, master ref, reusable workflow path and environment.
+The reusable job checks the exact caller path before checkout or AWS
+authentication. The separate preview environment also avoids the ordinary
+branch subject trusted by CouplingDeploy. Preview can read templates,
+create named change sets and inspect them. It cannot execute or pass a
+role. Execution requires an [approved deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments)
+and checks the [run review history](https://docs.github.com/en/rest/actions/workflow-runs#get-the-review-history-for-a-workflow-run)
+before requesting AWS credentials.
+
+IAM limits [execution](https://docs.aws.amazon.com/service-authorization/latest/reference/list_cloudformation.html)
+to the three existing stack IDs and endpoint change set prefix. Each matrix job requests a narrower session
+policy for one stack and change set. Gradle rechecks the exact ARN, run
+attempt, stage and stack within that scope.
+The execution role can read Cloud Control in us-east-1 (GetResource
+requires wildcard scope) with underlying reads limited to endpoint
+resources. API Gateway patches and distribution updates require
+[CloudFormation as the first service](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html#condition-keys-calledviafirst).
+Check provider permissions on the first rollout. Investigate denied
+operations individually before expanding permissions.
+
+### Review and recover
+
+Run **Deploy public endpoints** on master. Use a fresh dispatch for each
+attempt. Concurrent dispatches queue behind the active run and GitHub
+may supersede older pending runs. Pause manual edits during the review.
+The first unchanged run should show all three UPDATE ARNs with no
+approval. A preview failure blocks every stage. For changes, check the
+commit, ARNs and property details together. Reject unexpected changes.
+Approve `endpoint-execution` once after all changed jobs are waiting.
+Rejection stops execution. Each changed job applies its reviewed ARN,
+compares physical IDs, checks declared properties and both root mappings,
+then requests REST health. Confirm authenticated live updates separately
+using the sandbox smoke below. Inspect each job even if one fails.
+
+On failure or cancellation, allow in-flight CloudFormation operations
+to settle. Use the following in CloudShell with the affected stage and
+the exact ARN from the summary.
+
+```bash
+export AWS_REGION=us-east-1 AWS_PAGER=""
+read -rp 'Stage: ' stage
+read -rp 'Reviewed change set ARN: ' arn
+stack="coupling-endpoints-$stage"
+aws cloudformation describe-change-set --stack-name "$stack" --change-set-name "$arn" --include-property-values
+aws cloudformation describe-stack-events --stack-name "$stack" --max-items 20
+aws cloudformation list-stack-resources --stack-name "$stack"
+```
+
+Compare with the baseline and the run's previous templates. Resolve any
+rollback failures manually. For stale plans dispatch again. To roll back
+a successful update, restore only the affected stage files from the
+artifact in a reviewed master change, retain working certificates and
+preview all three again. Clean up abandoned plans after checking that the
+run is finished and the ARN is unused.
+
+```bash
+aws cloudformation delete-change-set --stack-name "$stack" --change-set-name "$arn"
+```
+
+To revoke access, disable the workflow and let active operations finish.
+Delete only the access stack in CloudShell. Retain the GitHub environment
+protections and the shared OIDC provider.
+
+```bash
+export AWS_REGION=us-east-1 AWS_PAGER=""
+test "$(aws sts get-caller-identity --query Account --output text)" = 174159267544 &&
+  aws cloudformation delete-stack --stack-name coupling-endpoint-access &&
+  aws cloudformation wait stack-delete-complete --stack-name coupling-endpoint-access
+```
+
+For offline decision tests with an in-memory AWS CLI substitute, run
+`./gradlew :coupling-plugins:test --tests '*EndpointDeploymentTest'`.
+The workflow tasks themselves perform live writes.
+
 ## Import one stage in CloudShell
 
 Maintainer only. Use the matching template and one-time manifest together.
@@ -188,6 +315,5 @@ Check ownership and snapshots again after an ordinary release.
 For later changes, read API IDs from the application stack as above.
 Keep the socket mapping and execute-api origin in sync. Check ACM ARNs
 against the regional domains and CloudFront viewer before changing a
-certificate. Update the stage file separately via a reviewed UPDATE
-change set. Preserve the prior template and working certificates for
-rollback. Stop on replacement or deletion of a public resource.
+certificate. Use the [combined preview](#update-public-endpoints) for updates.
+Preserve the prior template and working certificates for rollback. Stop on replacement or deletion of a public resource.

@@ -82,4 +82,5 @@ versionCatalogUpdate {
 // Deployment tests inspect the service configuration, not a copied test fixture.
 tasks.test {
     inputs.files(fileTree("../server/deploy") { include("*.json") })
+    inputs.files(fileTree("../deploy/endpoints") { include("*.json") })
 }

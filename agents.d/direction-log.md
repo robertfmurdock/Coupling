@@ -31,3 +31,9 @@ For [CPL-133](work/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB asked for “an aws user
 configured through CloudShell. The plan uses dedicated IAM roles with
 short-lived credentials and maintainer-run setup under the
 [cloud access rules](../AGENTS.md#commands-and-constraints).
+
+## 2026-12-21 — Endpoint self-review
+
+For [CPL-133](work/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB chose “Allow
+self-approval after reviewing the preview”. Keep the required review
+and let an eligible maintainer approve their own dispatch.

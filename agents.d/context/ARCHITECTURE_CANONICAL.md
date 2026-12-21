@@ -82,6 +82,11 @@ template and the local Express Compose image. The build-tool Node pin in
 `.node-version` is independent. The Lambda handlers keep their
 `serverless-http` adapter and exported names.
 
+The [public endpoint stacks](../../deploy/endpoints/README.md#update-public-endpoints)
+use a separate manual master workflow. `:deploy:endpoints` previews all
+three together and applies approved changes independently. Keep these
+tasks and credentials out of the application release graph.
+
 ### Published release artifacts
 
 Everything a release publishes to `assets.zegreatrob.com` is write-once:

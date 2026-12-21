@@ -1,0 +1,114 @@
+name: Review and apply endpoint updates
+
+on:
+  workflow_call:
+
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+
+jobs:
+  preview:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/master' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-22.04
+    environment: endpoint-preview
+    outputs:
+      plans: ${{ steps.preview.outputs.plans }}
+    steps:
+      - name: Verify exact dispatch workflow path
+        run: test "$GITHUB_WORKFLOW_REF" = 'robertfmurdock/Coupling/.github/workflows/deploy-endpoints.yml@refs/heads/master'
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version-file: .java-version
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::174159267544:role/CouplingEndpointPreview
+          role-session-name: preview-${{ github.run_id }}
+          aws-region: us-east-1
+      - id: preview
+        run: ./gradlew :deploy:endpoints:previewEndpoints --no-build-cache
+      - uses: actions/upload-artifact@v7
+        with:
+          name: previous-endpoints-${{ github.sha }}
+          path: deploy/endpoints/build/previous/*.json
+          if-no-files-found: error
+          retention-days: 90
+
+  apply:
+    needs: preview
+    if: github.run_attempt == '1' && needs.preview.result == 'success' && needs.preview.outputs.plans != '[]'
+    runs-on: ubuntu-22.04
+    environment: endpoint-execution
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.preview.outputs.plans) }}
+    name: Apply ${{ matrix.stage }}
+    steps:
+      - name: Require a recorded approval for this dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
+            jq -e 'any(.[]; .state == "approved" and any(.environments[]; .name == "endpoint-execution"))'
+        shell: bash
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version-file: .java-version
+      - name: Extract the reviewed change set name for IAM
+        id: reviewed
+        env:
+          ARN: ${{ matrix.arn }}
+        run: echo "name=$(cut -d/ -f2 <<< "$ARN")" >> "$GITHUB_OUTPUT"
+        shell: bash
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::174159267544:role/CouplingEndpointExecution
+          role-session-name: apply-${{ github.run_id }}-${{ matrix.stage }}
+          aws-region: us-east-1
+          inline-session-policy: >-
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": ["cloudformation:DescribeStacks", "cloudformation:ListStackResources", "cloudformation:DescribeChangeSet"],
+                  "Resource": "${{ matrix.stackId }}"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "cloudformation:ExecuteChangeSet",
+                  "Resource": "${{ matrix.stackId }}",
+                  "Condition": {
+                    "StringEquals": {
+                      "cloudformation:ChangeSetName": [
+                        "${{ matrix.arn }}",
+                        "${{ steps.reviewed.outputs.name }}"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["cloudformation:GetResource", "apigateway:GET", "apigateway:PATCH", "cloudfront:GetDistribution", "cloudfront:GetDistributionConfig", "cloudfront:ListTagsForResource", "cloudfront:UpdateDistribution"],
+                  "Resource": "*"
+                }
+              ]
+            }
+      - run: ./gradlew :deploy:endpoints:applyEndpoints --no-build-cache
+        env:
+          ENDPOINT_STAGE: ${{ matrix.stage }}
+          ENDPOINT_ARN: ${{ matrix.arn }}
+          ENDPOINT_STACK_ID: ${{ matrix.stackId }}
