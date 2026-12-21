@@ -29,11 +29,9 @@ audience is too broad, agree on a restricted board before enabling reads.
 
 1. A viewer signs in. Dashboard enforces the independently approved viewer
    policy before allowing access to the board and its request proxy.
-2. Today the 5×2 panel pins prerelease 1.1.1068 with `resource: unconfigured`.
-   Replace it with the selected production release’s generated manifest,
-   page and security policy pins, production endpoint and approved party ID.
-   Keep Dashboard’s widget preview requirement separate from Coupling’s
-   already promoted publisher page.
+2. The 5×2 panel pins production 1.1.1076 and the approved party.
+   Dashboard requires preview features. Coupling serves the publisher
+   page with either flag value.
 3. The operator supplies the matching grant independently of board YAML.
    Validate `endpoint`, `resource`, `integrity`, `credential` and `page_origin`.
    The proxy resolves the credential to a dedicated read-only Party Secret
@@ -58,15 +56,9 @@ audience is too broad, agree on a restricted board before enabling reads.
 
 ## Plan
 
-1. Record and commit the start time. Confirm the party, audience and
-   suitable published widget version with RoB before connecting real data.
-2. Update the board pins and resource. Review the viewer policy and its
-   [approval](../../deploy/dashboard/build.gradle.kts) separately. Keep
-   an ungranted board safe to ship.
-3. Verify the pinned Dashboard AWS package supports all five grant fields.
-   Wire the operator inputs and use the same composed template for dry
+1. Wire the operator inputs and use the same composed template for dry
    runs and deployment. Rehearse allowed and denied reads locally.
-4. Obtain push and release approval. Give the owner exact CloudShell
+2. Obtain push and release approval. Give the owner exact CloudShell
    commands for cloud changes and rollback. Verify read-only after the
    owner deploys, then record the hosted result.
 
@@ -74,3 +66,15 @@ audience is too broad, agree on a restricted board before enabling reads.
 
 2026-12-21 — Split hosted adoption from CPL-131 after gallery review.
 Planning only. The real party, viewer authorization and deployment are pending.
+
+2026-12-21 — RoB selected the party in board.yaml and release 1.1.1076.
+He approved all authenticated viewers on the existing audience for the
+full read-only GraphQL scope, including emails and rotation history.
+The viewer fingerprint, GitHub sources and layout remain unchanged.
+Verified the published manifest, production HTML and security statement,
+inline script hashes and all 18 import map pins. Compared the packaged
+board binding with the published example after party substitution.
+Dashboard AWS 0.45.2’s packaged authorizer accepted a disposable bearer,
+denied each mismatched grant field, missing bearer and removed grant,
+then accepted a replacement. No upstream request or hosted proof yet.
+The stock template supplies neither widget variable.
