@@ -9,6 +9,11 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-21 — Party access failure
+
+After reviewing the Current Pairs gallery, RoB said “we should write a card for a better 'no access to party' page - i'm currently imagining a variation on the page loading dancing card animation that emphasizes failure but that can be hashed out on the card”.
+[CPL-134](work/CPL-134-party-access.md) leaves the animation open for review.
+
 ## 2026-12-21 — Current Pairs integration scope
 
 When requesting local evidence of the Dashboard access states, RoB said
