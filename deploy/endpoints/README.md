@@ -221,8 +221,8 @@ using the sandbox smoke below. Inspect each job even if one fails.
 
 Dashboard preview extends the installed core template with the retained
 Current Pairs secret and a read grant to the application execution role.
-It uses the installed GitHub OIDC template unchanged and preserves
-deployed parameters using the [dashboard manifest](../dashboard/bootstrap.json).
+The GitHub OIDC template adds the [Current Pairs approval](../dashboard/current-pairs-grant.json)
+and permission to inspect the secret metadata. Both preserve deployed parameters using the [dashboard manifest](../dashboard/bootstrap.json).
 For a template revision change, review and commit the manifest produced by
 `./gradlew :deploy:dashboard:dashboardBootstrapUpgrade` before dispatch.
 The dashboard job applies core before GitHub OIDC and checks the bootstrap

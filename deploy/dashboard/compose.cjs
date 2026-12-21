@@ -4,13 +4,30 @@ const {createHash} = require('node:crypto')
 const {isDeepStrictEqual} = require('node:util')
 const {parse, parseDocument} = require('yaml')
 
-function operatorSettings(value) {
-    if (!value) return undefined
-    try {
-        return JSON.parse(value)
-    } catch {
-        throw new Error('Invalid DASHBOARD_CURRENT_PAIRS JSON')
+function deployedSettings(core, adapter, describe) {
+    if (adapter.CurrentPairsGrant === undefined) return undefined
+    const grant = JSON.parse(adapter.CurrentPairsGrant)
+    const secretArn = core.CurrentPairsSecretArn
+    if (typeof secretArn !== 'string' ||
+        !/^arn:aws:secretsmanager:us-east-1:174159267544:secret:ze-great-team-dashboard\/current-pairs-[a-zA-Z0-9]{6}$/.test(secretArn)) {
+        throw new Error('Expected the dedicated Current Pairs secret ARN')
     }
+    const metadata = describe(secretArn)
+    if (metadata.DeletedDate) return undefined
+    const version = Object.keys(metadata.VersionIdsToStages ?? {})
+        .find(id => metadata.VersionIdsToStages[id].includes('AWSCURRENT'))
+    return version ? {grant, secretArn, version} : undefined
+}
+
+function stackOutputs(file) {
+    const [stack] = JSON.parse(readFileSync(file, 'utf8')).Stacks
+    return Object.fromEntries(stack.Outputs.map(({OutputKey, OutputValue}) => [OutputKey, OutputValue]))
+}
+
+function describeSecret(arn) {
+    return JSON.parse(require('node:child_process').execFileSync('aws', [
+        'secretsmanager', 'describe-secret', '--secret-id', arn, '--region', 'us-east-1', '--output', 'json', '--no-cli-pager',
+    ]))
 }
 
 function compose(template, boardText, settings) {
@@ -34,25 +51,21 @@ function compose(template, boardText, settings) {
     const {endpoint, resource, integrity, manifest} = panel.request_widget
     const origin = 'https://coupling.zegreatrob.com'
     const {widget} = JSON.parse(manifest)
-    const {grant, secretArn} = settings
+    const {grant, secretArn, version} = settings
     if (endpoint !== origin + '/api/graphql' || widget.mode !== 'page' || new URL(widget.url).origin !== origin ||
         integrity !== 'sha256-' + createHash('sha256').update(manifest).digest('base64') ||
         !isDeepStrictEqual(grant, {endpoint, resource, integrity, credential: 'coupling', page_origin: origin})) {
         throw new Error('Current Pairs grant does not match the production board')
     }
-    if (typeof secretArn !== 'string' ||
-        !/^arn:aws:secretsmanager:us-east-1:174159267544:secret:ze-great-team-dashboard\/current-pairs-[a-zA-Z0-9]{6}$/.test(secretArn)) {
-        throw new Error('Expected the dedicated Current Pairs secret ARN')
-    }
     variables.set('WIDGET_GRANTS', JSON.stringify([grant]))
-    variables.set('WIDGET_BEARERS', '{{resolve:secretsmanager:' + secretArn + ':SecretString}}')
+    variables.set('WIDGET_BEARERS', '{{resolve:secretsmanager:' + secretArn + ':SecretString:::' + version + '}}')
     return document.toString({lineWidth: 0})
 }
 
-module.exports = compose
+module.exports = {compose, deployedSettings}
 
 if (require.main === module) {
-    const [release, output] = process.argv.slice(2)
+    const [release, output, core, adapter] = process.argv.slice(2)
     const handoff = JSON.parse(readFileSync(join(release, 'deployment.json'), 'utf8'))
     const deploy = handoff.commands.deploy
     const index = deploy.indexOf('--template-file')
@@ -60,7 +73,7 @@ if (require.main === module) {
         throw new Error('Unexpected Dashboard deployment template path')
     }
     const template = compose(readFileSync(deploy[index + 1], 'utf8'), readFileSync(join(__dirname, 'board.yaml'), 'utf8'),
-        operatorSettings(process.env.DASHBOARD_CURRENT_PAIRS))
+        deployedSettings(stackOutputs(core), stackOutputs(adapter), describeSecret))
     deploy[index + 1] = join(output, handoff.template)
     writeFileSync(deploy[index + 1], template)
     writeFileSync(join(output, 'deployment.json'), JSON.stringify(handoff, null, 2))

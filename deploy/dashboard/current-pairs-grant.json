@@ -1,0 +1,7 @@
+{
+  "endpoint": "https://coupling.zegreatrob.com/api/graphql",
+  "resource": "9df8b8ef-f10f-4b75-bde1-d691c148378c",
+  "integrity": "sha256-r68zLs3ZqghpRTfrxa2tWoAvWo1xOf9tE7a7nhPhJcA=",
+  "credential": "coupling",
+  "page_origin": "https://coupling.zegreatrob.com"
+}

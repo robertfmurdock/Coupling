@@ -39,7 +39,7 @@ val dashboardCredentialsParameterArnDefault = "arn:aws:ssm:us-east-1:17415926754
 val dashboardCredentialsParameterArn = providers
     .environmentVariable("DASHBOARD_GITHUB_CREDENTIALS_PARAMETER_ARN")
     .orElse(dashboardCredentialsParameterArnDefault)
-val bootstrapWorkDirectory = rootProject.layout.projectDirectory.dir(".bootstrap-work")
+val bootstrapWorkDirectory = layout.projectDirectory.dir("build/bootstrap")
 val coreDeployedStackFile = bootstrapWorkDirectory.file("core-deployed-stack.json")
 val githubOidcDeployedStackFile = bootstrapWorkDirectory.file("github-oidc-deployed-stack.json")
 val coreBootstrapParametersFile = bootstrapWorkDirectory.file("core-bootstrap-parameters.json")
@@ -75,19 +75,9 @@ tasks {
         outputs.dir(releaseDirectory)
         dependsOn(dashboardApplicationParameters)
     }
+    val grant = layout.projectDirectory.file("current-pairs-grant.json")
     val composeScript = layout.projectDirectory.file("compose.cjs")
     val composedDirectory = layout.buildDirectory.dir("composed")
-    val composeDashboard = register<NodeExec>("composeDashboard") {
-        group = "deployment"
-        description = "Validates the operator grant and prepares the Dashboard deployment template."
-        setup(project)
-        arguments.set(releaseDirectory.zip(composedDirectory) { release, output ->
-            listOf(composeScript.asFile.absolutePath, release.asFile.absolutePath, output.asFile.absolutePath)
-        })
-        inputs.files(composeScript, boardConfig, dashboardPackage)
-        inputs.property("currentPairs", providers.environmentVariable("DASHBOARD_CURRENT_PAIRS").orElse(""))
-        outputs.dir(composedDirectory)
-    }
     val testDashboardComposition = register<NodeExec>("testDashboardComposition") {
         group = "verification"
         description = "Checks Current Pairs grants against the packaged Dashboard template."
@@ -95,11 +85,13 @@ tasks {
         val testScript = layout.projectDirectory.file("compose.test.cjs")
         arguments.set(releaseDirectory.map { listOf(testScript.asFile.absolutePath, it.asFile.absolutePath) })
         val core = projectNodeModulesDir.file("@continuous-excellence/ze-great-dashboard-aws/bootstrap/core-v1.yml")
-        inputs.files(testScript, composeScript, layout.projectDirectory.file("bootstrap.cjs"), core, boardConfig, dashboardPackage)
+        val adapter = projectNodeModulesDir.file("@continuous-excellence/ze-great-dashboard-aws/bootstrap/github-oidc-v2.yml")
+        inputs.files(testScript, composeScript, layout.projectDirectory.file("bootstrap.cjs"), grant, core, adapter, boardConfig, dashboardPackage)
         arguments.add(core.map { it.asFile.absolutePath })
+        arguments.add(adapter.map { it.asFile.absolutePath })
     }
     named("check") {
-        dependsOn(composeDashboard, testDashboardComposition)
+        dependsOn(testDashboardComposition)
     }
 
     val dashboardDoctor = register<NodeExec>("dashboardDoctor") {
@@ -161,6 +153,20 @@ tasks {
             standardOutput = output.outputStream()
         }
     }
+    val composeDashboard = register<NodeExec>("composeDashboard") {
+        group = "deployment"
+        description = "Validates the operator grant and prepares the Dashboard deployment template."
+        setup(project)
+        arguments.set(releaseDirectory.zip(composedDirectory) { release, output ->
+            listOf(composeScript.asFile.absolutePath, release.asFile.absolutePath, output.asFile.absolutePath)
+        })
+        inputs.files(composeScript, boardConfig, dashboardPackage)
+        inputs.files(captureCoreBootstrapStack, captureGithubOidcBootstrapStack)
+        arguments.addAll(coreDeployedStackFile.asFile.absolutePath, githubOidcDeployedStackFile.asFile.absolutePath)
+        // Rotation changes the current secret version without changing the stack outputs.
+        outputs.upToDateWhen { false }
+        outputs.dir(composedDirectory)
+    }
     val preserveCoreBootstrapParameters = register<NodeExec>("preserveCoreBootstrapParameters") {
         group = "deployment"
         description = "Preserves deployed core bootstrap parameters for administrator review."
@@ -195,99 +201,71 @@ tasks {
         dependsOn(captureGithubOidcBootstrapStack, captureCoreBootstrapStack)
         dependsOn(":kotlinNpmInstall")
     }
-    val coreCommand = bootstrapWorkDirectory.file("vendor-core-command.json")
-    val vendorCoreCommand = register<NodeExec>("vendorCoreCommand") {
-        group = "deployment"
-        description = "Generates the packaged Dashboard core handoff."
-        setup(project)
-        nodeCommand.set("ze-great-dashboard-aws")
-        arguments.set(listOf(
-            "bootstrap", "change-set", "--kind", "core",
-            "--config", dashboardBootstrapManifest.asFile.absolutePath,
-            "--stack-name", "ze-great-team-dashboard-bootstrap",
-            "--change-set-name", "repair-core", "--change-set-type", "UPDATE",
-            "--parameters", coreBootstrapParametersFile.asFile.absolutePath,
-        ))
-        inputs.files(dashboardBootstrapManifest, coreBootstrapParametersFile)
-        outputFile.set(coreCommand)
-        outputs.upToDateWhen { false }
-        doFirst { outputs.files.singleFile.parentFile.mkdirs() }
-        dependsOn(preserveCoreBootstrapParameters)
-        dependsOn(":kotlinNpmInstall")
-    }
-    val generateCoreBootstrapUpdateChangeSet = register<NodeExec>("generateCoreBootstrapUpdateChangeSet") {
-        group = "deployment"
-        description = "Prints the core bootstrap UPDATE change-set command for administrator review."
-        val couplingRootDirectory = rootProject.layout.projectDirectory.asFile.absolutePath
-        val couplingFilePrefix = "file://$couplingRootDirectory/"
-        setup(project)
-        val script = layout.projectDirectory.file("bootstrap.cjs")
-        val template = bootstrapWorkDirectory.file("core.yml")
-        arguments.set(listOf(script.asFile.absolutePath, coreCommand.asFile.absolutePath, template.asFile.absolutePath))
-        inputs.files(script, vendorCoreCommand)
-        outputs.file(template)
-        outputFile.set(coreChangeSetCommandFile)
-        outputs.upToDateWhen { false }
-        doLast {
-            @Suppress("UNCHECKED_CAST")
-            val response = JsonSlurper().parse(outputFile.get().asFile) as Map<String, Any?>
-            @Suppress("UNCHECKED_CAST")
-            val command = response["awsCommand"] as List<String>
-            logger.lifecycle("CloudShell command (core change set):")
-            logger.lifecycle(command.joinToString(" ") { value ->
-                val relativeValue = value.removePrefix(couplingFilePrefix)
-                val normalizedValue = if (relativeValue != value) "file://$relativeValue" else value
-                "'${normalizedValue.replace("'", "'\\''")}'"
-            })
-            logger.lifecycle("After review, dispatch and wait (core):")
-            logger.lifecycle(
-                "aws cloudformation execute-change-set --change-set-name repair-core --stack-name " +
-                    "ze-great-team-dashboard-bootstrap --region us-east-1 --no-cli-pager && " +
-                    "aws cloudformation wait stack-update-complete --stack-name " +
-                    "ze-great-team-dashboard-bootstrap --region us-east-1",
-            )
+    fun bootstrapCommand(
+        kind: String,
+        taskSuffix: String,
+        stack: String,
+        parameters: RegularFile,
+        preserve: TaskProvider<NodeExec>,
+        handoff: RegularFile,
+    ): TaskProvider<NodeExec> {
+        val command = bootstrapWorkDirectory.file("vendor-$kind-command.json")
+        val vendor = register<NodeExec>("vendor${taskSuffix}Command") {
+            group = "deployment"
+            description = "Generates the packaged Dashboard $kind handoff."
+            setup(project)
+            nodeCommand.set("ze-great-dashboard-aws")
+            arguments.set(listOf(
+                "bootstrap", "change-set", "--kind", kind,
+                "--config", dashboardBootstrapManifest.asFile.absolutePath,
+                "--stack-name", stack,
+                "--change-set-name", "repair-$kind", "--change-set-type", "UPDATE",
+                "--parameters", parameters.asFile.absolutePath,
+            ))
+            inputs.files(dashboardBootstrapManifest, preserve)
+            outputFile.set(command)
+            outputs.upToDateWhen { false }
+            doFirst { outputs.files.singleFile.parentFile.mkdirs() }
+            dependsOn(":kotlinNpmInstall")
+        }
+        return register<NodeExec>("generate${taskSuffix}BootstrapUpdateChangeSet") {
+            group = "deployment"
+            description = "Prepares the $kind bootstrap UPDATE command for administrator review."
+            val couplingFilePrefix = "file://${rootProject.layout.projectDirectory.asFile.absolutePath}/"
+            setup(project)
+            val script = layout.projectDirectory.file("bootstrap.cjs")
+            val template = bootstrapWorkDirectory.file("$kind.yml")
+            arguments.set(listOf(script.asFile.absolutePath, command.asFile.absolutePath, template.asFile.absolutePath, kind))
+            inputs.files(script, vendor)
+            if (kind == "github-oidc") inputs.file(grant)
+            outputs.file(template)
+            outputFile.set(handoff)
+            outputs.upToDateWhen { false }
+            doLast {
+                val response = JsonSlurper().parse(outputFile.get().asFile) as Map<*, *>
+                val awsCommand = response["awsCommand"] as List<*>
+                logger.lifecycle("CloudShell command ($kind change set):")
+                logger.lifecycle(awsCommand.joinToString(" ") {
+                    val argument = it.toString().replaceFirst(couplingFilePrefix, "file://")
+                    "'${argument.replace("'", "'\\''")}'"
+                })
+                logger.lifecycle("After review, dispatch and wait ($kind):")
+                logger.lifecycle(
+                    "aws cloudformation execute-change-set --change-set-name repair-$kind --stack-name " +
+                        "$stack --region us-east-1 --no-cli-pager && " +
+                        "aws cloudformation wait stack-update-complete --stack-name $stack --region us-east-1",
+                )
+            }
         }
     }
-    val generateGithubOidcBootstrapUpdateChangeSet = register<NodeExec>("generateGithubOidcBootstrapUpdateChangeSet") {
-        group = "deployment"
-        description = "Prints the GitHub OIDC bootstrap UPDATE change-set command for administrator review."
-        val couplingRootDirectory = rootProject.layout.projectDirectory.asFile.absolutePath
-        val couplingFilePrefix = "file://$couplingRootDirectory/"
-        setup(project)
-        nodeCommand.set("ze-great-dashboard-aws")
-        arguments.set(listOf(
-            "bootstrap", "change-set", "--kind", "github-oidc",
-            "--config", dashboardBootstrapManifest.asFile.absolutePath,
-            "--stack-name", "ze-great-team-dashboard-github-bootstrap",
-            "--change-set-name", "repair-github-oidc", "--change-set-type", "UPDATE",
-            "--parameters", githubOidcBootstrapParametersFile.asFile.absolutePath,
-        ))
-        inputs.files(dashboardBootstrapManifest, githubOidcBootstrapParametersFile)
-        outputFile.set(githubOidcChangeSetCommandFile)
-        outputs.upToDateWhen { false }
-        doFirst { outputs.files.singleFile.parentFile.mkdirs() }
-        dependsOn(preserveGithubOidcBootstrapParameters)
-        dependsOn(":kotlinNpmInstall")
-        doLast {
-            @Suppress("UNCHECKED_CAST")
-            val response = JsonSlurper().parse(outputs.files.singleFile) as Map<String, Any?>
-            @Suppress("UNCHECKED_CAST")
-            val command = response["awsCommand"] as List<String>
-            logger.lifecycle("CloudShell command (GitHub OIDC change set):")
-            logger.lifecycle(command.joinToString(" ") { value ->
-                val relativeValue = value.removePrefix(couplingFilePrefix)
-                val normalizedValue = if (relativeValue != value) "file://$relativeValue" else value
-                "'${normalizedValue.replace("'", "'\\''")}'"
-            })
-            logger.lifecycle("After review, dispatch and wait (GitHub OIDC):")
-            logger.lifecycle(
-                "aws cloudformation execute-change-set --change-set-name repair-github-oidc --stack-name " +
-                    "ze-great-team-dashboard-github-bootstrap --region us-east-1 --no-cli-pager && " +
-                    "aws cloudformation wait stack-update-complete --stack-name " +
-                    "ze-great-team-dashboard-github-bootstrap --region us-east-1",
-            )
-        }
-    }
+    val generateCoreBootstrapUpdateChangeSet = bootstrapCommand(
+        "core", "Core", "ze-great-team-dashboard-bootstrap",
+        coreBootstrapParametersFile, preserveCoreBootstrapParameters, coreChangeSetCommandFile,
+    )
+    val generateGithubOidcBootstrapUpdateChangeSet = bootstrapCommand(
+        "github-oidc", "GithubOidc", "ze-great-team-dashboard-github-bootstrap",
+        githubOidcBootstrapParametersFile, preserveGithubOidcBootstrapParameters, githubOidcChangeSetCommandFile,
+    )
     val dashboardBootstrapUpgrade = register<NodeExec>("dashboardBootstrapUpgrade") {
         group = "deployment"
         description = "Updates the desired-state bootstrap metadata; review and commit the manifest mutation."

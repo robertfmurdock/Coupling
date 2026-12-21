@@ -87,3 +87,11 @@ extend the existing bootstrap and automation permissions. “i think that we
 only need two levels - an admin stack set and the normal deployment set”.
 [CPL-135](work/CPL-135-team-board-current-pairs.md) keeps secret provisioning
 and IAM in bootstrap and uses the approved grant in normal deployment.
+
+## 2026-12-21 — Dashboard grant ownership
+
+RoB expected the widget approval in the existing admin CloudFormation and
+wants fewer places to maintain operational settings. Keep the grant in
+bootstrap and consume the deployed approval in ordinary deployments.
+[Current Pairs](work/CPL-135-team-board-current-pairs.md) needs no separate
+GitHub environment variable.

@@ -32,7 +32,8 @@ audience is too broad, agree on a restricted board before enabling reads.
 2. The 5×2 panel pins production 1.1.1076 and the approved party.
    Dashboard requires preview features. Coupling serves the publisher
    page with either flag value.
-3. The operator supplies the matching grant independently of board YAML.
+3. Admin bootstrap publishes the reviewed grant independently of board YAML.
+   Normal deployment reads it with the core ARN and current secret version.
    Validate `endpoint`, `resource`, `integrity`, `credential` and `page_origin`.
    The proxy resolves the credential to a dedicated read-only Party Secret
    separately from GitHub credentials. Keep secrets out of Git, browser
@@ -56,8 +57,9 @@ audience is too broad, agree on a restricted board before enabling reads.
 
 ## Plan
 
-1. The owner can follow
-   [operator setup](../../deploy/dashboard/README.md) to activate the grant.
+1. After push approval, verify the normal deployment with the old bootstrap.
+   The owner then applies the GitHub OIDC bootstrap update, populates the
+   existing secret and [redeploys Dashboard](../../deploy/dashboard/README.md).
 2. Verify the hosted panel, proxy denial, refresh, other panels and layout.
    Record the deployed revision and redacted evidence before closeout.
 
@@ -101,3 +103,15 @@ Local handoff generation and CloudFormation template validation cover
 composition. The owner must update access, review the first live addition
 and populate the credential before enabling reads. Verify provider
 permissions, the change set context and the resulting physical ID there.
+
+2026-12-21 — [Release 1.1.1078](https://github.com/robertfmurdock/Coupling/actions/runs/50907944968)
+kept the board ungranted. The owner observed the expected approval warning
+and populated GitHub panels. The [first admin run](https://github.com/robertfmurdock/Coupling/actions/runs/50912467114)
+failed on CreateSecret and rolled back. After the access update the
+[second run](https://github.com/robertfmurdock/Coupling/actions/runs/50915575616)
+created the empty secret and scoped the execution role to its ARN.
+
+RoB chose admin CloudFormation over a separate GitHub variable. The local
+change makes the GitHub OIDC stack publish the approval and lets normal
+deployment inspect version metadata. The existing core stack stays intact.
+The new admin update and hosted activation remain pending.
