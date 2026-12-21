@@ -115,11 +115,9 @@ history. Never embed the secret in client assets, board YAML or screenshots.
 
 ## Plan after reopening
 
-1. Update Dashboard AWS and its matching schema. Keep the team panel
-   unconfigured and preserve the approved audience.
-2. Compare page approval, integrity failures, anonymous access and
-   dedicated read-only credentials against local Coupling in Chromium.
-   Record where each attempt stops and inspect the two-row layout.
+1. Fix invisible empty and unavailable messages in new packages. Capture
+   before and after states and compare layouts locally.
+2. Review panel space before enabling the widget on the team board.
 3. Before hosted activation, review the audience and production pins.
    Keep the five-field grant and separate bearer configuration under
    operator control. No deployment or private data access in this trial.
@@ -551,3 +549,25 @@ CPL-131. The original closeout above describes the first trial. The
 current baseline includes production promotion, a team panel without
 a grant and the two-row correction in `4c47db38d`. Dashboard 0.44.1
 rejects an explicitly anonymous grant at startup.
+
+### 2026-12-21 — Local access trial with Dashboard 0.45.2
+
+- Updated the AWS dependency and matching board schema. The packaged
+  viewer policy is unchanged. The published request page and resource
+  in the team board remain pinned and unconfigured.
+- Local Chromium with a group-restricted test issuer and generated
+  widget bytes distinguished viewer denial (403) from missing approval.
+  No grant, an origin mismatch and a missing named bearer each produced
+  “Page approval unconfirmed” without loading the page. Changing the
+  policy or HTML bytes separately stopped the frame before GraphQL.
+- An explicit anonymous grant loaded the page and sent no Authorization
+  header. Local Coupling returned 401. A different party’s secret returned
+  HTTP 200 without the selected party. The correct read-only secret showed
+  an empty party and then six players in three groups after a save and
+  remount. Revoking it removed the cards at the next poll. A fresh secret
+  restored them. Disposable parties were deleted.
+- The browser screenshots exposed white status text against a white
+  frame and clipped names on the two-row board. At 2115×1440 with other
+  network sources offline the frame measured 845×112 for 176 px of
+  content. Expanded panel captures used a 1120×610 viewport. These
+  observations are local and do not verify hosted authorization.

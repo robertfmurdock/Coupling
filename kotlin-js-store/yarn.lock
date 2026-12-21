@@ -571,10 +571,10 @@
   resolved "https://registry.yarnpkg.com/@colors/colors/-/colors-1.5.0.tgz#bb504579c1cae923e6576a4f5da43d25f97bdbd9"
   integrity sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==
 
-"@continuous-excellence/ze-great-dashboard-aws@0.44.1":
-  version "0.44.1"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.44.1.tgz#d8165236316522eb4659153973f2804b768ca86b"
-  integrity sha512-KEMFwDVrJl8keYnzguCE0s492kulbzhK6ukmR12qnTePLC/J5V7BpqJZEMxCq0NotDIFjcw9CNwYX6w1eZbf1w==
+"@continuous-excellence/ze-great-dashboard-aws@0.45.2":
+  version "0.45.2"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.45.2.tgz#fd9dffb5d89252512c03579d7a115f2b774651fa"
+  integrity sha512-MGSpAApmhrSUcYR1HhxaOvZPeZfnIV4v01C2+bymqyZtSsQtYy+jHhOCdgZLH0Nm4JPmq318eksvsX05g8vvmA==
   dependencies:
     fflate "^0.8.4"
     yaml "^2.9.1"
