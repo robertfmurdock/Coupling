@@ -1,0 +1,39 @@
+[
+  {
+    "ResourceType": "AWS::ApiGateway::DomainName",
+    "LogicalResourceId": "RestDomain",
+    "ResourceIdentifier": {
+      "DomainName": "sandbox.coupling.zegreatrob.com"
+    }
+  },
+  {
+    "ResourceType": "AWS::ApiGateway::BasePathMapping",
+    "LogicalResourceId": "RestRoot",
+    "ResourceIdentifier": {
+      "DomainName": "sandbox.coupling.zegreatrob.com",
+      "BasePath": "(none)"
+    }
+  },
+  {
+    "ResourceType": "AWS::ApiGatewayV2::DomainName",
+    "LogicalResourceId": "SocketDomain",
+    "ResourceIdentifier": {
+      "DomainName": "socket.sandbox.coupling.zegreatrob.com"
+    }
+  },
+  {
+    "ResourceType": "AWS::ApiGatewayV2::ApiMapping",
+    "LogicalResourceId": "SocketRoot",
+    "ResourceIdentifier": {
+      "ApiMappingId": "1hcw5l",
+      "DomainName": "socket.sandbox.coupling.zegreatrob.com"
+    }
+  },
+  {
+    "ResourceType": "AWS::CloudFront::Distribution",
+    "LogicalResourceId": "SocketDistribution",
+    "ResourceIdentifier": {
+      "Id": "E155H72X8X1574"
+    }
+  }
+]

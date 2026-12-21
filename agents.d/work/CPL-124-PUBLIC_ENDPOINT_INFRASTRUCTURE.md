@@ -1,6 +1,6 @@
 # CPL-124 — Simplify public endpoints and manage them with CloudFormation
 
-**Work card protocol: 3**
+**Work card protocol: 4**
 
 ## Time
 
@@ -65,19 +65,12 @@ The maintainer reviews and executes cloud changes in CloudShell under the
 
 ## Plan
 
-1. Record and commit the start time. Inventory live dependencies and costs.
-   Compare keeping the current socket route, removing unused mappings or
-   domains, and using regional endpoints directly. Check whether asset
-   caching or forwarding changes could reduce origin traffic safely.
-2. Trial worthwhile simplifications in sandbox with rollback prepared.
-   Verify consumers and fallback needs before retiring anything. Missing
-   traffic data alone cannot establish disuse. Keep redesigns that exceed
-   the estimate separate and document their expected benefit.
-3. Import retained sandbox resources in place using a reviewed template
-   and retention policies. Separate [import](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/import-resources-manually.html)
-   from behavior changes. Verify the route and a no-change update before
-   extending the approach to prerelease and production.
-4. Adopt the remaining agreed resources one stage at a time. Document
+1. Maintainer to review the [sandbox import](../../deploy/endpoints/README.md#sandbox-import-in-cloudshell)
+   and create the IMPORT change set in CloudShell. Inspect the five actions
+   before execution. Keep all routes and leave assets separate.
+2. Compare pre/post snapshots, drift and unchanged update. Repeat sandbox
+   verification and confirm ownership survives an ordinary release.
+3. Adopt the remaining agreed resources one stage at a time. Document
    ownership, recovery and the cost outcome. Record any shared resources
    left outside the stack and how to maintain their references.
 
@@ -112,3 +105,17 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   `serverless/` objects (17.84 GB) dated before September 17 UTC across
   the three deployment buckets. Each retained 378 legacy objects and
   all 54 current `cloudformation/` objects. No S3 expiration rule was added.
+- 2026-12-21. [Inventory and November cost review](../../deploy/endpoints/README.md)
+  found no worthwhile routing cut. AllViewer preserves the socket host
+  with no stage path, so keep all three regional mappings. No infrastructure
+  changed or savings realized. The old prerelease ACM certificate still
+  lists the same three load balancers. Health API returned SubscriptionRequiredException.
+  Maintainer to check the full event in the console.
+- 2026-12-21. Pre-import baseline. OpenSSL verified all seven hostnames
+  and chains with X25519MLKEM768. Three REST health routes returned 200.
+  Fresh sandbox smoke covered presence, assignment, reconnect and cleanup.
+  Version 1.1.1070 index returned 200 and sandbox CLI redirects delivered
+  JVM and JS archives of 27,000,227 and 1,859,592 bytes. Slack URL construction
+  checked in source only. Provider registrations remain unverified.
+  Cloud Control read all five sandbox identifiers. CloudFormation validated
+  the template and listed matching identifier keys. Import remains untested.
