@@ -203,6 +203,15 @@ Resources:
                       - arn:aws:cloudformation:us-east-1:174159267544:changeSet/bootstrap-*/*
               - Effect: Allow
                 Action:
+                  - secretsmanager:CreateSecret
+                  - secretsmanager:DescribeSecret
+                  - secretsmanager:TagResource
+                Resource: arn:aws:secretsmanager:us-east-1:174159267544:secret:ze-great-team-dashboard/current-pairs-??????
+                Condition:
+                  StringEquals:
+                    aws:CalledViaFirst: cloudformation.amazonaws.com
+              - Effect: Allow
+                Action:
                   - iam:GetRole
                   - iam:GetRolePolicy
                   - iam:ListRolePolicies

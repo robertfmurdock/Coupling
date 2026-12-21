@@ -63,6 +63,7 @@ jobs:
                     "arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-github-bootstrap/bdba3c70-9d8b-11f1-a870-0afffb51535d",
                     "arn:aws:iam::174159267544:role/ze-great-team-dashboard-execution",
                     "arn:aws:iam::174159267544:role/ze-great-team-dashboard-github-deploy",
+                    "arn:aws:secretsmanager:us-east-1:174159267544:secret:ze-great-team-dashboard/current-pairs-??????",
                     "arn:aws:s3:::coupling-ze-great-dashboard-artifacts"
                   ]
                 },

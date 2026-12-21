@@ -6,8 +6,11 @@ import groovy.json.JsonSlurper
 
 internal data class StackPlan(val stage: String, val arn: String, val stackId: String)
 
-private const val prefix = "arn:aws:cloudformation:us-east-1:174159267544"
-private const val unchanged = "The submitted information didn't contain changes. Submit different information to create a change set."
+private const val PREFIX = "arn:aws:cloudformation:us-east-1:174159267544"
+private const val SECRET_ID = "CurrentPairsSecret"
+private const val SECRET_NAME = "ze-great-team-dashboard/current-pairs"
+private val secretArn = Regex("arn:aws:secretsmanager:us-east-1:174159267544:secret:$SECRET_NAME-[a-zA-Z0-9]{6}")
+private const val UNCHANGED = "The submitted information didn't contain changes. Submit different information to create a change set."
 internal fun json(text: String) = JsonSlurper().parseText(text) as Map<*, *>
 
 internal class StackUpdates(
@@ -21,8 +24,13 @@ internal class StackUpdates(
         backup(stage, if (previous is String) previous else prettyPrint(toJson(previous)))
         val created = json(
             command(
-                stack, "create-change-set", "--change-set-name", name(stage, stack),
-                "--change-set-type", "UPDATE", *template.toTypedArray(),
+                stack,
+                "create-change-set",
+                "--change-set-name",
+                name(stage, stack),
+                "--change-set-type",
+                "UPDATE",
+                *template.toTypedArray(),
             ),
         )
         val plan = StackPlan(stage, created["Id"] as String, created["StackId"] as String)
@@ -32,27 +40,34 @@ internal class StackUpdates(
         return plan.takeIf { changes.isNotEmpty() }
     }
 
-    private fun name(stage: String, stack: String) =
-        if (stack.startsWith("coupling-endpoints-")) "endpoints-$run-$stage" else "bootstrap-$run-$stage"
+    private fun name(stage: String, stack: String) = if (stack.startsWith("coupling-endpoints-")) "endpoints-$run-$stage" else "bootstrap-$run-$stage"
 
     private fun review(plan: StackPlan, stack: String): List<*> {
         val (stage, arn, stackId) = plan
-        require(stackId.startsWith("$prefix:stack/$stack/"))
-        require(arn.startsWith("$prefix:changeSet/${name(stage, stack)}/"))
+        require(stackId.startsWith("$PREFIX:stack/$stack/"))
+        require(arn.startsWith("$PREFIX:changeSet/${name(stage, stack)}/"))
         val result = describe(plan, stack)
         check(result["ChangeSetId"] == arn && result["StackId"] == stackId)
         val changes = result["Changes"] as List<*>
-        if (result["Status"] == "FAILED" && result["StatusReason"] == unchanged && changes.isEmpty()) return changes
+        if (result["Status"] == "FAILED" && result["StatusReason"] == UNCHANGED && changes.isEmpty()) return changes
         check(result["Status"] == "CREATE_COMPLETE" && result["ExecutionStatus"] == "AVAILABLE" && changes.isNotEmpty()) {
             "$arn unavailable: ${result["StatusReason"] ?: result["ExecutionStatus"]}"
         }
         changes.forEach {
             val change = (it as Map<*, *>)["ResourceChange"] as Map<*, *>
-            check(change["Action"] == "Modify" && change["Replacement"] == "False" && change["AfterContext"] != null) {
+            val modification = change["Action"] == "Modify" && change["Replacement"] == "False"
+            check(change["AfterContext"] != null && (modification || addsCurrentPairsSecret(stack, change))) {
                 "Unsafe or incomplete change in $arn: $change"
             }
         }
         return changes
+    }
+
+    private fun addsCurrentPairsSecret(stack: String, change: Map<*, *>): Boolean {
+        if (stack != "ze-great-team-dashboard-bootstrap" || change["Action"] != "Add") return false
+        if (change["LogicalResourceId"] != SECRET_ID || change["ResourceType"] != "AWS::SecretsManager::Secret") return false
+        val properties = json(change["AfterContext"] as String)["Properties"] as? Map<*, *>
+        return properties == mapOf("Name" to SECRET_NAME)
     }
 
     private fun describe(plan: StackPlan, stack: String): Map<*, *> {
@@ -64,23 +79,28 @@ internal class StackUpdates(
         error("Timed out reviewing ${plan.arn}")
     }
 
-    private fun describeStack(stack: String) =
-        (json(command(stack, "describe-stacks"))["Stacks"] as List<*>).single() as Map<*, *>
+    private fun describeStack(stack: String) = (json(command(stack, "describe-stacks"))["Stacks"] as List<*>).single() as Map<*, *>
 
     fun outputs(stack: String) = (describeStack(stack)["Outputs"] as List<*>)
         .map { it as Map<*, *> }
         .associate { it["OutputKey"] as String to it["OutputValue"] as String }
 
     fun apply(plan: StackPlan, stack: String): Map<String, String> {
-        check(review(plan, stack).isNotEmpty())
+        val changes = review(plan, stack)
+        check(changes.isNotEmpty())
+        val addingSecret = changes.any { ((it as Map<*, *>)["ResourceChange"] as Map<*, *>)["Action"] == "Add" }
         val stage = plan.stage
         val current = describeStack(stack)
         check(current["StackId"] == plan.stackId && current["RoleARN"] == null) { "Unexpected stack or service role for $stage" }
         val before = resources(stack)
+        if (addingSecret) check(SECRET_ID !in before)
         command(stack, "execute-change-set", "--change-set-name", plan.arn)
         aws(listOf("cloudformation", "wait", "stack-update-complete", "--stack-name", plan.stackId))
         check(describe(plan, stack)["ExecutionStatus"] == "EXECUTE_COMPLETE")
-        check(resources(stack) == before) { "Physical IDs changed in $stage" }
+        val after = resources(stack)
+        if (addingSecret) check(secretArn.matches(after.getValue(SECRET_ID)))
+        val existing = if (addingSecret) after - SECRET_ID else after
+        check(existing == before) { "Physical IDs changed in $stage" }
         return before
     }
 
@@ -88,6 +108,5 @@ internal class StackUpdates(
         .map { it as Map<*, *> }
         .associate { it["LogicalResourceId"] as String to it["PhysicalResourceId"] as String }
 
-    private fun command(stack: String, operation: String, vararg args: String) =
-        aws(listOf("cloudformation", operation, "--stack-name", stack, *args))
+    private fun command(stack: String, operation: String, vararg args: String) = aws(listOf("cloudformation", operation, "--stack-name", stack, *args))
 }

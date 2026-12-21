@@ -12,6 +12,48 @@ class DashboardBootstrapTest {
     private val completed = mutableSetOf<String>()
     private var failCore = false
     private var changeRole = false
+    private var replaceBucket = false
+    private var secretName = "ze-great-team-dashboard/current-pairs"
+    private var addition: String? = null
+    private var addedTo = names.first()
+    private var physicalId = "arn:aws:secretsmanager:us-east-1:174159267544:secret:ze-great-team-dashboard/current-pairs-abc123"
+
+    @Test
+    fun coreMayProvisionTheDedicatedSecret() {
+        addition = "CurrentPairsSecret"
+        dashboard.apply(dashboard.preview(commands()))
+        assertEquals(names.toSet(), completed)
+    }
+
+    @Test
+    fun otherAdditionsStillStopPreview() {
+        addition = "OtherSecret"
+        assertFails { dashboard.preview(commands()) }
+        addition = "CurrentPairsSecret"
+        secretName = "unrelated"
+        assertFails { dashboard.preview(commands()) }
+        secretName = "ze-great-team-dashboard/current-pairs"
+        addedTo = names.last()
+        assertFails { dashboard.preview(commands()) }
+    }
+
+    @Test
+    fun addingTheSecretDoesNotPermitBucketReplacement() {
+        addition = "CurrentPairsSecret"
+        replaceBucket = true
+        val plans = dashboard.preview(commands())
+        assertFails { dashboard.apply(plans) }
+        assertEquals(setOf(names.first()), completed)
+    }
+
+    @Test
+    fun wrongSecretStopsTheAdapterUpdate() {
+        addition = "CurrentPairsSecret"
+        physicalId = "unrelated"
+        val plans = dashboard.preview(commands())
+        assertFails { dashboard.apply(plans) }
+        assertEquals(setOf(names.first()), completed)
+    }
 
     @Test
     fun changedCoreRoleInvalidatesTheAdapterPreview() {
@@ -75,17 +117,31 @@ class DashboardBootstrapTest {
         val arn = "$prefix:changeSet/${args.option("--change-set-name")}/uuid"
         return when (args[1]) {
             "get-template" -> toJson(mapOf("TemplateBody" to "previous"))
+
             "create-change-set" -> toJson(mapOf("Id" to arn, "StackId" to id))
+
             "describe-change-set" -> toJson(
                 mapOf(
-                    "StackId" to id, "ChangeSetId" to args.option("--change-set-name"),
+                    "StackId" to id,
+                    "ChangeSetId" to args.option("--change-set-name"),
                     "Status" to "CREATE_COMPLETE",
                     "ExecutionStatus" to if (stack in completed) "EXECUTE_COMPLETE" else "AVAILABLE",
-                    "Changes" to listOf(
+                    "Changes" to listOfNotNull(
+                        addition?.takeIf { stack == addedTo }?.let {
+                            mapOf(
+                                "ResourceChange" to mapOf(
+                                    "Action" to "Add",
+                                    "LogicalResourceId" to it,
+                                    "ResourceType" to "AWS::SecretsManager::Secret",
+                                    "AfterContext" to """{"Properties":{"Name":"$secretName"}}""",
+                                ),
+                            )
+                        },
                         mapOf("ResourceChange" to mapOf("Action" to "Modify", "Replacement" to "False", "AfterContext" to "policy")),
                     ),
                 ),
             )
+
             "describe-stacks" -> {
                 val outputs = listOf("CloudFormationExecutionRoleArn", "ApplicationStackName", "ArtifactBucketName").map { key ->
                     val changed = changeRole && stack in completed && key == "CloudFormationExecutionRoleArn"
@@ -93,12 +149,23 @@ class DashboardBootstrapTest {
                 }
                 toJson(mapOf("Stacks" to listOf(mapOf("StackId" to id, "Outputs" to outputs))))
             }
-            "list-stack-resources" -> toJson(mapOf("StackResourceSummaries" to emptyList<String>()))
+
+            "list-stack-resources" -> {
+                val added = addition?.takeIf { stack == addedTo && stack in completed }
+                val bucket = if (replaceBucket && stack in completed) "new" else "old"
+                val resources = listOfNotNull(
+                    mapOf("LogicalResourceId" to "ArtifactBucket", "PhysicalResourceId" to bucket),
+                    added?.let { mapOf("LogicalResourceId" to it, "PhysicalResourceId" to physicalId) },
+                )
+                toJson(mapOf("StackResourceSummaries" to resources))
+            }
+
             "execute-change-set" -> {
                 check(!failCore || stack != names.first())
                 completed.add(stack)
                 ""
             }
+
             else -> error(args)
         }
     }

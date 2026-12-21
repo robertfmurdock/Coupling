@@ -46,3 +46,31 @@ test('an edited manifest cannot reuse the operator approval', () => {
     const edited = board.replace('index.html', 'other.html')
     assert.throws(() => compose(template, edited, settings), /grant/)
 })
+
+test('core adds an empty retained secret and scopes the execution role to that secret', () => {
+    const bootstrap = require('./bootstrap.cjs')
+    const {parseDocument} = require('yaml')
+    const source = readFileSync(process.argv[3], 'utf8')
+    const result = parseDocument(bootstrap(source))
+    const resources = result.get('Resources')
+    assert.deepEqual(resources.get('CurrentPairsSecret').toJSON(), {
+        Type: 'AWS::SecretsManager::Secret',
+        DeletionPolicy: 'Retain',
+        UpdateReplacePolicy: 'Retain',
+        Properties: {Name: 'ze-great-team-dashboard/current-pairs'},
+    })
+    const policies = resources.getIn(['CloudFormationExecutionRole', 'Properties', 'Policies'])
+    const statements = policies.getIn([0, 'PolicyDocument', 'Statement'])
+    const read = statements.items.pop()
+    assert.deepEqual(read.toJSON(), {
+        Sid: 'ReadCurrentPairs',
+        Effect: 'Allow',
+        Action: 'secretsmanager:GetSecretValue',
+        Resource: 'CurrentPairsSecret',
+    })
+    assert.equal(read.get('Resource', true).tag, '!Ref')
+    resources.delete('CurrentPairsSecret')
+    assert.equal(result.getIn(['Outputs', 'CurrentPairsSecretArn', 'Value']), 'CurrentPairsSecret')
+    result.deleteIn(['Outputs', 'CurrentPairsSecretArn'])
+    assert.equal(result.toString(), parseDocument(source).toString())
+})

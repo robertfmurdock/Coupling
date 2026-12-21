@@ -166,7 +166,10 @@ The [dashboard administrator job](../../.github/workflows/dashboard-bootstrap-up
 has a separate workflow identity. Its role can execute updates only on
 the two existing bootstrap stack IDs. Its session restricts execution to
 the reviewed plans. CloudFormation can update the artifact bucket and
-the two dashboard roles. Review every trust and inline policy change as
+the two dashboard roles. It can also create, describe and tag the
+[Current Pairs secret](../dashboard/README.md#admin-setup) through CloudFormation.
+Only core can add this specific empty secret. Apply checks the new ARN and
+preserves every existing physical ID. Review every trust and inline policy change as
 an administrator. A policy change could grant the ordinary application
 deployment more authority. This role cannot directly update its own
 permissions. Initial provisioning, migration, replacements and recovery
@@ -216,7 +219,9 @@ compares physical IDs, checks declared properties and both root mappings,
 then requests REST health. Confirm authenticated live updates separately
 using the sandbox smoke below. Inspect each job even if one fails.
 
-Dashboard preview consumes the installed package templates and preserves
+Dashboard preview extends the installed core template with the retained
+Current Pairs secret and a read grant to the application execution role.
+It uses the installed GitHub OIDC template unchanged and preserves
 deployed parameters using the [dashboard manifest](../dashboard/bootstrap.json).
 For a template revision change, review and commit the manifest produced by
 `./gradlew :deploy:dashboard:dashboardBootstrapUpgrade` before dispatch.

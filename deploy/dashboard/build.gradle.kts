@@ -94,7 +94,9 @@ tasks {
         setup(project)
         val testScript = layout.projectDirectory.file("compose.test.cjs")
         arguments.set(releaseDirectory.map { listOf(testScript.asFile.absolutePath, it.asFile.absolutePath) })
-        inputs.files(testScript, composeScript, boardConfig, dashboardPackage)
+        val core = projectNodeModulesDir.file("@continuous-excellence/ze-great-dashboard-aws/bootstrap/core-v1.yml")
+        inputs.files(testScript, composeScript, layout.projectDirectory.file("bootstrap.cjs"), core, boardConfig, dashboardPackage)
+        arguments.add(core.map { it.asFile.absolutePath })
     }
     named("check") {
         dependsOn(composeDashboard, testDashboardComposition)
@@ -193,11 +195,10 @@ tasks {
         dependsOn(captureGithubOidcBootstrapStack, captureCoreBootstrapStack)
         dependsOn(":kotlinNpmInstall")
     }
-    val generateCoreBootstrapUpdateChangeSet = register<NodeExec>("generateCoreBootstrapUpdateChangeSet") {
+    val coreCommand = bootstrapWorkDirectory.file("vendor-core-command.json")
+    val vendorCoreCommand = register<NodeExec>("vendorCoreCommand") {
         group = "deployment"
-        description = "Prints the core bootstrap UPDATE change-set command for administrator review."
-        val couplingRootDirectory = rootProject.layout.projectDirectory.asFile.absolutePath
-        val couplingFilePrefix = "file://$couplingRootDirectory/"
+        description = "Generates the packaged Dashboard core handoff."
         setup(project)
         nodeCommand.set("ze-great-dashboard-aws")
         arguments.set(listOf(
@@ -208,14 +209,28 @@ tasks {
             "--parameters", coreBootstrapParametersFile.asFile.absolutePath,
         ))
         inputs.files(dashboardBootstrapManifest, coreBootstrapParametersFile)
-        outputFile.set(coreChangeSetCommandFile)
+        outputFile.set(coreCommand)
         outputs.upToDateWhen { false }
         doFirst { outputs.files.singleFile.parentFile.mkdirs() }
         dependsOn(preserveCoreBootstrapParameters)
         dependsOn(":kotlinNpmInstall")
+    }
+    val generateCoreBootstrapUpdateChangeSet = register<NodeExec>("generateCoreBootstrapUpdateChangeSet") {
+        group = "deployment"
+        description = "Prints the core bootstrap UPDATE change-set command for administrator review."
+        val couplingRootDirectory = rootProject.layout.projectDirectory.asFile.absolutePath
+        val couplingFilePrefix = "file://$couplingRootDirectory/"
+        setup(project)
+        val script = layout.projectDirectory.file("bootstrap.cjs")
+        val template = bootstrapWorkDirectory.file("core.yml")
+        arguments.set(listOf(script.asFile.absolutePath, coreCommand.asFile.absolutePath, template.asFile.absolutePath))
+        inputs.files(script, vendorCoreCommand)
+        outputs.file(template)
+        outputFile.set(coreChangeSetCommandFile)
+        outputs.upToDateWhen { false }
         doLast {
             @Suppress("UNCHECKED_CAST")
-            val response = JsonSlurper().parse(outputs.files.singleFile) as Map<String, Any?>
+            val response = JsonSlurper().parse(outputFile.get().asFile) as Map<String, Any?>
             @Suppress("UNCHECKED_CAST")
             val command = response["awsCommand"] as List<String>
             logger.lifecycle("CloudShell command (core change set):")

@@ -56,7 +56,7 @@ audience is too broad, agree on a restricted board before enabling reads.
 
 ## Plan
 
-1. Verify the authorized ungranted release. The owner can then follow
+1. The owner can follow
    [operator setup](../../deploy/dashboard/README.md) to activate the grant.
 2. Verify the hosted panel, proxy denial, refresh, other panels and layout.
    Record the deployed revision and redacted evidence before closeout.
@@ -88,3 +88,16 @@ settings and passed CloudFormation validation. The deploy task graph
 includes composition before upload. The dedicated secret and GitHub
 environment variable were absent. RoB authorized pushing master for an
 ungranted release. Real reads and hosted acceptance remain pending.
+
+2026-12-21 — [Release 1.1.1077](https://github.com/robertfmurdock/Coupling/actions/runs/50902585085)
+deployed the ungranted board. The stack artifact matched the local package,
+the Lambda environment omitted both widget keys and the signed-out proxy
+returned 401. Production 1.1.1076 pins still matched after release.
+
+RoB chose the existing admin and normal deployment levels. Core now
+proposes the empty retained secret and the execution role read grant.
+The access stack and execution session scope provisioning to that secret.
+Local handoff generation and CloudFormation template validation cover
+composition. The owner must update access, review the first live addition
+and populate the credential before enabling reads. Verify provider
+permissions, the change set context and the resulting physical ID there.

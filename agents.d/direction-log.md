@@ -79,3 +79,11 @@ selector but wants the default to include everything so neither group
 falls behind. Use a dedicated, approval-gated administrator role for
 updates to existing dashboard bootstrap stacks only. Keep routine
 deployment separate.
+
+## 2026-12-21 — Dashboard deployment ownership
+
+RoB asked to move the CloudShell setup into CloudFormation and chose to
+extend the existing bootstrap and automation permissions. “i think that we
+only need two levels - an admin stack set and the normal deployment set”.
+[CPL-135](work/CPL-135-team-board-current-pairs.md) keeps secret provisioning
+and IAM in bootstrap and uses the approved grant in normal deployment.
