@@ -1,0 +1,130 @@
+{
+  "Resources": {
+    "RestDomain": {
+      "Type": "AWS::ApiGateway::DomainName",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RoutingMode": "BASE_PATH_MAPPING_ONLY",
+        "DomainName": "coupling.zegreatrob.com",
+        "SecurityPolicy": "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09",
+        "EndpointConfiguration": {
+          "Types": [
+            "REGIONAL"
+          ]
+        },
+        "RegionalCertificateArn": "arn:aws:acm:us-east-1:174159267544:certificate/0a3dbf96-72f5-4c59-8f36-2cea92ac7176",
+        "EndpointAccessMode": "BASIC"
+      }
+    },
+    "RestRoot": {
+      "Type": "AWS::ApiGateway::BasePathMapping",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "DomainName": {
+          "Ref": "RestDomain"
+        },
+        "RestApiId": "lgo7x7sx96",
+        "Stage": "prod"
+      }
+    },
+    "SocketDomain": {
+      "Type": "AWS::ApiGatewayV2::DomainName",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RoutingMode": "API_MAPPING_ONLY",
+        "DomainName": "socket.coupling.zegreatrob.com",
+        "DomainNameConfigurations": [
+          {
+            "SecurityPolicy": "TLS_1_2",
+            "EndpointType": "REGIONAL",
+            "CertificateArn": "arn:aws:acm:us-east-1:174159267544:certificate/75becb5e-6854-49f9-9fc8-1efd0c47fa55"
+          }
+        ]
+      }
+    },
+    "SocketRoot": {
+      "Type": "AWS::ApiGatewayV2::ApiMapping",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "DomainName": {
+          "Ref": "SocketDomain"
+        },
+        "Stage": "prod",
+        "ApiId": "lv62oozfvf"
+      }
+    },
+    "SocketDistribution": {
+      "Type": "AWS::CloudFront::Distribution",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "DistributionConfig": {
+          "Origins": [
+            {
+              "ConnectionTimeout": 10,
+              "ConnectionAttempts": 3,
+              "DomainName": "lv62oozfvf.execute-api.us-east-1.amazonaws.com",
+              "Id": "lv62oozfvf.execute-api.us-east-1.amazonaws.com-mokwoy5jjhj",
+              "CustomOriginConfig": {
+                "IpAddressType": "ipv4",
+                "OriginReadTimeout": 30,
+                "HTTPSPort": 443,
+                "OriginKeepaliveTimeout": 5,
+                "OriginSSLProtocols": [
+                  "TLSv1.2"
+                ],
+                "HTTPPort": 80,
+                "OriginProtocolPolicy": "https-only"
+              }
+            }
+          ],
+          "ViewerCertificate": {
+            "SslSupportMethod": "sni-only",
+            "MinimumProtocolVersion": "TLSv1.2_2021",
+            "AcmCertificateArn": "arn:aws:acm:us-east-1:174159267544:certificate/75becb5e-6854-49f9-9fc8-1efd0c47fa55"
+          },
+          "PriceClass": "PriceClass_All",
+          "DefaultCacheBehavior": {
+            "Compress": true,
+            "TargetOriginId": "lv62oozfvf.execute-api.us-east-1.amazonaws.com-mokwoy5jjhj",
+            "ViewerProtocolPolicy": "redirect-to-https",
+            "AllowedMethods": [
+              "HEAD",
+              "DELETE",
+              "POST",
+              "GET",
+              "OPTIONS",
+              "PUT",
+              "PATCH"
+            ],
+            "CachedMethods": [
+              "HEAD",
+              "GET"
+            ],
+            "OriginRequestPolicyId": "216adef6-5c7f-47e4-b989-5492eafa07d3",
+            "CachePolicyId": "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+          },
+          "Staging": false,
+          "Enabled": true,
+          "Aliases": [
+            {
+              "Ref": "SocketDomain"
+            }
+          ],
+          "IPV6Enabled": true,
+          "HttpVersion": "http2"
+        },
+        "Tags": [
+          {
+            "Value": "socket.coupling.zegreatrob.com",
+            "Key": "Name"
+          }
+        ]
+      }
+    }
+  }
+}

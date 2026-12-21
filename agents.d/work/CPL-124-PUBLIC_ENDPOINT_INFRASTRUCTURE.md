@@ -137,3 +137,11 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   failed specifically because there were no changes. Nothing to execute.
   Prerelease files preserve its HTTP/3 support, PriceClass_100, origin ID
   and Name tag. All explicit properties matched live records. No import yet.
+- 2026-12-21. Refreshed prerelease and production baselines before adoption.
+  [Production files](../../deploy/endpoints/prod.json) preserve HTTP/2,
+  PriceClass_All and both existing ACM attachments. The ten physical
+  identifiers and explicit properties matched Cloud Control. Both stages
+  served verified hybrid TLS on REST and socket hosts. Health and Slack
+  callback pages returned 200 and CLI downloads delivered 1.1.1072
+  (JVM 27,000,440 bytes and JS 1,861,285 bytes). These probes do not
+  exercise provider callbacks or authenticated broadcasts.

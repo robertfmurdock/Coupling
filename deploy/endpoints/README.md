@@ -82,14 +82,19 @@ cookies or query strings. The three forwarded CORS headers also vary the
 cache key. Dropping them risks reusing a response across origins or
 preflight requests. No measured saving justifies a behavior change.
 
-## Sandbox import in CloudShell
+## Import one stage in CloudShell
 
-Maintainer only. Upload [sandbox.json](sandbox.json) and
-[sandbox-import.json](sandbox-import.json) to the same directory.
-Use the existing account in us-east-1. Keep this stack out of
-`cloudFormationUpdate` and routine release permissions. Start with no
-existing `coupling-endpoints-sandbox` stack. Pause endpoint edits during
-the import.
+Maintainer only. Use the matching template and one-time manifest together.
+The commands below use prerelease as the example. Set `stage` once for
+the intended target. Only import into a new stack. Keep endpoint edits
+paused during import and keep these stacks outside `cloudFormationUpdate`
+and routine release permissions.
+
+| Stage | Template | Import manifest |
+| --- | --- | --- |
+| sandbox | [sandbox.json](sandbox.json) | [sandbox-import.json](sandbox-import.json) |
+| prerelease | [prerelease.json](prerelease.json) | [prerelease-import.json](prerelease-import.json) |
+| prod | [prod.json](prod.json) | [prod-import.json](prod-import.json) |
 
 Capture the live records. Compare with the table and template before
 proceeding. Cloud Control returns empty strings for root keys and includes
@@ -98,19 +103,20 @@ uses API Gateway's literal `(none)`. Stop on any unexplained difference.
 
 ```bash
 export AWS_REGION=us-east-1 AWS_PAGER=""
-stack=coupling-endpoints-sandbox
+stage=prerelease
+stack="coupling-endpoints-$stage"
 aws sts get-caller-identity
 # Expect account 174159267544
 snapshot_endpoints() (
   set -eo pipefail
-  jq -r '.[] | [.ResourceType, (.ResourceIdentifier | join("|"))] | @tsv' sandbox-import.json |
+  jq -r '.[] | [.ResourceType, (.ResourceIdentifier | join("|"))] | @tsv' "$stage-import.json" |
   while read -r type id; do
     aws cloudcontrol get-resource --type-name "$type" --identifier "$id" |
       jq -eS '.ResourceDescription | {Identifier, Properties: (.Properties | fromjson)}'
   done
 )
-snapshot_endpoints > before.json && cat before.json
-aws cloudformation list-stack-resources --stack-name coupling-server-sandbox \
+snapshot_endpoints > "$stage-before.json" && cat "$stage-before.json"
+aws cloudformation list-stack-resources --stack-name "coupling-server-$stage" \
   --query 'StackResourceSummaries[?LogicalResourceId==`ApiGatewayRestApi` || LogicalResourceId==`WebsocketsApi`].[LogicalResourceId,PhysicalResourceId]'
 ```
 
@@ -121,7 +127,7 @@ certificate choice during import tagging. Require true from this check.
 
 ```bash
 jq -e '.Resources.SocketDistribution.Properties.DistributionConfig.ViewerCertificate |
-  (keys - ["SslSupportMethod","MinimumProtocolVersion"]) == ["AcmCertificateArn"]' sandbox.json
+  (keys - ["SslSupportMethod","MinimumProtocolVersion"]) == ["AcmCertificateArn"]' "$stage.json"
 ```
 
 Keep the manifest's identifier order for the snapshot. Create only an
@@ -129,8 +135,8 @@ Keep the manifest's identifier order for the snapshot. Create only an
 
 ```bash
 aws cloudformation create-change-set --stack-name "$stack" --change-set-name adopt \
-  --change-set-type IMPORT --template-body file://sandbox.json \
-  --resources-to-import file://sandbox-import.json
+  --change-set-type IMPORT --template-body "file://$stage.json" \
+  --resources-to-import "file://$stage-import.json"
 aws cloudformation wait change-set-create-complete --stack-name "$stack" --change-set-name adopt
 aws cloudformation describe-change-set --stack-name "$stack" --change-set-name adopt \
   --query '[Status,StatusReason,Changes[].ResourceChange]'
@@ -145,7 +151,7 @@ Only after approval run the following.
 aws cloudformation execute-change-set --stack-name "$stack" --change-set-name adopt
 aws cloudformation wait stack-import-complete --stack-name "$stack"
 aws cloudformation list-stack-resources --stack-name "$stack"
-snapshot_endpoints > after.json && diff -u before.json after.json
+snapshot_endpoints > "$stage-after.json" && diff -u "$stage-before.json" "$stage-after.json"
 ```
 
 Require IMPORT_COMPLETE, unchanged IDs and matching properties apart
@@ -164,7 +170,7 @@ aws cloudformation describe-stack-drift-detection-status --stack-drift-detection
 # Repeat the status request until DETECTION_COMPLETE
 aws cloudformation describe-stack-resource-drifts --stack-name "$stack"
 aws cloudformation create-change-set --stack-name "$stack" --change-set-name unchanged \
-  --change-set-type UPDATE --template-body file://sandbox.json
+  --change-set-type UPDATE --template-body "file://$stage.json"
 aws cloudformation wait change-set-create-complete --stack-name "$stack" --change-set-name unchanged
 aws cloudformation describe-change-set --stack-name "$stack" --change-set-name unchanged \
   --query '[Status,StatusReason,Changes]'
@@ -173,7 +179,8 @@ aws cloudformation describe-change-set --stack-name "$stack" --change-set-name u
 Expect the last waiter to fail specifically because there are no changes.
 Never execute this UPDATE. Investigate drift and compare records directly
 for [unsupported checks](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resource-import-supported-resources.html).
-Repeat TLS, health, Slack URL, asset and CLI checks and run
+Repeat TLS, health, Slack URL, asset and CLI checks on the affected hosts.
+Verify live updates in that stage. For sandbox run
 `./gradlew :e2e:sandboxWebSocketSmoke --rerun` from the checkout.
 Check ownership and snapshots again after an ordinary release.
 
