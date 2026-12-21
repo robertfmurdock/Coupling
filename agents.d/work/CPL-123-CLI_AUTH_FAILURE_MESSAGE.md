@@ -4,6 +4,8 @@
 
 ## Time
 
+Started 2026-12-21 at approximately 12:20 EST (local clock).
+
 **Initial estimate (2026-12-14; low confidence): 4 hours.** Covers one
 common-code change to how party commands surface SDK failures, a blank-token
 check, and CLI tests on both platforms. Assumes Apollo's HTTP failure exposes
