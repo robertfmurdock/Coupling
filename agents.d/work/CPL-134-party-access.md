@@ -6,6 +6,8 @@
 
 **Initial estimate (2026-12-21, low confidence):** 4 hours.
 
+**Started:** 2026-12-21 at 17:54 EST (local clock).
+
 Assumes existing route results and loading artwork suffice. Allow for
 browser checks and design review. The main uncertainty is whether the
 client can safely distinguish denial from other failures.
