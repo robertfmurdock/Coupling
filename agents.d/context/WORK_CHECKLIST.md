@@ -11,6 +11,7 @@ Create `agents.d/work/CPL-N-<description>.md` with title
 [retro](WORK_CLOSEOUT.md#retro) after the closeout review. Apply current
 closeout guidance to active and reopened cards. Preserve the recorded
 protocol version on closed snapshots.
+
 Run `./gradlew -q nextWorkCardId --prefix=CPL` for the next number across
 `work/` and `work_completed/`. The suggestion does not reserve the ID.
 Coordinate with other contributors. Keep the ID and filename when moving the card.
@@ -31,144 +32,76 @@ Markdown files unchanged. Substitute the card ID and heading as needed.
 
 ## Estimate and Record Time
 
-Run `./gradlew -q listWorkCards` to list open cards
-with their estimates and file paths. In the Time section, put each card-level
-estimate on its own line, using a label such as
-`**Initial estimate (2026-12-09):** 2 hours.` or
-`**Revised remaining-work estimate (2026-12-10; low confidence): 1 day.**`.
-Append revisions in order so the report can show the last recorded estimate.
+**Estimate before starting.** Share one estimate with the owner when deciding
+whether to start. Brief discovery is fine and counts toward actuals. In
+**Time**, put each estimate on its own line so `./gradlew -q listWorkCards`
+reports the latest alongside the card path.
 
-Before substantial investigation or implementation, add a **Time** section to
-the card and surface the estimate to the maintainer when deciding whether to
-start. A little discovery to understand scope is fine; include it in actuals.
-Use one of these estimate sizes: **1 hour, 2 hours, 4 hours,
-1 day, 3 days, 5 days, 2 weeks, or 4 weeks**. One hour is the minimum, even
-when a task looks quicker. A day represents roughly 8 hours of focused work;
-five days is a working week. Focus generally cannot be sustained around the
-clock, so 8 focused hours usually imply at least a calendar day and 16 focused
-hours about two working days. Calendar time can be longer when work pauses,
-needs review or waits for external events.
+- `**Initial estimate (2026-12-09):** 2 hours.`
+- `**Revised remaining-work estimate (2026-12-10; low confidence): 1 day.**`
 
-Choose a single size that represents the expected remaining work, not a
-promise or a deadline. State the scope, assumptions, likely waits and largest
-uncertainty, and cite comparable completed cards when available. If there is
-little evidence, say so rather than presenting the estimate as calibrated. If
-the scope may exceed four weeks or cannot be sized meaningfully, say so and size
-the next useful slice instead. These sizes apply to estimates; record actual
-focused and elapsed time in appropriate coarse units, even if under an hour.
+Choose **1 hour, 2 hours, 4 hours, 1 day, 3 days, 5 days, 2 weeks or 4 weeks**
+of remaining effort. Allow eight focused hours per day and five days per week.
+Calendar time includes waits. State scope, assumptions, likely waits, biggest
+uncertainty and comparable cards if available. Flag weak evidence. If the
+work exceeds four weeks or resists estimation, explain and size the next slice.
 
-Keep the initial estimate unchanged for comparison. If scope or evidence changes
-materially, add a dated revised estimate and why, without replacing the original.
-When starting an existing card without an estimate, record one before substantial
-remaining work and label its scope and timing; do not invent a retrospective
-initial estimate.
+Keep the original estimate. Append dated revisions and reasons when scope or
+evidence changes materially. For work already underway, estimate only the
+remaining scope and label when you did so.
 
-When substantial work starts, record the start timestamp in the Time section and
-commit that card update before substantial implementation. A newly opened card
-can include its estimate and start in that commit; for a previously planned
-card, use an update to the existing card. This gives the start record its own
-history, including if later work pauses. Follow the normal validation and
-authorization rules for commits and pushes. Use the recorded timestamp as the
-work boundary: a commit can be delayed or rewritten, and a release may include
-only part of a card's work.
+**Start.** Make recording and committing the start timestamp the first plan
+step before substantial investigation or implementation. A new card can
+include it alongside the estimate. Use the recorded start even if the commit
+lands later.
 
-Record approximate start and completion times with dates and time zone, using
-coarse units suited to the work. Completion is no earlier than the card's
-accepted work being integrated onto `master`; work on a branch
-or an unintegrated commit is not done. Use the later acceptance or integration
-milestone when both are needed. Record a push separately when relevant, and use
-it as the endpoint when the card's acceptance requires it. Pushing still needs
-authorization. Record the approximate time and its source; if the integration
-time is unavailable, label the approximation rather than assuming a commit
-timestamp proves when `master` moved. Minute-level precision is not required.
+**Close.** Record approximate dates, times, zone and sources. Completion is
+the later of acceptance and integration on `master`. Record a relevant push
+separately and count it toward completion only if acceptance requires it.
+A commit timestamp alone cannot prove when `master` moved.
 
-At closeout record:
+- **Elapsed** covers start to completion. Include substantial gaps and note
+  their approximate duration and cause when known.
+- **Focused** sums contributors' active effort, including concurrent work,
+  discovery, review and validation. Exclude time away and unattended waits.
 
-- **Elapsed:** the calendar duration between starting and completion, including
-  pauses, waiting and time away through that completion boundary. Note substantial
-  gaps between work sessions or contributions that are unlikely to be active
-  work or ordinary short breaks.
-  Record their approximate duration and cause when known, such as a pause,
-  blocker or time away; label uncertain causes and boundaries rather than
-  guessing. Keep these gaps in elapsed time and exclude them from focused time.
-- **Focused:** the approximate total active time spent on the card, including
-  investigation, implementation, review and validation. Include active work
-  by contributors; do not count unattended waits as focused time. Sum concurrent
-  contributors' active time as effort, not elapsed time.
+Use activity records and history for rounded actuals, including durations
+under an hour. Use a range if useful. Flag material uncertainty and mark
+missing evidence unknown, never zero. Explain major deviations. Update totals
+on reopening and leave closed snapshots intact.
 
-Use timestamps, session records and commit history where available. When they
-are incomplete, give a best-effort rounded focused-time estimate using the work
-and known activity as context. Approximation is expected; mention uncertainty
-only when a specific gap materially affects the number. Use a range when it
-communicates more than a single number. Use unknown only when
-there is too little basis even for a rough estimate, and do not treat it as zero.
-Note major reasons actuals differed from the initial estimate, including scope
-changes. Do not backfill closed cards with invented measurements. When a card
-reopens, update its totals to include the additional work; a rough estimate is
-fine when exact times are unavailable.
-
-Use existing contribution data as a comparison when relevant, with its boundaries
-identified. Digger groups commits by release, and Coupling's first-commit cycle
-time runs from the contribution's first commit to its tag (or, for an untagged
-current contribution, the save time). It can cover multiple cards and omits work
-before the first commit; it is neither card elapsed time nor focused effort. See
-[contribution data](ARCHITECTURE_CANONICAL.md#commit-subjects-and-contribution-data).
+Use [contribution data](ARCHITECTURE_CANONICAL.md#commit-subjects-and-contribution-data)
+only for comparison. First-commit cycle time spans first commit to release
+tag or untagged save. It omits earlier work and can span multiple cards, so it
+cannot establish elapsed or focused time.
 
 ## Define Done and Plan the Slices
 
-- **Goal and constraints:** who will use the outcome, what it enables, scope
-  and compatibility requirements. For [investigations](#investigations),
-  identify the decision the evidence will inform.
-- **Feature flow:** illustrate how the application layers turn a caller's intent
-  into an observable outcome. Name the command or query, where applicable, and
-  show what crosses each boundary. Mark where the card ends, any future wiring,
-  and the operation that can be exercised today. Update the illustration when
-  the flow changes.
-- **Acceptance evidence:** observable proof of completion. State which outcome
-  each check covers and any essential behavior it cannot establish. Choose the
-  checks as described in [Prefer Existing Delivery Evidence](#prefer-existing-delivery-evidence).
-  For a defect, also state how it escaped detection and name the one automated
-  check that will now catch it at the owning boundary. Prefer extending an
-  existing test or verification task. If normal delivery would already catch a
-  recurrence, say so instead of adding a check. One guard for the failure that
-  actually happened is enough; don't add guards for related failures nobody
-  has observed.
-- **Plan:** make recording and committing the start timestamp the first step
-  before substantial work when it has not yet been recorded. Then keep a brief,
-  ordered list of remaining independently releasable slices and decisions.
-  Each slice must be useful and safe to merge into
-  `master` and deploy even if work stops there. Put the next action first and
-  note any blocker that affects it. Name the
-  observable outcome of each slice and use the same terms as the feature flow
-  for operations, owners and boundaries. Include required cross-layer changes
-  in the same slice.
-- **Execution Log:** append brief entries in the order events happen. Record
-  slices that land, findings that change the next action, and decisions that
-  change scope, design or validation. For a change of direction, capture what
-  prompted it, what was decided and what that means for the work. Link to the
-  earlier entry if the decision supersedes it, and link to evidence where useful.
+State the audience, outcome, scope and compatibility constraints. For
+[investigations](#investigations), name the decision at stake. Define
+[acceptance evidence](#prefer-existing-delivery-evidence) and its limits.
+For a defect, explain how it escaped and identify one automated check that
+catches recurrence at the owning boundary. Reuse normal delivery or extend
+an existing check before adding one.
 
-Keep Feature Flow, Plan and Execution Log in that reading order. Use the flow
-to show how the feature works across boundaries and the plan to show the order
-in which those paths will be delivered and verified. When the design changes,
-refresh the flow and plan as affected and log the reason as it happens. Use the
-application's architectural vocabulary and bring the relevant part of the flow to
-the pre-test design discussion. Before tests, state the current slice's behavior,
-owner, design, independent release value, test scenarios and expected failure.
+Keep these sections in order. Update only what changed.
 
-Before designing at a boundary, read the guidance document that owns it (see the
-[context index](README.md)) for conventions that govern it. Archived cards
-explain past decisions but are not current instructions.
+1. **Feature Flow** traces caller intent through the command or query to
+   the observable result. Show what crosses each boundary, what works today
+   and where the card stops. Mark any future wiring.
+2. **Plan** lists remaining independently releasable slices and decisions.
+   Put the next action and blockers first. Describe each outcome using the
+   flow's names for operations and owners.
+3. **Execution Log** records landed slices, consequential evidence, gaps and
+   decisions in order. For a change of direction explain why, what changes
+   next and which earlier decision it supersedes.
 
-Plan around the existing operation when it can own the behavior. For each API
-addition, name its caller and the contract that caller needs. See
-[architecture](ARCHITECTURE_CANONICAL.md#commands-and-automatic-work) and
-[testing](TESTING.md#choosing-a-test-boundary).
-
-Describe feature incubation in terms of the shared flag being on or off, then
-unconditional behavior where relevant. Follow the [application configuration
-contract](ARCHITECTURE_CANONICAL.md#build-and-deployment); do not plan named
-environment rollout steps or introduce environment-specific feature configuration.
+Use the relevant flow in the [pre-test discussion](../../AGENTS.md#test-implement-and-review).
+Explain the slice's independent value. Prefer an existing operation. For a
+new API, name the caller and required [contract](ARCHITECTURE_CANONICAL.md#commands-and-automatic-work).
+Describe incubation by [flag state](ARCHITECTURE_CANONICAL.md#build-and-deployment)
+and eventual unconditional behavior. Avoid environment-specific rollout
+plans or configuration.
 
 ## Design and Skill Reviews
 
@@ -230,99 +163,52 @@ Once authorized, don't batch them solely to avoid triggering a release.
 
 ## Keep Cards Independently Deliverable
 
-Prefer one card per independently deliverable outcome. Link related cards for
-context rather than maintaining an active umbrella that only duplicates their
-status. An umbrella is justified only when it owns a concrete integration or
-acceptance outcome that no other card owns; state that outcome explicitly.
+Give each card one independently useful outcome and each slice one owner
+across layers. Link related cards. An umbrella needs its own integration or
+acceptance outcome.
 
-Minimize or avoid co-ownership of a card. Give each card a clear primary outcome
-and one contributor responsible for carrying its current slice through completion.
-That contributor may make all changes needed for the outcome across module and
-layer boundaries. Focused investigation or review can help without dividing
-implementation into reciprocal handoffs.
+Coordinate overlapping edits. Either contributor can deliver a shared change
+first. The other reuses it and records the evidence. Avoid reciprocal handoffs,
+speculative abstractions and duplicate implementations.
 
-Different cards may need the same change on the way to different primary outcomes.
-Either contributor may deliver it first; the other reuses the committed change
-and records the applicable evidence. Overlap alone does not require exclusive
-ownership, a shared prerequisite card, or waiting for the other contributor.
-Coordinate concurrent edits when needed, but avoid plans where each card waits
-for the other to supply part of its implementation. If that split is unavoidable,
-keep the dependent work together under one owner or state a concrete prerequisite
-as described below.
-
-Minimize ordered work across cards. A requirement to finish another card first
-is a last resort, not the default planning structure. Prefer a smaller useful
-outcome, an existing contract, or keeping tightly dependent slices in one card.
-Do not introduce speculative abstractions or duplicate implementations merely
-to remove an ordering dependency.
-
-When a cross-card prerequisite is unavoidable, name the exact missing capability,
-why the outcome cannot safely ship without it, and the observable condition that
-unblocks the card. A preferred sequence or shared topic alone is insufficient.
-On resume, remove satisfied prerequisites rather than preserving obsolete gates.
+Before ordering cards, try a smaller outcome, an existing contract or keeping
+dependent work together. For an unavoidable prerequisite, name the missing
+capability, why shipping depends on it and what will unblock the card. Remove
+satisfied prerequisites on resume.
 
 ## Prefer Existing Delivery Evidence
 
-Choose evidence proportionate to the change and its risks. When normal delivery
-would detect a failure, pushed commits, a passing build and a successful
-deployment with the site still live are strong completion evidence. Direct
-production proof isn't required when tests, configuration, provider guarantees
-and delivery results establish the outcome. Use only the signals relevant to the
-change: a build-only refactor doesn't acquire a deployment requirement. Record
-the relevant health observation, and link existing CI, deployment and health
-results where that helps someone find them. Never infer a passing build or a
-live site from elapsed time.
+Use the signals that would catch a failure. Tests, configuration, provider
+guarantees and observed delivery results may suffice. Link relevant CI,
+deployment and health evidence. Never infer success from elapsed time or
+require deployment for a build-only refactor.
 
-Add a check only for an outcome those signals can't establish, such as
-authorization boundaries, data correctness, accessibility, visual behavior or
-measured performance. Name the gap, and give the check an explicit pass
-condition rather than an open-ended review. A live site alone doesn't establish
-those outcomes. Don't turn an investigation idea or a stronger possible proof
-into a closure requirement without a concrete requirement or risk. Difficulty
-getting direct proof is not a reason to extend scope or hold a card open. Keep
-optional verification separate from required acceptance, and label inference as
-inference.
+Add a check only for a concrete gap. A live site alone cannot prove correct
+permissions, data, accessibility, appearance or performance. Specify a pass
+condition. Label inferences and separate optional probes from acceptance.
+Difficulty obtaining stronger proof alone needn't delay closure.
 
-When a local check stands in for release evidence, make it representative: use
-the inputs CI passes (such as `-Pversion`), resolve the task graph CI runs
-rather than a focused one, and exercise the artifact the way its consumer does
-(extract and run it, install the package). This is the minimum for evidence you
-are already claiming. It does not call for more checks, and it does not replace
-the post-release observation when one is required.
+When claiming local release evidence, use CI inputs such as `-Pversion`,
+resolve the same task graph and exercise the artifact as a consumer would.
+Keep any required post-release observation.
 
-Surface any check that needs maintainer access or action, provider cooperation,
-new instrumentation, special infrastructure or elapsed observation time when
-drafting the card. If one appears later, including from a change of direction,
-surface it immediately. State the decision it supports, why existing evidence is
-insufficient and who can perform it. Resolve material uncertainty about it
-during planning.
+Flag special access, owner action, provider help, instrumentation,
+infrastructure or observation time during planning or as soon as discovered.
+Explain the decision, evidence gap and who can resolve it. Settle material
+uncertainty before relying on the check.
 
-Evidence needs don't justify provisioning temporary external resources or new
-maintained tooling. Use existing capabilities first. Strictly necessary
-infrastructure needs a concrete task requirement and explicit authorization. For
-proposed scripts, harnesses or automation, apply [tooling purpose and
-lifetime](TOOLING_LIFETIME.md): state the recurring
-need and owner, or keep the experiment temporary and keep its findings.
-
-Adding production logs and waiting for real traffic is a last resort. Try
-existing evidence, targeted checks or a maintainer decision on the support
-contract first. Before relying on it, agree with the maintainer on the decision
-it will inform, the observation window, and whether expected traffic can supply
-enough evidence.
+Reuse existing capabilities and follow [tooling guidance](TOOLING_LIFETIME.md).
+Infrastructure needs a concrete requirement and explicit authorization.
+The [read-only cloud rule](../../AGENTS.md#commands-and-constraints) still applies.
+Before adding production logs and waiting for traffic, exhaust existing
+evidence, targeted checks and owner clarification. Agree on the decision,
+observation window and whether expected traffic can answer the question.
 
 ## Resume, Deliver, and Close
 
-1. On resume, inspect Git state, prior commits, tests, and recorded evidence.
-   If substantial work has not started, record and commit the start timestamp
-   as the first plan step before proceeding. Reuse applicable red/green evidence
-   under [Testing](TESTING.md#resuming-an-inherited-implementation); record
-   gaps rather than replaying completed work.
-2. Deliver each slice by the [AGENTS.md](../../AGENTS.md) protocol. When
-   direction changes, revise the Plan, update the Feature Flow if affected and
-   append the decision to the Execution Log.
-3. After each slice lands, record it, consequential evidence and any remaining
-   gaps in the Execution Log, and refresh the Plan so it shows what remains.
-4. If paused or blocked, leave the card active with the blocker and next action
-   in the Plan and enough context to resume any uncommitted work.
-5. Once acceptance evidence is complete, close the card by
-   [Closing a Work Card](WORK_CLOSEOUT.md).
+- On resume, inspect Git state, commits, tests and [prior evidence](TESTING.md#resuming-an-inherited-implementation).
+  Check the [start record](#estimate-and-record-time) before beginning work.
+- Follow the [contribution protocol](../../AGENTS.md#contribution-protocol).
+  Update the flow, plan and log as slices land or direction changes. If paused
+  or blocked, leave it active with the next action and enough detail to resume edits.
+- Once acceptance evidence is complete, [close the card](WORK_CLOSEOUT.md).

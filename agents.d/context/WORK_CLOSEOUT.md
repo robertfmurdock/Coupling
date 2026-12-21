@@ -19,110 +19,66 @@ for planning and delivery.
 
 ## Whole-Change Refactor Pass
 
-Reviews during each slice only see that slice. Before archiving, review the
-whole change as one diff, from the card's first commit to `HEAD`, including
-earlier slices and their integration points. Then refactor what it shows.
+Review one diff covering the first card commit through `HEAD`. Rerun all
+applicable [design and skill reviews](WORK_CHECKLIST.md#design-and-skill-reviews)
+on that diff, including available simplification and correctness reviews.
+Check ownership and data flow against [architecture](ARCHITECTURE_CANONICAL.md)
+and [code style](PLAYBOOK_CODE_STYLE.md).
 
-- **Rerun every applicable skill and review on the whole diff**, even if it
-  already ran during a slice: `$testmints` and [Testing](TESTING.md) for tests,
-  `$gradle-best-practices` for build logic, Modern Web Guidance and the
-  [design review](WORK_CHECKLIST.md#design-and-skill-reviews) for UI, and your
-  harness's simplification and correctness reviews where available.
-- **Check the production design** against [architecture](ARCHITECTURE_CANONICAL.md)
-  and [code style](PLAYBOOK_CODE_STYLE.md) for ownership, data flow and
-  unnecessary complexity.
-- **Look for what only the whole change shows:** helpers, parameters or
-  abstractions a later slice made unnecessary; names or patterns that drifted
-  between slices; tests that now overlap or sit at the wrong boundary; and
-  temporary scaffolding, compatibility paths or wiring left behind.
-- **Fix in-scope findings** with the normal slice and validation procedure,
-  keeping small fixes with the current card. Open a follow-up card for a
-  distinct outcome that warrants separate delivery. Refresh the closeout review
-  after any fixes.
-- **Record what ran:** list which reviews ran on the whole diff and what they
-  changed, or that they found nothing, in the closeout review. Record
-  deliberate departures from repo conventions and any remaining gaps.
+Look across slices for drift in names, redundant decisions, unused helpers,
+temporary wiring, obsolete compatibility paths and overlapping or misplaced
+tests. Fix in-scope findings through the [normal review and validation process](../../AGENTS.md#test-implement-and-review).
+Refresh the review after fixes. Open a follow-up card for distinct work
+that warrants separate delivery.
 
-Keep the pass proportionate. A one-slice card's pass can be brief, and finding
-nothing is a valid result. Don't manufacture refactors or widen scope to have
-something to report.
+In the closeout review, name the reviews run, what they changed or that they
+found nothing, deliberate departures and remaining gaps. Keep it proportionate.
+A clean one-slice review can be brief.
 
-When closing older cards, reconcile stale checklist items against subsequent
-delivery evidence. Do not replay completed work or keep a card open solely for
-obsolete plans or administrative steps. Record the evidence or explicit owner
-disposition and archive the card; leave historical gaps labeled accurately.
-These closeout rules do not replace the full-check gate for new implementation
-slices or authorize pushing or releasing.
+For older cards, resolve stale requirements using later delivery evidence
+or explicit owner decisions. Label historical gaps. Avoid replaying completed
+work or delaying closure for obsolete plans.
 
 ## Closeout Review
 
-Use the same [architectural layer names](ARCHITECTURE_CANONICAL.md) and
-outside-in order in both the final Feature Flow and the test walkthrough. A
-typical mutation may pass through Client → SDK → GraphQL → Command → Repository.
-Show the layers the operation actually uses. Keep the review proportionate to
-the change.
-
-For work that isn't a feature path, use these stage sequences in place of
-application layers, in the same outside-in order:
+Use the final Feature Flow as the component map. Walk one ordinary task from
+the caller inward, using the same [layer names](ARCHITECTURE_CANONICAL.md)
+and order for the implementation and tests. Include only relevant stages.
 
 | Work | Stages |
 | --- | --- |
+| Mutation | Client → SDK → GraphQL → Command → Repository |
 | Build, packaging and release | Trigger (`check`, `release`) → build task → verification → publication → consumer (download route, registry, deployment) |
 | CI and automation | Event → workflow job → Gradle entry point → side effect or gate result |
 | Infrastructure and policy | Change owner → applied resource → enforced behavior → readback |
 | Refactor | Caller → changed boundary → collaborators, plus the tests showing behavior held |
 | Investigation | Intent → question → evidence → finding and limits → usable outcome |
 
-For a refactor or investigation, the test walkthrough becomes an evidence
-walkthrough: the check or measurement behind each claim.
+**Release state.** For user-visible changes, show what users see with
+`ENABLE_PRERELEASE_FEATURES` off. Link the code or test and identify owner
+approval for anything promoted.
 
-For an [investigation](WORK_CHECKLIST.md#investigations), link the delivered
-result and verify its audience can use it without reading the archived card.
-The investigation can close with the question answered and adoption still
+**Component map.** Use the commits and shipped diff to distinguish new,
+extracted, modified and reused components. Link the code. Show who calls
+each component, what it decides and what crosses each boundary. Check
+reachability off the main path too. When a diagram helps, keep supporting
+detail in linked notes and explain shapes or colors with a legend. Never
+rely on color alone.
+
+**Test walkthrough.** Start with what someone can accomplish. From the
+outermost available test, link each handoff to the named test and explain
+what its assertions prove. Read the assertions as you write. Include
+consequential empty, limited or failure cases. Keep setup and literal values
+only where they explain behavior.
+
+For refactors and investigations, walk through the evidence behind each
+claim. Link the [investigation result](WORK_CHECKLIST.md#investigations)
+and confirm its audience can use it without the card. Adoption may remain
 undecided.
 
-- **Release state.** For user-visible changes, answer “What will users see
-  with `ENABLE_PRERELEASE_FEATURES` disabled?” Link to code or a test that
-  demonstrates that behavior. If the change is already visible with the flag
-  disabled, identify the owner's approval for promotion.
-- **Component map.** Expand the Feature Flow with the meaningful components
-  added or materially changed by the card. Say what the card introduced,
-  extracted from existing code, or changed in place. Identify reused components
-  wherever they explain a handoff. Use the delivery commits and shipped diff
-  to establish provenance, especially when reviewing past work. Link to the
-  code and name each component's responsibility and its callers, triggers, or
-  collaborators. Describe what each handoff carries. Review changes off the
-  main path for reachability as well.
-- **Visual overview.** Use a small diagram when it makes the main path easier
-  to see. Keep the main stages and handoffs in the diagram and put supporting
-  branches and provenance detail in the linked bullets. When provenance helps
-  readers scan the diagram, use a simple distinction such as rounded boxes
-  for introduced components and square boxes for extended components. Explain
-  the distinction in a short legend and use labels or shapes alongside any
-  color.
-- **Test walkthrough.** Open with what someone can accomplish or learn from
-  the feature. Start with the outermost available test of ordinary use and
-  carry one question or task inward through the layers. Aim for one short
-  bullet per handoff. Lead with the caller's intent, say what the assertion
-  proves, and link to the exact named test. Keep setup details and literal
-  expected values only where they explain the behavior. Include consequential
-  empty, limited, or failure cases where they arise in the story. Read the
-  assertions while drafting so each example supports the behavior attributed
-  to it.
-
-While drafting, verify that meaningful additions have a supported use, decisions
-live at the boundaries the repo assigns them to, and test assertions support the
-behavior the card claims. If the map or walkthrough is hard to reconcile with
-the code, trace the handoff or read the test from setup through verification.
-Check whether the write-up needs correction or whether the code obscures a
-responsibility the reader needs to understand. Use
-[code style](PLAYBOOK_CODE_STYLE.md), [Testing](TESTING.md), and
-`$testmints` when installed to assess naming, boundaries, test phases, and
-assertions. If production code obscures ownership or makes a handoff needlessly
-hard to follow, consider a focused refactor at that boundary. When an example
-buries the behavior or its assertions miss the claimed outcome, look first for
-a focused improvement to the existing test. When a test exposes a product
-contract gap, fix the behavior at its owning boundary and verify it there.
+If a handoff is hard to explain, trace it through the code and test before
+deciding what to fix. Correct the account, clarify ownership, strengthen
+the existing test or fix and verify the behavior where it belongs.
 
 ## Retro
 
