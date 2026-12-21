@@ -69,8 +69,7 @@ Keep the normal board for a present party without a rotation. Leave other
 routes and the shared default alone.
 
 The local study at `build/CPL-134/index.html` pairs CPL-131 captures with
-a mock page. After loading, the dancers start to cross, miss a step and
-settle apart over half a second. Show the message and link immediately.
+a mock page. The first version had a single turn and a short stumble. Show the message and link immediately.
 Skip movement when disabled. The mock destination and simulated DOM checks
 do not establish application navigation or browser rendering. Build cleanup
 can remove the study.
@@ -80,3 +79,11 @@ that grant. Keep “Pairs unavailable” and automatic refresh. The built
 widget tests demonstrate clearing on null, partial errors and transport
 failure, then recovery to “No current pairs”. CPL-131 also captured a
 wrong-party response, revocation and restoration. No product edits yet.
+
+2026-12-21 — Following [RoB’s feedback](../direction-log.md#2026-12-21--party-access-motion-study),
+the revised study shows three turns, a collision and a staggered landing.
+Autumn stays upright. Rob tips over and twitches occasionally. The study
+offers pause and a static reduced-motion view. The longer loading time
+is for review only. Never delay recovery to complete a spin.
+Local `build/CPL-134/motion.mp4` illustrates the same choreography with
+a separate rendering. Native browser review remains open.

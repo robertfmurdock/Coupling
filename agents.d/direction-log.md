@@ -9,6 +9,14 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-21 — Party access motion study
+
+After the [first study](#2026-12-21--party-access-failure), RoB said
+“animation is kind of bad. i'd give it a few more spins and then make it more slightly fun and dramatic on failure”
+and “maybe some ongoing twitching at the end just to keep it visually interesting”.
+The revised [CPL-134](work/CPL-134-party-access.md) study explores both.
+Choreography and timing remain open.
+
 ## 2026-12-21 — Team board adoption
 
 RoB asked “ok do we have a card for getting this board.yaml in the repo updated correctly so we can use it appropriately yet”.
