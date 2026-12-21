@@ -31,6 +31,13 @@ review. The earlier local trial provides a fixture. Layout at the team
 board’s actual size and browser startup are the largest uncertainties.
 Hosted authorization remains a separate decision within this card.
 
+**Revised remaining-work estimate (2026-12-21; low confidence): 4 hours.**
+
+Covers local styling, responsive sizing and gallery checks after feedback.
+Allow for browser and Kotlin build waits. This assumes Dashboard already
+exposes enough appearance information to the frame. Any required host
+change and the timing of hosted authorization remain uncertain.
+
 ## Goal and constraints
 
 A team looking at a shared dashboard can recognize who is working together
@@ -115,8 +122,24 @@ history. Never embed the secret in client assets, board YAML or screenshots.
 
 ## Plan after reopening
 
-1. Review panel space before enabling the widget on the team board.
-2. Before hosted activation, review the audience and production pins.
+1. Match the player card backgrounds to Dashboard settings. Check what
+   reaches the publisher frame first. Dashboard’s WidgetRequestPanel passes
+   only the resource in config. Compare contrasting board backgrounds with
+   the browser preference held fixed. Check the space around the cards and
+   keep names, empty and unavailable messages legible in both captures.
+   Revisit the package test that currently expects black text on white.
+2. Fit the existing 5×2 slot before considering a board layout change.
+   Use both available height and width when choosing a player card size.
+   Compare the existing 68 px cards with Coupling’s 50, 40, 35 and 25 px
+   examples. Choose the largest readable size that fits. Check the visible
+   panel on the board since the host can clip the frame.
+3. Add before and after views to the local gallery. At 2115×1440 verify
+   the team slot shows names and group boundaries. Resize down and back
+   up without reloading. Compare a narrow trio, a pair with a long name,
+   a solo player and a missing portrait. Keep the larger panel as a control.
+   Review how the publisher page receives the prerelease flag before
+   changing visuals. Preserve current rendering with the flag off.
+4. Before hosted activation, review the audience and production pins.
    Keep the five-field grant and separate bearer configuration under
    operator control. No deployment or private data access in this trial.
 
@@ -587,3 +610,8 @@ rejects an explicitly anonymous grant at startup.
   slot at (0, 8) with both release panels stacked on its right gave
   267 px of frame height and displayed all groups. The long label is
   tight next to Kai. Review this tradeoff before changing board positions.
+
+2026-12-21 — After gallery review, prioritize smaller cards in the
+existing slot and backgrounds that follow Dashboard settings. Keep
+the board positions unchanged. [CPL-134](CPL-134-party-access.md)
+tracks the party access failure design separately.

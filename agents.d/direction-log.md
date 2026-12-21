@@ -9,6 +9,14 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-21 — Current Pairs presentation
+
+Reviewing the team slot and larger gallery example, RoB said
+“the background of the cards should match the dashboard settings” and
+“smaller widget panel availability shoud mean smaller cards - we have lots of pretty readable card size variations available”.
+[CPL-131](work/CPL-131-current-pairs-widget.md) keeps the current slot
+for the next trial. The size thresholds remain open.
+
 ## 2026-12-21 — Party access failure
 
 After reviewing the Current Pairs gallery, RoB said “we should write a card for a better 'no access to party' page - i'm currently imagining a variation on the page loading dancing card animation that emphasizes failure but that can be hashed out on the card”.
