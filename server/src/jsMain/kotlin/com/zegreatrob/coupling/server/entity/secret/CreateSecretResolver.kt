@@ -16,4 +16,4 @@ val createSecretResolver = dispatch(
     toSerializable = { it?.toModel() },
 )
 
-private fun GqlCreateSecretInput.toCommand() = CreateSecretCommand(partyId, description, readOnly ?: false)
+private fun GqlCreateSecretInput.toCommand() = CreateSecretCommand(partyId, description, readOnly ?: false, expiresAt)

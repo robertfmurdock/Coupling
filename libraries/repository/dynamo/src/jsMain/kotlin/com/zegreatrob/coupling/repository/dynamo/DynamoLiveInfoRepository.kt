@@ -2,6 +2,7 @@ package com.zegreatrob.coupling.repository.dynamo
 
 import com.zegreatrob.coupling.model.CouplingConnection
 import com.zegreatrob.coupling.model.party.PartyId
+import com.zegreatrob.coupling.model.party.SecretId
 import com.zegreatrob.coupling.model.user.UserId
 import com.zegreatrob.coupling.repository.LiveInfoRepository
 import kotlinx.coroutines.MainScope
@@ -19,7 +20,7 @@ class DynamoLiveInfoRepository private constructor(override val userId: UserId, 
         queryAllRecords(queryParams(partyId))
             .mapNotNull {
                 it["userPlayer"].unsafeCast<Json>().toPlayer()
-                    ?.let { player -> CouplingConnection(it["id"].toString(), partyId, player) }
+                    ?.let { player -> CouplingConnection(it["id"].toString(), partyId, player, it.secretId()) }
             }.sortedBy { it.connectionId }
     }
 
@@ -32,6 +33,7 @@ class DynamoLiveInfoRepository private constructor(override val userId: UserId, 
                         it["id"].toString(),
                         it["tribeId"].toString().let(::PartyId),
                         player,
+                        it.secretId(),
                     )
                 }
         }
@@ -119,7 +121,10 @@ class DynamoLiveInfoRepository private constructor(override val userId: UserId, 
             )
     }
 
-    private fun CouplingConnection.toDynamoJson() = json(
+    private fun Json.secretId() = getDynamoStringValue("secretId")?.let(::SecretId)
+
+    private fun CouplingConnection.toDynamoJson() = nullFreeJson(
+        "secretId" to secretId?.value?.toString(),
         "entityType" to ENTITY_TYPE,
         "tribeId" to partyId.value.toString(),
         "id" to connectionId,

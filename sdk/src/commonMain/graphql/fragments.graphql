@@ -64,6 +64,7 @@ fragment PartySecret on PartySecret {
     description
     createdTimestamp
     lastUsedTimestamp
+    expiresAt
 }
 
 fragment BoostDetails on BoostDetails {

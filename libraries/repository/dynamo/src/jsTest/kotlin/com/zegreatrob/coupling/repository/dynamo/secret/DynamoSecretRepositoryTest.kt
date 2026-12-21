@@ -36,6 +36,7 @@ class DynamoSecretRepositoryTest {
         record.toSecret()
     } verify { result ->
         result?.readOnly.assertIsEqualTo(false)
+        result?.expiresAt.assertIsEqualTo(null)
     }
 
     @Test

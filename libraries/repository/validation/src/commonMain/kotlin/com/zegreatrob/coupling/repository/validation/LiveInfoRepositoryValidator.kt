@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.repository.validation
 
 import com.zegreatrob.coupling.model.CouplingConnection
+import com.zegreatrob.coupling.model.party.SecretId
 import com.zegreatrob.coupling.repository.LiveInfoRepository
 import com.zegreatrob.coupling.stubmodel.stubPartyId
 import com.zegreatrob.coupling.stubmodel.stubPlayer
@@ -15,7 +16,7 @@ interface LiveInfoRepositoryValidator<R : LiveInfoRepository> : RepositoryValida
         object : ContextMint<R>() {
             val partyId = stubPartyId()
             val connections = listOf(
-                CouplingConnection(Uuid.random().toString(), partyId, stubPlayer()),
+                CouplingConnection(Uuid.random().toString(), partyId, stubPlayer(), SecretId.new()),
                 CouplingConnection(Uuid.random().toString(), partyId, stubPlayer()),
                 CouplingConnection(Uuid.random().toString(), partyId, stubPlayer()),
             ).sortedBy { it.connectionId }
@@ -31,7 +32,7 @@ interface LiveInfoRepositoryValidator<R : LiveInfoRepository> : RepositoryValida
     fun getWillReturnConnection() = repositorySetup.with(
         object : ContextMint<R>() {
             val partyId = stubPartyId()
-            val expectedConnection = CouplingConnection(Uuid.random().toString(), partyId, stubPlayer())
+            val expectedConnection = CouplingConnection(Uuid.random().toString(), partyId, stubPlayer(), SecretId.new())
             val connections = listOf(
                 CouplingConnection(Uuid.random().toString(), partyId, stubPlayer()),
                 expectedConnection,

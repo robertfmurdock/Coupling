@@ -9,4 +9,5 @@ fun PartySecret.toDomain(): Secret = Secret(
     description = description,
     createdTimestamp = createdTimestamp,
     lastUsedTimestamp = lastUsedTimestamp,
+    expiresAt = expiresAt,
 )

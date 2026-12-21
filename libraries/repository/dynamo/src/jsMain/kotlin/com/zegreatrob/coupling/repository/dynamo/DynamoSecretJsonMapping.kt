@@ -26,6 +26,7 @@ interface DynamoSecretJsonMapping : PartyIdDynamoRecordJsonMapping {
         "id" to id.value.toString(),
         "description" to description,
         "readOnly" to readOnly,
+        "expiresAt" to expiresAt?.isoWithMillis(),
         "createdDate" to createdTimestamp.isoWithMillis(),
         "lastUsedTimestamp" to lastUsedTimestamp?.isoWithMillis(),
     )
@@ -34,6 +35,7 @@ interface DynamoSecretJsonMapping : PartyIdDynamoRecordJsonMapping {
         return Secret(
             id = getDynamoStringValue("id")?.let { SecretId(it) } ?: return null,
             description = getDynamoStringValue("description") ?: "",
+            expiresAt = getDynamoDateTimeValue("expiresAt"),
             readOnly = getDynamoBoolValue("readOnly") ?: false,
             createdTimestamp = getDynamoDateTimeValue("createdDate") ?: Instant.DISTANT_PAST,
             lastUsedTimestamp = getDynamoDateTimeValue("lastUsedTimestamp"),

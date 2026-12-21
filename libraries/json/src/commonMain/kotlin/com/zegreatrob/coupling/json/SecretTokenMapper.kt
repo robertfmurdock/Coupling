@@ -8,5 +8,6 @@ fun Pair<Secret, String>.toModel() = GqlSecretToken(
     description = first.description,
     createdTimestamp = first.createdTimestamp,
     lastUsedTimestamp = first.lastUsedTimestamp,
+    expiresAt = first.expiresAt,
     secretToken = second,
 )

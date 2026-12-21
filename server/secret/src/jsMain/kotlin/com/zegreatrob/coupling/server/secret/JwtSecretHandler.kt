@@ -28,21 +28,21 @@ interface JwtSecretHandler :
     override suspend fun createSecret(secret: PartyElement<Secret>) = jwt(
         subject = secret.partyId.value,
         secretId = secret.element.id,
-        exp = null,
+        expiration = { secret.element.expiresAt?.let { setExpirationTime(it.epochSeconds.toDouble()) } },
         audience = if (secret.element.readOnly) readOnlyAudience(secretAudience) else secretAudience,
     )
 
     override suspend fun createSecret(secret: Pair<NotBlankString, SecretId>): String = jwt(
         secret.first,
         secret.second,
-        "2h",
+        expiration = { setExpirationTime("2h") },
     )
 
-    private suspend fun jwt(subject: NotBlankString, secretId: SecretId, exp: String?, audience: String = secretAudience): String = SignJWT(customClaims(secretId))
+    private suspend fun jwt(subject: NotBlankString, secretId: SecretId, expiration: SignJWT.() -> Unit, audience: String = secretAudience): String = SignJWT(customClaims(secretId))
         .setAudience(audience)
         .setSubject(subject.toString())
         .setIssuedAt()
-        .also { if (exp != null) it.setExpirationTime(exp) }
+        .apply(expiration)
         .setIssuer(secretIssuer)
         .setProtectedHeader(unsafeJso { alg = "HS256" })
         .sign(TextEncoder().encode(secretSigningSecret))

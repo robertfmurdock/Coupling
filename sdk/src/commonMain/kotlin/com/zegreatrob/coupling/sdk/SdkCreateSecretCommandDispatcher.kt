@@ -20,6 +20,7 @@ interface SdkCreateSecretCommandDispatcher :
         partyId = command.partyId,
         description = command.description,
         readOnly = Optional.present(command.readOnly),
+        expiresAt = Optional.presentIfNotNull(command.expiresAt),
     )
 }
 
@@ -29,4 +30,5 @@ internal fun CreateSecretMutation.CreateSecret.toDomain(): Pair<Secret, String> 
     description = description,
     createdTimestamp = createdTimestamp,
     lastUsedTimestamp = lastUsedTimestamp,
+    expiresAt = expiresAt,
 ) to secretToken

@@ -8,6 +8,7 @@ data class Secret(
     val createdTimestamp: Instant,
     val lastUsedTimestamp: Instant?,
     val readOnly: Boolean = false,
+    val expiresAt: Instant? = null,
 )
 
 data class SecretUsed(val partyId: PartyId, val secretId: SecretId, val lastUsedTimestamp: Instant)

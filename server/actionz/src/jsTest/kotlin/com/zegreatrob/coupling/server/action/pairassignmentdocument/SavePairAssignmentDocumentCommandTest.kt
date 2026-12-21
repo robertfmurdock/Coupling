@@ -13,6 +13,7 @@ import com.zegreatrob.coupling.model.user.UserId
 import com.zegreatrob.coupling.repository.LiveInfoRepository
 import com.zegreatrob.coupling.repository.discord.DiscordAccessGet
 import com.zegreatrob.coupling.repository.memory.MemoryPartyRepository
+import com.zegreatrob.coupling.repository.memory.MemorySecretRepository
 import com.zegreatrob.coupling.repository.pairassignmentdocument.PairAssignmentDocumentSave
 import com.zegreatrob.coupling.repository.slack.SlackAccessGet
 import com.zegreatrob.coupling.server.action.BroadcastAction
@@ -42,6 +43,7 @@ class SavePairAssignmentDocumentCommandTest {
     @Test
     fun willSendToRepository() = asyncSetup(object : SavePairAssignmentDocumentCommandTestDispatcher, ScopeMint() {
         val party = stubPartyDetails()
+        override val secretRepository = MemorySecretRepository()
         override val liveInfoRepository: LiveInfoRepository get() = TODO("Not yet implemented")
         override suspend fun PartyId.loadConnections(): List<CouplingConnection> = emptyList()
         override val partyRepository = MemoryPartyRepository(UserId("-".toNotBlankString().getOrThrow()), Clock.System)

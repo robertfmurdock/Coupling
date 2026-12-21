@@ -58,13 +58,23 @@ has a separate purpose and keeps its current behavior.
 
 ## Plan
 
-1. Ship optional expiration and its enforcement together through the
-   model, persistence, token handling, GraphQL and SDK. Verify the time
-   boundary and compatibility before offering the choice to users.
-2. Add the optional deadline to Party Secrets creation and show expiration
-   in the list, including entries created through the SDK.
+1. Add the optional deadline to Party Secrets creation and show expiration
+   in the list, including entries created through the SDK. Review the form and list at
+   desktop and narrow widths with active, expired and undated entries.
 
 ## Execution Log
 
 - 2026-12-18 — Planned fixed expiration for temporary access. A team can
   set an end time even when nobody will be available to revoke the secret.
+- 2026-12-21 — The server rounds optional `expiresAt` down to whole JWT
+  seconds before validating, saving and signing. Omitted and legacy values
+  have no deadline. Express checks the signed deadline on HTTP and socket
+  handshakes. Full-access sockets now store the secret ID. Each recipient
+  lookup checks active records when a secret is present. Expired or revoked
+  connections can remain open but lose broadcasts, initial state and incoming
+  updates. Disconnect still removes the record. Read-only sockets remain
+  unsupported. Existing connections without a secret ID keep prior behavior.
+
+## Visual evidence
+
+[Party Secrets before and after](https://github.com/robertfmurdock/Coupling/issues/3545)

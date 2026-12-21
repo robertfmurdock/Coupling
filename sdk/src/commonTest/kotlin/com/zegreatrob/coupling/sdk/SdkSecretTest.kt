@@ -40,6 +40,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class SdkSecretTest {
@@ -47,14 +48,15 @@ class SdkSecretTest {
     private class SecretFixture(val readOnly: Boolean = true) {
         val party = stubPartyDetails()
         val other = stubPartyDetails()
+        val temporaryDeadline = Instant.fromEpochSeconds(Clock.System.now().epochSeconds + 600, 456000000)
         val player = stubPlayer()
         val pairs = stubPairAssignmentDoc()
         lateinit var tokenSdk: DispatcherPipeCannon<CouplingSdkDispatcher>
         lateinit var secret: Secret
 
-        suspend fun issue() {
+        suspend fun issue(expiresAt: Instant? = null) {
             sdk().fire(SavePartyCommand(party))
-            val issued = sdk().fire(CreateSecretCommand(party.id, "reporting", readOnly))!!
+            val issued = sdk().fire(CreateSecretCommand(party.id, "reporting", readOnly, expiresAt))!!
             secret = issued.first
             tokenSdk = couplingSdk({ issued.second }, buildClient(traceId = Uuid.random()))
         }
@@ -64,6 +66,29 @@ class SdkSecretTest {
 
         suspend fun secrets() = sdk().fire(GqlQuery(PartySecretListQuery(party.id)))
             ?.party?.secretList?.map { it.partySecret.toDomain() }
+    }
+
+    @Test
+    fun usePreservesTheIssuedDeadlineToWholeSeconds() = asyncSetup(SecretFixture()) {
+        issue(temporaryDeadline)
+    } exercise {
+        tokenSdk.fire(GqlQuery(PartyDetailsQuery(party.id)))?.party?.partyDetails?.toDomain() to secrets()
+    } verify { (details, stored) ->
+        details.assertIsEqualTo(party)
+        secret.expiresAt.assertIsEqualTo(Instant.fromEpochSeconds(temporaryDeadline.epochSeconds))
+        val used = stored!!.single()
+        used.lastUsedTimestamp.assertIsNotEqualTo(null)
+        used.assertIsEqualTo(secret.copy(lastUsedTimestamp = used.lastUsedTimestamp))
+    }
+
+    @Test
+    fun pastDeadlineCreatesNothing() = asyncSetup(SecretFixture()) {
+        sdk().fire(SavePartyCommand(party))
+    } exercise {
+        sdk().fire(CreateSecretCommand(party.id, "elapsed", expiresAt = Clock.System.now() - 60.seconds)) to secrets()
+    } verify { (issued, stored) ->
+        issued.assertIsEqualTo(null)
+        stored.assertIsEqualTo(emptyList())
     }
 
     @Test
@@ -148,7 +173,7 @@ class SdkSecretTest {
         sdk().fire(CreateSecretCommand(party.id, secretDescription))
     } verify { result ->
         val (secret, token) = result!!
-        secret.assertIsNotEqualTo(null)
+        secret.expiresAt.assertIsEqualTo(null)
         token.assertIsValidToken(party.id)
         sdk().fire(GqlQuery(PartySecretListQuery(party.id)))
             ?.party
@@ -201,7 +226,7 @@ class SdkSecretTest {
         lateinit var token: String
     }) {
         sdk().fire(SavePartyCommand(party))
-        val result = sdk().fire(CreateSecretCommand(party.id, secretDescription, readOnly = true))!!
+        val result = sdk().fire(CreateSecretCommand(party.id, secretDescription, readOnly = true, expiresAt = Clock.System.now() + 600.seconds))!!
         secret = result.first
         token = result.second
     } exercise {

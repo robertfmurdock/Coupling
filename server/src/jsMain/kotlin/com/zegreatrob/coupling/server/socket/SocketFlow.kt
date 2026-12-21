@@ -5,6 +5,7 @@ import com.zegreatrob.coupling.json.fromJsonString
 import com.zegreatrob.coupling.json.toModel
 import com.zegreatrob.coupling.model.PairAssignmentAdjustmentMessage
 import com.zegreatrob.coupling.model.party.PartyId
+import com.zegreatrob.coupling.model.party.SecretId
 import com.zegreatrob.coupling.model.user.UserDetails
 import com.zegreatrob.coupling.model.user.UserId
 import com.zegreatrob.coupling.server.CommandDispatcher
@@ -66,7 +67,8 @@ internal suspend fun connectSocket(request: Request, connectionId: String, commu
     if (request.isAuthenticated != true) return SocketConnectResult.Unauthenticated
     val dispatcher = commandDispatcher(request.user, request.scope, request.traceId, communicator)
     val partyId = PartyId(request.query["partyId"].toString())
-    val (connections, message) = dispatcher.perform(ConnectPartyUserCommand(partyId, connectionId)) ?: return SocketConnectResult.Forbidden
+    val secretId = request.auth?.get("https://zegreatrob.com/secret-id")?.toString()?.let(::SecretId)
+    val (connections, message) = dispatcher.perform(ConnectPartyUserCommand(partyId, connectionId, secretId)) ?: return SocketConnectResult.Forbidden
     dispatcher.perform(BroadcastAction(connections.filterNot { it.connectionId == connectionId }, message))
     return SocketConnectResult.Connected
 }

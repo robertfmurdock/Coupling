@@ -117,6 +117,7 @@ type PartySecret {
     description: String!
     createdTimestamp: DateTimeISO!
     lastUsedTimestamp: DateTimeISO
+    expiresAt: DateTimeISO
     modifyingUserEmail: Email
     timestamp: DateTimeISO!
     isDeleted: Boolean!
@@ -471,6 +472,8 @@ input CreateSecretInput {
     partyId: PartyId!
     description: String!
     readOnly: Boolean
+    """Fixed deadline, rounded down to whole seconds. Omit for no expiration."""
+    expiresAt: DateTimeISO
 }
 
 type SecretToken {
@@ -479,6 +482,7 @@ type SecretToken {
     description: String!,
     createdTimestamp: DateTimeISO!
     lastUsedTimestamp: DateTimeISO
+    expiresAt: DateTimeISO
     secretToken: String!
 }
 

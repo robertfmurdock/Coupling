@@ -4,6 +4,7 @@ import com.zegreatrob.coupling.action.CannonProvider
 import com.zegreatrob.coupling.action.valueOrNull
 import com.zegreatrob.coupling.model.CouplingConnection
 import com.zegreatrob.coupling.model.party.PartyId
+import com.zegreatrob.coupling.model.party.SecretId
 import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.model.player.PlayerId
 import com.zegreatrob.coupling.model.player.defaultPlayer
@@ -16,7 +17,7 @@ import kotools.types.text.toNotBlankString
 import org.kotools.types.ExperimentalKotoolsTypesApi
 
 @ActionMint
-data class ConnectPartyUserCommand(val partyId: PartyId, val connectionId: String) {
+data class ConnectPartyUserCommand(val partyId: PartyId, val connectionId: String, val secretId: SecretId? = null) {
 
     interface Dispatcher<out D> :
         CannonProvider<D>,
@@ -26,7 +27,7 @@ data class ConnectPartyUserCommand(val partyId: PartyId, val connectionId: Strin
 
         suspend fun perform(command: ConnectPartyUserCommand) = with(command) {
             partyId.getAuthorizationData()?.let { (_, players) ->
-                CouplingConnection(connectionId, partyId, userPlayer(players, currentUser.email))
+                CouplingConnection(connectionId, partyId, userPlayer(players, currentUser.email), secretId)
                     .also { it.save() }
                     .let { partyId.loadConnections() }
                     .let { it to couplingSocketMessage(it, null) }
