@@ -65,11 +65,9 @@ The maintainer reviews and executes cloud changes in CloudShell under the
 
 ## Plan
 
-1. Maintainer to review the [sandbox import](../../deploy/endpoints/README.md#sandbox-import-in-cloudshell)
-   and create the IMPORT change set in CloudShell. Inspect the five actions
-   before execution. Keep all routes and leave assets separate.
-2. Compare pre/post snapshots, drift and unchanged update. Repeat sandbox
-   verification and confirm ownership survives an ordinary release.
+1. Maintainer to start [drift detection and the unchanged UPDATE preview](../../deploy/endpoints/README.md#sandbox-import-in-cloudshell).
+   Review both results without executing an update.
+2. Confirm ownership survives the next ordinary application release.
 3. Adopt the remaining agreed resources one stage at a time. Document
    ownership, recovery and the cost outcome. Record any shared resources
    left outside the stack and how to maintain their references.
@@ -125,3 +123,12 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   routing configurations matched the baseline and live sandbox updates
   worked. Clear the empty failed stack before retrying with the ACM-only
   template. SocketDomain still showed the failed stack’s system tags.
+- 2026-12-21 18:35 UTC. Corrected sandbox import reached IMPORT_COMPLETE.
+  All five physical IDs matched the proposal. Cloud Control matched the
+  pre-import configuration except for expected stack tags on both domains.
+  The socket tags now identify the new stack. No endpoints added or removed.
+  Sandbox REST, socket and assets retained DNS and verified hybrid TLS.
+  Health and the Slack callback page returned 200. Fresh sandbox smoke
+  verified live updates and cleanup. Both CLI redirects delivered 1.1.1072
+  and its index loaded. The 1.1.1070 archives retained their original sizes.
+  The application stack update at 17:36 UTC preceded the 18:33 UTC import.

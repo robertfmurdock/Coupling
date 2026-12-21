@@ -4,8 +4,9 @@
 
 In us-east-1, each `coupling-server-<stage>` stack owns the two API IDs
 below (`ApiGatewayRestApi` and `WebsocketsApi`) and their stages. The
-maintainer currently manages the five public resources per stage separately.
-The proposed sandbox stack adopts only those five. Keep DNS, ACM validation
+maintainer manages five public resources per stage separately.
+`coupling-endpoints-sandbox` owns the sandbox resources. Prerelease and
+production remain manual. Keep DNS, ACM validation
 records, shared assets and www under their existing owners.
 
 Names below omit `.zegreatrob.com`. Regional targets and socket API origins

@@ -24,5 +24,5 @@ selectors, rejected the update and triggered rollback. Neither validation
 nor the change set exercised that handler. Checking the number of selector
 keys before execution would have caught the error. The corrected
 [template](../deploy/endpoints/sandbox.json) omits the flag and the
-[runbook](../deploy/endpoints/README.md) checks for ACM alone. A successful
-import still requires live verification.
+[runbook](../deploy/endpoints/README.md) checks for ACM alone. The retry reached
+IMPORT_COMPLETE with unchanged routing and a successful sandbox smoke.
