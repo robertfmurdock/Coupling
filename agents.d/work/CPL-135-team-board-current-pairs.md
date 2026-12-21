@@ -4,6 +4,8 @@
 
 ## Time
 
+**Started:** 2026-12-21 at approximately 16:16 EST (local clock).
+
 **Initial estimate (2026-12-21, low confidence):** 1 day.
 
 [CPL-131](CPL-131-current-pairs-widget.md) provides the widget and local
