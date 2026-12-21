@@ -9,6 +9,15 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-21 — Team board adoption
+
+RoB asked “ok do we have a card for getting this board.yaml in the repo updated correctly so we can use it appropriately yet”.
+I proposed a separate card for production pins, party selection, viewer
+review, credentials and hosted verification. RoB replied “do it”.
+[CPL-135](work/CPL-135-team-board-current-pairs.md) owns hosted adoption.
+[The earlier integration scope](#2026-12-21--current-pairs-integration-scope)
+keeps the local trial and presentation work on CPL-131.
+
 ## 2026-12-21 — Current Pairs presentation
 
 Reviewing the team slot and larger gallery example, RoB said
