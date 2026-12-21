@@ -8,6 +8,7 @@ import com.zegreatrob.coupling.model.party.Secret
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.react.css
+import kotlinx.coroutines.delay
 import react.Props
 import react.dom.html.ReactHTML.div
 import react.dom.html.ReactHTML.h2
@@ -18,9 +19,13 @@ import react.dom.html.ReactHTML.td
 import react.dom.html.ReactHTML.th
 import react.dom.html.ReactHTML.thead
 import react.dom.html.ReactHTML.tr
+import react.useEffect
+import react.useState
 import web.cssom.Display
 import web.cssom.flex
 import web.cssom.number
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 
 external interface SecretViewProps : Props {
     @Suppress("INLINE_CLASS_IN_EXTERNAL_DECLARATION_WARNING")
@@ -28,6 +33,7 @@ external interface SecretViewProps : Props {
     var secrets: List<Secret>
     var dispatcher: DispatchFunc<DeleteSecretCommand.Dispatcher>
     var reload: () -> Unit
+    var showExpiration: Boolean?
 }
 
 @ReactFunc
@@ -56,7 +62,10 @@ val SecretView by nfc<SecretViewProps> { props ->
                     props.secrets.forEachIndexed { index, secret ->
                         tr {
                             td { +"$index" }
-                            td { +secret.id.value.toString() }
+                            td {
+                                +secret.id.value.toString()
+                                if (props.showExpiration == true) SecretExpiration(secret)
+                            }
                             td { +secret.description }
                             td { +if (secret.readOnly) "Read-only" else "Full access" }
                             td { +(secret.lastUsedTimestamp?.format() ?: "Never used.") }
@@ -72,6 +81,33 @@ val SecretView by nfc<SecretViewProps> { props ->
                     }
                 }
             }
+        }
+    }
+}
+
+external interface SecretExpirationProps : Props {
+    var secret: Secret
+}
+
+@ReactFunc
+val SecretExpiration by nfc<SecretExpirationProps> { props ->
+    val deadline = props.secret.expiresAt
+    var now by useState { Clock.System.now() }
+    useEffect(deadline) {
+        var current = Clock.System.now()
+        now = current
+        while (deadline != null && current < deadline) {
+            delay(minOf(deadline - current, 1.days))
+            current = Clock.System.now()
+            now = current
+        }
+    }
+    div {
+        if (deadline == null) {
+            +"No expiration"
+        } else {
+            val status = if (deadline <= now) "Expired" else "Expires"
+            +"$status ${deadline.toString().removeSuffix("Z").replace('T', ' ')} UTC"
         }
     }
 }

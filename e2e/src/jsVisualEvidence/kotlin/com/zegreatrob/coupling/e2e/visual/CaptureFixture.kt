@@ -76,7 +76,7 @@ private suspend fun capturePartyEvidence(
 }
 
 private val secretsPartyTemplate = PartyDetails(
-    id = PartyId("visual-evidence-party-secrets-v1"),
+    id = PartyId("visual-evidence-party-secrets-v2"),
     name = "Example team",
     animationEnabled = false,
 )
@@ -84,12 +84,14 @@ private val secretsPartyTemplate = PartyDetails(
 private suspend fun preparePartySecrets(partyId: PartyId) {
     val sdk = sdk()
     sdk.fire(CreateSecretCommand(partyId, "Automation"))
-    sdk.fire(CreateSecretCommand(partyId, "Reporting", readOnly = true))
+    sdk.fire(CreateSecretCommand(partyId, "Reporting", readOnly = true, expiresAt = Instant.parse("2040-06-15T13:45:00Z")))
     WebdriverBrowser.setUrl("https://localhost/")
     TestLogin.login {
         WebdriverBrowser.setLocation("/${partyId.value}/secrets/")
         WebdriverBrowser.waitUntil({
-            TestingLibraryBrowser.getByText("Automation").isDisplayed() && TestingLibraryBrowser.getByText("Reporting").isDisplayed()
+            TestingLibraryBrowser.getByText("Automation").isDisplayed() &&
+                TestingLibraryBrowser.getByText("Reporting").isDisplayed() &&
+                TestingLibraryBrowser.getByText("Expires 2040-06-15 13:45:00 UTC").isDisplayed()
         }, timeout = 30000, timeoutMessage = "Party secrets did not become ready")
     }
     awaitVisualReadiness()

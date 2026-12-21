@@ -23,8 +23,9 @@ Each capture uses a unique party ID and keeps the same fixture data and
 manifest seed across runs. The helper removes the owned party after capture,
 including when preparation or capture fails.
 
-The Party Secrets fixture loads a disposable party with full and read-only
-credentials. It captures the list and creation form without revealing tokens.
+The Party Secrets fixture loads a disposable party with undated full access
+and a read-only credential expiring in June 2040. It captures the list and
+creation form without revealing tokens.
 
 The Developer settings fixture authenticates with the E2E test account, clears only
 the app-owned client-log namespace for a stable status count, and frames the

@@ -33,7 +33,7 @@ val demoCallouts = mapOf(
 )
 
 private val fixtureSeeds = mapOf(
-    PARTY_SECRETS_FIXTURE to "party-secrets-v1",
+    PARTY_SECRETS_FIXTURE to "party-secrets-v2",
     CAPTURE_FIXTURE to CAPTURE_SEED,
     PARTICIPATION_FIXTURE to PARTICIPATION_SEED,
     PARTICIPATION_TABLE_FIXTURE to PARTICIPATION_SEED,
@@ -182,7 +182,7 @@ suspend fun finishEvidence(path: String, exitCode: Int): EvidenceManifest {
 fun captureRequest() = CaptureRequest(captureEnv("COUPLING_CAPTURE_FIXTURE"), captureEnv("COUPLING_CAPTURE_LABEL"), captureEnv("COUPLING_CAPTURE_VIEWPORT"))
 
 private fun fixtureConditions(fixture: String) = when (fixture) {
-    PARTY_SECRETS_FIXTURE -> listOf("Disposable party with full and read-only secrets loaded from the server. Token values are never displayed.")
+    PARTY_SECRETS_FIXTURE -> listOf("Disposable party with undated full access and read-only access expiring in June 2040 loaded from the server. Token values are never displayed.")
 
     CAPTURE_FIXTURE -> listOf(
         "Fixed contribution IDs, dates, authors and cycle times; animations and external avatars disabled",
