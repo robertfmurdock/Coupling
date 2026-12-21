@@ -65,8 +65,7 @@ The maintainer reviews and executes cloud changes in CloudShell under the
 
 ## Plan
 
-1. Check production drift and the unchanged UPDATE preview.
-2. Confirm endpoint ownership after the next ordinary application release.
+1. Confirm endpoint ownership after the next ordinary application release.
 
 ## Execution log
 
@@ -162,3 +161,8 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   Temporarily targeting the disposable fixture at production verified
   authenticated presence, assignment broadcasts, reconnect and cleanup.
   Restored sandbox targets.
+- 2026-12-21 18:56 UTC. Production drift detection reported IN_SYNC for
+  both mappings, the socket domain and distribution. Direct readback
+  matched all five post-import records, including the REST domain.
+  The unchanged UPDATE preview found no changes. All three application
+  stacks last updated at 17:36 UTC, before endpoint adoption.
