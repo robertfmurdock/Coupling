@@ -14,3 +14,13 @@ commitment. When direction changes, link back to the earlier entry.
 After the [CPL-130 prerelease review](work_completed/CPL-130-expiring-party-secrets.md),
 RoB said “ok i approve promoting to release”. This approves removing the
 Party Secrets expiration gate under the [contribution protocol](../AGENTS.md#contribution-protocol).
+
+## 2026-12-21 — Endpoint deployment scope
+
+The initial [CPL-133 plan](work/CPL-133-ENDPOINT_DEPLOYMENT.md) offered
+a stage selector. RoB said “i actually don't want to select the environment.
+i can't imagine a situation where i wouldn't want / need to update them all”.
+When I proposed sequential verification gates, RoB clarified “remember
+these environments don't represent promotion”. Include every environment
+in one run and preserve [independent configurations](context/ARCHITECTURE_CANONICAL.md#build-and-deployment).
+CPL-133 proposes a combined approval with independent parallel updates.

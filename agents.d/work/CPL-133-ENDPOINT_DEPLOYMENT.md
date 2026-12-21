@@ -12,26 +12,30 @@ we can scope change set execution across stages.
 
 ## Goal and constraints
 
-Let a maintainer update one existing [endpoint stack](../../deploy/endpoints/README.md)
-from master without uploading files to CloudShell. Preserve the separation
-from application releases established by
+Let a maintainer update all three [endpoint stacks](../../deploy/endpoints/README.md)
+from master in one run without choosing a stage or uploading files.
+Preserve the separation from application releases established by
 [CPL-124](CPL-124-PUBLIC_ENDPOINT_INFRASTRUCTURE.md).
 Keep import and recovery manual. Leave CouplingDeploy unchanged.
 
 ## Feature flow
 
-1. Maintainer runs a dedicated workflow on master and selects sandbox,
-   prerelease or prod. Gradle selects the matching versioned template
-   and existing stack. Never use an import manifest for an update.
-2. A preview job creates an UPDATE change set. Show the commit, stage,
-   stack, change set ARN and property changes in the job summary. End
-   cleanly on a confirmed empty diff. Fail on other errors, removal or
-   replacement of a public resource.
-3. A maintainer reviews the preview and approves the protected deployment
-   job. Recheck the target and execute only the reviewed ARN. Stop if the
-   plan is stale or unavailable. Never regenerate a plan after approval.
-4. Report stack status, compare IDs and settings and check the affected
-   routes. Leave the previous template available for reviewed rollback.
+1. A maintainer starts the workflow on master with no stage input.
+   Gradle pairs each existing stack with its own template from the same
+   commit. Never use import manifests for updates.
+2. Preview sandbox, prerelease and prod before any execution. Show one
+   summary with the commit, each stack, its UPDATE change set ARN and
+   property changes or confirmed no changes. Block the whole run on
+   preview errors, removals or replacements. If all three are unchanged,
+   finish successfully without requesting approval.
+3. One approval covers the combined preview. Dispatch changed stacks
+   in parallel. Each job checks its own target and reviewed ARN, applies
+   that change set and verifies IDs, settings and routes. Never regenerate
+   a plan after approval. The [environments](../context/ARCHITECTURE_CANONICAL.md#build-and-deployment)
+   are independent configurations of the same release.
+4. A stale plan or execution failure fails that job and the overall run.
+   Let other jobs finish independently. Report each outcome for recovery
+   or a fresh preview. Keep previous templates for reviewed rollback.
 
 ## Plan
 
@@ -42,18 +46,20 @@ Keep import and recovery manual. Leave CouplingDeploy unchanged.
    the execution environment to master and required reviewers. Confirm
    whether the maintainer should be able to approve their own dispatch.
    Document owner setup, permission boundaries and recovery.
-3. Verify in sandbox before extending to the other stages. Use a real,
-   owner-approved change for the execution path. No artificial live edit.
+3. Exercise the complete rollout with the next owner-approved change.
+   Use fixtures for partial failures and stages with no changes.
 
 ## Acceptance evidence
 
 - Ordinary pushes and pull requests cannot deploy endpoints. Preview
   credentials cannot execute changes or obtain execution credentials.
-- Prove unchanged, failed, replacement, rejected, stale and wrong-stage
-  plans cannot reach execution. Check concurrent requests for one stack.
-- Show that approval executes the displayed ARN, preserves physical IDs
-  and reports deployment failure or rollback. Compare live routes and
-  settings after the sandbox update. Record any untested path.
+- Cover all unchanged, mixed and all changed previews. Confirm one
+  approval covers exactly the displayed changes. A bad
+  preview in any stage must prevent all execution.
+- Check rejection, overlapping runs, stale ARNs and mismatched stacks.
+  Verify that no stage waits for another stage to succeed and that
+  one failure cannot cancel sibling jobs. Report all outcomes and any
+  untested live path.
 
 ## Execution log
 
