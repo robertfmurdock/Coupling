@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.38.0/board-config.schema.json
+# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.44.1/board-config.prerelease.schema.json
 
 auth:
   issuer: https://zegreatrob.us.auth0.com/
@@ -271,3 +271,25 @@ boards:
             url: https://registry.npmjs.org/@continuous-excellence%2Ftestmints-js/latest
             json_path: $.version
             link: https://www.npmjs.com/package/@continuous-excellence/testmints-js
+      - id: current-pairs
+        type: widget-request
+        label: Current Pairs
+        density: compact
+        position: { x: 0, y: 10, w: 5, h: 4 }
+        request_widget:
+          integrity: sha256-PZ9qdbF7KpRVJD+DfzpcGBucBAE0bmWgHcTgdQ204TU=
+          resource: unconfigured
+          endpoint: https://prerelease.coupling.zegreatrob.com/api/graphql
+          manifest: |
+            {
+              "widget": {
+                "mode": "page",
+                "url": "https://prerelease.coupling.zegreatrob.com/widgets/current-pairs/1.1.1068/index.html",
+                "integrity": "sha256-yNjhER+hxRm+XIVT5eeAjmVmM+fFT6RxaEjZpqmJcGk=",
+                "security_policy": {
+                  "url": "https://prerelease.coupling.zegreatrob.com/widgets/current-pairs/1.1.1068/security.txt",
+                  "integrity": "sha256-ucH1aUyewFzr5V3UjFM5oQINN7F8OmCjhf/2U28WGvY="
+                }
+              },
+              "disclosure": "full-json"
+            }

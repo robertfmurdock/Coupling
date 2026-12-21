@@ -52,6 +52,8 @@ tasks {
         bootstrapConfig.set(dashboardBootstrapManifest)
         parametersFile.set(dashboardParametersFile)
         credentialsParameterArn.set(dashboardCredentialsParameterArn)
+        // All authenticated viewers on the existing Auth0 audience. Review changes independently of board.yaml.
+        approvedViewerPolicy.set("v1:sha256:3175d6def4550e5f1724702a7ed160bf2303f8f04a58452bfc22f6ccab27e35a")
         dependsOn(":kotlinNpmInstall")
     }
     val dashboardPackage = register<NodeExec>("dashboardPackage") {
@@ -59,6 +61,7 @@ tasks {
         description = "Packages the Ze Great Team dashboard Lambda release."
         setup(project)
         nodeCommand.set("ze-great-dashboard-aws")
+        environment("ENABLE_PRERELEASE_FEATURES", "true")
         arguments.set(dashboardParametersFile.zip(releaseDirectory) { parameters, release -> listOf(
             "package",
             "--board-config", boardConfig.asFile.absolutePath,

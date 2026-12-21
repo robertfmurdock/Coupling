@@ -43,6 +43,9 @@ abstract class DashboardApplicationParametersTask : DefaultTask() {
     @get:Input
     abstract val credentialsParameterArn: Property<String>
 
+    @get:Input
+    abstract val approvedViewerPolicy: Property<String>
+
     @get:Internal
     abstract val nodeExecPath: Property<String>
 
@@ -74,7 +77,11 @@ abstract class DashboardApplicationParametersTask : DefaultTask() {
 
         @Suppress("UNCHECKED_CAST")
         val parameters = JsonSlurper().parse(output) as MutableList<MutableMap<String, Any?>>
-        parameters.removeIf { it["ParameterKey"] == "SecretReference" }
+        parameters.removeIf { it["ParameterKey"] == "SecretReference" || it["ParameterKey"] == "ApprovedViewerPolicy" }
+        parameters += mutableMapOf(
+            "ParameterKey" to "ApprovedViewerPolicy",
+            "ParameterValue" to approvedViewerPolicy.get(),
+        )
         credentialsParameterArn.orNull
             ?.trim()
             ?.takeIf(String::isNotEmpty)
