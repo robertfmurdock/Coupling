@@ -31,7 +31,7 @@ const html = `<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src '${pin(importMap)}' '${pin(bootstrap)}' ${root}shared/assets/; style-src 'unsafe-inline'; img-src https://avatars.githubusercontent.com">
 <meta name="referrer" content="no-referrer">
 <title>Current pairs</title>
-<style>body { margin: 0; color: white }</style>
+<style>body { margin: 0; color: black; background: white }</style>
 <script type="importmap">${importMap}</script>
 <main></main>
 <script type="module">${bootstrap}</script>

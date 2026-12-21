@@ -115,10 +115,8 @@ history. Never embed the secret in client assets, board YAML or screenshots.
 
 ## Plan after reopening
 
-1. Fix invisible empty and unavailable messages in new packages. Capture
-   before and after states and compare layouts locally.
-2. Review panel space before enabling the widget on the team board.
-3. Before hosted activation, review the audience and production pins.
+1. Review panel space before enabling the widget on the team board.
+2. Before hosted activation, review the audience and production pins.
    Keep the five-field grant and separate bearer configuration under
    operator control. No deployment or private data access in this trial.
 
@@ -571,3 +569,21 @@ rejects an explicitly anonymous grant at startup.
   network sources offline the frame measured 845×112 for 176 px of
   content. Expanded panel captures used a 1120×610 viewport. These
   observations are local and do not verify hosted authorization.
+
+### 2026-12-21 — Make status messages visible in new widget releases
+
+- RoB approved the contrast fix. The generated page now pairs a white
+  background with black text. The [built-page test](../../client/widget/current-pairs.test.mjs#L99)
+  checks computed colors. Earlier assertions only looked for text in
+  the DOM and missed the white-on-white result. The HTML change updates
+  the manifest pin. Previously published pages retain their original bytes.
+- Chromium captures with Dashboard 0.45.2 showed “Pairs unavailable”
+  after anonymous, wrong-party and revoked reads and “No current pairs”
+  for an authorized empty party. After a new read-only secret the cards
+  reappeared. Local captures are under `build/CPL-131/` and stay local
+  at the owner’s request. The publisher URLs served local release files,
+  the issuer was simulated and unrelated board sources were offline.
+- At 2115×1440 the existing 5×2 slot hid the names. A local-only 5×4
+  slot at (0, 8) with both release panels stacked on its right gave
+  267 px of frame height and displayed all groups. The long label is
+  tight next to Kai. Review this tradeoff before changing board positions.

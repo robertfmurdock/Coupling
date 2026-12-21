@@ -17,6 +17,9 @@ Keep the upgrade, visual trial and remaining integration decisions on
 [CPL-131](work/CPL-131-current-pairs-widget.md) under the
 [reopening guidance](context/WORK_CLOSEOUT.md#archived-cards-and-reopening).
 The live board remains unconfigured pending an audience decision.
+After seeing that empty and unavailable messages inherited white text on
+white, RoB approved “Yes, fix it and capture before and after” for newly
+built widget pages. The pinned live page stays unchanged.
 
 ## 2026-12-21 — Party Secret expiration
 
