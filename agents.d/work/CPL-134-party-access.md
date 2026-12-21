@@ -23,14 +23,15 @@ publisher page opens.
 
 ## Feature flow
 
-1. Show the existing dancing cards while the request is pending.
-2. On confirmed denial, explain that access is unavailable. Explore a
-   variation where the dancers miss a step and come to rest. Decide the
-   choreography and copy with RoB. The still frame and text must work alone.
-3. Offer a way back to an accessible party list where available. Check
-   what a viewer can do in an embedded panel before offering an action.
-4. A successful subsequent visit shows current data. Clear previous
-   party details immediately when access is lost.
+1. A signed-in party link opens Current Pairs. With prerelease enabled,
+   show the two cards and progress while the query runs.
+2. For a null party or a failed read, immediately show “We couldn’t open
+   this party” and “My parties” linking to `/parties/`. No denial-specific
+   signal exists. Keep the text neutral and clear prior party details.
+3. Finish three turns, bump, then leave Rob twitching and Autumn upright.
+   Offer pause and resume. Skip motion when disabled.
+4. A present party uses the normal board even without a rotation. Leave
+   the widget, other routes and flag-off behavior unchanged.
 
 ## Acceptance evidence
 
@@ -44,12 +45,10 @@ publisher page opens.
 
 ## Plan
 
-1. Review the local study with RoB. Decide scope, wording, movement
-   and destination before implementation. Proposal below.
-2. Capture the signed-in baseline at 375 px and desktop width. Test the
-   selected transitions at the page boundary, implement behind the flag
-   and capture both flag states. Check native keyboard navigation and
-   reduced motion. Seek owner approval before promotion.
+1. Review the running prerelease result with RoB. Promotion requires
+   separate approval. Keep the flag until then.
+2. Publish visual evidence when authorized, then complete closeout after
+   promotion and review.
 
 ## Execution log
 
@@ -69,7 +68,8 @@ Keep the normal board for a present party without a rotation. Leave other
 routes and the shared default alone.
 
 The local study at `build/CPL-134/index.html` pairs CPL-131 captures with
-a mock page. The first version had a single turn and a short stumble. Show the message and link immediately.
+a mock page. The first version had a single turn and a short stumble.
+Show the message and link immediately.
 Skip movement when disabled. The mock destination and simulated DOM checks
 do not establish application navigation or browser rendering. Build cleanup
 can remove the study.
@@ -87,3 +87,23 @@ offers pause and a static reduced-motion view. The longer loading time
 is for review only. Never delay recovery to complete a spin.
 Local `build/CPL-134/motion.mp4` illustrates the same choreography with
 a separate rendering. Native browser review remains open.
+
+2026-12-21 — RoB approved implementation of the revised study. Current
+Pairs supplies optional feedback to `CouplingQuery` so a nested null and
+a failed read both reach the recovery view. A fast result previously cut
+the dance short in the first implementation. Now only the dancers wait
+for the turns. The local portraits remain distinct with external avatars
+disabled. The browser suite loads the production animation rules to
+verify pause and reduced motion.
+
+## Visual evidence
+
+Local Playwright captures in `build/CPL-134/` at 375×760 and 1100×760
+use the width suffix on `before`, `loading`, `impact`, `after`, `reduced`
+and `empty` PNGs. The baseline overrides the client flag off. The local
+server supplies the enabled configuration. Tab and Enter reached the
+party list. Emulated reduced motion produced no running dance.
+`current-pairs.mp4` (480×680) shows the application after a simulated
+null response on a disposable party. The prior name cleared and the
+next real read restored the empty board (`restored.png`). This checks
+revisits, not live revocation notifications. No external uploads yet.
