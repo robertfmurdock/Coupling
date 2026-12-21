@@ -11,22 +11,22 @@ class CurrentPairsPageTest {
     @Test
     fun approvedFilesStayOnTheRequestedRelease() {
         for (file in listOf("index.html", "security.txt")) {
-            currentPairsSource("$path/$file", assets, enabled = true)
+            currentPairsSource("$path/$file", assets)
                 .assertIsEqualTo("https://assets.example/coupling/1.2.3/widgets/current-pairs/$file")
         }
     }
 
     @Test
-    fun disabledAndRetiredPagesHaveNoSource() {
-        assertNull(currentPairsSource("$path/index.html", assets, enabled = false))
-        assertNull(currentPairsSource("$path/index.html", assets, enabled = true, retired = setOf("1.2.3")))
+    fun missingAssetsAndRetiredPagesHaveNoSource() {
+        assertNull(currentPairsSource("$path/index.html", assets = null))
+        assertNull(currentPairsSource("$path/index.html", assets, retired = setOf("1.2.3")))
     }
 
     @Test
     fun onlyReleaseFilesCanBeLoaded() {
         for (file in listOf("grants.json", "../index.html", "%2e%2e/index.html", "index.html/extra")) {
-            assertNull(currentPairsSource("$path/$file", assets, enabled = true))
+            assertNull(currentPairsSource("$path/$file", assets))
         }
-        assertNull(currentPairsSource("/widgets/current-pairs/latest/index.html", assets, enabled = true))
+        assertNull(currentPairsSource("/widgets/current-pairs/latest/index.html", assets))
     }
 }

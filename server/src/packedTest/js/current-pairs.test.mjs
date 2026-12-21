@@ -13,7 +13,7 @@ async function listen(server) {
     return 'http://127.0.0.1:' + server.address().port
 }
 
-test('the prerelease route preserves pinned bytes and restricts framing to Dashboard', async () => {
+test('the route preserves pinned bytes and restricts framing to Dashboard with prerelease features off', async () => {
     const files = [
         ['index.html', 'text/html', '<main>Pairs – café</main>\n'],
         ['security.txt', 'text/plain', 'Current Pairs\n'],
@@ -26,6 +26,7 @@ test('the prerelease route preserves pinned bytes and restricts framing to Dashb
     })
     Object.assign(process.env, require('../../../deploy/config.local.json'), {
         STAGE: 'local',
+        ENABLE_PRERELEASE_FEATURES: 'false',
         DISABLE_LOGGING: 'true',
         CLIENT_ASSETS_URL: await listen(assets) + '/coupling/shared',
     })

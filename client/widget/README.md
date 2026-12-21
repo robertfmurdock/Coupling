@@ -11,15 +11,14 @@ one version and review upgrades together. Local output may be newer.
 
 ## Serving the page
 
-The prerelease server serves the exact reviewed HTML and policy bytes at
-`https://prerelease.coupling.zegreatrob.com/widgets/current-pairs/<client-version>/`
+The production server serves the exact reviewed HTML and policy bytes at
+`https://coupling.zegreatrob.com/widgets/current-pairs/<client-version>/`
 under the filenames `index.html` and `security.txt`. It allows only
 `https://dashboard.zegreatrob.com` to verify them and frame the page.
-Both servers need `ENABLE_PRERELEASE_FEATURES=true`. The page uses the
-existing client CDN permission for the prerelease origin. No wildcard
-CORS or per-widget script copies are needed.
+Coupling serves the page with either value of `ENABLE_PRERELEASE_FEATURES`.
+Dashboard still requires its own prerelease flag for request widgets.
 
-We trust the same publisher as the signed-in prerelease application.
+We trust the same publisher as the signed-in production application.
 Available browser storage may include Auth0 credentials. The widget
 does not use them. Dashboard checks one HTML download before navigating
 the frame. Review the publisher and the page's network restrictions as
@@ -50,14 +49,18 @@ import map and check that every loaded module is pinned.
 
 ## Prepare a restricted board
 
+Boards pinned to a prerelease package keep their original origin and
+endpoint. To switch to production, review the new manifest and grant
+together and use a production party ID and dedicated read-only secret.
+
 1. Verify the HTML and statement at the manifest URLs and every script
    in the HTML import map. Check the exact `page_origin` in the grant.
    Keep the manifest's final newline when copying it. The pin covers it.
 2. Copy `board.yaml` and `grants.json` outside the build directory. Replace
    the example schema URL, issuer, client ID, audience and authorized group
    with settings for your restricted dashboard. Set the same explicit party
-   ID in both resource fields. Check the exact prerelease GraphQL endpoint
-   in both files. Never put a bearer in either file.
+   ID in both resource fields. Verify that both files use
+   `https://coupling.zegreatrob.com/api/graphql`. Never put a bearer in either file.
 3. With Dashboard tools 0.43.0 installed, run
    `ENABLE_PRERELEASE_FEATURES=true npx ze-great-dashboard-tools validate --viewer-policy --board-config /path/to/board.yaml`.
    Check membership with the identity provider. Everyone admitted to this

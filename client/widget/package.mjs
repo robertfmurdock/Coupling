@@ -19,7 +19,7 @@ for (const [file, {name}] of graph) {
 const importMap = JSON.stringify({imports, integrity: hashes})
 const bootstrap = readFileSync('page.mjs', 'utf8')
 const policy = readFileSync('security.txt')
-const origin = 'https://prerelease.coupling.zegreatrob.com'
+const origin = 'https://coupling.zegreatrob.com'
 const base = origin + '/widgets/current-pairs/' + version + '/'
 const endpoint = origin + '/api/graphql'
 const resource = 'replace-with-party-id'

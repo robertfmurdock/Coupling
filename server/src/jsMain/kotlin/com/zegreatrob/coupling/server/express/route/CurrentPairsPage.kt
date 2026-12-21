@@ -13,17 +13,16 @@ private val retiredVersions = emptySet<String>()
 internal fun currentPairsSource(
     path: String,
     assets: String?,
-    enabled: Boolean,
     retired: Set<String> = retiredVersions,
 ): String? {
-    if (!enabled || assets == null) return null
+    if (assets == null) return null
     val (version, file) = releaseFile.matchEntire(path)?.destructured ?: return null
     if (version in retired) return null
     return "${assets.removeSuffix("/shared")}/$version/widgets/current-pairs/$file"
 }
 
 fun currentPairsPage(): Handler = { request, response, _ ->
-    val url = currentPairsSource(request.path, Config.clientAssetsUrl, Config.prereleaseMode)
+    val url = currentPairsSource(request.path, Config.clientAssetsUrl)
     response.setHeader("Cache-Control", "no-store")
     if (url == null) {
         response.sendStatus(404)

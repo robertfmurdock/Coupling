@@ -19,7 +19,7 @@ test('the operator pin covers the manifest and every published file', () => {
     const assets = process.env.VITE_ASSETS
     const index = readFileSync(join(assets, '..', 'index.html'), 'utf8')
     const [, version] = index.match(/window\['clientVersion'\] = "([^"]+)"/)
-    const root = 'https://prerelease.coupling.zegreatrob.com/widgets/current-pairs/' + version + '/'
+    const root = 'https://coupling.zegreatrob.com/widgets/current-pairs/' + version + '/'
     assert.equal(widget.security_policy.url, root + 'security.txt')
     assert.equal(widget.security_policy.integrity, pin(read('security.txt')))
     assert.equal(widget.url, root + 'index.html')
@@ -44,6 +44,7 @@ test('the board embeds the exact reviewed bytes and matches the server grant', (
     const manifest = board.split('manifest: |\n')[1].replace(/^ {12}/gm, '')
     assert.equal(manifest, read('manifest.json').toString())
     const [grant] = JSON.parse(read('grants.json'))
+    assert.equal(grant.endpoint, 'https://coupling.zegreatrob.com/api/graphql')
     assert.equal(grant.integrity, pin(manifest))
     for (const key of ['endpoint', 'resource', 'integrity']) {
         assert.ok(board.includes('          ' + key + ': ' + grant[key] + '\n'))
