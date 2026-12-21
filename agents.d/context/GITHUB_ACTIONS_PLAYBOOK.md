@@ -5,7 +5,9 @@ Use this playbook when adding or changing GitHub Actions workflows.
 ## Core Principle
 - Keep workflow YAML thin and declarative.
 - Put durable logic in repository-owned automation (`./gradlew` tasks) so it can run locally and in CI.
-- Treat GitHub Actions as an orchestrator, not the primary implementation surface.
+- Actions selects runners, permissions and GitHub integrations. Follow
+  [Build scheduling](GRADLE_PLAYBOOK.md#build-scheduling) when deciding which
+  Gradle invocations the workflow needs.
 
 ## Design Rules
 - Prefer `run: ./gradlew <task>` over multi-line shell scripts in workflow steps.

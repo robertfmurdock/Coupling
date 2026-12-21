@@ -21,6 +21,20 @@ failures caused by the agent's execution environment, see the
     `coupling-plugins/gradle/libs.versions.toml`)
 - Document impacted modules up front.
 
+## Build Scheduling
+
+Let Gradle schedule related work in one task graph. Extend an existing
+lifecycle task where possible. When one task consumes another's files, wire
+the producer's output provider to the consumer's input. Keep independent
+branches free to run and verify a failed prerequisite blocks its consumers.
+
+Before adding another Gradle invocation, trace the whole workflow, including
+scripts that launch builds. Name the constraint requiring a separate invocation
+and what crosses the boundary. A version needed at configuration time, a
+different runner or credential isolation can justify a split. Separate log
+headings and convenient retry commands alone don't require separate builds.
+Preserve failure reporting and credential boundaries when combining work.
+
 ## Source of Truth Conventions
 - Keep dependency versions in version catalog files unless an existing exception
   pattern already exists.

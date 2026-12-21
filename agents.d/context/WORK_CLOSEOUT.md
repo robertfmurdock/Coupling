@@ -76,10 +76,15 @@ application layers, in the same outside-in order:
 | CI and automation | Event → workflow job → Gradle entry point → side effect or gate result |
 | Infrastructure and policy | Change owner → applied resource → enforced behavior → readback |
 | Refactor | Caller → changed boundary → collaborators, plus the tests showing behavior held |
-| Investigation | Question → evidence source → measurement → finding → decision or follow-up |
+| Investigation | Intent → question → evidence → finding and limits → usable outcome |
 
 For a refactor or investigation, the test walkthrough becomes an evidence
 walkthrough: the check or measurement behind each claim.
+
+For an [investigation](WORK_CHECKLIST.md#investigations), link the delivered
+result and verify its audience can use it without reading the archived card.
+The investigation can close with the question answered and adoption still
+undecided.
 
 - **Release state.** For user-visible changes, answer “What will users see
   with `ENABLE_PRERELEASE_FEATURES` disabled?” Link to code or a test that

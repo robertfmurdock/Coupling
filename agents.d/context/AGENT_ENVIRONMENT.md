@@ -1,9 +1,25 @@
 # Agent Execution Environment
 
-Read when a task needs AWS access or resources, or when a Gradle, AWS or browser
-command fails in a way the change didn't cause: a missing executable, expired
-credentials, or a browser that won't start. The [Gradle playbook](GRADLE_PLAYBOOK.md)
+Read before release rehearsals, when a task needs AWS access or resources,
+or when a Gradle, AWS or browser command fails for environmental reasons
+such as a missing executable, expired credentials or a browser that won't
+start. The [Gradle playbook](GRADLE_PLAYBOOK.md)
 owns build logic.
+
+## Release rehearsals
+
+Permission to rehearse covers simulation only. Trace the selected tasks and
+subprocesses to every external write, including tags, registry uploads and
+deployments. Prefer inspecting the graph or exercising local packaging alone.
+Before exercising delivery code, exclude live credentials and independently
+block writes to real destinations. Verify both controls before the first run.
+
+A temporary checkout can inherit publishing credentials from Gradle user
+home or the environment. `--offline` leaves custom upload clients able to
+send requests. Mocking one destination leaves the others reachable. If you
+cannot establish isolation, limit verification to the safe steps and report
+which paths remain untested. The [cloud rule](../../AGENTS.md#commands-and-constraints)
+applies throughout.
 
 ## AWS Parameters and Provisioning
 

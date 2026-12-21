@@ -64,6 +64,8 @@ smallest implementation, ownership, and data flow. Use concise prose or a
 diagram when useful. Continue after these updates within the agreed scope.
 Resolve material ambiguity or scope changes with the user.
 
+Consider [recurring verification time](agents.d/context/TESTING.md#verification-time)
+when planning a slice that changes tests, fixtures or build work.
 Run focused checks during red–green–refactor, then `./gradlew check` and review the
 complete slice before committing. Commit passing tests and implementation together
 before starting the next slice. Preserve existing behavior unless intentionally
@@ -72,7 +74,15 @@ failing tests for documentation, mechanical edits, or behavior-preserving refact
 Build, packaging and release wiring that changes what ships is behavior, not a
 mechanical edit.
 Report validation results and gaps; do not call an unverified slice release-safe.
-Pushing and releasing require the user's authorization.
+After a review fix, read the final diff through its callers. Ask what the fix
+itself could break and which input and assertion would expose it. Repeat the
+affected reviews and validate the revised tree before committing or archiving.
+
+Pushing and releasing require the user's authorization. Before rehearsing a
+release or deployment, [isolate external writes](agents.d/context/AGENT_ENVIRONMENT.md#release-rehearsals).
+
+Surface consequential errors in agent judgment promptly and record them in the
+[failure log](agents.d/failure-log.md) before handoff, even if already corrected.
 
 Use a [work card](agents.d/context/WORK_CHECKLIST.md) for multi-commit features or
 handoffs. Keep the feature flow and brief plan aligned as the design evolves.

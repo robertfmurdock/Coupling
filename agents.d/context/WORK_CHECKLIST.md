@@ -114,7 +114,9 @@ before the first commit; it is neither card elapsed time nor focused effort. See
 
 ## Define Done and Plan the Slices
 
-- **Goal and constraints:** outcome, scope, and compatibility requirements.
+- **Goal and constraints:** who will use the outcome, what it enables, scope
+  and compatibility requirements. For [investigations](#investigations),
+  identify the decision the evidence will inform.
 - **Feature flow:** illustrate how the application layers turn a caller's intent
   into an observable outcome. Name the command or query, where applicable, and
   show what crosses each boundary. Mark where the card ends, any future wiring,
@@ -189,6 +191,23 @@ environment rollout steps or introduce environment-specific feature configuratio
 - These reviews run again on the whole change at closeout; see the
   [whole-change refactor pass](WORK_CLOSEOUT.md#whole-change-refactor-pass).
 
+## Investigations
+
+State the larger intent, the open question and who owns the decision. Separate
+required behavior from cases used to explore the problem. Identify where the
+intended audience will use the result, such as an existing design document,
+a reproducible example or a follow-up card with enough context to act.
+
+Check the original constraints before interpreting results. Distinguish
+observations, inferences and limits. When weighing a demonstrated failure
+against an assumed cost, label the assumption and explain which priority
+drives the answer. If the answer changes under another plausible priority,
+show how or resolve the ambiguity with the owner.
+
+In the card and handoff, distinguish findings from requested recommendations.
+Tie advice to the agreed criteria. Record adoption as a decision only when
+the decision owner has authorized it.
+
 ## Keep the Writing Focused
 
 Write for the next contributor deciding what to build, why, and how to know it
@@ -211,9 +230,9 @@ Include an exact revision in a card or tracked log only when it helps reproduce
 evidence or explains a decision that depends on that revision. Use the evidence
 issue or run when it already holds that information. Skip follow-up commits
 whose sole purpose is to add the SHA of a commit that already contains the work.
-Card-only commits that record evidence, decisions or closeout are normal. Push
-them like any other commit; releases are cheap, so don't hold or batch them to
-avoid triggering one.
+Card-only commits that record evidence, decisions or closeout follow the same
+[push authorization](../../AGENTS.md#contribution-protocol) as other commits.
+Once authorized, don't batch them solely to avoid triggering a release.
 Keep each contract or evidence requirement in one place; avoid repeating it in
 the goal, plan and acceptance list. Keep execution log entries focused on
 outcomes, decisions and evidence that matter to the story. Omit routine activity,

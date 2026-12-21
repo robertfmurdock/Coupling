@@ -12,6 +12,10 @@ or wrapping a script in a Gradle task does not by itself justify permanent code.
 - Reuse existing application paths, test suites, Gradle tasks and external tools
   first. Extend the owner of the behavior rather than creating a parallel runner,
   configuration path, fixture framework or reporting subsystem.
+- If a proposed experiment checks behavior we intend to preserve, start with
+  a focused test at the [owning boundary](TESTING.md#choosing-a-test-boundary).
+  Use temporary probes for open questions, design comparisons or measurements.
+  Capture any regression worth guarding against in a lasting test.
 - Keep one-off probes and experimental scripts in temporary locations outside
   tracked source. Retain concise findings, sanitized evidence, conditions and
   limitations. Remove experimental source and wiring before the slice is committed;

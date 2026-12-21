@@ -27,7 +27,28 @@ uncertain, use a small reversible fault grounded in a plausible regression, conf
 the intended assertion fails, then restore and rerun. Avoid repeated fault checks
 that add no evidence. Prior results do not replace the current full-suite gate.
 
+## Verification Time
+
+When planning a change, estimate the extra work each contributor and CI run
+will incur. Count repeated setup and waits across fixture callers, browser
+scenarios and Kotlin targets. Choose the cheapest boundary that still catches
+the regression. If the cost could be substantial, state how you'll measure it.
+
+For changes that could affect runtime, save comparable timings before
+overwriting reports. During review, inspect
+affected cases in `build/test-results/<task>/TEST-*.xml` and check which
+build tasks now run on each push. Cached results supply no fresh timings.
+Without a baseline, compare absolute times with nearby cases. Remove avoidable
+slowdowns before committing. If a material cost remains, show the owner the
+measured impact, what it proves and the alternatives for a decision.
+
 ## Choosing a Test Boundary
+
+Treat hard setup, extensive mocks and real waits as design feedback. Ask what
+each proves. If they only reach a decision, consider separating that decision
+from orchestration and testing it directly. Keep integration coverage for the
+interaction itself. Prefer a controlled clock or a bounded wait for an
+observable event over a fixed delay.
 
 Choose the narrowest boundary that observes the behavior; add broader coverage
 when the contract crosses it:

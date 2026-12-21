@@ -8,6 +8,7 @@ available before any build runs; edit Markdown directly without regeneration.
 
 | Document | When to read | Owns |
 | --- | --- | --- |
+| [Agent failure log](../failure-log.md) | Reporting a consequential error in agent judgment | Inclusion criteria, incident evidence and corrections |
 | [Architecture](ARCHITECTURE_CANONICAL.md) | Ownership or cross-module design | Module boundaries and system-specific paths |
 | [Testing](TESTING.md) | Behavior changes or test edits | Test-first development, TestMints, scenario design |
 | [Browser and UI testing](TESTING_BROWSER.md) | Rendered UI, client interaction or accessibility, browser/E2E suites, browser performance, or a browser that fails to start | UI suite choice, browser and visual evidence, E2E diagnostics |
@@ -16,7 +17,7 @@ available before any build runs; edit Markdown directly without regeneration.
 | [Examples](FEW_SHOT_CODE_STYLE.md) | A production style decision needs illustration | Illustrative patterns; verify against current code |
 | [GraphQL](PLAYBOOK_GRAPHQL.md) | Schema, operation, or mutation changes | Cross-layer synchronization and validation recipe |
 | [Gradle](GRADLE_PLAYBOOK.md) | Build/dependency/automation edits or build failures | Build conventions, task wiring, cache policy |
-| [Agent execution environment](AGENT_ENVIRONMENT.md) | A task needs AWS access or resources, or a Gradle, AWS or browser command fails in a way the change didn't cause | AWS parameters and provisioning, SSO and daemon diagnosis, sandboxed browser runs |
+| [Agent execution environment](AGENT_ENVIRONMENT.md) | Release rehearsals, AWS access or resources, or environmental Gradle, AWS or browser failures | Write isolation, AWS parameters and provisioning, SSO and daemon diagnosis, sandboxed browser runs |
 | [Tooling purpose and lifetime](TOOLING_LIFETIME.md) | Adding, expanding or retaining a script, harness, fixture framework or automation | When tooling is justified, temporary experiments, removal |
 | [GitHub Actions](GITHUB_ACTIONS_PLAYBOOK.md) | Workflow edits | CI orchestration and safety gates |
 | [Work cards](WORK_CHECKLIST.md) | Multi-commit work or handoffs | Safe slice planning and durable progress |
