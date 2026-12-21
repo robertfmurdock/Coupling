@@ -65,12 +65,11 @@ The maintainer reviews and executes cloud changes in CloudShell under the
 
 ## Plan
 
-1. Maintainer to start [drift detection and the unchanged UPDATE preview](../../deploy/endpoints/README.md#sandbox-import-in-cloudshell).
-   Review both results without executing an update.
-2. Confirm ownership survives the next ordinary application release.
-3. Adopt the remaining agreed resources one stage at a time. Document
-   ownership, recovery and the cost outcome. Record any shared resources
-   left outside the stack and how to maintain their references.
+1. Confirm sandbox ownership after the next ordinary application release.
+2. Review the [prerelease template](../../deploy/endpoints/prerelease.json)
+   and [manifest](../../deploy/endpoints/prerelease-import.json) against a
+   fresh snapshot. Maintainer to propose the prerelease import in CloudShell.
+3. Repeat ownership, route, drift and unchanged update checks before production.
 
 ## Execution log
 
@@ -132,3 +131,9 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   verified live updates and cleanup. Both CLI redirects delivered 1.1.1072
   and its index loaded. The 1.1.1070 archives retained their original sizes.
   The application stack update at 17:36 UTC preceded the 18:33 UTC import.
+- 2026-12-21 18:36 UTC. Sandbox drift detection completed IN_SYNC for
+  both mappings, socket domain and distribution. The omitted REST domain
+  matched directly through Cloud Control. The unchanged UPDATE preview
+  failed specifically because there were no changes. Nothing to execute.
+  Prerelease files preserve its HTTP/3 support, PriceClass_100, origin ID
+  and Name tag. All explicit properties matched live records. No import yet.
