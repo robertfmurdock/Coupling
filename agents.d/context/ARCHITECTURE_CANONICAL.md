@@ -82,10 +82,12 @@ template and the local Express Compose image. The build-tool Node pin in
 `.node-version` is independent. The Lambda handlers keep their
 `serverless-http` adapter and exported names.
 
-The [public endpoint stacks](../../deploy/endpoints/README.md#update-public-endpoints)
-use a separate manual master workflow. `:deploy:endpoints` previews all
-three together and applies approved changes independently. Keep these
-tasks and credentials out of the application release graph.
+The [manual infrastructure workflow](../../deploy/endpoints/README.md#update-aws-infrastructure)
+defaults to all three endpoint stacks and both existing dashboard bootstrap
+stacks. One administrator review covers the selected changes. Apply
+endpoint updates independently and dashboard core before GitHub OIDC.
+Keep initial provisioning manual. Keep these tasks and administrator
+credentials out of the application release graph.
 
 ### Published release artifacts
 

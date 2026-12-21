@@ -1,4 +1,4 @@
-name: Review and apply endpoint updates
+name: Review and apply infrastructure updates
 
 on:
   workflow_call:
@@ -15,12 +15,21 @@ jobs:
       github.ref == 'refs/heads/master' &&
       github.run_attempt == '1'
     runs-on: ubuntu-22.04
-    environment: endpoint-preview
+    environment: infrastructure-preview
     outputs:
-      plans: ${{ steps.preview.outputs.plans }}
+      plans: ${{ steps.preview.outputs.plans || '[]' }}
+      dashboard: ${{ steps.dashboard.outputs.plans || '[]' }}
     steps:
       - name: Verify exact dispatch workflow path
-        run: test "$GITHUB_WORKFLOW_REF" = 'robertfmurdock/Coupling/.github/workflows/deploy-endpoints.yml@refs/heads/master'
+        run: test "$GITHUB_WORKFLOW_REF" = 'robertfmurdock/Coupling/.github/workflows/deploy-infrastructure.yml@refs/heads/master'
+      - name: Check selected scope
+        env:
+          SCOPE: ${{ github.event.inputs.scope }}
+        run: |
+          case "$SCOPE" in
+            'All infrastructure'|'Public endpoints'|'Dashboard infrastructure') ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -30,15 +39,19 @@ jobs:
           java-version-file: .java-version
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::174159267544:role/CouplingEndpointPreview
+          role-to-assume: arn:aws:iam::174159267544:role/CouplingInfrastructurePreview
           role-session-name: preview-${{ github.run_id }}
           aws-region: us-east-1
       - id: preview
+        if: github.event.inputs.scope != 'Dashboard infrastructure'
         run: ./gradlew :deploy:endpoints:previewEndpoints --no-build-cache
+      - id: dashboard
+        if: github.event.inputs.scope != 'Public endpoints'
+        run: ./gradlew :deploy:dashboard:previewDashboardBootstrap --no-build-cache
       - uses: actions/upload-artifact@v7
         with:
-          name: previous-endpoints-${{ github.sha }}
-          path: deploy/endpoints/build/previous/*.json
+          name: previous-infrastructure-${{ github.sha }}
+          path: deploy/*/build/previous/*
           if-no-files-found: error
           retention-days: 90
 
@@ -46,7 +59,7 @@ jobs:
     needs: preview
     if: github.run_attempt == '1' && needs.preview.result == 'success' && needs.preview.outputs.plans != '[]'
     runs-on: ubuntu-22.04
-    environment: endpoint-execution
+    environment: infrastructure-execution
     strategy:
       fail-fast: false
       matrix:
@@ -58,7 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
-            jq -e 'any(.[]; .state == "approved" and any(.environments[]; .name == "endpoint-execution"))'
+            jq -e 'any(.[]; .state == "approved" and any(.environments[]; .name == "infrastructure-execution"))'
         shell: bash
       - uses: actions/checkout@v7
         with:
@@ -112,3 +125,10 @@ jobs:
           ENDPOINT_STAGE: ${{ matrix.stage }}
           ENDPOINT_ARN: ${{ matrix.arn }}
           ENDPOINT_STACK_ID: ${{ matrix.stackId }}
+
+  dashboard:
+    needs: preview
+    if: github.run_attempt == '1' && needs.preview.result == 'success' && needs.preview.outputs.dashboard != '[]'
+    uses: ./.github/workflows/dashboard-bootstrap-update.yml
+    with:
+      plans: ${{ needs.preview.outputs.dashboard }}

@@ -1,0 +1,28 @@
+name: Update AWS infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Infrastructure to review and update
+        required: true
+        type: choice
+        default: All infrastructure
+        options:
+          - All infrastructure
+          - Public endpoints
+          - Dashboard infrastructure
+
+concurrency:
+  group: coupling-infrastructure
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+
+jobs:
+  infrastructure:
+    if: github.ref == 'refs/heads/master' && github.run_attempt == '1'
+    uses: ./.github/workflows/infrastructure-update.yml

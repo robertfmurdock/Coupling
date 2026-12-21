@@ -37,3 +37,11 @@ short-lived credentials and maintainer-run setup under the
 For [CPL-133](work/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB chose “Allow
 self-approval after reviewing the preview”. Keep the required review
 and let an eligible maintainer approve their own dispatch.
+
+## 2026-12-21 — Default to all infrastructure
+
+For [CPL-133](work/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB allowed a scope
+selector but wants the default to include everything so neither group
+falls behind. Use a dedicated, approval-gated administrator role for
+updates to existing dashboard bootstrap stacks only. Keep routine
+deployment separate.

@@ -1,3 +1,5 @@
+import com.zegreatrob.coupling.plugins.deploy.ApplyDashboardBootstrapTask
+import com.zegreatrob.coupling.plugins.deploy.PreviewDashboardBootstrapTask
 import com.zegreatrob.coupling.plugins.js.npmConstrained
 import com.zegreatrob.coupling.plugins.dashboard.DashboardApplicationParametersTask
 import com.zegreatrob.coupling.plugins.dashboard.setup
@@ -266,6 +268,21 @@ tasks {
         group = "deployment"
         description = "Captures bootstrap stacks, preserves parameters, and generates both UPDATE change sets for review."
         dependsOn(generateCoreBootstrapUpdateChangeSet, generateGithubOidcBootstrapUpdateChangeSet)
+    }
+    register<PreviewDashboardBootstrapTask>("previewDashboardBootstrap") {
+        group = "deployment"
+        description = "Previews both existing dashboard bootstrap stacks using preserved parameters."
+        core.set(generateCoreBootstrapUpdateChangeSet.flatMap { it.outputFile })
+        adapter.set(generateGithubOidcBootstrapUpdateChangeSet.flatMap { it.outputFile })
+        manifest.set(dashboardBootstrapManifest)
+        backups.set(layout.buildDirectory.dir("previous"))
+    }
+    val applyDashboardBootstrap = register<ApplyDashboardBootstrapTask>("applyDashboardBootstrap") {
+        group = "deployment"
+        description = "Applies the approved core and GitHub OIDC change sets in dependency order."
+    }
+    dashboardBootstrapCheck.configure {
+        mustRunAfter(applyDashboardBootstrap)
     }
     register("dashboardBootstrapRevalidate") {
         group = "verification"

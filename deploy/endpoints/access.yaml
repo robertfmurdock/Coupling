@@ -1,10 +1,10 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Manual public endpoint update roles for Coupling
+Description: Manual infrastructure update roles for Coupling
 Resources:
   Preview:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: CouplingEndpointPreview
+      RoleName: CouplingInfrastructurePreview
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
@@ -17,13 +17,13 @@ Resources:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
                 token.actions.githubusercontent.com:repository_id: '18269766'
                 token.actions.githubusercontent.com:ref: refs/heads/master
-                token.actions.githubusercontent.com:job_workflow_ref: robertfmurdock/Coupling/.github/workflows/endpoint-update.yml@refs/heads/master
-                token.actions.githubusercontent.com:environment: endpoint-preview
+                token.actions.githubusercontent.com:job_workflow_ref: robertfmurdock/Coupling/.github/workflows/infrastructure-update.yml@refs/heads/master
+                token.actions.githubusercontent.com:environment: infrastructure-preview
                 token.actions.githubusercontent.com:sub:
-                  - repo:robertfmurdock/Coupling:environment:endpoint-preview
-                  - repo:robertfmurdock@6215634/Coupling@18269766:environment:endpoint-preview
+                  - repo:robertfmurdock/Coupling:environment:infrastructure-preview
+                  - repo:robertfmurdock@6215634/Coupling@18269766:environment:infrastructure-preview
       Policies:
-        - PolicyName: EndpointPreview
+        - PolicyName: InfrastructurePreview
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
@@ -49,6 +49,27 @@ Resources:
                   'Null':
                     cloudformation:RoleArn: 'true'
                     cloudformation:TemplateUrl: 'true'
+              - Effect: Allow
+                Action:
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:GetTemplate
+                Resource:
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-bootstrap/6f27f2a0-9d8b-11f1-a4a9-0affe75977b7
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-github-bootstrap/bdba3c70-9d8b-11f1-a870-0afffb51535d
+              - Effect: Allow
+                Action: cloudformation:CreateChangeSet
+                Resource:
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-bootstrap/6f27f2a0-9d8b-11f1-a4a9-0affe75977b7
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-github-bootstrap/bdba3c70-9d8b-11f1-a870-0afffb51535d
+                Condition:
+                  StringLike:
+                    cloudformation:ChangeSetName:
+                      - bootstrap-*
+                      - arn:aws:cloudformation:us-east-1:174159267544:changeSet/bootstrap-*/*
+                  'Null':
+                    cloudformation:RoleArn: 'true'
+                    cloudformation:TemplateUrl: 'true'
   Execution:
     Type: AWS::IAM::Role
     Properties:
@@ -65,11 +86,11 @@ Resources:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
                 token.actions.githubusercontent.com:repository_id: '18269766'
                 token.actions.githubusercontent.com:ref: refs/heads/master
-                token.actions.githubusercontent.com:job_workflow_ref: robertfmurdock/Coupling/.github/workflows/endpoint-update.yml@refs/heads/master
-                token.actions.githubusercontent.com:environment: endpoint-execution
+                token.actions.githubusercontent.com:job_workflow_ref: robertfmurdock/Coupling/.github/workflows/infrastructure-update.yml@refs/heads/master
+                token.actions.githubusercontent.com:environment: infrastructure-execution
                 token.actions.githubusercontent.com:sub:
-                  - repo:robertfmurdock/Coupling:environment:endpoint-execution
-                  - repo:robertfmurdock@6215634/Coupling@18269766:environment:endpoint-execution
+                  - repo:robertfmurdock/Coupling:environment:infrastructure-execution
+                  - repo:robertfmurdock@6215634/Coupling@18269766:environment:infrastructure-execution
       Policies:
         - PolicyName: EndpointExecution
           PolicyDocument:
@@ -135,4 +156,83 @@ Resources:
                 Resource: '*'
                 Condition:
                   StringNotEquals:
+                    aws:CalledViaFirst: cloudformation.amazonaws.com
+  DashboardBootstrapUpdate:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: CouplingDashboardBootstrapUpdate
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: arn:aws:iam::174159267544:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:repository_id: '18269766'
+                token.actions.githubusercontent.com:ref: refs/heads/master
+                token.actions.githubusercontent.com:job_workflow_ref: robertfmurdock/Coupling/.github/workflows/dashboard-bootstrap-update.yml@refs/heads/master
+                token.actions.githubusercontent.com:environment: infrastructure-execution
+                token.actions.githubusercontent.com:sub:
+                  - repo:robertfmurdock/Coupling:environment:infrastructure-execution
+                  - repo:robertfmurdock@6215634/Coupling@18269766:environment:infrastructure-execution
+      Policies:
+        - PolicyName: DashboardBootstrapUpdate
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:DescribeStacks
+                  - cloudformation:ListStackResources
+                Resource:
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-bootstrap/6f27f2a0-9d8b-11f1-a4a9-0affe75977b7
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-github-bootstrap/bdba3c70-9d8b-11f1-a870-0afffb51535d
+              - Effect: Allow
+                Action: cloudformation:ExecuteChangeSet
+                Resource:
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-bootstrap/6f27f2a0-9d8b-11f1-a4a9-0affe75977b7
+                  - arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-github-bootstrap/bdba3c70-9d8b-11f1-a870-0afffb51535d
+                Condition:
+                  StringLike:
+                    cloudformation:ChangeSetName:
+                      - bootstrap-*
+                      - arn:aws:cloudformation:us-east-1:174159267544:changeSet/bootstrap-*/*
+              - Effect: Allow
+                Action:
+                  - iam:GetRole
+                  - iam:GetRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:ListRoleTags
+                  - iam:ListAttachedRolePolicies
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:UpdateAssumeRolePolicy
+                  - iam:UpdateRole
+                  - iam:UpdateRoleDescription
+                Resource:
+                  - arn:aws:iam::174159267544:role/ze-great-team-dashboard-execution
+                  - arn:aws:iam::174159267544:role/ze-great-team-dashboard-github-deploy
+                Condition:
+                  StringEquals:
+                    aws:CalledViaFirst: cloudformation.amazonaws.com
+              - Effect: Allow
+                Action:
+                  - s3:GetBucketPolicy
+                  - s3:PutBucketPolicy
+                  - s3:GetBucketPublicAccessBlock
+                  - s3:PutBucketPublicAccessBlock
+                  - s3:GetBucketOwnershipControls
+                  - s3:PutBucketOwnershipControls
+                  - s3:GetEncryptionConfiguration
+                  - s3:PutEncryptionConfiguration
+                  - s3:GetBucketLocation
+                  - s3:GetBucketTagging
+                  - s3:ListBucket
+                Resource: arn:aws:s3:::coupling-ze-great-dashboard-artifacts
+                Condition:
+                  StringEquals:
                     aws:CalledViaFirst: cloudformation.amazonaws.com

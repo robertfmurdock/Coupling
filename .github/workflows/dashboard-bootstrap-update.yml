@@ -1,0 +1,84 @@
+name: Apply reviewed dashboard bootstrap
+
+on:
+  workflow_call:
+    inputs:
+      plans:
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+
+jobs:
+  bootstrap:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/master' &&
+      github.event.inputs.scope != 'Public endpoints' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-22.04
+    environment: infrastructure-execution
+    steps:
+      - name: Verify exact dispatch workflow path
+        run: test "$GITHUB_WORKFLOW_REF" = 'robertfmurdock/Coupling/.github/workflows/deploy-infrastructure.yml@refs/heads/master'
+      - name: Require a recorded approval for this dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
+            jq -e 'any(.[]; .state == "approved" and any(.environments[]; .name == "infrastructure-execution"))'
+        shell: bash
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version-file: .java-version
+      - name: Scope the administrator session to the reviewed change sets
+        id: reviewed
+        env:
+          PLANS: ${{ inputs.plans }}
+        shell: bash
+        run: |
+          jq -cr '"stacks=\(map(.stackId))", "names=\(map(.arn, (.arn | split("/")[1])))"' <<< "$PLANS" >> "$GITHUB_OUTPUT"
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::174159267544:role/CouplingDashboardBootstrapUpdate
+          role-session-name: bootstrap-${{ github.run_id }}
+          aws-region: us-east-1
+          # The session can only narrow the dedicated role's permissions.
+          inline-session-policy: >-
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "NotAction": "cloudformation:ExecuteChangeSet",
+                  "Resource": [
+                    "arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-bootstrap/6f27f2a0-9d8b-11f1-a4a9-0affe75977b7",
+                    "arn:aws:cloudformation:us-east-1:174159267544:stack/ze-great-team-dashboard-github-bootstrap/bdba3c70-9d8b-11f1-a870-0afffb51535d",
+                    "arn:aws:iam::174159267544:role/ze-great-team-dashboard-execution",
+                    "arn:aws:iam::174159267544:role/ze-great-team-dashboard-github-deploy",
+                    "arn:aws:s3:::coupling-ze-great-dashboard-artifacts"
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "cloudformation:ExecuteChangeSet",
+                  "Resource": ${{ steps.reviewed.outputs.stacks }},
+                  "Condition": {
+                    "StringEquals": {
+                      "cloudformation:ChangeSetName": ${{ steps.reviewed.outputs.names }}
+                    }
+                  }
+                }
+              ]
+            }
+      - name: Apply reviewed bootstrap changes and check deployed contracts
+        run: ./gradlew :deploy:dashboard:applyDashboardBootstrap :deploy:dashboard:dashboardBootstrapRevalidate --no-build-cache
+        env:
+          BOOTSTRAP_PLANS: ${{ inputs.plans }}

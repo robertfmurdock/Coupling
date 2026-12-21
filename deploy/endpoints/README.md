@@ -83,21 +83,26 @@ cookies or query strings. The three forwarded CORS headers also vary the
 cache key. Dropping them risks reusing a response across origins or
 preflight requests. No measured saving justifies a behavior change.
 
-## Update public endpoints
+## Update AWS infrastructure
 
-The [manual dispatch](../../.github/workflows/deploy-endpoints.yml) calls
-[endpoint-update](../../.github/workflows/endpoint-update.yml) from the
-same master commit. Leave application releases, CouplingDeploy, import
+The [manual dispatch](../../.github/workflows/deploy-infrastructure.yml) calls
+[infrastructure-update](../../.github/workflows/infrastructure-update.yml) from the
+same master commit. **All infrastructure** is the default. It includes
+all three public endpoint stacks and both existing dashboard bootstrap
+stacks. Use **Public endpoints** or **Dashboard infrastructure** only to
+isolate a problem. Return to the full preview to catch any missed updates.
+The dashboard application, gateway and workflow access stack are outside
+these five targets. Leave application releases, CouplingDeploy, import
 and incident recovery separate. Keep these templates public and free of
 secrets. Summaries show property values and the previous stack templates
 are downloadable for 90 days.
 
 ### One-time owner setup
 
-1. In GitHub Settings → Environments create `endpoint-preview` and
-   `endpoint-execution`. Restrict both to the selected branch `master`
+1. In GitHub Settings → Environments create `infrastructure-preview` and
+   `infrastructure-execution`. Restrict both to the selected branch `master`
    with no tag rule. Leave preview automatic. For execution require a
-   maintainer reviewer, include the dispatching maintainer among eligible
+   reviewer authorized to administer dashboard IAM, include the dispatching maintainer among eligible
    reviewers, leave **Prevent self-review** off and disable administrator
    bypass. No AWS secrets are needed. Protect changes to master, including
    workflow files, Gradle code and actions. These run with job credentials.
@@ -113,29 +118,29 @@ cd Coupling/deploy/endpoints
 git rev-parse HEAD
 aws sts get-caller-identity
 aws iam get-open-id-connect-provider --open-id-connect-provider-arn arn:aws:iam::174159267544:oidc-provider/token.actions.githubusercontent.com
-for stage in sandbox prerelease prod; do
-  aws cloudformation describe-stacks --stack-name "coupling-endpoints-$stage" \
+for stack in coupling-endpoints-{sandbox,prerelease,prod} ze-great-team-dashboard-{bootstrap,github-bootstrap}; do
+  aws cloudformation describe-stacks --stack-name "$stack" \
     --query 'Stacks[0].[StackId,RoleARN,StackStatus]'
 done
 cat access.yaml
 ```
 
 Stop if any stack has a service role, a different ID or an update in
-progress. Provision only the two workflow roles.
+progress. Provision only the three workflow roles.
 
 ```bash
 test "$(aws sts get-caller-identity --query Account --output text)" = 174159267544 &&
-  aws cloudformation deploy --stack-name coupling-endpoint-access \
+  aws cloudformation deploy --stack-name coupling-infrastructure-access \
     --template-file access.yaml --capabilities CAPABILITY_NAMED_IAM
-for phase in Preview Execution; do
-  role="CouplingEndpoint$phase"
+for phase in InfrastructurePreview EndpointExecution DashboardBootstrapUpdate; do
+  role="Coupling$phase"
   aws iam get-role --role-name "$role" --query Role.AssumeRolePolicyDocument
-  aws iam get-role-policy --role-name "$role" --policy-name "Endpoint$phase"
+  aws iam get-role-policy --role-name "$role" --policy-name "$phase"
   aws iam list-attached-role-policies --role-name "$role"
 done
 ```
 
-Both [trust policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html)
+The [trust policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html)
 bind repository ID, master ref, reusable workflow path and environment.
 The reusable job checks the exact caller path before checkout or AWS
 authentication. The separate preview environment also avoids the ordinary
@@ -145,8 +150,9 @@ role. Execution requires an [approved deployment](https://docs.github.com/en/act
 and checks the [run review history](https://docs.github.com/en/rest/actions/workflow-runs#get-the-review-history-for-a-workflow-run)
 before requesting AWS credentials.
 
-IAM limits [execution](https://docs.aws.amazon.com/service-authorization/latest/reference/list_cloudformation.html)
-to the three existing stack IDs and endpoint change set prefix. Each matrix job requests a narrower session
+For public endpoints, IAM limits [execution](https://docs.aws.amazon.com/service-authorization/latest/reference/list_cloudformation.html)
+to the three stack IDs and endpoint change set prefix. Each matrix job
+requests a narrower session
 policy for one stack and change set. Gradle rechecks the exact ARN, run
 attempt, stage and stack within that scope.
 The execution role can read Cloud Control in us-east-1 (GetResource
@@ -156,29 +162,48 @@ resources. API Gateway patches and distribution updates require
 Check provider permissions on the first rollout. Investigate denied
 operations individually before expanding permissions.
 
+The [dashboard administrator job](../../.github/workflows/dashboard-bootstrap-update.yml)
+has a separate workflow identity. Its role can execute updates only on
+the two existing bootstrap stack IDs. Its session restricts execution to
+the reviewed plans. CloudFormation can update the artifact bucket and
+the two dashboard roles. Review every trust and inline policy change as
+an administrator. A policy change could grant the ordinary application
+deployment more authority. This role cannot directly update its own
+permissions. Initial provisioning, migration, replacements and recovery
+remain administrator operations in CloudShell.
+
 ### Review and recover
 
-Run **Deploy public endpoints** on master. Use a fresh dispatch for each
+Run **Update AWS infrastructure** on master. Use a fresh dispatch for each
 attempt. Concurrent dispatches queue behind the active run and GitHub
 may supersede older pending runs. Pause manual edits during the review.
-The first unchanged run should show all three UPDATE ARNs with no
+The first unchanged run should show five UPDATE ARNs with no
 approval. A preview failure blocks every stage. For changes, check the
 commit, ARNs and property details together. Reject unexpected changes.
-Approve `endpoint-execution` once after all changed jobs are waiting.
-Rejection stops execution. Each changed job applies its reviewed ARN,
+Approve `infrastructure-execution` once after all changed jobs are waiting.
+Rejection stops execution. Each endpoint job applies its reviewed ARN,
 compares physical IDs, checks declared properties and both root mappings,
 then requests REST health. Confirm authenticated live updates separately
 using the sandbox smoke below. Inspect each job even if one fails.
 
+Dashboard preview consumes the installed package templates and preserves
+deployed parameters using the [dashboard manifest](../dashboard/bootstrap.json).
+For a template revision change, review and commit the manifest produced by
+`./gradlew :deploy:dashboard:dashboardBootstrapUpgrade` before dispatch.
+The dashboard job applies core before GitHub OIDC and checks the bootstrap
+contracts afterwards. If core fails or its shared outputs change, stop
+and preview again. Review the previous templates and active parameters
+before any manual dashboard rollback. Keep administrator recovery access
+independent of the two dashboard roles.
+
 On failure or cancellation, allow in-flight CloudFormation operations
-to settle. Use the following in CloudShell with the affected stage and
+to settle. Use the following in CloudShell with the full affected stack name and
 the exact ARN from the summary.
 
 ```bash
 export AWS_REGION=us-east-1 AWS_PAGER=""
-read -rp 'Stage: ' stage
+read -rp 'Stack name: ' stack
 read -rp 'Reviewed change set ARN: ' arn
-stack="coupling-endpoints-$stage"
 aws cloudformation describe-change-set --stack-name "$stack" --change-set-name "$arn" --include-property-values
 aws cloudformation describe-stack-events --stack-name "$stack" --max-items 20
 aws cloudformation list-stack-resources --stack-name "$stack"
@@ -186,7 +211,7 @@ aws cloudformation list-stack-resources --stack-name "$stack"
 
 Compare with the baseline and the run's previous templates. Resolve any
 rollback failures manually. For stale plans dispatch again. To roll back
-a successful update, restore only the affected stage files from the
+a successful endpoint update, restore only the affected stage files from the
 artifact in a reviewed master change, retain working certificates and
 preview all three again. Clean up abandoned plans after checking that the
 run is finished and the ARN is unused.
@@ -202,12 +227,12 @@ protections and the shared OIDC provider.
 ```bash
 export AWS_REGION=us-east-1 AWS_PAGER=""
 test "$(aws sts get-caller-identity --query Account --output text)" = 174159267544 &&
-  aws cloudformation delete-stack --stack-name coupling-endpoint-access &&
-  aws cloudformation wait stack-delete-complete --stack-name coupling-endpoint-access
+  aws cloudformation delete-stack --stack-name coupling-infrastructure-access &&
+  aws cloudformation wait stack-delete-complete --stack-name coupling-infrastructure-access
 ```
 
 For offline decision tests with an in-memory AWS CLI substitute, run
-`./gradlew :coupling-plugins:test --tests '*EndpointDeploymentTest'`.
+`./gradlew :coupling-plugins:test --tests '*EndpointDeploymentTest' --tests '*DashboardBootstrapTest'`.
 The workflow tasks themselves perform live writes.
 
 ## Import one stage in CloudShell
@@ -315,5 +340,5 @@ Check ownership and snapshots again after an ordinary release.
 For later changes, read API IDs from the application stack as above.
 Keep the socket mapping and execute-api origin in sync. Check ACM ARNs
 against the regional domains and CloudFront viewer before changing a
-certificate. Use the [combined preview](#update-public-endpoints) for updates.
+certificate. Use the [combined preview](#update-aws-infrastructure) for updates.
 Preserve the prior template and working certificates for rollback. Stop on replacement or deletion of a public resource.
