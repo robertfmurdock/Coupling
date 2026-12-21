@@ -119,3 +119,9 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   checked in source only. Provider registrations remain unverified.
   Cloud Control read all five sandbox identifiers. CloudFormation validated
   the template and listed matching identifier keys. Import remains untested.
+- 2026-12-21 18:26 UTC. The first five-action import rolled back during
+  CloudFront tagging. [Certificate selector review](../failure-log.md#2026-12-21--sandbox-endpoint-import-rolled-back)
+  explains the fix. Stack ROLLBACK_COMPLETE with zero resources. Five
+  routing configurations matched the baseline and live sandbox updates
+  worked. Clear the empty failed stack before retrying with the ACM-only
+  template. SocketDomain still showed the failed stack’s system tags.

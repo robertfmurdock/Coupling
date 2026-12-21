@@ -113,6 +113,16 @@ aws cloudformation list-stack-resources --stack-name coupling-server-sandbox \
   --query 'StackResourceSummaries[?LogicalResourceId==`ApiGatewayRestApi` || LogicalResourceId==`WebsocketsApi`].[LogicalResourceId,PhysicalResourceId]'
 ```
 
+Check the [viewer certificate](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudfront-distribution-viewercertificate.html)
+before creating a change set. The readback includes a false default flag.
+Omit that key from the template because CloudFront counts it as a second
+certificate choice during import tagging. Require true from this check.
+
+```bash
+jq -e '.Resources.SocketDistribution.Properties.DistributionConfig.ViewerCertificate |
+  (keys - ["SslSupportMethod","MinimumProtocolVersion"]) == ["AcmCertificateArn"]' sandbox.json
+```
+
 Keep the manifest's identifier order for the snapshot. Create only an
 [import change set](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/import-resources-manually.html).
 

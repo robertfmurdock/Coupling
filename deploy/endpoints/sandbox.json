@@ -85,7 +85,6 @@
           "ViewerCertificate": {
             "SslSupportMethod": "sni-only",
             "MinimumProtocolVersion": "TLSv1.2_2021",
-            "CloudFrontDefaultCertificate": false,
             "AcmCertificateArn": "arn:aws:acm:us-east-1:174159267544:certificate/2d9cefab-4594-497b-af18-f2cfc219b962"
           },
           "PriceClass": "PriceClass_All",
