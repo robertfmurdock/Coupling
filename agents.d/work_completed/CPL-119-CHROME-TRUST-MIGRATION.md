@@ -94,7 +94,7 @@ intact. No interactive OAuth flow or signed Slack delivery was replayed.
 The repository changes clarify cloud access and normal application testing.
 Review found no application, stack or permanent test changes needed. Temporary
 probes and fixture retargeting stayed out of the repository. The
-[endpoint infrastructure review](../work/CPL-124-PUBLIC_ENDPOINT_INFRASTRUCTURE.md)
+[endpoint infrastructure review](CPL-124-PUBLIC_ENDPOINT_INFRASTRUCTURE.md)
 owns the residual association check and potential route simplification.
 
 ## Execution log

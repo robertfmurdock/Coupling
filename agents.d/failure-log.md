@@ -16,7 +16,7 @@ the entry for context.
 
 ## 2026-12-21 — Sandbox endpoint import rolled back
 
-I recommended executing the [CPL-124](work/CPL-124-PUBLIC_ENDPOINT_INFRASTRUCTURE.md)
+I recommended executing the [CPL-124](work_completed/CPL-124-PUBLIC_ENDPOINT_INFRASTRUCTURE.md)
 import after checking the live properties, template validation and import
 actions. I copied CloudFront's false default-certificate flag alongside the
 ACM ARN. During stack tagging the distribution handler counted two certificate

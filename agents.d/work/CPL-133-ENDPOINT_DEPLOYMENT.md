@@ -15,7 +15,7 @@ we can scope change set execution across stages.
 Let a maintainer update all three [endpoint stacks](../../deploy/endpoints/README.md)
 from master in one run without choosing a stage or uploading files.
 Preserve the separation from application releases established by
-[CPL-124](CPL-124-PUBLIC_ENDPOINT_INFRASTRUCTURE.md).
+[CPL-124](../work_completed/CPL-124-PUBLIC_ENDPOINT_INFRASTRUCTURE.md).
 Keep import and recovery manual. Leave CouplingDeploy unchanged.
 
 ## Feature flow

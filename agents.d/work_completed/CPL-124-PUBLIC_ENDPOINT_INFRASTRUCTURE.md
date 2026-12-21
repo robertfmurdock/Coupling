@@ -10,8 +10,16 @@
 review, a sandbox import and staged adoption of similar resources. Assumes
 existing usage data and in-place imports suffice. Unknown consumers or
 redesign could add effort. Excludes waits for owner review and propagation.
-[CPL-74](../work_completed/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md)
+[CPL-74](CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md)
 established the application deployment path but left public mappings intact.
+
+**Actuals (2026-12-21, EST).** Started 12:26, pushed at about 13:58 and
+verified the release at 14:06 on master. About 1 hour 40 minutes elapsed,
+including a roughly 50-minute gap before the first CloudShell import.
+Estimated 30–50 minutes focused from shell times, commits, owner actions
+and AWS events. Owner effort during the gap and December 16 planning
+time are uncertain. Reusing one import pattern and finding no worthwhile
+routing redesign kept this well below three days.
 
 ## Goal and constraints
 
@@ -20,12 +28,12 @@ Coupling endpoints under version control. Manage long-lived routing in a
 separate CloudFormation stack, independent of routine application releases
 and their permissions. Preserve public URLs, stage isolation, callbacks,
 availability, managed renewal and the TLS protections from
-[CPL-77](../work_completed/CPL-77-COUPLING_TRANSPORT_CRYPTOGRAPHY.md).
+[CPL-77](CPL-77-COUPLING_TRANSPORT_CRYPTOGRAPHY.md).
 
 Reference ACM certificates by ARN. Leave external DNS and `www.zegreatrob.com`
 with their owners. Assess the shared asset distribution separately, including
 non-Coupling consumers. Coordinate attachment changes with
-[CPL-119](../work_completed/CPL-119-CHROME-TRUST-MIGRATION.md) and capture the effective
+[CPL-119](CPL-119-CHROME-TRUST-MIGRATION.md) and capture the effective
 configuration after migration before importing each affected resource.
 The maintainer reviews and executes cloud changes in CloudShell under the
 [project access rules](../../AGENTS.md#commands-and-constraints).
@@ -36,8 +44,8 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   stage API → Lambda. The [application stack](../../server/deploy/cloudformation.json)
   continues to own APIs, stages, routes and functions.
 - Browser → socket hostname → CloudFront → WebSocket API → live updates.
-  Sandbox uses the default execute-api origin. Determine whether the regional
-  socket custom domain and mapping still serve any caller or recovery path.
+  All three distributions connect to execute-api and forward the viewer
+  host. The regional root mappings select the stage.
 - Browser and CLI → shared asset hostname → CloudFront → versioned downloads.
   Preserve cache behavior and access controls for each consumer.
 - Maintainer → reviewed change set → endpoint stack → retained domains,
@@ -63,9 +71,13 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   `./gradlew :e2e:sandboxWebSocketSmoke --rerun`. Record actual resource
   count changes and the basis for any projected or observed savings.
 
-## Plan
+## Outcome
 
-1. Confirm endpoint ownership after the next ordinary application release.
+All 15 resources are managed through [three endpoint stacks](../../deploy/endpoints/README.md).
+Public URLs and routing stayed intact. No resources were retired or
+savings claimed. [CPL-133](../work/CPL-133-ENDPOINT_DEPLOYMENT.md)
+covers future deployment automation. The maintainer still owns review
+of the full ACM Health notice and January 15 association recheck.
 
 ## Execution log
 
@@ -91,7 +103,7 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   retention separately for any new or recreated group.
 - 2026-12-16. The maintainer removed the inactive ECS log group
   `/ecs/first-run-task-definition` (3.1 GB) and completed the
-  [CPL-74](../work_completed/CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md)
+  [CPL-74](CPL-74-DIRECT_CLOUDFORMATION_DEPLOYMENT.md)
   cleanup. Verified removal of the SSM parameter `/local/SERVERLESS_ACCESS_KEY`
   and the GitHub Actions secret `SERVERLESS_ACCESS_KEY`. Revocation at the
   issuer was not verified. A one-time deletion removed 20,544 legacy
@@ -166,3 +178,30 @@ The maintainer reviews and executes cloud changes in CloudShell under the
   matched all five post-import records, including the REST domain.
   The unchanged UPDATE preview found no changes. All three application
   stacks last updated at 17:36 UTC, before endpoint adoption.
+- 2026-12-21 19:05 UTC. [Release 1.1.1073](https://github.com/robertfmurdock/Coupling/actions/runs/50875112943)
+  updated all three application stacks. Endpoint stack timestamps stayed
+  at import, all 15 physical IDs and settings matched, and every health
+  URL returned 200. CLI redirects selected the new version in every stage.
+  Fresh sandbox live updates and cleanup succeeded.
+
+## Closeout review
+
+- Ownership and design review traced the maintainer’s import manifests
+  to each retained domain, mapping and distribution. The new templates
+  reference existing ACM ARNs and API IDs. The [application template](../../server/deploy/cloudformation.json)
+  still owns APIs and stages. Separate files preserve actual origin IDs,
+  HTTP versions and price classes. No flag or UI behavior changed.
+- Verification review compared the full change with AWS readback,
+  including the REST domains omitted from drift detection. The existing
+  [socket smoke](../../e2e/src/jsSandboxSmoke/kotlin/com/zegreatrob/coupling/e2e/test/SandboxWebSocketSmoke.kt)
+  reads back its own party, checks presence and assignment delivery to
+  both sockets, reconnects and verifies deletion. Callback page checks
+  cannot attest to provider registrations or future certificate renewal.
+
+## Retro
+
+The useful result was proving a release can change the application while
+leaving public routing alone. I gave too much weight to template validation
+on the first sandbox attempt. The corrected certificate check now tests
+the input shape that the CloudFront handler rejected. Keeping the socket
+mappings avoided risking live updates for no measurable saving.
