@@ -29,7 +29,6 @@ val PartySecretsPage by nfc<PageProps> { props ->
                 boost = result.party.boost?.boostDetails?.toDomain(),
                 dispatcher = dispatcher,
                 reload = reload,
-                showExpiration = props.config.prereleaseMode,
             )
         }
     }

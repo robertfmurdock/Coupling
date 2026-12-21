@@ -37,7 +37,7 @@ class CreateSecretPanelTest {
         val description = "We represent the lolly-pop kids!"
         val actor = UserEvent.setup()
     }) {
-        TestingLibraryReact.render { CreateSecretPanel(partyId, dispatcher.func(), true) }
+        TestingLibraryReact.render { CreateSecretPanel(partyId, dispatcher.func()) }
     } exercise {
         actor.type(TestingLibraryReact.screen.findByLabelText("Description"), description)
         actor.click(TestingLibraryReact.screen.findByRole("button", RoleOptions("Create New Secret")))
@@ -52,7 +52,7 @@ class CreateSecretPanelTest {
         val dispatcher = StubDispatcher()
         val actor = UserEvent.setup()
     }) {
-        TestingLibraryReact.render { CreateSecretPanel(partyId, dispatcher.func(), true) }
+        TestingLibraryReact.render { CreateSecretPanel(partyId, dispatcher.func()) }
         actor.type(TestingLibraryReact.screen.getByLabelText("Description"), "Reports")
         actor.click(TestingLibraryReact.screen.getByRole("radio", RoleOptions("Read-only")))
         val input = TestingLibraryReact.screen.getByLabelText("Expiration (UTC)") as HTMLInputElement
@@ -71,7 +71,7 @@ class CreateSecretPanelTest {
         val dispatcher = StubDispatcher()
         val actor = UserEvent.setup()
     }) {
-        TestingLibraryReact.render { CreateSecretPanel(partyId, dispatcher.func(), true) }
+        TestingLibraryReact.render { CreateSecretPanel(partyId, dispatcher.func()) }
         actor.type(TestingLibraryReact.screen.getByLabelText("Description"), "Reports")
         val input = TestingLibraryReact.screen.getByLabelText("Expiration (UTC)") as HTMLInputElement
         input.value = "2000-06-15T13:45"
@@ -91,7 +91,7 @@ class CreateSecretPanelTest {
         )
         val dispatcher = StubDispatcher()
     }) exercise {
-        TestingLibraryReact.render { SecretView(stubPartyId(), secrets, dispatcher.func(), {}, true) }
+        TestingLibraryReact.render { SecretView(stubPartyId(), secrets, dispatcher.func(), {}) }
     } verify {
         TestingLibraryReact.screen.getByText("No expiration")
         TestingLibraryReact.screen.getByText("Expired 2000-06-15 13:45:00 UTC")
@@ -110,7 +110,6 @@ class CreateSecretPanelTest {
     } exercise {
         actor.click(TestingLibraryReact.screen.getByRole("button", RoleOptions("Create New Secret")))
     } verify {
-        TestingLibraryReact.screen.queryByLabelText("Expiration (UTC)").assertIsEqualTo(null)
         dispatcher.receivedActions.assertIsEqualTo(listOf(CreateSecretCommand(partyId, "Reports", readOnly = true)))
     }
 
@@ -118,13 +117,12 @@ class CreateSecretPanelTest {
     fun listedSecretsShowTheirSavedAccess() = asyncSetup(object {
         val partyId = stubPartyId()
         val dispatcher = StubDispatcher()
-        val full = stubSecret().copy(description = "Automation", expiresAt = Instant.parse("2000-01-01T00:00:00Z"))
+        val full = stubSecret().copy(description = "Automation")
         val restricted = stubSecret().copy(description = "Reports", readOnly = true)
     }) exercise {
         TestingLibraryReact.render { SecretView(partyId, listOf(full, restricted), dispatcher.func(), {}) }
     } verify {
         val screen = TestingLibraryReact.screen
-        screen.queryByText("Expired 2000-01-01 00:00:00 UTC").assertIsEqualTo(null)
         screen.getByText("Automation").parentElement?.textContent?.contains("Full access").assertIsEqualTo(true)
         screen.getByText("Reports").parentElement?.textContent?.contains("Read-only").assertIsEqualTo(true)
     }

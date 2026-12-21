@@ -35,7 +35,6 @@ external interface CreateSecretPanelProps : Props {
     @Suppress("INLINE_CLASS_IN_EXTERNAL_DECLARATION_WARNING")
     var partyId: PartyId
     var dispatcher: DispatchFunc<CreateSecretCommand.Dispatcher>
-    var showExpiration: Boolean?
 }
 
 @ReactFunc
@@ -82,26 +81,24 @@ val CreateSecretPanel by nfc<CreateSecretPanelProps> { props ->
             ReactHTML.div { +"Only full access can change party data or create and delete secrets." }
         }
 
-        if (props.showExpiration == true) {
-            ReactHTML.fieldset {
-                ReactHTML.legend { +"Optional time limit" }
-                ReactHTML.label {
-                    +"Expiration (UTC) "
-                    ReactHTML.input {
-                        ariaDescribedBy = ElementId("expiration-help")
-                        ref = expiration
-                        type = InputType.datetimeLocal
-                        onChange = { errorMessage = "" }
-                    }
+        ReactHTML.fieldset {
+            ReactHTML.legend { +"Optional time limit" }
+            ReactHTML.label {
+                +"Expiration (UTC) "
+                ReactHTML.input {
+                    ariaDescribedBy = ElementId("expiration-help")
+                    ref = expiration
+                    type = InputType.datetimeLocal
+                    onChange = { errorMessage = "" }
                 }
-                ReactHTML.div {
-                    id = ElementId("expiration-help")
-                    +"Leave blank for no expiration."
-                }
-                ReactHTML.div {
-                    ariaLive = "polite".unsafeCast<AriaLive>()
-                    if (errorMessage.isNotEmpty()) ReactHTML.strong { +errorMessage }
-                }
+            }
+            ReactHTML.div {
+                id = ElementId("expiration-help")
+                +"Leave blank for no expiration."
+            }
+            ReactHTML.div {
+                ariaLive = "polite".unsafeCast<AriaLive>()
+                if (errorMessage.isNotEmpty()) ReactHTML.strong { +errorMessage }
             }
         }
         CouplingButton {
@@ -128,7 +125,7 @@ val CreateSecretPanel by nfc<CreateSecretPanelProps> { props ->
 
         createdSecret?.let { secret ->
             ReactHTML.h4 { +if (secret.readOnly) "Created with read-only access." else "Created with full access." }
-            if (props.showExpiration == true) SecretExpiration(secret)
+            SecretExpiration(secret)
         }
         ReactHTML.p { +"Copy the secret value now. You won’t see it again after leaving this page." }
         ReactHTML.div {

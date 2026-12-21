@@ -21,7 +21,6 @@ external interface PartySecretsLayoutProps<D> : Props where D : DeleteSecretComm
     var boost: Boost?
     var dispatcher: DispatchFunc<D>
     var reload: () -> Unit
-    var showExpiration: Boolean
 }
 
 val partySecretBackgroundColor = Color("hsla(45, 80%, 96%, 1)")
@@ -40,10 +39,10 @@ val PartySecretLayout by nfc<PartySecretsLayoutProps<*>> { props ->
             if (props.secrets.isEmpty()) {
                 NoSecretsView()
             } else {
-                SecretView(party.id, props.secrets, dispatcher, props.reload, props.showExpiration)
+                SecretView(party.id, props.secrets, dispatcher, props.reload)
             }
             ReactHTML.hr()
-            CreateSecretPanel(party.id, dispatcher, props.showExpiration)
+            CreateSecretPanel(party.id, dispatcher)
         }
     }
 }

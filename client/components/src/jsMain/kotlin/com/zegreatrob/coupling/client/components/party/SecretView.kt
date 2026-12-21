@@ -33,7 +33,6 @@ external interface SecretViewProps : Props {
     var secrets: List<Secret>
     var dispatcher: DispatchFunc<DeleteSecretCommand.Dispatcher>
     var reload: () -> Unit
-    var showExpiration: Boolean?
 }
 
 @ReactFunc
@@ -64,7 +63,7 @@ val SecretView by nfc<SecretViewProps> { props ->
                             td { +"$index" }
                             td {
                                 +secret.id.value.toString()
-                                if (props.showExpiration == true) SecretExpiration(secret)
+                                SecretExpiration(secret)
                             }
                             td { +secret.description }
                             td { +if (secret.readOnly) "Read-only" else "Full access" }

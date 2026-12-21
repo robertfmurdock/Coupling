@@ -14,11 +14,15 @@ reused. The largest uncertainty is the lifetime of connections established
 before expiry. Allow for Kotlin compilation and endpoint test waits.
 There is little comparable timing evidence.
 
-**Completed:** approximately 2026-12-21 12:11 EST on master. About 25 minutes
+**Initial completion:** approximately 2026-12-21 12:11 EST on master. About 25 minutes
 elapsed and 15–20 minutes focused, from the local clock, session and Git
 history. Build and browser waits account for most uncertainty. The original
 estimate allowed for more socket work. Both transports share a recipient
 lookup and the existing visual fixture covered the page.
+
+**Promotion:** 2026-12-21 approximately 12:12–12:15 EST on master.
+About 30 minutes total elapsed and 17–22 minutes focused including
+promotion, based on the local clock and session.
 
 ## Goal and constraints
 
@@ -33,10 +37,10 @@ the read-only work in CPL-129.
 
 ## Feature flow
 
-With prerelease features enabled, [Party Secrets](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/party/PartySecretsPage.kt)
-passes the flag through the layout. [CreateSecretPanel](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/party/CreateSecretPanel.kt)
-reads a UTC minute or leaves the deadline empty. With the flag off both
-the panel and list keep their existing controls and labels.
+[Party Secrets](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/party/PartySecretsPage.kt)
+offers expiration with either flag setting. [CreateSecretPanel](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/party/CreateSecretPanel.kt)
+reads a UTC minute or leaves the deadline empty. The confirmation and list
+show the saved deadline and whether it has passed.
 
 The [SDK](../../sdk/src/commonMain/kotlin/com/zegreatrob/coupling/sdk/SdkCreateSecretCommandDispatcher.kt)
 passes the optional instant through [createSecret](../../server/src/jsMain/resources/schema.graphqls).
@@ -53,7 +57,7 @@ checks the party's secrets only when there are secret-backed connections.
 ## Closeout review
 
 - [Panel tests](../../client/components/src/jsTest/kotlin/com/zegreatrob/coupling/client/components/party/CreateSecretPanelTest.kt)
-  cover both flag states, blank and invalid input, the dispatched UTC instant
+  cover standard rendering, blank and invalid input, the dispatched UTC instant
   and expired, active and undated labels. Modern Web Guidance informed the
   native field, explicit zone and validation after interaction. Design review
   kept the deadline under the ID to preserve table width.
@@ -82,12 +86,14 @@ checks the party's secrets only when there are secret-backed connections.
   unsupported. Existing connections without a secret ID keep prior behavior.
 - 2026-12-21 — Added the prerelease field and shared status display to the
   confirmation and list. The browser fixture loads an SDK-created deadline.
+- 2026-12-21 — RoB approved promotion after the prerelease review. Removed
+  the flag from the Party Secrets page and its components. The approved
+  layout now applies with prerelease features disabled as well.
 
 ## Visual evidence
 
 [Party Secrets before and after](https://github.com/robertfmurdock/Coupling/issues/3545)
-compares
-1280 × 1100 and 820 × 1100 captures. Generated IDs differ. The existing
+compares 1280 × 1100 and 820 × 1100 captures. Generated IDs differ. The existing
 header overflows at the narrower width. The expired label was reviewed
 in component tests.
 
