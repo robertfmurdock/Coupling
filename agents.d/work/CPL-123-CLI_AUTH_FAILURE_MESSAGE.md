@@ -99,12 +99,7 @@ Exercisable today through `cli(cannon).test("party list")` with a
 
 ## Plan
 
-1. Slice: `withSdk` converts an SDK authentication failure into a
-   `CliktError` with the actionable message. Prefer catching at `withSdk`
-   (one owner, testable through `cli(cannon).test`) over a catch around
-   `cli().main()` in `Main.kt`, which the CLI tests don't exercise. Keep the
-   status-code check in one helper and avoid a hierarchy of error types.
-2. Closeout per [WORK_CLOSEOUT.md](../context/WORK_CLOSEOUT.md).
+Review the complete CLI change and archive the card.
 
 ## Execution Log
 
@@ -119,3 +114,7 @@ Exercisable today through `cli(cannon).test("party list")` with a
   exits 1. The root keeps its informational output outside party commands.
   The original root test covered only version output, so a separate test
   exercises its signed-out behavior.
+- 2026-12-21: Apollo wraps the HTTP exception in `dataAssertNoErrors`.
+  Both targets reproduced the escaping wrapper. `withSdk` now translates
+  a 401 into a Clikt error with both remedies. Logging stays in the action
+  pipe. A 500 still propagates with the original HTTP cause.

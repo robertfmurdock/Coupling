@@ -1,5 +1,7 @@
 package com.zegreatrob.coupling.cli
 
+import com.apollographql.apollo.exception.ApolloException
+import com.apollographql.apollo.exception.ApolloHttpException
 import com.github.ajalt.clikt.core.CliktError
 import com.zegreatrob.coupling.action.LoggingActionPipe
 import com.zegreatrob.coupling.sdk.CouplingSdkDispatcher
@@ -31,8 +33,23 @@ suspend fun withSdk(
     echo: (String) -> Unit,
     sdkProvider: SdkProvider,
     doWork: suspend (ActionCannon<CouplingSdkDispatcher>) -> Unit,
-) = sdkProvider.sdk(env, echo)
-    ?.let { doWork(it) }
+) {
+    val sdk = sdkProvider.sdk(env, echo) ?: return
+    try {
+        doWork(sdk)
+    } catch (failure: ApolloException) {
+        if (!failure.isUnauthorized()) throw failure
+        throw CliktError(
+            "Access token rejected (HTTP 401). Run `coupling login` or update COUPLING_CLI_ACCESS_TOKEN.",
+            printError = true,
+        )
+    }
+}
+
+private fun ApolloException.isUnauthorized() = generateSequence<Throwable>(this) { it.cause }
+    .filterIsInstance<ApolloHttpException>()
+    .firstOrNull()
+    ?.statusCode == 401
 
 private suspend fun loadSdk(
     env: String,
