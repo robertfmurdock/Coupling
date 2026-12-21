@@ -9,6 +9,15 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-21 — Current Pairs integration scope
+
+When requesting local evidence of the Dashboard access states, RoB said
+“oh and open up 131 one again - i consider all of this part of it”.
+Keep the upgrade, visual trial and remaining integration decisions on
+[CPL-131](work/CPL-131-current-pairs-widget.md) under the
+[reopening guidance](context/WORK_CLOSEOUT.md#archived-cards-and-reopening).
+The live board remains unconfigured pending an audience decision.
+
 ## 2026-12-21 — Party Secret expiration
 
 After the [CPL-130 prerelease review](work_completed/CPL-130-expiring-party-secrets.md),

@@ -1,6 +1,6 @@
 # CPL-131 — Publish a current-pairs dashboard widget with the Coupling client
 
-**Work card protocol: 3**
+**Work card protocol: 4**
 
 ## Time
 
@@ -14,13 +14,22 @@ build and browser test waits. The largest uncertainty is how much existing
 card presentation can load independently of the application shell. [CPL-128](../work_completed/CPL-128-current-pairs-dashboard-panel.md)
 tested the earlier sandbox only and offers little implementation timing evidence.
 
-Completed around 10:20 EST on 2026-12-21, when the local acceptance
+Initial closeout around 10:20 EST on 2026-12-21, when the local acceptance
 trial finished on master at 9706ebe46. About 61 hours elapsed, roughly
 2–4 focused hours estimated from the work log and commit clusters.
 The gaps from Friday night to Saturday afternoon and Saturday afternoon
 to Monday morning account for most of the elapsed time. Exact session
 boundaries are uncertain. Reusing the cards and Dashboard proxy kept the
 implementation small despite the change to publisher pages.
+
+Reopened 2026-12-21 around 15:15 EST for the local Dashboard trial.
+
+**Revised remaining-work estimate (2026-12-21; low confidence): 1 hour.**
+
+This covers the dependency upgrade, local access scenarios and visual
+review. The earlier local trial provides a fixture. Layout at the team
+board’s actual size and browser startup are the largest uncertainties.
+Hosted authorization remains a separate decision within this card.
 
 ## Goal and constraints
 
@@ -104,7 +113,18 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   the dashboard revision, browser, cache headers, transferred bytes and any
   hosted verification still pending.
 
-## Outcome and closeout review
+## Plan after reopening
+
+1. Update Dashboard AWS and its matching schema. Keep the team panel
+   unconfigured and preserve the approved audience.
+2. Compare page approval, integrity failures, anonymous access and
+   dedicated read-only credentials against local Coupling in Chromium.
+   Record where each attempt stops and inspect the two-row layout.
+3. Before hosted activation, review the audience and production pins.
+   Keep the five-field grant and separate bearer configuration under
+   operator control. No deployment or private data access in this trial.
+
+## Initial outcome and closeout review
 
 A restricted board can display a party’s saved groups and pick up the
 next rotation without a reload. Installation remains manual. With
@@ -493,3 +513,41 @@ the required producer dependency. No runtime changes were needed.
   frame displayed “Pairs unavailable” with zero cards or images. A new
   read-only secret restored the saved reading on a fresh board mount.
   Deleted both disposable parties. No hosted installation or promotion.
+
+### 2026-12-21 — Dashboard integration after closeout
+
+- Coupling promoted the opt-in page in `545830bf1`. The production route
+  now serves both flag states. Dashboard still requires preview enabled.
+  The [team board](../../deploy/dashboard/board.yaml) pins prerelease
+  1.1.1068 with `resource: unconfigured`. Its deployment supplies no widget
+  grant or bearer. Switching to production requires reviewing the new
+  manifest, endpoint, page origin and party ID together.
+- Coupling pins Dashboard AWS 0.44.1. With Dashboard checked out at
+  `004729e`, its local CLI accepted the team board and generated board in
+  preview. The team board fingerprint matched the approved policy for all
+  authenticated viewers. The generated example restricts access by group.
+  No hosted installation was verified.
+- DASH-37 explains missing approval without identifying the cause. DASH-38
+  display-only pages lack the request channel Current Pairs uses. DASH-39
+  anonymous requests supply no upstream credential. Keep the existing
+  request page and dedicated read-only Party Secret for private data.
+- The DASH-40 [Lambda composition example](https://github.com/robertfmurdock/ze-great-dashboard/blob/004729e016f9da4c9bbd56e2172b6881356fae60/examples/aws/compose.mjs#L38-L49)
+  rejected our generated grant against the local packaged release. It accepts
+  exactly four fields. Our [packager](../../client/widget/package.mjs) adds
+  a fifth, `page_origin`, which the [runtime](https://github.com/robertfmurdock/ze-great-dashboard/blob/004729e016f9da4c9bbd56e2172b6881356fae60/packages/server/src/allowlist.ts#L298-L312)
+  requires to match the manifest page URL’s origin.
+- Before enabling data, decide whether every authenticated viewer may
+  submit arbitrary GraphQL requests and read the party’s emails and history.
+  Use a restricted deployment if needed. For hosted setup, adapt composition
+  to validate all five fields, resolve a dedicated bearer map separately
+  from GitHub credentials and use the same composed template for dry-run
+  validation and deployment. The packaged handoff points to the original
+  template. Keep the grant and audience approval independent of board edits.
+
+### 2026-12-21 — Reopened for Dashboard integration
+
+RoB requested that the Dashboard upgrade and visual trial stay on
+CPL-131. The original closeout above describes the first trial. The
+current baseline includes production promotion, a team panel without
+a grant and the two-row correction in `4c47db38d`. Dashboard 0.44.1
+rejects an explicitly anonymous grant at startup.

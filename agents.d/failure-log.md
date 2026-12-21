@@ -14,6 +14,16 @@ Keep the incident here. Put any reusable rule in its
 [owning document](context/README.md#maintaining-guidance) and link back to
 the entry for context.
 
+## 2026-12-21 — Current Pairs extended beyond the team board
+
+For [CPL-131](work/CPL-131-current-pairs-widget.md), I checked that a denied
+widget stayed blocked and overlooked the layout warning in the capture.
+The four-row panel starting at row 10 overflowed the 12-row board.
+RoB opened the warning on the live board. I reproduced it in Chromium
+and verified that the [two-row correction](../deploy/dashboard/board.yaml)
+in `4c47db38d` cleared it. Checking the warning count would have caught
+the overflow. A visible denial alone does not establish room for cards.
+
 ## 2026-12-21 — Sandbox endpoint import rolled back
 
 I recommended executing the [CPL-124](work_completed/CPL-124-PUBLIC_ENDPOINT_INFRASTRUCTURE.md)
