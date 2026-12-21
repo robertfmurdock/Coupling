@@ -23,6 +23,7 @@ kotlin {
 kotlin.sourceSets.jsMain {
     dependencies {
         npmConstrained("@continuous-excellence/ze-great-dashboard-aws")
+        npmConstrained("yaml")
     }
 }
 
@@ -74,8 +75,29 @@ tasks {
         outputs.dir(releaseDirectory)
         dependsOn(dashboardApplicationParameters)
     }
+    val composeScript = layout.projectDirectory.file("compose.cjs")
+    val composedDirectory = layout.buildDirectory.dir("composed")
+    val composeDashboard = register<NodeExec>("composeDashboard") {
+        group = "deployment"
+        description = "Validates the operator grant and prepares the Dashboard deployment template."
+        setup(project)
+        arguments.set(releaseDirectory.zip(composedDirectory) { release, output ->
+            listOf(composeScript.asFile.absolutePath, release.asFile.absolutePath, output.asFile.absolutePath)
+        })
+        inputs.files(composeScript, boardConfig, dashboardPackage)
+        inputs.property("currentPairs", providers.environmentVariable("DASHBOARD_CURRENT_PAIRS").orElse(""))
+        outputs.dir(composedDirectory)
+    }
+    val testDashboardComposition = register<NodeExec>("testDashboardComposition") {
+        group = "verification"
+        description = "Checks Current Pairs grants against the packaged Dashboard template."
+        setup(project)
+        val testScript = layout.projectDirectory.file("compose.test.cjs")
+        arguments.set(releaseDirectory.map { listOf(testScript.asFile.absolutePath, it.asFile.absolutePath) })
+        inputs.files(testScript, composeScript, boardConfig, dashboardPackage)
+    }
     named("check") {
-        dependsOn(dashboardPackage)
+        dependsOn(composeDashboard, testDashboardComposition)
     }
 
     val dashboardDoctor = register<NodeExec>("dashboardDoctor") {
@@ -289,19 +311,19 @@ tasks {
         description = "Revalidates dashboard bootstrap contracts after administrator changes."
         dependsOn(dashboardBootstrapCheck)
     }
+    val composedHandoff = layout.file(composeDashboard.map { it.outputs.files.singleFile.resolve("deployment.json") })
     val dashboardUploadArtifact = register<DashboardHandoffCommandTask>("dashboardUploadArtifact") {
         group = "deployment"
         description = "Executes the generated dashboard artifact upload handoff."
-        deploymentFile.set(releaseDirectory.map { it.file("deployment.json") })
+        deploymentFile.set(composedHandoff)
         commandName.set("upload")
         runtimeValues.put("AWS_REGION", dashboardRegion)
         dryRun.set(dashboardDryRun)
-        dependsOn(dashboardPackage)
     }
     val dashboardDeployStack = register<DashboardHandoffCommandTask>("dashboardDeployStack") {
         group = "deployment"
         description = "Executes the generated dashboard CloudFormation handoff, or validates its template with -PdashboardDryRun=true."
-        deploymentFile.set(releaseDirectory.map { it.file("deployment.json") })
+        deploymentFile.set(composedHandoff)
         commandName.set("deploy")
         runtimeValues.put("AWS_REGION", dashboardRegion)
         runtimeValues.put("STACK_NAME", dashboardStackName)

@@ -56,11 +56,10 @@ audience is too broad, agree on a restricted board before enabling reads.
 
 ## Plan
 
-1. Wire the operator inputs and use the same composed template for dry
-   runs and deployment. Rehearse allowed and denied reads locally.
-2. Obtain push and release approval. Give the owner exact CloudShell
-   commands for cloud changes and rollback. Verify read-only after the
-   owner deploys, then record the hosted result.
+1. Verify the authorized ungranted release. The owner can then follow
+   [operator setup](../../deploy/dashboard/README.md) to activate the grant.
+2. Verify the hosted panel, proxy denial, refresh, other panels and layout.
+   Record the deployed revision and redacted evidence before closeout.
 
 ## Execution log
 
@@ -78,3 +77,14 @@ Dashboard AWS 0.45.2’s packaged authorizer accepted a disposable bearer,
 denied each mismatched grant field, missing bearer and removed grant,
 then accepted a replacement. No upstream request or hosted proof yet.
 The stock template supplies neither widget variable.
+
+2026-12-21 — Board revision 37fb9cdc4. The composed handoff uses an
+independent environment variable and a dedicated Secrets Manager reference.
+With a disposable credential, the packaged HTTP route and stubbed identity
+and upstream returned 401 for an invalid viewer, 200 for an approved read,
+403 after grant removal and 200 after restoration. Only the two allowed
+calls reached the stub. The composed template changed only the two widget
+settings and passed CloudFormation validation. The deploy task graph
+includes composition before upload. The dedicated secret and GitHub
+environment variable were absent. RoB authorized pushing master for an
+ungranted release. Real reads and hosted acceptance remain pending.
