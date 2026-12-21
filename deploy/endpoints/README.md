@@ -172,6 +172,36 @@ deployment more authority. This role cannot directly update its own
 permissions. Initial provisioning, migration, replacements and recovery
 remain administrator operations in CloudShell.
 
+### First live update for each execution role
+
+The [initial five-stack preview](https://github.com/robertfmurdock/Coupling/actions/runs/50885846638)
+found no changes. The first real endpoint update and first real dashboard
+bootstrap update each own the following checks. Record the run links,
+reviewed ARNs, outcomes and remaining gaps on the change that exercises
+each role. Keep the default scope. If only one group changes, the other
+execution role remains untested.
+
+1. Before approving, verify the master-only environment rules and required
+   reviewer. Compare the deployed trust policies with the expected caller,
+   reusable workflow, ref and environment. The caller path is checked in
+   the workflow. Record any authorized negative tests separately. A policy
+   inspection alone cannot prove that AWS rejected a live request.
+2. Reject the first review and verify no execution job received credentials
+   or changed a stack. Start a fresh dispatch and review the new ARNs.
+   Confirm the previous templates are available for recovery. If another
+   dispatch overlaps, verify it waits without cancelling the active run.
+3. Once all changed jobs are waiting, approve the combined review once.
+   Match each executed ARN to that review and confirm the correct role
+   and stack ID. Verify unchanged stacks skipped execution. Check parallel
+   endpoint jobs, core before OIDC and the readbacks described below
+   wherever applicable. For endpoint changes verify live socket updates
+   on affected hosts, including the sandbox smoke when sandbox changes.
+4. Check recovery readiness against the saved templates and current
+   certificates. If a job fails, follow the recovery steps below and
+   record sibling outcomes. Only claim rollback or failure isolation
+   where observed. Do not introduce a fault or change an idle stack for
+   coverage.
+
 ### Review and recover
 
 Run **Update AWS infrastructure** on master. Use a fresh dispatch for each

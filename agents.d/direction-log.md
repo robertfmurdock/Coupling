@@ -17,7 +17,7 @@ Party Secrets expiration gate under the [contribution protocol](../AGENTS.md#con
 
 ## 2026-12-21 — Endpoint deployment scope
 
-The initial [CPL-133 plan](work/CPL-133-ENDPOINT_DEPLOYMENT.md) offered
+The initial [CPL-133 plan](work_completed/CPL-133-ENDPOINT_DEPLOYMENT.md) offered
 a stage selector. RoB said “i actually don't want to select the environment.
 i can't imagine a situation where i wouldn't want / need to update them all”.
 When I proposed sequential verification gates, RoB clarified “remember
@@ -27,20 +27,20 @@ CPL-133 proposes a combined approval with independent parallel updates.
 
 ## 2026-12-21 — Endpoint workflow credentials
 
-For [CPL-133](work/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB asked for “an aws user that only that gh action and master has the permission to act as”
+For [CPL-133](work_completed/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB asked for “an aws user that only that gh action and master has the permission to act as”
 configured through CloudShell. The plan uses dedicated IAM roles with
 short-lived credentials and maintainer-run setup under the
 [cloud access rules](../AGENTS.md#commands-and-constraints).
 
 ## 2026-12-21 — Endpoint self-review
 
-For [CPL-133](work/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB chose “Allow
+For [CPL-133](work_completed/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB chose “Allow
 self-approval after reviewing the preview”. Keep the required review
 and let an eligible maintainer approve their own dispatch.
 
 ## 2026-12-21 — Default to all infrastructure
 
-For [CPL-133](work/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB allowed a scope
+For [CPL-133](work_completed/CPL-133-ENDPOINT_DEPLOYMENT.md), RoB allowed a scope
 selector but wants the default to include everything so neither group
 falls behind. Use a dedicated, approval-gated administrator role for
 updates to existing dashboard bootstrap stacks only. Keep routine

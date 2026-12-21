@@ -75,7 +75,7 @@ The maintainer reviews and executes cloud changes in CloudShell under the
 
 All 15 resources are managed through [three endpoint stacks](../../deploy/endpoints/README.md).
 Public URLs and routing stayed intact. No resources were retired or
-savings claimed. [CPL-133](../work/CPL-133-ENDPOINT_DEPLOYMENT.md)
+savings claimed. [CPL-133](CPL-133-ENDPOINT_DEPLOYMENT.md)
 covers future deployment automation. The maintainer still owns review
 of the full ACM Health notice and January 15 association recheck.
 
