@@ -4,6 +4,8 @@
 
 ## Time
 
+**Started:** 2026-12-21 12:26 EST (local shell clock).
+
 **Initial estimate (2026-12-16; low confidence):** 3 days. Covers the cost
 review, a sandbox import and staged adoption of similar resources. Assumes
 existing usage data and in-place imports suffice. Unknown consumers or
