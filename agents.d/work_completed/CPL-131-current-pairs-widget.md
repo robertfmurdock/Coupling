@@ -14,6 +14,14 @@ build and browser test waits. The largest uncertainty is how much existing
 card presentation can load independently of the application shell. [CPL-128](../work_completed/CPL-128-current-pairs-dashboard-panel.md)
 tested the earlier sandbox only and offers little implementation timing evidence.
 
+Completed around 10:20 EST on 2026-12-21, when the local acceptance
+trial finished on master at 9706ebe46. About 61 hours elapsed, roughly
+2–4 focused hours estimated from the work log and commit clusters.
+The gaps from Friday night to Saturday afternoon and Saturday afternoon
+to Monday morning account for most of the elapsed time. Exact session
+boundaries are uncertain. Reusing the cards and Dashboard proxy kept the
+implementation small despite the change to publisher pages.
+
 ## Goal and constraints
 
 A team looking at a shared dashboard can recognize who is working together
@@ -96,16 +104,54 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   the dashboard revision, browser, cache headers, transferred bytes and any
   hosted verification still pending.
 
-## Plan
+## Outcome and closeout review
 
-1. Record and commit the start timestamp before substantial work.
-2. Build a local prerelease entry that renders representative groups in a
-   panel fixture. Verify the complete import graph and pins. Keep test data out of
-   the release. Check that loading the cards does not start the app.
-3. Connect the explicit party query, refresh and failure states. Exercise
-   the publisher page and real proxy using the installed Dashboard tools.
-4. Integrate the reviewed package into client publication with the install
-   example and artifact checks. Verify a clean install from release output.
+A restricted board can display a party’s saved groups and pick up the
+next rotation without a reload. Installation remains manual. With
+`ENABLE_PRERELEASE_FEATURES` disabled, the [page route](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/CurrentPairsPage.kt)
+returns 404. Existing page navigation and downloads are unchanged.
+Hosted verification and owner visual review remain for promotion.
+The [operator guide](../../client/widget/README.md) owns the installation,
+trust, retirement and credential instructions.
+
+### Component map and test walkthrough
+
+1. **Build.** The [client tasks](../../client/build.gradle.kts) run the
+   [Vite plugin](../../client/vite/vite.config.mjs) with a second entry.
+   The new [packager](../../client/widget/package.mjs) turns its reachable
+   files into pinned HTML and operator files.
+   [The board embeds the exact reviewed bytes](../../client/widget/package.test.mjs#L42)
+   compares the board manifest and server grant.
+2. **Publication.** [ClientPublicationTask](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTask.kt)
+   extends the immutable writer to publish the versioned package before
+   the app index. [Widget retry](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L113)
+   verifies reuse of shared scripts. [A conflicting widget](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L133)
+   preserves the original manifest and prevents index publication.
+3. **Server.** [ConfigureRoutes](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/ConfigureRoutes.kt)
+   mounts the new versioned page handler.
+   [disabledAndRetiredPagesHaveNoSource](../../server/src/jsTest/kotlin/com/zegreatrob/coupling/server/express/route/CurrentPairsPageTest.kt#L20)
+   covers the gate. [The prerelease route preserves pinned bytes](../../server/src/packedTest/js/current-pairs.test.mjs#L16)
+   compares HTML and policy bytes and checks Dashboard framing, CORS,
+   MIME types, cache and referrer headers through packaged Express.
+4. **Dashboard.** The new [bootstrap](../../client/widget/page.mjs) connects
+   the port to the [poller](../../client/src/jsMain/javascript/current-pairs.mjs).
+   [The built page exchanges the selected party](../../client/widget/current-pairs.test.mjs#L54)
+   checks the handshake and matching reply. Dashboard adds the bearer
+   server-side. [A silent refresh](../../client/widget/current-pairs.test.mjs#L134)
+   expires cards after a minute without overlapping requests.
+5. **Client.** [CurrentPairsWidget](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/CurrentPairsWidget.kt)
+   uses [currentPlayers](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/pairassignments/CurrentPlayers.kt)
+   extracted from PairAssignments and [assignedPairCards](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/pairassignments/AssignedPairCards.kt)
+   extracted from AssignedPair. [Roster overlay](../../client/widget/current-pairs.test.mjs#L99)
+   checks names and saved grouping. [PlayerCard](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/player/PlayerCard.kt)
+   accepts a portrait slot. [Only a successful numeric GitHub avatar](../../client/widget/current-pairs.test.mjs#L153)
+   checks fallback, image load and removal on denial.
+
+The whole-card review covered architecture, code style, Testmints,
+Gradle best practices, Modern Web Guidance and the rendered layouts.
+Kept explicit package task ordering and the two resolved test directory
+paths. Both refer to local build outputs and the publication task has
+the required producer dependency. No runtime changes were needed.
 
 ## Execution Log
 
@@ -421,3 +467,29 @@ history. Never embed the secret in client assets, board YAML or screenshots.
   the frame, CORS, cache and content headers. A temporary wildcard frame
   policy failed that check. These tests use existing Node runners and
   do not require Dashboard installation, live data or hosting.
+
+### 2026-12-21 — Restricted board and visual comparison
+
+- Dashboard tools 0.43.0, Chromium 161.0.8219.4 and the local Coupling
+  HTTPS stack at 9706ebe46. Used the generated manifest and page bytes,
+  simulated publisher and CDN origins, a local OIDC issuer with signed
+  tokens, a group-restricted board and the real Dashboard proxy. Anonymous
+  and out-of-group board reads returned 401 and 403 respectively. The
+  selected party’s read-only secret displayed “No current pairs” before
+  the first save. A second party’s secret displayed “Pairs unavailable”.
+- Saved a pair, trio and solo, renamed Lee to Leona and removed Sam from
+  the roster. Both Current Pairs and the frame showed Ada with Leona,
+  Alexandria Montgomery with Kai and Mo, and Sam alone. Local captures
+  used 375×950 and 1050×950 page viewports (full-page images 823×1169
+  and 1050×979), and 280×500 and 850×500 frames in a 1440×900 board.
+  The narrow app page extends beyond its viewport and wraps the trio.
+  The panel kept each group together, with 371 and 176 px of content
+  height respectively and no horizontal scrolling. The long label wraps
+  tightly beside Kai. A local portrait fixture served Ada’s numeric
+  GitHub URL. Other panel cards used initials. Captures stayed local.
+- The next real poll, about 28 seconds after saving, showed Leona with
+  Mo and Kai with Sam and Ada without reloading. Revoked the secret
+  with Ada’s portrait visible. At the next poll 30 seconds later the
+  frame displayed “Pairs unavailable” with zero cards or images. A new
+  read-only secret restored the saved reading on a fresh board mount.
+  Deleted both disposable parties. No hosted installation or promotion.
