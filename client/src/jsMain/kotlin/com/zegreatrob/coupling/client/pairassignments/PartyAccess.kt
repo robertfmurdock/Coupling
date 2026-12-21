@@ -1,13 +1,11 @@
 package com.zegreatrob.coupling.client.pairassignments
 
-import com.zegreatrob.coupling.client.components.CouplingImages
 import com.zegreatrob.coupling.client.components.CouplingLink
 import com.zegreatrob.coupling.client.components.large
 import com.zegreatrob.coupling.client.components.player.PlayerCard
 import com.zegreatrob.coupling.client.components.useAnimationsDisabled
 import com.zegreatrob.coupling.client.components.yellow
-import com.zegreatrob.coupling.model.player.PlayerId
-import com.zegreatrob.coupling.model.player.defaultPlayer
+import com.zegreatrob.coupling.client.demo.loadingDancers
 import react.ChildrenBuilder
 import react.FC
 import react.Props
@@ -67,12 +65,7 @@ private fun ChildrenBuilder.partyRecovery() {
 
 private val PartyDancers = FC<PartyAccessProps> { props ->
     var turns by useState(0)
-    val dancers = useMemo(Unit) {
-        val images = CouplingImages.images
-        listOf("rob" to images.robPng, "autumn" to images.autumnPng).map { (name, image) ->
-            defaultPlayer.copy(id = PlayerId.new(), name = name, imageURL = image)
-        }
-    }
+    val dancers = useMemo(Unit) { loadingDancers() }
     div {
         className = ClassName(if (props.loading || turns < 3) "party-dancers turning" else "party-dancers")
         ariaHidden = true

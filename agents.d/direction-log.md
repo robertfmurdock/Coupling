@@ -9,6 +9,13 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-21 — Promote party access recovery
+
+After reviewing the running [CPL-134](work/CPL-134-party-access.md)
+implementation, RoB said “you can promote that. are we doing a good job of reusing our animation infra?”
+This approves removing the gate for Current Pairs after the
+[prerelease study](#2026-12-21--party-access-motion-study).
+
 ## 2026-12-21 — Party access motion study
 
 After the [first study](#2026-12-21--party-access-failure), RoB said

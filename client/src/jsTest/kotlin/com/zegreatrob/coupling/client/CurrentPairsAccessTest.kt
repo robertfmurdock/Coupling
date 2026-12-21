@@ -36,7 +36,7 @@ class CurrentPairsAccessTest {
 
     @Test
     fun missingPartyOffersRecoveryWithoutClaimingDenial() = asyncSetup() exercise {
-        openParty(true) { CurrentPairsPageQuery.Data(null) }
+        openParty { CurrentPairsPageQuery.Data(null) }
     } verify {
         waitFor {
             document.querySelector("[role=alert] h1")?.textContent.assertIsEqualTo("We couldn’t open this party")
@@ -53,7 +53,7 @@ class CurrentPairsAccessTest {
         val response = CompletableDeferred<CurrentPairsPageQuery.Data>()
         val actor = userEvent.setup()
     }) {
-        openParty(true) { response.await() }
+        openParty { response.await() }
         screen.getByRole("progressbar", RoleOptions(name = "Loading page"))
         document.querySelector("[role=alert]").assertIsEqualTo(null)
     } exercise {
@@ -69,27 +69,9 @@ class CurrentPairsAccessTest {
         window.getComputedStyle(dancer).animationPlayState.assertIsEqualTo("paused")
     }
 
-    @Test
-    fun stableTransportFailureKeepsTheSharedFallback() = asyncSetup() exercise {
-        openParty(false) { error("offline") }
-    } verify {
-        waitFor {
-            document.querySelector("[role=alert]")?.textContent.assertIsEqualTo("Looks like an error happened.")
-        }.await()
-        screen.getByRole("link", RoleOptions(name = "Go back home")).getAttribute("href").assertIsEqualTo("/welcome")
-    }
-
-    @Test
-    fun stableNullPartyKeepsExistingEmptyResult() = asyncSetup() exercise {
-        openParty(false) { CurrentPairsPageQuery.Data(null) }
-    } verify {
-        waitFor { document.querySelector("progress").assertIsEqualTo(null) }.await()
-        document.querySelector("[role=alert], a, .party-dancers").assertIsEqualTo(null)
-    }
-
-    private fun openParty(prerelease: Boolean, read: suspend () -> CurrentPairsPageQuery.Data) = renderNavigation {
+    private fun openParty(read: suspend () -> CurrentPairsPageQuery.Data) = renderNavigation {
         CurrentPairsPage {
-            config = testClientConfig().copy(prereleaseMode = prerelease)
+            config = testClientConfig()
             pathParams = js("({partyId:'private-party'})")
             commander = object : Commander, GqlQuery.Dispatcher {
                 override fun tracingCannon(traceId: Uuid) = DispatcherPipeCannon(unsafeCast<CouplingSdkDispatcher>(), ActionPipe)

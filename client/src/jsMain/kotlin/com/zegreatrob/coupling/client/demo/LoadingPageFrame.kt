@@ -51,18 +51,7 @@ val LoadingPageFrame by nfc<LoadingPageFrameProps> { (state) ->
                 left = 50.pct
                 transform = translate((-50).pct, (-50).pct)
             }
-            val pair = pairOf(
-                player1 = defaultPlayer.copy(
-                    id = PlayerId.new(),
-                    name = "rob",
-                    imageURL = CouplingImages.images.robPng,
-                ),
-                player2 = defaultPlayer.copy(
-                    id = PlayerId.new(),
-                    name = "autumn",
-                    imageURL = CouplingImages.images.autumnPng,
-                ),
-            )
+            val pair = loadingDancers()
             val data = state.data
             Flipper {
                 flipKey = "$data"
@@ -99,6 +88,11 @@ val LoadingPageFrame by nfc<LoadingPageFrameProps> { (state) ->
         }
     }
 }
+
+internal fun loadingDancers() = pairOf(
+    defaultPlayer.copy(id = PlayerId.new(), name = "rob", imageURL = CouplingImages.images.robPng),
+    defaultPlayer.copy(id = PlayerId.new(), name = "autumn", imageURL = CouplingImages.images.autumnPng),
+)
 
 private fun flippedPlayer(
     leftCardStyles: ClassName,

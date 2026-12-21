@@ -23,15 +23,15 @@ publisher page opens.
 
 ## Feature flow
 
-1. A signed-in party link opens Current Pairs. With prerelease enabled,
-   show the two cards and progress while the query runs.
+1. A signed-in party link opens Current Pairs. Show the two cards
+   and progress while the query runs.
 2. For a null party or a failed read, immediately show “We couldn’t open
    this party” and “My parties” linking to `/parties/`. No denial-specific
    signal exists. Keep the text neutral and clear prior party details.
 3. Finish three turns, bump, then leave Rob twitching and Autumn upright.
    Offer pause and resume. Skip motion when disabled.
 4. A present party uses the normal board even without a rotation. Leave
-   the widget, other routes and flag-off behavior unchanged.
+   the widget and other routes unchanged.
 
 ## Acceptance evidence
 
@@ -40,15 +40,13 @@ publisher page opens.
 - Compare missing or ambiguous results, transport errors and an authorized
   empty party. Keep ambiguous failures neutral. A null result alone cannot
   establish denial. Check that unrelated missing routes are unchanged.
-- With `ENABLE_PRERELEASE_FEATURES` off preserve the current fallback.
-  With it on review the new failure state before requesting promotion.
+- After promotion, confirm recovery with `ENABLE_PRERELEASE_FEATURES`
+  both off and on.
 
 ## Plan
 
-1. Review the running prerelease result with RoB. Promotion requires
-   separate approval. Keep the flag until then.
-2. Publish visual evidence when authorized, then complete closeout after
-   promotion and review.
+Promotion approved. Visual evidence remains local pending authorization
+to publish the captures for closeout.
 
 ## Execution log
 
@@ -96,9 +94,26 @@ for the turns. The local portraits remain distinct with external avatars
 disabled. The browser suite loads the production animation rules to
 verify pause and reduced motion.
 
+2026-12-21 — [RoB approved promotion](../direction-log.md#2026-12-21--promote-party-access-recovery).
+[Current Pairs](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/pairassignments/CurrentPairsPage.kt)
+now supplies its feedback unconditionally. The route tests exercise the
+missing party and transport failure with the default flag off. Both
+previously failed to expose recovery. The existing shell fallback stays
+covered separately.
+
+The loading page and recovery dance share `loadingDancers()`, `PlayerCard`
+and `useAnimationsDisabled()`. The normal loader retains its frame sequence.
+`FrameRunner` schedules the sequence up front with no pause or resume.
+CSS animation iterations let the failure dance count turns and pause
+even during the recurring twitch without delaying the recovery link.
+
 ## Visual evidence
 
-Local Playwright captures in `build/CPL-134/` at 375×760 and 1100×760
+After promotion, Playwright captured `promoted-375.png` with the client
+flag overridden off and `promoted-1100.png` with it on. Both runs
+observed the turns and twitch, then reached the party list by keyboard.
+
+Earlier local Playwright captures in `build/CPL-134/` at 375×760 and 1100×760
 use the width suffix on `before`, `loading`, `impact`, `after`, `reduced`
 and `empty` PNGs. The baseline overrides the client flag off. The local
 server supplies the enabled configuration. Tab and Enter reached the

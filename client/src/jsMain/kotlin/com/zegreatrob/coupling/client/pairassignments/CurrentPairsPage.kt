@@ -25,13 +25,11 @@ val CurrentPairsPage = partyPageFunction { props, partyId ->
     CurrentPairsForParty {
         key = Key(partyId.value.toString())
         this.partyId = partyId
-        prerelease = props.config.prereleaseMode
         commander = props.commander
     }
 }
 
 external interface CurrentPairsProps : Props {
-    var prerelease: Boolean
     var partyId: PartyId
     var commander: Commander
 }
@@ -58,14 +56,10 @@ private val CurrentPairsForParty by nfc<CurrentPairsProps> { props ->
         commander = props.commander,
         query = GqlQuery(CurrentPairsPageQuery(props.partyId)),
         routeTraceId = lifecycle.navigationId,
-        feedback = if (props.prerelease) partyFeedback else null,
+        feedback = partyFeedback,
         onRouteQueryUnavailable = lifecycle::queryUnavailable,
     ) { reload, dispatchFunc, result ->
-        val party = result.party
-        if (party == null) {
-            lifecycle.queryUnavailable(null)
-            return@CouplingQuery
-        }
+        val party = checkNotNull(result.party)
         SocketedPairAssignments(
             party = party.partyDetails.toDomain(),
             boost = party.boost?.boostDetails?.toDomain(),
