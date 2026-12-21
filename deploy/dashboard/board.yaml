@@ -275,7 +275,7 @@ boards:
         type: widget-request
         label: Current Pairs
         density: compact
-        position: { x: 0, y: 10, w: 5, h: 4 }
+        position: { x: 0, y: 10, w: 5, h: 2 }
         request_widget:
           integrity: sha256-PZ9qdbF7KpRVJD+DfzpcGBucBAE0bmWgHcTgdQ204TU=
           resource: unconfigured
