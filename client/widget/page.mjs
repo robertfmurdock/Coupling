@@ -18,7 +18,7 @@ function request(body) {
 port.onmessage = ({data: {resource}}) => {
     const container = document.querySelector('main')
     port.postMessage('ready')
-    const cleanup = render({container, config: {resource}, request})
+    const cleanup = render({container, config: {resource, prereleaseMode: container.hasAttribute('data-prerelease')}, request})
     window.addEventListener('pagehide', () => {
         port.close()
         cleanup()

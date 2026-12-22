@@ -74,15 +74,27 @@ test('the built page exchanges the selected party and its reading over the Dashb
     assert.deepEqual(JSON.parse(request.body).variables, {partyId: 'green'})
     port.postMessage({reply: request.id + 1, result: reading([sam])})
     port.postMessage({reply: request.id, result: reading([lee])})
-    await t.waitFor(() => assert.equal(document.querySelector('main').textContent, 'Lee'))
+    const main = document.querySelector('main')
+    await t.waitFor(() => assert.equal(main.textContent, 'Lee'))
+
+    t.mock.getter(document, 'hidden', () => false)
+    document.dispatchEvent(new window.Event('visibilitychange'))
+    const [refresh] = await once(port, 'message')
+    port.postMessage({reply: refresh.id, failed: true})
+    await t.waitFor(() => assert.match(main.textContent, /Pairs unavailable/))
+    assert.equal(!!main.querySelector('.party-dancers'), process.env.ENABLE_PRERELEASE_FEATURES === 'true')
 })
 
-async function mount(t, ...replies) {
+function mount(t, ...replies) {
+    return mountWidget(t, false, ...replies)
+}
+
+async function mountWidget(t, prereleaseMode, ...replies) {
     t.mock.timers.enable({apis: ['setInterval', 'setTimeout', 'Date']})
     const container = window.document.querySelector('main')
     const requests = []
     const cleanup = render({
-        container, config: {resource: 'blue'},
+        container, config: {resource: 'blue', prereleaseMode},
         request(body) {
             requests.push(JSON.parse(body))
             return Promise.resolve(replies.shift())
@@ -128,6 +140,22 @@ for (const [reason, reply] of Object.entries({
     partial: {...reading([lee]), errors: [{message: 'private'}]},
     transport: {then: (_, reject) => reject(Error('offline'))},
 })) {
+    test(reason + ' keeps the prerelease dance mounted until recovery', async t => {
+        const {container, tick} = await mountWidget(t, true, reading([ada]), reply, reply, reading())
+        assert.equal(container.textContent, 'Adele')
+        await tick()
+        assert.doesNotMatch(container.textContent, /Adele|private|offline/)
+        assert.match(container.textContent, /Pairs unavailable/)
+        assert.equal(container.querySelector('a'), null)
+        const dancer = container.querySelector('.rob img')
+        assert.ok(dancer)
+        assert.ok(container.querySelector('.autumn img'))
+        await tick()
+        assert.equal(container.querySelector('.rob img'), dancer)
+        await tick()
+        assert.equal(container.textContent, 'No current pairs')
+    })
+
     test(reason + ' clears the reading until an authorized empty response', async t => {
         const {container, tick} = await mount(t, reading([ada]), reply, reading())
         assert.equal(container.textContent, 'Adele')
@@ -137,6 +165,17 @@ for (const [reason, reply] of Object.entries({
         assert.equal(container.textContent, 'No current pairs')
     })
 }
+
+test('cleanup removes a paused dance and stops retries', async t => {
+    const {container, requests, cleanup, tick} = await mountWidget(t, true, {data: null})
+    container.querySelector('button').click()
+    await settle()
+    assert.match(container.textContent, /Resume motion/)
+    cleanup()
+    await tick()
+    assert.equal(container.textContent, '')
+    assert.equal(requests.length, 1)
+})
 
 test('a silent refresh expires the display without overlapping requests', async t => {
     const {container, requests, tick} = await mount(t, reading([ada]), new Promise(() => {}))

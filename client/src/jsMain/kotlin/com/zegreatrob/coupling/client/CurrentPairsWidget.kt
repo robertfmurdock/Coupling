@@ -3,6 +3,7 @@ package com.zegreatrob.coupling.client
 import com.zegreatrob.coupling.client.components.pairassignments.assignedPairCards
 import com.zegreatrob.coupling.client.components.pairassignments.currentPlayers
 import com.zegreatrob.coupling.client.components.player.PlayerCard
+import com.zegreatrob.coupling.client.pairassignments.AccessDance
 import com.zegreatrob.coupling.model.pairassignmentdocument.toCouplingPair
 import com.zegreatrob.coupling.model.pairassignmentdocument.withPins
 import com.zegreatrob.coupling.model.player.Player
@@ -45,6 +46,18 @@ fun currentPairsCards(party: dynamic): dynamic {
                 PlayerCard(player, size = 68, tilt = tilt, portrait = portrait(player))
             }
         }
+    }
+}
+
+@JsExport
+fun pairsUnavailable(robImage: String, autumnImage: String): dynamic = AccessDance.create {
+    loading = false
+    still = false
+    rob = robImage
+    autumn = autumnImage
+    div {
+        asDynamic()["role"] = "status"
+        +"Pairs unavailable"
     }
 }
 

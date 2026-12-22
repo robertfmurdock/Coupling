@@ -69,9 +69,19 @@ class CurrentPairsAccessTest {
         window.getComputedStyle(dancer).animationPlayState.assertIsEqualTo("paused")
     }
 
-    private fun openParty(read: suspend () -> CurrentPairsPageQuery.Data) = renderNavigation {
+    @Test
+    fun prereleaseRecoveryKeepsTheLinkWithoutTheDance() = asyncSetup() exercise {
+        openParty(prerelease = true) { CurrentPairsPageQuery.Data(null) }
+    } verify {
+        waitFor { screen.getByRole("link", RoleOptions(name = "My parties")) }.await()
+        document.querySelector("[role=alert] h1")?.textContent.assertIsEqualTo("We couldn’t open this party")
+        document.querySelector(".party-dancers").assertIsEqualTo(null)
+        document.querySelector(".party-access button").assertIsEqualTo(null)
+    }
+
+    private fun openParty(prerelease: Boolean = false, read: suspend () -> CurrentPairsPageQuery.Data) = renderNavigation {
         CurrentPairsPage {
-            config = testClientConfig()
+            config = testClientConfig().copy(prereleaseMode = prerelease)
             pathParams = js("({partyId:'private-party'})")
             commander = object : Commander, GqlQuery.Dispatcher {
                 override fun tracingCannon(traceId: Uuid) = DispatcherPipeCannon(unsafeCast<CouplingSdkDispatcher>(), ActionPipe)

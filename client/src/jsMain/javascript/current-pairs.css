@@ -35,3 +35,32 @@ main [data-player-id], main [data-player-id] * { background-image: none; }
     font-size: max(10px, .8em);
     line-height: 1;
 }
+
+main:has(.party-access) {
+    padding: 0;
+}
+
+main .party-access {
+    width: 100%;
+    min-height: 100svh;
+    padding: 0;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 0 12px;
+}
+
+main .party-dancers {
+    grid-row: span 2;
+    width: 240px;
+    zoom: .54;
+}
+
+main .party-access button {
+    position: static;
+    font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main .party-access button { display: none; }
+}

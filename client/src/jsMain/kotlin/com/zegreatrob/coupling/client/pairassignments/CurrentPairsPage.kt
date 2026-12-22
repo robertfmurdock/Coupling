@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.client.pairassignments
 
 import com.zegreatrob.coupling.client.components.Controls
+import com.zegreatrob.coupling.client.demo.LoadingPage
 import com.zegreatrob.coupling.client.gql.CurrentPairsPageQuery
 import com.zegreatrob.coupling.client.partyPageFunction
 import com.zegreatrob.coupling.client.routing.Commander
@@ -26,12 +27,22 @@ val CurrentPairsPage = partyPageFunction { props, partyId ->
         key = Key(partyId.value.toString())
         this.partyId = partyId
         commander = props.commander
+        prerelease = props.config.prereleaseMode
     }
 }
 
 external interface CurrentPairsProps : Props {
     var partyId: PartyId
     var commander: Commander
+    var prerelease: Boolean
+}
+
+private val plainFeedback by lazy {
+    QueryFeedback<CurrentPairsPageQuery.Data>(
+        isUnavailable = { it.party == null },
+        loading = LoadingPage.create(),
+        unavailable = PartyRecovery.create(),
+    )
 }
 
 private val partyFeedback by lazy {
@@ -56,7 +67,7 @@ private val CurrentPairsForParty by nfc<CurrentPairsProps> { props ->
         commander = props.commander,
         query = GqlQuery(CurrentPairsPageQuery(props.partyId)),
         routeTraceId = lifecycle.navigationId,
-        feedback = partyFeedback,
+        feedback = if (props.prerelease) plainFeedback else partyFeedback,
         onRouteQueryUnavailable = lifecycle::queryUnavailable,
     ) { reload, dispatchFunc, result ->
         val party = checkNotNull(result.party)

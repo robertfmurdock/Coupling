@@ -1,6 +1,9 @@
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
-import {currentPairsCards} from './Coupling-client/com/zegreatrob/coupling/client/CurrentPairsWidget.export.mjs'
+import {currentPairsCards, pairsUnavailable} from './Coupling-client/com/zegreatrob/coupling/client/CurrentPairsWidget.export.mjs'
+import rob from './images/players/rob.png?inline'
+import autumn from './images/players/autumn.png?inline'
+import animations from './com/zegreatrob/coupling/client/animations.css?inline'
 import styles from './current-pairs.css?inline'
 
 const query = `
@@ -13,7 +16,7 @@ const query = `
 
 export function render({container, config, request}) {
     const style = container.ownerDocument.createElement('style')
-    style.textContent = styles
+    style.textContent = config.prereleaseMode ? animations + styles : styles
     container.ownerDocument.head.append(style)
     const root = createRoot(container)
     const show = content => flushSync(() => root.render(content))
@@ -28,7 +31,7 @@ export function render({container, config, request}) {
         clearTimeout(expiry)
         deadline = Infinity
         previous = undefined
-        show('Pairs unavailable')
+        show(config.prereleaseMode ? pairsUnavailable(rob, autumn) : 'Pairs unavailable')
     }
 
     async function refresh() {

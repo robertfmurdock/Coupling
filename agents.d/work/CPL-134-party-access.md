@@ -159,3 +159,34 @@ party list. Emulated reduced motion produced no running dance.
 null response on a disposable party. The prior name cleared and the
 next real read restored the empty board (`restored.png`). This checks
 revisits, not live revocation notifications. No external uploads yet.
+
+### 2026-12-21 — Embedded prerelease review
+
+The packaged widget reads `ENABLE_PRERELEASE_FEATURES` at build time.
+Changing the HTML after packaging would invalidate the grant. The regular
+page uses the runtime client flag. Both reuse the [dance](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/pairassignments/AccessDance.kt).
+Keeping it separate from the loader and page avoids importing the router
+and flip toolkit into the standalone widget. Preview HTML permits embedded
+portrait data without adding an external image host.
+
+Open `build/CPL-134/index.html` for the private local review. The Dashboard trial
+served packaged bytes on intercepted publisher URLs with a local viewer
+issuer and the team board’s 5×2 panel. An explicit anonymous grant allowed
+the page to load and local Coupling returned 401. A named credential with
+no configured bearer can block page approval before the renderer runs.
+Unrelated sources were offline.
+
+- `widget-before-{2115,375}-failed.png` shows the original text.
+  `widget-on-2115.mp4` and `widget-on-375.mp4` show the enabled panel
+  at 2115×1440 and 375×812. The recordings pad the width by one pixel.
+  Both portraits loaded and content fit the 845×112 and 335×128 frames.
+  Enter paused and Space resumed. Reduced motion left no active animation.
+  A visibility refresh used a simulated empty success through the Dashboard
+  proxy. The initial failure used the real local endpoint.
+- Signed-in Chromium captures `regular-before-375.png` and
+  `regular-off-375.png` show the original recovery with the flag off.
+  Compare `regular-before-1100.png` and `regular-on-1100.png` with the
+  flag on. Both viewports were 760 px high. Tab and Enter reached My parties.
+
+Awaiting RoB’s visual review before promotion. Keep production pins and
+hosted verification with CPL-135.

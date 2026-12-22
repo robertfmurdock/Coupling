@@ -168,6 +168,7 @@ tasks {
         arguments.set(widgetDirectory.zip(viteOutput) { out, vite ->
             listOf("package.mjs", out.asFile.absolutePath, vite.asFile.absolutePath, clientReleaseVersion)
         })
+        arguments.add(providers.environmentVariable("ENABLE_PRERELEASE_FEATURES").orElse("false"))
     }
 
     val testCurrentPairsWidget = register<NodeExec>("testCurrentPairsWidget") {

@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto'
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 
-const [directory, vite, version] = process.argv.slice(2)
+const [directory, vite, version, flag] = process.argv.slice(2)
+const prerelease = flag === 'true'
 const root = 'https://assets.zegreatrob.com/coupling/'
 const pin = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
 const write = (name, bytes) => writeFileSync(join(directory, name), bytes)
@@ -28,12 +29,12 @@ write('security.txt', policy)
 const html = `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src '${pin(importMap)}' '${pin(bootstrap)}' ${root}shared/assets/; style-src 'unsafe-inline'; img-src https://avatars.githubusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src '${pin(importMap)}' '${pin(bootstrap)}' ${root}shared/assets/; style-src 'unsafe-inline'; img-src ${prerelease ? 'data: ' : ''}https://avatars.githubusercontent.com">
 <meta name="referrer" content="no-referrer">
 <title>Current pairs</title>
 <style>body { margin: 0; color: black; background: white }</style>
 <script type="importmap">${importMap}</script>
-<main></main>
+<main${prerelease ? ' data-prerelease' : ''}></main>
 <script type="module">${bootstrap}</script>
 </html>
 `
