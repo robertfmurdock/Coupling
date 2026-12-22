@@ -24,7 +24,8 @@ import react.Props
 import react.ReactNode
 import react.dom.svg.ReactSVG.g
 import react.dom.svg.ReactSVG.text
-import react.dom.svg.TextAnchor
+import web.cssom.TextAnchor
+import web.cssom.end
 
 external interface StoryEaseGraphProps : Props {
     var data: List<Pair<CouplingPair, ContributionReport>>
@@ -48,7 +49,7 @@ val StoryEaseTick = FC<TickProps> { props ->
 
 @ReactFunc
 val StoryEaseGraph by nfc<StoryEaseGraphProps> { props ->
-    val (pairsToReports, window) = props
+    val (pairsToReports, _) = props
     val storyContributions = pairsToReports.contributionsByStory()
 
     if (pairsToReports.flatMap { it.second.contributions }.isEmpty()) {
