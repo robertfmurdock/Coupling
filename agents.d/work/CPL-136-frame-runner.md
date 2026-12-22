@@ -18,6 +18,11 @@ excluding unattended builds. The existing React effect handled cancellation
 and the component suite supported a controlled clock, resolving the main
 uncertainties much sooner than estimated.
 
+**Reopened** 2026-12-21 at 19:40 EST (local clock).
+
+**Revised remaining-work estimate (2026-12-21): 1 hour.** Use the existing
+controlled clock to exercise overdue frames. Allow for browser verification.
+
 ## Goal and constraints
 
 Keep Coupling’s animations on time without scheduling work that outlives
@@ -56,7 +61,12 @@ needs a pause or resume API.
   Compare pending timer counts with the current loader. Avoid real-time
   waits for the full sequence.
 
-## Outcome
+## Plan
+
+Check that one callback catches up to elapsed time without replaying
+expired frames or delaying the final controls. Preserve normal timing.
+
+## Initial outcome
 
 Both flag states retain the same UI. A loader-sized run fell from 1,401
 pending timers at mount to one. The count measures scheduling alone. Late frames still run in order, so a throttled tab can take time
@@ -72,6 +82,10 @@ been measured. Implementation has not started.
 timer ownership. A controlled clock reproduced eager scheduling in the
 mounted runner. Removed the timeout transformation helpers and made
 loader generation lazy after tracing the eager fold upstream.
+
+2026-12-21 — Reopened after RoB raised the risk of delayed frames
+extending playback. A separate timer for each overdue step can build
+a backlog even though future deadlines are absolute.
 
 ## Closeout review
 
