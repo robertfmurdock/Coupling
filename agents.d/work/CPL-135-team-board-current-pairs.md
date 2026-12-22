@@ -32,8 +32,8 @@ empty secret. All authenticated viewers on the existing audience are
 approved for read-only access including emails and rotation history.
 Preserve the audience, party, endpoint and credential scope.
 
-[CPL-134](CPL-134-party-access.md) goes first and owns the missing widget
-dance and regular-page correction. [CPL-131](CPL-131-current-pairs-widget.md)
+[CPL-134](../work_completed/CPL-134-party-access.md) promoted the widget dance and plain
+regular-page recovery on local master. Adopt a release containing that change. [CPL-131](CPL-131-current-pairs-widget.md)
 owns card sizing and theme. This card adopts reviewed releases and verifies
 the live panel. Keep immutable versioned URLs and matching integrity pins.
 

@@ -16,12 +16,7 @@ The production server serves the exact reviewed HTML and policy bytes at
 under the filenames `index.html` and `security.txt`. It allows only
 `https://dashboard.zegreatrob.com` to verify them and frame the page.
 Coupling serves the page with either value of `ENABLE_PRERELEASE_FEATURES`.
-The widget reads this flag at package time because the reviewed HTML
-must remain byte-for-byte identical on the server. For a local preview run
-`ENABLE_PRERELEASE_FEATURES=true ./gradlew :client:testCurrentPairsWidget`.
-Use the regenerated manifest and grant together. Preview pages load the recovery
-portraits from the same shared assets as Coupling. The regular client reads the
-server flag independently.
+The widget loads recovery portraits from the same shared assets as Coupling.
 Dashboard still requires its own prerelease flag for request widgets.
 
 We trust the same publisher as the signed-in production application.

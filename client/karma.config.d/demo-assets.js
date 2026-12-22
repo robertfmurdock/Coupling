@@ -8,5 +8,3 @@ config.webpack.module.rules.push({
     test: /\.(png|svg)$/i,
     type: 'asset/inline',
 })
-// The test bundle does not run Main.kt's dynamic stylesheet imports.
-config.files.push({pattern: 'kotlin/com/zegreatrob/coupling/client/animations.css', included: true})

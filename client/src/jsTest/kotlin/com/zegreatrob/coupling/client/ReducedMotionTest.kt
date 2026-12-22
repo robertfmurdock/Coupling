@@ -1,15 +1,12 @@
 package com.zegreatrob.coupling.client
 
-import com.zegreatrob.coupling.client.components.CouplingImages
 import com.zegreatrob.coupling.client.components.NotificationButton
 import com.zegreatrob.coupling.client.components.animationsDisabledContext
 import com.zegreatrob.coupling.client.components.external.reactdnd.dndProvider
 import com.zegreatrob.coupling.client.components.external.reactdndhtml5backend.html5Backend
-import com.zegreatrob.coupling.client.components.loadImages
 import com.zegreatrob.coupling.client.components.pairassignments.spin.PairAssignmentsAnimator
 import com.zegreatrob.coupling.client.components.welcome.Welcome
 import com.zegreatrob.coupling.client.demo.returnToCouplingButton
-import com.zegreatrob.coupling.client.pairassignments.PartyAccess
 import com.zegreatrob.coupling.client.routing.animationFrame
 import com.zegreatrob.coupling.model.pairassignmentdocument.PairingSet
 import com.zegreatrob.coupling.model.pairassignmentdocument.PairingSetId
@@ -30,7 +27,6 @@ import kotlin.test.Test
 import kotlin.time.Clock
 
 class ReducedMotionTest {
-    private val originalImages = CouplingImages.images
     private val originalMatchMedia = window.asDynamic().matchMedia
     private val media = js("new EventTarget()")
 
@@ -42,23 +38,7 @@ class ReducedMotionTest {
     @AfterTest
     fun cleanUp() {
         cleanup()
-        CouplingImages.images = originalImages
         window.asDynamic().matchMedia = originalMatchMedia
-    }
-
-    @Test
-    fun reducedMotionShowsRecoveryWithoutATumbleOrTwitch() = asyncSetup {
-        loadImages()
-        preference(true)
-    } exercise {
-        renderNavigation { PartyAccess { loading = false } }
-    } verify {
-        screen.getByRole("link", RoleOptions(name = "My parties"))
-        document.querySelector("button").assertIsEqualTo(null)
-        listOf(".rob", ".autumn").forEach { selector ->
-            val dancer = document.querySelector(".party-dancers $selector")!!
-            window.getComputedStyle(dancer).animationName.assertIsEqualTo("none")
-        }
     }
 
     @Test

@@ -25,9 +25,7 @@ test('the operator pin covers the manifest and every published file', () => {
     assert.equal(widget.url, root + 'index.html')
     assert.equal(widget.integrity, pin(read('index.html')))
     const page = read('index.html').toString()
-    const imageSources = process.env.ENABLE_PRERELEASE_FEATURES === 'true'
-        ? 'https://assets.zegreatrob.com/coupling/shared/assets/ https://avatars.githubusercontent.com'
-        : 'https://avatars.githubusercontent.com'
+    const imageSources = 'https://assets.zegreatrob.com/coupling/shared/assets/ https://avatars.githubusercontent.com'
     assert.ok(page.includes('img-src ' + imageSources + '"'))
     const [, assetRoot] = page.match(/<script>(.+?)<\/script>/)
     assert.ok(page.includes("'" + pin(assetRoot) + "'"))

@@ -14,7 +14,6 @@ import com.zegreatrob.testmints.action.DispatcherPipeCannon
 import com.zegreatrob.testmints.async.asyncSetup
 import com.zegreatrob.wrapper.testinglibrary.react.RoleOptions
 import kotlinx.browser.document
-import kotlinx.browser.window
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.await
 import kotlin.test.AfterTest
@@ -44,44 +43,28 @@ class CurrentPairsAccessTest {
         val recovery = screen.getByRole("link", RoleOptions(name = "My parties"))
         recovery.getAttribute("href").assertIsEqualTo("/parties/")
         document.querySelector("progress").assertIsEqualTo(null)
-        val dancer = document.querySelector(".party-dancers .rob")!!
-        window.getComputedStyle(dancer).animationName.assertIsEqualTo("party-turn")
+        document.querySelector(".party-dancers").assertIsEqualTo(null)
     }
 
     @Test
-    fun failedRequestEndsLoadingAndAllowsPausingTheDance() = asyncSetup(object {
+    fun failedRequestEndsLoadingAndOffersRecovery() = asyncSetup(object {
         val response = CompletableDeferred<CurrentPairsPageQuery.Data>()
-        val actor = userEvent.setup()
     }) {
         openParty { response.await() }
         screen.getByRole("progressbar", RoleOptions(name = "Loading page"))
         document.querySelector("[role=alert]").assertIsEqualTo(null)
     } exercise {
         response.completeExceptionally(IllegalStateException("private transport details"))
-        waitFor { screen.getByRole("button", RoleOptions(name = "Pause motion")) }.await()
-        actor.click(screen.getByRole("button", RoleOptions(name = "Pause motion"))).await()
-    } verify {
-        document.querySelector("progress").assertIsEqualTo(null)
-        screen.getByRole("link", RoleOptions(name = "My parties"))
-        document.body!!.textContent!!.contains("private transport details").assertIsEqualTo(false)
-        screen.getByRole("button", RoleOptions(name = "Resume motion"))
-        val dancer = document.querySelector(".party-dancers .rob")!!
-        window.getComputedStyle(dancer).animationPlayState.assertIsEqualTo("paused")
-    }
-
-    @Test
-    fun prereleaseRecoveryKeepsTheLinkWithoutTheDance() = asyncSetup() exercise {
-        openParty(prerelease = true) { CurrentPairsPageQuery.Data(null) }
     } verify {
         waitFor { screen.getByRole("link", RoleOptions(name = "My parties")) }.await()
-        document.querySelector("[role=alert] h1")?.textContent.assertIsEqualTo("We couldn’t open this party")
+        document.querySelector("progress").assertIsEqualTo(null)
+        document.body!!.textContent!!.contains("private transport details").assertIsEqualTo(false)
         document.querySelector(".party-dancers").assertIsEqualTo(null)
-        document.querySelector(".party-access button").assertIsEqualTo(null)
     }
 
-    private fun openParty(prerelease: Boolean = false, read: suspend () -> CurrentPairsPageQuery.Data) = renderNavigation {
+    private fun openParty(read: suspend () -> CurrentPairsPageQuery.Data) = renderNavigation {
         CurrentPairsPage {
-            config = testClientConfig().copy(prereleaseMode = prerelease)
+            config = testClientConfig()
             pathParams = js("({partyId:'private-party'})")
             commander = object : Commander, GqlQuery.Dispatcher {
                 override fun tracingCannon(traceId: Uuid) = DispatcherPipeCannon(unsafeCast<CouplingSdkDispatcher>(), ActionPipe)

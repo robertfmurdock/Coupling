@@ -51,14 +51,8 @@ fun currentPairsCards(party: dynamic): dynamic {
 
 @JsExport
 fun pairsUnavailable(robImage: String, autumnImage: String): dynamic = AccessDance.create {
-    loading = false
-    still = false
     rob = robImage
     autumn = autumnImage
-    div {
-        asDynamic()["role"] = "status"
-        +"Pairs unavailable"
-    }
 }
 
 private fun portrait(player: Player) = div.create {

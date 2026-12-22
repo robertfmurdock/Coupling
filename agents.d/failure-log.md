@@ -17,7 +17,7 @@ the entry for context.
 ## 2026-12-21 — Missed the Current Pairs widget dance
 
 RoB requested a failure animation while reviewing [Dashboard access states](work/CPL-131-current-pairs-widget.md#2026-12-21--make-status-messages-visible-in-new-widget-releases).
-I framed [CPL-134](work/CPL-134-party-access.md) around following a party
+I framed [CPL-134](work_completed/CPL-134-party-access.md) around following a party
 link in `6ba926d8f`, making the original widget optional. I found a real
 full-page failure in `4eef485c6` and proposed keeping the widget’s neutral
 copy and retry because a personal party list cannot repair a board grant.

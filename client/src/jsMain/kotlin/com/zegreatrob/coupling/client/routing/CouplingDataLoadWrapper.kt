@@ -23,7 +23,6 @@ import kotlin.uuid.Uuid
 
 class QueryFeedback<R>(
     val isUnavailable: (R) -> Boolean,
-    val loading: ReactNode,
     val unavailable: ReactNode,
 )
 
@@ -71,7 +70,7 @@ external interface QueryLoadStateProps : PropsWithValue<DataLoadState<ReactNode?
 
 val CouplingQueryLoadState by nfc<QueryLoadStateProps> { props ->
     when (val state = props.value) {
-        is EmptyState, is PendingState -> props.feedback?.let { +it.loading } ?: LoadingPage()
+        is EmptyState, is PendingState -> LoadingPage()
 
         is ResolvedState -> state.result?.let { result -> animationFrame(state) { +result } }
             ?: props.feedback?.let { +it.unavailable }

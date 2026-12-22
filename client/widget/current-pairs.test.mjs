@@ -82,19 +82,15 @@ test('the built page exchanges the selected party and its reading over the Dashb
     const [refresh] = await once(port, 'message')
     port.postMessage({reply: refresh.id, failed: true})
     await t.waitFor(() => assert.match(main.textContent, /Pairs unavailable/))
-    assert.equal(!!main.querySelector('.party-dancers'), process.env.ENABLE_PRERELEASE_FEATURES === 'true')
+    assert.ok(main.querySelector('.party-dancers'))
 })
 
-function mount(t, ...replies) {
-    return mountWidget(t, false, ...replies)
-}
-
-async function mountWidget(t, prereleaseMode, ...replies) {
+async function mount(t, ...replies) {
     t.mock.timers.enable({apis: ['setInterval', 'setTimeout', 'Date']})
     const container = window.document.querySelector('main')
     const requests = []
     const cleanup = render({
-        container, config: {resource: 'blue', prereleaseMode},
+        container, config: {resource: 'blue'},
         request(body) {
             requests.push(JSON.parse(body))
             return Promise.resolve(replies.shift())
@@ -140,8 +136,8 @@ for (const [reason, reply] of Object.entries({
     partial: {...reading([lee]), errors: [{message: 'private'}]},
     transport: {then: (_, reject) => reject(Error('offline'))},
 })) {
-    test(reason + ' keeps the prerelease dance mounted until recovery', async t => {
-        const {container, tick} = await mountWidget(t, true, reading([ada]), reply, reply, reading())
+    test(reason + ' keeps the dance mounted until recovery', async t => {
+        const {container, tick} = await mount(t, reading([ada]), reply, reply, reading())
         assert.equal(container.textContent, 'Adele')
         await tick()
         assert.doesNotMatch(container.textContent, /Adele|private|offline/)
@@ -155,19 +151,10 @@ for (const [reason, reply] of Object.entries({
         await tick()
         assert.equal(container.textContent, 'No current pairs')
     })
-
-    test(reason + ' clears the reading until an authorized empty response', async t => {
-        const {container, tick} = await mount(t, reading([ada]), reply, reading())
-        assert.equal(container.textContent, 'Adele')
-        await tick()
-        assert.equal(container.textContent, 'Pairs unavailable')
-        await tick()
-        assert.equal(container.textContent, 'No current pairs')
-    })
 }
 
 test('the dance uses Coupling’s shared portraits', async t => {
-    const {container} = await mountWidget(t, true, {data: null})
+    const {container} = await mount(t, {data: null})
     for (const name of ['rob', 'autumn']) {
         const url = new URL(container.querySelector('.' + name + ' img').src)
         assert.equal(url.origin, 'https://assets.zegreatrob.com')
@@ -177,7 +164,7 @@ test('the dance uses Coupling’s shared portraits', async t => {
 })
 
 test('cleanup removes a paused dance and stops retries', async t => {
-    const {container, requests, cleanup, tick} = await mountWidget(t, true, {data: null})
+    const {container, requests, cleanup, tick} = await mount(t, {data: null})
     container.querySelector('button').click()
     await settle()
     assert.match(container.textContent, /Resume motion/)
@@ -193,7 +180,7 @@ test('a silent refresh expires the display without overlapping requests', async 
     assert.equal(container.textContent, 'Adele')
     await tick(1)
     assert.equal(requests.length, 2)
-    assert.equal(container.textContent, 'Pairs unavailable')
+    assert.equal(container.querySelector('[role=status]')?.textContent, 'Pairs unavailable')
 })
 
 test('cleanup stops polling and ignores an outstanding result', async t => {
@@ -218,7 +205,7 @@ test('only a successful numeric GitHub avatar replaces the local fallback', asyn
     assert.equal(image.hidden, false)
     assert.equal(image.src, 'https://avatars.githubusercontent.com/u/123')
     await tick()
-    assert.equal(container.querySelector('img'), null)
+    assert.equal(container.querySelector('img[src*="avatars.githubusercontent.com"]'), null)
 })
 
 test('resuming after sleep hides stale cards before awaiting a new reading', async t => {
@@ -228,7 +215,7 @@ test('resuming after sleep hides stale cards before awaiting a new reading', asy
     t.mock.getter(document, 'hidden', () => false)
     t.mock.timers.setTime(61000)
     document.dispatchEvent(new document.defaultView.Event('visibilitychange'))
-    assert.equal(container.textContent, 'Pairs unavailable')
+    assert.equal(container.querySelector('[role=status]')?.textContent, 'Pairs unavailable')
     assert.equal(requests.length, 2)
 })
 
@@ -238,7 +225,7 @@ test('a reply delayed a full minute cannot restore expired cards', async t => {
     await tick(60000)
     pending.resolve(reading([lee]))
     await settle()
-    assert.equal(container.textContent, 'Pairs unavailable')
+    assert.equal(container.querySelector('[role=status]')?.textContent, 'Pairs unavailable')
 })
 
 test('a new portrait must load before replacing the same player’s fallback', async t => {

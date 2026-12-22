@@ -35,7 +35,7 @@ Chrome probe covered the new cases with little setup.
 Keep Coupling’s animations on time without scheduling work that outlives
 the page. Preserve the choreography, speed settings and final controls
 with either prerelease flag value. Leave the pausable CSS dance from
-[CPL-134](../work/CPL-134-party-access.md) alone. No current FrameRunner caller
+[CPL-134](CPL-134-party-access.md) alone. No current FrameRunner caller
 needs a pause or resume API.
 
 ## Feature flow

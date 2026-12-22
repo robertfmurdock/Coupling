@@ -9,6 +9,21 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-21 — Promote the widget recovery dance
+
+After reviewing the widget and shared portrait correction, RoB said
+“ok you can promote this to release and close the card”.
+[CPL-134](work_completed/CPL-134-party-access.md) removes the Coupling
+flag from the widget dance and plain page recovery. The hosted board
+upgrade remains with [CPL-135](work/CPL-135-team-board-current-pairs.md).
+
+## 2026-12-21 — Show limitations before working around them
+
+After reviewing the widget’s duplicate pause control and embedded portraits,
+RoB said “generally i want to see the limitations in practice so we can strategize on them together. by fixing the problem so early you deny me that opportunity”.
+The [design guide](context/PLAYBOOK_CODE_STYLE.md#design) now asks agents
+to show the limitation in context before choosing a workaround.
+
 ## 2026-12-21 — Dashboard controls and shared portraits
 
 When the widget and Dashboard both showed a pause button, RoB said
@@ -26,7 +41,7 @@ describes using Coupling’s shared assets.
 
 Seeing plain text on the deployed board, RoB said “wait i thought the animation was *for* the widget”.
 The [earlier promotion](#2026-12-21--promote-party-access-recovery) shipped
-only the full-page dance. [CPL-134](work/CPL-134-party-access.md) still
+only the full-page dance. [CPL-134](work_completed/CPL-134-party-access.md) still
 owes the embedded Current Pairs animation.
 
 RoB added “i would never have even thiught the animatuon woukd be relevant to the regular current paurs page”.
@@ -38,7 +53,7 @@ owns hosted adoption.
 
 ## 2026-12-21 — Promote party access recovery
 
-After reviewing the running [CPL-134](work/CPL-134-party-access.md)
+After reviewing the running [CPL-134](work_completed/CPL-134-party-access.md)
 implementation, RoB said “you can promote that. are we doing a good job of reusing our animation infra?”
 This approves removing the gate for Current Pairs after the
 [prerelease study](#2026-12-21--party-access-motion-study).
@@ -48,7 +63,7 @@ This approves removing the gate for Current Pairs after the
 After the [first study](#2026-12-21--party-access-failure), RoB said
 “animation is kind of bad. i'd give it a few more spins and then make it more slightly fun and dramatic on failure”
 and “maybe some ongoing twitching at the end just to keep it visually interesting”.
-The revised [CPL-134](work/CPL-134-party-access.md) study explores both.
+The revised [CPL-134](work_completed/CPL-134-party-access.md) study explores both.
 After reviewing the revised study, RoB said “ok that one seems fun. we can put it into action”.
 This approves implementation behind the prerelease flag.
 
@@ -72,7 +87,7 @@ for the next trial. The size thresholds remain open.
 ## 2026-12-21 — Party access failure
 
 After reviewing the Current Pairs gallery, RoB said “we should write a card for a better 'no access to party' page - i'm currently imagining a variation on the page loading dancing card animation that emphasizes failure but that can be hashed out on the card”.
-[CPL-134](work/CPL-134-party-access.md) leaves the animation open for review.
+[CPL-134](work_completed/CPL-134-party-access.md) leaves the animation open for review.
 
 ## 2026-12-21 — Current Pairs integration scope
 

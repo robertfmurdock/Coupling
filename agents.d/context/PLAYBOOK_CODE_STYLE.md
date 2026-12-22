@@ -6,6 +6,9 @@ The contribution sequence is defined in [AGENTS.md](../../AGENTS.md).
 
 ## Design
 
+- Try the ordinary implementation in its intended setting first. When a
+  limitation affects a design choice, show RoB what happens and discuss the
+  tradeoffs together before adding a workaround or optimization.
 - Route callers through the same implementation of a behavior. Make normal
   traffic, local development, and tests exercise the same entry points and
   application flow wherever the boundary allows. Keep adapters small by limiting

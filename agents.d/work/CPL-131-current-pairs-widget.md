@@ -40,11 +40,11 @@ change remains uncertain. Hosted authorization moved to CPL-135.
 
 ## Goal and constraints
 
-**Remaining work after [CPL-134](CPL-134-party-access.md)** is responsive
+**Remaining work after [CPL-134](../work_completed/CPL-134-party-access.md)** is responsive
 sizing and backgrounds in the existing 5×2 Dashboard panel. The widget is
 already published. At 2115×1440 the panel clipped player names. Keep board
-positions unchanged. Coordinate shared CSS, renderer and gallery edits
-with CPL-134, which owns the failure dance and regular-page correction.
+positions unchanged. Keep the CPL-134 failure dance intact when editing the shared CSS,
+renderer and gallery.
 [CPL-135](CPL-135-team-board-current-pairs.md) owns production adoption.
 
 A team looking at a shared dashboard can recognize who is working together
@@ -625,7 +625,7 @@ rejects an explicitly anonymous grant at startup.
 
 2026-12-21 — After gallery review, prioritize smaller cards in the
 existing slot and backgrounds that follow Dashboard settings. Keep
-the board positions unchanged. [CPL-134](CPL-134-party-access.md)
+the board positions unchanged. [CPL-134](../work_completed/CPL-134-party-access.md)
 tracks the party access failure design separately.
 
 2026-12-21 — The team board now uses 1.1.1083. RoB confirmed legible
