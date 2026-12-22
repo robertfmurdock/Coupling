@@ -28,6 +28,7 @@ import react.useEffectEvent
 import react.useEffectOnce
 import react.useRef
 import react.useState
+import web.cssom.color.transparent
 import web.dom.document
 import web.dom.visibilityChangeEvent
 import web.events.addHandler
@@ -165,7 +166,7 @@ private fun ChildrenBuilder.currentPairsCards(groups: List<PinnedCouplingPair>) 
         return
     }
     groups.forEach { group ->
-        assignedPairCards(group) { (player), tilt ->
+        assignedPairCards(group, backdropColor = transparent) { (player), tilt ->
             PlayerCard(player, size = 68, tilt = tilt)
         }
     }

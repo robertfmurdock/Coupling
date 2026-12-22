@@ -215,6 +215,13 @@ This establishes live refresh. The spin may have coincided with the next
 30-second poll. Neither the exact delay nor the revision at the moment
 of the spin was measured.
 
+2026-12-22 — RoB requested a transparent backdrop behind each widget
+group. The shared component accepts a backdrop color. The regular page
+keeps its pale background and pin hover highlight. The widget selects
+transparency with either flag value. This requires a new widget release
+under the existing disclosure. The short desktop layout is tracked by
+[Dashboard #127](https://github.com/robertfmurdock/ze-great-dashboard/issues/127).
+
 2026-12-22 — Replayed the deployed 1.1.1092 manifest in the Dashboard
 0.47.2 Chromium test host with six synthetic players in three groups.
 The 1720×1440 viewport showed all names, including a long two-word name.

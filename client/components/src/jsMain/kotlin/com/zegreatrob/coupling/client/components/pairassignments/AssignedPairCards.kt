@@ -38,6 +38,7 @@ fun ChildrenBuilder.assignedPairCards(
     pair: PinnedCouplingPair,
     groupRef: RefObject<HTMLElement>? = null,
     pinIsOver: Boolean = false,
+    backdropColor: Color = aliceblue,
     header: ChildrenBuilder.() -> Unit = {},
     footer: ChildrenBuilder.() -> Unit = {},
     playerCard: ChildrenBuilder.(PinnedPlayer, Angle) -> Unit,
@@ -67,11 +68,7 @@ fun ChildrenBuilder.assignedPairCards(
                 borderStyle = LineStyle.hidden
                 borderColor = dimgray
                 margin = 10.px
-                backgroundColor = if (pinIsOver) {
-                    Color("#cff8ff")
-                } else {
-                    aliceblue
-                }
+                backgroundColor = if (pinIsOver) Color("#cff8ff") else backdropColor
                 flexGrow = number(1.0)
             }
         }

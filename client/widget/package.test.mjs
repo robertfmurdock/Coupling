@@ -197,6 +197,9 @@ test('the team panel replaces Coupling loading cards with fixed-size player card
     for (const element of ['body', 'main']) {
         assert.equal(await frame.locator(element).evaluate(e => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
+    const backdrops = frame.locator('[data-assigned-pair] > :first-child')
+    assert.deepEqual(await backdrops.evaluateAll(elements => elements.map(e => getComputedStyle(e).backgroundColor)),
+        names.map(() => 'rgba(0, 0, 0, 0)'))
     await page.addStyleTag({content: '[data-panel-type="widget-request"] { --surface-raised: #d9e6ee }'})
     await capture(panel, 'light')
     await checkResize(panel, frame)

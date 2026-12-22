@@ -9,6 +9,14 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-22 — Configure shared components at the call site
+
+While reviewing the pale backdrop behind Current Pairs, RoB said
+“generally we should prefer configurabililty to css overrides in sub components”.
+The [design guidance](context/PLAYBOOK_CODE_STYLE.md#design) captures this
+preference. The widget selects a transparent group backdrop while the
+regular page keeps the shared default.
+
 ## 2026-12-22 — Use the regular PlayerCard on Dashboard
 
 When his Gravatar was missing from [CPL-135](work/CPL-135-team-board-current-pairs.md),

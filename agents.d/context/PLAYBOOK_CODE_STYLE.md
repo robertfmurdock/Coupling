@@ -34,6 +34,9 @@ The contribution sequence is defined in [AGENTS.md](../../AGENTS.md).
   `fold`) over inheritance-heavy designs and mutable accumulators.
 - Reuse established capabilities. Introduce abstractions when demonstrated demand
   and stable semantics justify them, not for hypothetical future needs.
+- When a caller needs a visual variation, prefer a focused component parameter
+  over parent CSS that overrides a child component’s internal styles. Keep
+  the existing appearance as the default for other callers.
 - When shared behavior depends on a capability, have the producer express it
   through the contract at that boundary. An event formatter can select its
   format from an explicitly structured payload and use the logger name for
