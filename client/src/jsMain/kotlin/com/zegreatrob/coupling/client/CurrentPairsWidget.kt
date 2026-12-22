@@ -65,7 +65,6 @@ fun mountCurrentPairs(
     CouplingImages.images = CouplingImages.images.copy(robPng = assets.rob, autumnPng = assets.autumn, overlayPng = assets.overlay)
     val root = createRoot(container)
     val widget = CurrentPairsWidget.create {
-        prerelease = container.hasAttribute("data-prerelease")
         cannon = ActionCannon(DashboardQueryDispatcher(request))
         partyId = PartyId(resource)
     }
@@ -77,7 +76,6 @@ fun mountCurrentPairs(
 }
 
 external interface CurrentPairsWidgetProps : Props {
-    var prerelease: Boolean
     var cannon: ActionCannon<GqlQuery.Dispatcher>
     var partyId: PartyId
 }
@@ -97,7 +95,6 @@ private val CurrentPairsWidget by nfc<CurrentPairsWidgetProps> { props ->
         child = { state ->
             CurrentPairsReading.create {
                 this.state = state
-                prerelease = props.prerelease
                 refresh = { reload.current?.invoke() }
             }
         },
@@ -108,7 +105,6 @@ data class PairsReading(val groups: List<CouplingPair>, val deadline: Instant)
 
 external interface CurrentPairsReadingProps : Props {
     var state: DataLoadState<PairsReading?>
-    var prerelease: Boolean
     var refresh: () -> Unit
 }
 
@@ -125,7 +121,7 @@ private val CurrentPairsReading by nfc<CurrentPairsReadingProps> { props ->
         }
     }
     when {
-        visible == null -> if (props.prerelease) LoadingScreen() else +"Loading pairs…"
+        visible == null -> LoadingScreen()
 
         reading == null || reading.deadline <= now -> AccessDance {
             rob = CouplingImages.images.robPng

@@ -36,7 +36,7 @@ Neither surface infers why a party is unavailable.
 The release change is on local master. Boards already pinned to 1.1.1083
 keep the old widget until [CPL-135](../work/CPL-135-team-board-current-pairs.md)
 adopts a published version and verifies it live.
-[CPL-131](../work/CPL-131-current-pairs-widget.md) owns player sizing and
+[CPL-131](CPL-131-current-pairs-widget.md) owns player sizing and
 backgrounds. The widget keeps a pause button until
 [Dashboard #125](https://github.com/robertfmurdock/ze-great-dashboard/issues/125)
 provides the board’s pause state.

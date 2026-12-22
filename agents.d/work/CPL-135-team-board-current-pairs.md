@@ -8,7 +8,7 @@
 
 **Initial estimate (2026-12-21, low confidence):** 1 day.
 
-[CPL-131](CPL-131-current-pairs-widget.md) provides the widget and local
+[CPL-131](../work_completed/CPL-131-current-pairs-widget.md) provides the widget and local
 gallery. Allow time for packaging, a local rehearsal and hosted verification.
 The largest uncertainty is whether the existing board can safely serve the
 intended audience. Owner decisions and deployment may extend elapsed time.
@@ -33,8 +33,9 @@ approved for read-only access including emails and rotation history.
 Preserve the audience, party, endpoint and credential scope.
 
 [CPL-134](../work_completed/CPL-134-party-access.md) promoted the widget dance and plain
-regular-page recovery on local master. Adopt a release containing that change. [CPL-131](CPL-131-current-pairs-widget.md)
-owns card sizing and theme. This card adopts reviewed releases and verifies
+regular-page recovery on local master. [CPL-131](../work_completed/CPL-131-current-pairs-widget.md)
+promoted responsive cards and the shared loading screen. Adopt a release
+containing both changes. This card adopts reviewed releases and verifies
 the live panel. Keep immutable versioned URLs and matching integrity pins.
 
 ## Feature flow

@@ -107,8 +107,7 @@ test('status text stays black on white even when the surrounding panel is transp
     const {container} = await mount(t, reading())
     assert.equal(container.textContent, 'No current pairs')
     assert.equal(window.getComputedStyle(container).color, 'rgb(0, 0, 0)')
-    const background = process.env.ENABLE_PRERELEASE_FEATURES === 'true' ? container : document.body
-    assert.equal(window.getComputedStyle(background).backgroundColor, 'rgb(255, 255, 255)')
+    assert.equal(window.getComputedStyle(container).backgroundColor, 'rgb(255, 255, 255)')
 })
 
 test('the packaged query selects only card data and renders the saved groups', async t => {

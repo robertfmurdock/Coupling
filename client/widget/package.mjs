@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto'
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 
-const [directory, vite, version, flag] = process.argv.slice(2)
+const [directory, vite, version] = process.argv.slice(2)
 const root = 'https://assets.zegreatrob.com/coupling/'
 const pin = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
 const write = (name, bytes) => writeFileSync(join(directory, name), bytes)
@@ -26,19 +26,15 @@ const endpoint = origin + '/api/graphql'
 const resource = 'replace-with-party-id'
 
 write('security.txt', policy)
-const styles = flag === 'true'
-    ? readFileSync('preview.css', 'utf8')
-    : 'body { margin: 0; color: black; background: white }'
 const html = `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src '${pin(assetRoot)}' '${pin(importMap)}' '${pin(bootstrap)}' ${root}shared/assets/; style-src 'unsafe-inline'; img-src ${root}shared/assets/ https://avatars.githubusercontent.com">
 <meta name="referrer" content="no-referrer">
 <title>Current pairs</title>
-<style>${styles}</style>
 <script>${assetRoot}</script>
 <script type="importmap">${importMap}</script>
-<main${flag === 'true' ? ' data-prerelease' : ''}></main>
+<main></main>
 <script type="module">${bootstrap}</script>
 </html>
 `

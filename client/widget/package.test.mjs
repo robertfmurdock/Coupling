@@ -67,13 +67,13 @@ const require = createRequire(import.meta.url)
 const dashboard = 'https://dashboard.zegreatrob.com'
 const names = [['Ada', 'Leona'], ['Alexandria Montgomery', 'Kai', 'Mo'], ['Sam']]
 
-async function mountTeamBoard(page, resources, source, reply) {
+async function mountTeamBoard(page, resources, reply) {
     const {serveDashboard} = require('@continuous-excellence/ze-great-dashboard-tools/testing/host.mjs')
     const {boards, sources} = require('yaml').parse(readFileSync(process.env.DASHBOARD_BOARD, 'utf8'))
     for (const source of Object.values(sources)) delete source.github_app
-    const manifest = readFileSync(join(source, 'manifest.json'), 'utf8')
+    const manifest = readFileSync(join(directory, 'manifest.json'), 'utf8')
     const {widget} = JSON.parse(manifest)
-    const [grant] = JSON.parse(readFileSync(join(source, 'grants.json')))
+    const [grant] = JSON.parse(readFileSync(join(directory, 'grants.json')))
     const {endpoint, resource, integrity, page_origin} = grant
     const panel = boards['ze-great-team'].panels.find(panel => panel.id === 'current-pairs')
     panel.request_widget = {endpoint, resource, integrity, manifest}
@@ -88,7 +88,7 @@ async function mountTeamBoard(page, resources, source, reply) {
     await serveBoardOrigin(page, host)
     for (const [url, file] of [[widget.url, 'index.html'], [widget.security_policy.url, 'security.txt']]) {
         await page.route(url, route => route.fulfill({
-            path: join(source, file), headers: {'access-control-allow-origin': dashboard},
+            path: join(directory, file), headers: {'access-control-allow-origin': dashboard},
         }))
     }
     await page.route('https://assets.zegreatrob.com/**', route => route.fulfill({
@@ -144,7 +144,7 @@ async function boardPage(browser) {
 }
 
 async function checkLoading(page, frame, panel) {
-    await frame.getByRole('progressbar', {name: 'Loading page'}).waitFor()
+    await frame.getByRole('progressbar', {name: 'Loading page'}).waitFor({timeout: 5000})
     const first = frame.locator('[data-card-label]').first()
     await first.filter({hasText: 'autumn'}).waitFor({timeout: 5000})
     await page.emulateMedia({reducedMotion: 'reduce'})
@@ -162,17 +162,11 @@ test('the team panel replaces Coupling loading cards with fixed-size player card
     pairs[0].players[0].imageURL = 'https://avatars.githubusercontent.com/u/111'
     pairs[0].players[1].imageURL = 'https://avatars.githubusercontent.com/u/222'
     const party = {playerList: [], currentPairingSet: {pairs}}
-    const current = await boardPage(browser)
-    const release = await mountTeamBoard(current, resources, directory, () => Response.json({data: {party}}))
-    await release.getByText('Leona').waitFor()
-    await release.locator('img:visible').waitFor()
-    await capture(current.locator('iframe'), 'release')
-    await current.close()
 
     const page = await boardPage(browser)
     const loading = Promise.withResolvers()
     let reading = loading.promise
-    const frame = await mountTeamBoard(page, resources, process.env.WIDGET_PREVIEW, async () =>
+    const frame = await mountTeamBoard(page, resources, async () =>
         Response.json({data: {party: await reading}}))
     resources.defer(() => loading.resolve(null))
     const panel = page.locator('iframe')

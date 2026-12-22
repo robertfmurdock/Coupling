@@ -16,7 +16,7 @@ the entry for context.
 
 ## 2026-12-22 — Overrode the shared card geometry
 
-In the gated [CPL-131 preview](work/CPL-131-current-pairs-widget.md) at
+In the gated [CPL-131 preview](work_completed/CPL-131-current-pairs-widget.md) at
 `a878511d9` I made card width depend on the label to keep long names
 visible. RoB caught the different proportions in the captures. The test
 only measured text bounds and missed 57 px and 116 px cards side by side.
@@ -26,7 +26,7 @@ can still be small. See [visual guidance](context/PLAYBOOK_CODE_STYLE.md#visual-
 
 ## 2026-12-22 — Dashboard trial outside the build
 
-On [CPL-131](work/CPL-131-current-pairs-widget.md) I requested a separate
+On [CPL-131](work_completed/CPL-131-current-pairs-widget.md) I requested a separate
 npm install, then ran a temporary Playwright script after RoB directed me
 to use the build. I checked how dependencies resolved but missed that the
 existing widget test task could own the browser scenario too. That cost
@@ -36,7 +36,7 @@ and used Gradle's Playwright setup and constrained Dashboard dependency.
 
 ## 2026-12-21 — Missed the Current Pairs widget dance
 
-RoB requested a failure animation while reviewing [Dashboard access states](work/CPL-131-current-pairs-widget.md#2026-12-21--make-status-messages-visible-in-new-widget-releases).
+RoB requested a failure animation while reviewing [Dashboard access states](work_completed/CPL-131-current-pairs-widget.md#2026-12-21--make-status-messages-visible-in-new-widget-releases).
 I framed [CPL-134](work_completed/CPL-134-party-access.md) around following a party
 link in `6ba926d8f`, making the original widget optional. I found a real
 full-page failure in `4eef485c6` and proposed keeping the widget’s neutral
@@ -55,7 +55,7 @@ there remain pending.
 
 ## 2026-12-21 — Current Pairs extended beyond the team board
 
-For [CPL-131](work/CPL-131-current-pairs-widget.md), I checked that a denied
+For [CPL-131](work_completed/CPL-131-current-pairs-widget.md), I checked that a denied
 widget stayed blocked and overlooked the layout warning in the capture.
 The four-row panel starting at row 10 overflowed the 12-row board.
 RoB opened the warning on the live board. I reproduced it in Chromium

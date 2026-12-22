@@ -9,6 +9,13 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-22 — Promote the responsive Current Pairs widget
+
+After reviewing the fixed-size cards, RoB said “long names look good now”
+and approved promotion of the responsive layout and shared loading screen.
+[The widget guide](../client/widget/README.md) describes what new packages
+include. [CPL-135](work/CPL-135-team-board-current-pairs.md) owns hosted adoption.
+
 ## 2026-12-22 — Kotlin first, including the widget
 
 After seeing the widget's handwritten JavaScript query and refresh logic,
@@ -71,7 +78,7 @@ owes the embedded Current Pairs animation.
 RoB added “i would never have even thiught the animatuon woukd be relevant to the regular current paurs page”.
 He accepted moving the failure dance to the widget, keeping plain recovery
 on the regular page and reviewing the widget in the Dashboard panel.
-CPL-134 goes first. [CPL-131](work/CPL-131-current-pairs-widget.md) owns
+CPL-134 goes first. [CPL-131](work_completed/CPL-131-current-pairs-widget.md) owns
 responsive presentation and [CPL-135](work/CPL-135-team-board-current-pairs.md)
 owns hosted adoption.
 
@@ -105,7 +112,7 @@ keeps the local trial and presentation work on CPL-131.
 Reviewing the team slot and larger gallery example, RoB said
 “the background of the cards should match the dashboard settings” and
 “smaller widget panel availability shoud mean smaller cards - we have lots of pretty readable card size variations available”.
-[CPL-131](work/CPL-131-current-pairs-widget.md) keeps the current slot
+[CPL-131](work_completed/CPL-131-current-pairs-widget.md) keeps the current slot
 for the next trial. The size thresholds remain open.
 
 ## 2026-12-21 — Party access failure
@@ -118,7 +125,7 @@ After reviewing the Current Pairs gallery, RoB said “we should write a card fo
 When requesting local evidence of the Dashboard access states, RoB said
 “oh and open up 131 one again - i consider all of this part of it”.
 Keep the upgrade, visual trial and remaining integration decisions on
-[CPL-131](work/CPL-131-current-pairs-widget.md) under the
+[CPL-131](work_completed/CPL-131-current-pairs-widget.md) under the
 [reopening guidance](context/WORK_CLOSEOUT.md#archived-cards-and-reopening).
 The live board remains unconfigured pending an audience decision.
 After seeing that empty and unavailable messages inherited white text on

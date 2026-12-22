@@ -38,171 +38,52 @@ Allow for browser and Kotlin build waits. This assumes Dashboard already
 exposes enough appearance information to the frame. Any required host
 change remains uncertain. Hosted authorization moved to CPL-135.
 
-## Goal and constraints
+Closed on local master around noon EST on 2026-12-22. About 86 hours
+elapsed from the original start, including 21 hours since reopening.
+The work log and Git history suggest roughly 4–7 focused hours overall,
+including about 2–3 since reopening. The overnight gap of about 11 hours
+and time between reviews account for much of the reopened interval.
+Session boundaries are approximate.
 
-**Remaining work after [CPL-134](../work_completed/CPL-134-party-access.md)** is responsive
-sizing and backgrounds in the existing 5×2 Dashboard panel. The widget is
-already published. At 2115×1440 the panel clipped player names. Keep board
-positions unchanged. Keep the CPL-134 failure dance intact when editing the shared CSS,
-renderer and gallery.
-[CPL-135](CPL-135-team-board-current-pairs.md) owns production adoption.
+## Outcome and closeout review
 
-A team looking at a shared dashboard can recognize who is working together
-by familiar player cards and see the next rotation without reloading. Ship
-the installable widget with regular client releases. Keep the existing
-Current Pairs page and its download path unchanged. Leave editing, links,
-the unpaired roster and board management outside the panel.
+RoB approved the long names and promotion of the responsive layout and
+shared loading screen on December 22. New packages render the same way
+with Coupling’s `ENABLE_PRERELEASE_FEATURES` on or off. Dashboard still
+requires its own preview flag. Existing pins, board positions, grants
+and the regular page are unchanged by promotion. [CPL-135](../work/CPL-135-team-board-current-pairs.md)
+owns release adoption and live verification. See the [operator guide](../../client/widget/README.md)
+for the audience, full-response disclosure, installation and retirement.
 
-Target [the dashboard request widget](https://github.com/robertfmurdock/ze-great-dashboard/blob/8c0a092f5295efc18fb185e90e2106b600280cf7/docs/widget-author.md#request-data-on-demand)
-on a restricted board. With `ENABLE_PRERELEASE_FEATURES` enabled the operator
-can install and review the panel. With it disabled preserve the existing
-experience. No automatic installation, new Coupling navigation or promotion
-to stable without owner approval.
+### Feature flow and verification
 
-**Audience matters.** Every board viewer can submit other request bodies
-with the server's credential and inspect the complete JSON. Use a dedicated
-[read-only Party Secret](../work_completed/CPL-129-read-only-party-secrets.md)
-only where every viewer may read the party's data, including emails and
-history. Never embed the secret in client assets, board YAML or screenshots.
+1. The [client build](../../client/build.gradle.kts) packages one Vite
+   entry for review and publication. [Package tests](../../client/widget/package.test.mjs)
+   check final script bytes, policy, HTML, manifest and the matching grant.
+   [Publication tests](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt)
+   cover retries and conflicts before index publication.
+2. [Express](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/CurrentPairsPage.kt)
+   serves the requested version. The [packed route test](../../server/src/packedTest/js/current-pairs.test.mjs)
+   checks unchanged bytes and framing with prerelease features off.
+3. The [bootstrap](../../client/widget/page.mjs) passes the selected party
+   and request port to [CurrentPairsWidget](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/CurrentPairsWidget.kt).
+   Its read-only [dispatcher](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/DashboardQueryDispatcher.kt)
+   uses Apollo with the shared loader. [Port and clock tests](../../client/widget/current-pairs.test.mjs)
+   verify reply matching, 30-second polling, expiry after one minute,
+   clearing on denial, recovery and teardown.
+4. [DashboardPairsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/DashboardPairsTest.kt)
+   checks roster replacement, saved groups and numeric portrait filtering.
+   The team panel scenario in the package tests holds the first response,
+   observes the shared loading screen, then checks equal card dimensions,
+   label bounds and transparent gaps in the embedded release. It resizes
+   the same frame and exercises unavailable and empty readings.
 
-## Implementation boundary
-
-- Use the [publisher page contract](https://github.com/robertfmurdock/ze-great-dashboard/blob/62c40c062b076a6abb5fce37d8af61ed47be49c8/docs/widget-author.md#publish-a-page).
-  Serve versioned HTML and policy from the production application origin.
-  Limit framing and verification to https://dashboard.zegreatrob.com.
-  Keep application startup, sign-in, routing and sockets out of the page.
-- Pin the shared Vite chunks in the HTML import map, the HTML and policy
-  in the manifest, and the manifest in the board and page grant.
-- Disclose numeric GitHub avatar requests as part of page approval. Show
-  local initials while a portrait is missing, loading or unavailable.
-
-## Feature flow
-
-1. Today the [page query](../../client/src/commonMain/graphql/queries.graphql)
-   supplies snapshots and the roster. [PairAssignments](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/pairassignments/PairAssignments.kt)
-   overlays current players by ID. Preserve that rule and the original
-   groups, including players missing from today's roster.
-2. The [client build](../../client/build.gradle.kts) produces a widget entry,
-   security statement and one pinned manifest. Generate the HTML import map
-   for static and dynamic dependencies from final output bytes. Reuse
-   unchanged content-addressed assets across releases. Publish scripts
-   once under `coupling/shared/assets/` and the page and review files under
-   `coupling/<client-version>/widgets/current-pairs/` with the regular client.
-3. Operator approves the viewer policy and package, binds the exact
-   Coupling GraphQL endpoint and server-held credential, and explicitly
-   selects the party ID as `resource`. Supply a paste-ready board and grant
-   example with placeholders. Require the exact page origin on the grant.
-4. On mount and refresh, the widget passes its own GraphQL query and
-   `config.resource` as the party ID variable through `request(body)`.
-   Dashboard adds a configured bearer and rejects reads locally when it
-   is missing. Coupling enforces party access on forwarded requests.
-   Select only fields needed for the cards. Use the roster and snapshot
-   IDs internally. Show grouped names immediately with familiar avatars and a local
-   fallback wherever an image is unavailable.
-5. The widget owns refresh. Start with one request every 30 seconds per
-   mounted panel, no overlaps. Stop on teardown and ignore late results.
-   Clear names on denied or failed reads, including GraphQL errors in HTTP
-   200 responses. Expire a silent reading after 60 seconds and recheck on
-   resume. These are starting values to evaluate against shared request limits.
-
-## Acceptance evidence
-
-- Compare the page and panel for the same synthetic party at narrow and
-  wide panel sizes. Capture readable names, recognizable card grouping,
-  a solo player, a trio, long names, a rename and a missing roster entry.
-  Review the visual result with the owner before promotion.
-- On a restricted board, show a saved rotation replacing the old groups
-  on the next poll. Distinguish an authorized empty set from unavailable
-  data. Check wrong-party credentials, revocation, stale responses and
-  recovery. Verify the old names and images disappear together.
-- In the real frame, exercise a numeric GitHub portrait and a failed
-  image. Verify that the local fallback stays legible and loading or losing
-  a portrait never delays a rotation or invalidates a successful reading.
-- Install from the built distribution using the documented steps. Verify
-  integrity against served bytes, cross-origin downloads, module MIME
-  types, referrer policy, loading without the app shell and immutable
-  publication on retry. Compare two builds differing only in a label.
-  Distinguish unchanged published files from actual browser transfer savings
-  using the [dashboard measurement procedure](https://github.com/robertfmurdock/ze-great-dashboard/blob/8c0a092f5295efc18fb185e90e2106b600280cf7/docs/widget-author.md#measure-an-entry-only-update).
-  Use trusted HTTPS, local release fixtures and a disposable party. Record
-  the dashboard revision, browser, cache headers, transferred bytes and any
-  hosted verification still pending.
-
-## Plan after reopening
-
-1. Capture the packaged widget in Dashboard 0.46.0 using the [team board](../../deploy/dashboard/board.yaml)
-   locally with synthetic data. Check what
-   reaches the publisher frame first. Dashboard’s WidgetRequestPanel passes
-   only the resource in config. Match card backgrounds to Dashboard settings.
-   If the frame lacks a theme signal, document the gap before choosing
-   a fallback. Compare contrasting board backgrounds with
-   the browser preference held fixed. Check the space around the cards and
-   keep names, empty and unavailable messages legible in both captures.
-   Revisit the package test that currently expects black text on white.
-2. Fit the existing 5×2 slot before considering a board layout change.
-   Use both available height and width when choosing a player card size.
-   Compare the existing 68 px cards with Coupling’s 50, 40, 35 and 25 px
-   examples. Choose the largest readable size that fits. Check the visible
-   panel on the board since the host can clip the frame.
-3. Add before and after views to the local gallery. At 2115×1440 verify
-   the team slot shows names and group boundaries. Resize down and back
-   up without reloading. Compare a narrow trio, a pair with a long name,
-   a solo player and a missing portrait. Keep the larger panel as a control.
-   Review how the publisher page receives the prerelease flag before
-   changing visuals. Preserve current rendering with the flag off.
-4. Add a browser check that detects clipped names inside the visible
-   panel. Check empty, loading and unavailable states alongside populated
-   groups. Review the actual embedded widget with RoB before promotion.
-   Keep captures local and hand the approved release to CPL-135.
-
-## Initial outcome and closeout review
-
-A restricted board can display a party’s saved groups and pick up the
-next rotation without a reload. Installation remains manual. With
-`ENABLE_PRERELEASE_FEATURES` disabled, the [page route](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/CurrentPairsPage.kt)
-returns 404. Existing page navigation and downloads are unchanged.
-Hosted verification and owner visual review remain for promotion.
-The [operator guide](../../client/widget/README.md) owns the installation,
-trust, retirement and credential instructions.
-
-### Component map and test walkthrough
-
-1. **Build.** The [client tasks](../../client/build.gradle.kts) run the
-   [Vite plugin](../../client/vite/vite.config.mjs) with a second entry.
-   The new [packager](../../client/widget/package.mjs) turns its reachable
-   files into pinned HTML and operator files.
-   [The board embeds the exact reviewed bytes](../../client/widget/package.test.mjs#L42)
-   compares the board manifest and server grant.
-2. **Publication.** [ClientPublicationTask](../../coupling-plugins/src/main/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTask.kt)
-   extends the immutable writer to publish the versioned package before
-   the app index. [Widget retry](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L113)
-   verifies reuse of shared scripts. [A conflicting widget](../../coupling-plugins/src/test/kotlin/com/zegreatrob/coupling/plugins/deploy/ClientPublicationTest.kt#L133)
-   preserves the original manifest and prevents index publication.
-3. **Server.** [ConfigureRoutes](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/express/route/ConfigureRoutes.kt)
-   mounts the new versioned page handler.
-   [disabledAndRetiredPagesHaveNoSource](../../server/src/jsTest/kotlin/com/zegreatrob/coupling/server/express/route/CurrentPairsPageTest.kt#L20)
-   covers the gate. [The prerelease route preserves pinned bytes](../../server/src/packedTest/js/current-pairs.test.mjs#L16)
-   compares HTML and policy bytes and checks Dashboard framing, CORS,
-   MIME types, cache and referrer headers through packaged Express.
-4. **Dashboard.** The new [bootstrap](../../client/widget/page.mjs) connects
-   the port to the [poller](../../client/src/jsMain/javascript/current-pairs.mjs).
-   [The built page exchanges the selected party](../../client/widget/current-pairs.test.mjs#L54)
-   checks the handshake and matching reply. Dashboard adds the bearer
-   server-side. [A silent refresh](../../client/widget/current-pairs.test.mjs#L134)
-   expires cards after a minute without overlapping requests.
-5. **Client.** [CurrentPairsWidget](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/CurrentPairsWidget.kt)
-   uses [currentPlayers](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/pairassignments/CurrentPlayers.kt)
-   extracted from PairAssignments and [assignedPairCards](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/pairassignments/AssignedPairCards.kt)
-   extracted from AssignedPair. [Roster overlay](../../client/widget/current-pairs.test.mjs#L99)
-   checks names and saved grouping. [PlayerCard](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/player/PlayerCard.kt)
-   accepts a portrait slot. [Only a successful numeric GitHub avatar](../../client/widget/current-pairs.test.mjs#L153)
-   checks fallback, image load and removal on denial.
-
-The whole-card review covered architecture, code style, Testmints,
-Gradle best practices, Modern Web Guidance and the rendered layouts.
-Kept explicit package task ordering and the two resolved test directory
-paths. Both refer to local build outputs and the publication task has
-the required producer dependency. No runtime changes were needed.
+Architecture, code style, TestMints, Gradle best practices and Modern Web
+Guidance reviews supported keeping the port adapter separate from Kotlin
+query handling and scaling whole groups. Promotion removed the duplicate
+package task, legacy label overrides and preview-only mount. Dashboard’s
+header can still clip above the frame. Very short frames or additional
+rows can need scrolling at minimum scale. Browser evidence is local Chromium.
 
 ## Execution Log
 
@@ -705,8 +586,24 @@ The preview remains gated.
 
 At 280×300 the third group's label fell below the frame. The
 [resize check](../../client/widget/package.test.mjs) now visits that size
-before growing to 280×500 and 850×500. The [preview](../../client/widget/preview.css)
+before growing to 280×500 and 850×500. The [widget stylesheet](../../client/src/jsMain/javascript/current-pairs.css)
 budgets height for three rows when the frame is narrow and at least
 three groups are present. The minimum scale still limits how many rows
 can fit. Review the long two-line name in the local gallery with RoB
 before promotion.
+
+
+### 2026-12-22 — Promote the reviewed widget
+
+The default package previously failed the shared loading screen and
+status backing checks. Both now exercise the single release package.
+Local captures include the team slot and the 280×300 resize. No board
+pin, grant or hosted data changed.
+
+## Retro
+
+The real team slot exposed clipping that a text assertion missed. Keeping
+the same fixture through promotion let us check the exact package an operator
+will review. The early portrait-only sizing experiment cost a revision.
+Starting with the shared card’s fixed proportions would have kept the
+design discussion focused on how much space each group needs.
