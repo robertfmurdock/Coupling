@@ -68,10 +68,10 @@
     dpop "^2.1.1"
     es-cookie "~1.3.2"
 
-"@aws-sdk/client-apigatewaymanagementapi@~3.1195.0":
-  version "3.1195.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-apigatewaymanagementapi/-/client-apigatewaymanagementapi-3.1195.0.tgz#e7c0820bb7213cf0f4e0264fea45bcf31f9dc878"
-  integrity sha512-ozpI/mJCUPG/yp5rZyhe+dkaccI4aMGXDxcCaNUMCU20RlUVcjHRoKE0z8VfgOZRbqle8hOHQix1yVN7VpjVwQ==
+"@aws-sdk/client-apigatewaymanagementapi@~3.1196.0":
+  version "3.1196.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-apigatewaymanagementapi/-/client-apigatewaymanagementapi-3.1196.0.tgz#44ced361f6387b92352c16adbadfb7803e8450c2"
+  integrity sha512-5YoNPvwW1sYov1GWTKrn2B7AoTcDO/FHGWs5rRMNawxpfuQl7GibHig/V2hHfmVahXk/VrXL3Qu65ouNn0lbxA==
   dependencies:
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/credential-provider-node" "^3.973.2"
@@ -82,10 +82,10 @@
     "@smithy/types" "^4.21.0"
     tslib "^2.6.2"
 
-"@aws-sdk/client-dynamodb@3.1195.0", "@aws-sdk/client-dynamodb@^3.1195.0":
-  version "3.1195.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb/-/client-dynamodb-3.1195.0.tgz#e798550af9fe34737d34809db5e6a3d080980c2e"
-  integrity sha512-Sn1Ebp3HV2oAS3GPO1HMMzRkQFK4x5eIOAxOx2GXG8WB8Le+UUnLhKQLkIw+vx7jWMNBIz3PADCdOMVU5oGGnw==
+"@aws-sdk/client-dynamodb@3.1196.0", "@aws-sdk/client-dynamodb@^3.1196.0":
+  version "3.1196.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb/-/client-dynamodb-3.1196.0.tgz#81dd3c23430dc2bcb661f71beee87304df15fc95"
+  integrity sha512-2Aws/umbC0p6yqt+f+1UNIk1VgX3P27k3u3ePJoYxYDjgmfioIICxD6UWA4YXDFIR57k6z69cRfqQaNiUq+lag==
   dependencies:
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/credential-provider-node" "^3.973.2"
@@ -98,10 +98,10 @@
     "@smithy/types" "^4.21.0"
     tslib "^2.6.2"
 
-"@aws-sdk/client-lambda@~3.1195.0":
-  version "3.1195.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-lambda/-/client-lambda-3.1195.0.tgz#a9525b06153753f3cecf8f24cb12d08166d4787f"
-  integrity sha512-hD2TUs2pG8KMuPo5IbAcc+CRGOerJbsvbAsX6EBoAP/ShRSzl2XUBDQIjRtjTQty9JgeB6FPoeZFGgbWzCs94Q==
+"@aws-sdk/client-lambda@~3.1196.0":
+  version "3.1196.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-lambda/-/client-lambda-3.1196.0.tgz#4393e595d47ec83febd1734419cc28b77f50f6f3"
+  integrity sha512-I7gY5Ub3UBiIunGIBfnlEbLfmU7iTaZasKNw3cSn0NJJqjWn8dUqsr1zhuIU3sithTtTsnf7qxpSj0GE7YO5nQ==
   dependencies:
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/credential-provider-node" "^3.973.2"
@@ -253,12 +253,12 @@
     mnemonist "0.38.3"
     tslib "^2.6.2"
 
-"@aws-sdk/lib-dynamodb@3.1195.0":
-  version "3.1195.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/lib-dynamodb/-/lib-dynamodb-3.1195.0.tgz#6f702f174e9a7e4354c98f65f8d45d63a6758c0c"
-  integrity sha512-7K250DxsV9g3Cqs8qSx9YRIZH0yCd4NhyMLgS+/UJYVEjkcU+ZcdZRKcHJVcCKcNO5XVoMKYtzbRvCAiNAbEiA==
+"@aws-sdk/lib-dynamodb@3.1196.0":
+  version "3.1196.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/lib-dynamodb/-/lib-dynamodb-3.1196.0.tgz#acbc10f0d5ea77df0fbe43b886f5a8f841e663e7"
+  integrity sha512-tPxlYSPktrD99SknKJ+HIgS/H7pNYDijZfQVUbWzRa8JqzKIIeMvkelLpihyBkfSXvisdKPJB310Z3jSvwQ3Gw==
   dependencies:
-    "@aws-sdk/client-dynamodb" "^3.1195.0"
+    "@aws-sdk/client-dynamodb" "^3.1196.0"
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/util-dynamodb" "^3.996.11"
     "@smithy/core" "^3.43.2"
@@ -301,9 +301,9 @@
     tslib "^2.6.2"
 
 "@aws-sdk/token-providers@^3.1193.0":
-  version "3.1195.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/token-providers/-/token-providers-3.1195.0.tgz#bed8290664c3080ee5f82fa56772a71932a9a5e2"
-  integrity sha512-pnz9m6Q8Z14ebwEONxa1mbHt/uaYEYlg5Rqp7/LubdGjqsSrGql6y5TNTDNlCnee4eJfcEIPhWI6bQq6XwXZ3g==
+  version "3.1196.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/token-providers/-/token-providers-3.1196.0.tgz#9d7c2cc7ea504db4740307dd8021fc65bf3d6ca4"
+  integrity sha512-Bywq3pfLSua+iSWROLZ4Xc4ZoMyNAg5xmWrjhRU/M3FG9/MQCys8+p11u8yd0r2GL6w0uysTTvSjBrbpfsOtVg==
   dependencies:
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/nested-clients" "^3.998.10"
@@ -571,26 +571,26 @@
   resolved "https://registry.yarnpkg.com/@colors/colors/-/colors-1.5.0.tgz#bb504579c1cae923e6576a4f5da43d25f97bdbd9"
   integrity sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==
 
-"@continuous-excellence/ze-great-dashboard-aws@0.47.2":
-  version "0.47.2"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.47.2.tgz#75bf0846e9d4ef3d051964c32d097add3afdae71"
-  integrity sha512-FuH3KVfBVBbgSb0oaOd8c4pCLsgcOGX5hNcrsfZ/X8Lh+u+xMXXnPVWimENKEDJKUdvKhnZ0QYJ4EcYf2oF8ig==
+"@continuous-excellence/ze-great-dashboard-aws@0.47.3":
+  version "0.47.3"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.47.3.tgz#338bd81cb3c8b79e7d62282ecff981f0d724599f"
+  integrity sha512-gsyX2mCh2UZEV+qzsGwJMDpHUaSAhoGvcsv36vaFaMe8tU3Z5PpMla+0ROGGHTCe6U+aOdKa1RombbObt6qyog==
   dependencies:
     fflate "^0.8.4"
     yaml "^2.9.1"
     zod "^4.6.7"
 
-"@continuous-excellence/ze-great-dashboard-client@0.47.2":
-  version "0.47.2"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.47.2.tgz#08bbe0f30893eac6f751d7b8beeb07d82fd50cce"
-  integrity sha512-jZ9i3hsF5ZlQNFbq4IrQpKx08BPxy++CI/W2GpZ2PmYrxgxaP0oY74v9d4dLCSvo8wD1e0Mw398TF1dcChqqnw==
+"@continuous-excellence/ze-great-dashboard-client@0.47.3":
+  version "0.47.3"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.47.3.tgz#4a700944738e569d5c2b7f76147d9b481ffc5947"
+  integrity sha512-yurhx9PJFqusmz0uEKT9aZxCmDwfRmU28Blug0w+OEdp+5BzNIldNeSVFn2kksjnZki8qUm6sjX+O8uTZfU0gA==
 
-"@continuous-excellence/ze-great-dashboard-tools@0.47.2":
-  version "0.47.2"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.47.2.tgz#5e49e00bce514c74503f4453d8599320aa555b3e"
-  integrity sha512-wb1byauvLkqUV0fhNGQLYkoBdAmX4CHKAxVLWylkI877vUWYNopA4eeRTx3BLpRbDtN0qqBYYwQCDJnCpbdcVA==
+"@continuous-excellence/ze-great-dashboard-tools@0.47.3":
+  version "0.47.3"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.47.3.tgz#5e36becaa8d5fe9a1cdddba03d80206b0ba4563b"
+  integrity sha512-oSu7YGvseEZlEcYsHNSH+FjiylaZ12cc18jnLoC9ItKe8x7i53nzOHlSBVBxGPLsxDh1KDPvpetkh7k6Rnr1QQ==
   dependencies:
-    "@continuous-excellence/ze-great-dashboard-client" "0.47.2"
+    "@continuous-excellence/ze-great-dashboard-client" "0.47.3"
 
 "@csstools/color-helpers@^6.1.3":
   version "6.1.3"
@@ -1768,10 +1768,10 @@
   resolved "https://registry.yarnpkg.com/@inquirer/type/-/type-4.3.2.tgz#48f7fd5590a16871d93c92e120f2cb0f7deccfcd"
   integrity sha512-8qv52TJcz1pUvUcZ4VFJ2xSQQEI3DVbCUJFfVORQ6qAqgb8XaUuNZaZ6ET3D8p9ZBv2dWvNAKPamXNYk+o2vig==
 
-"@isaacs/nonrecursive-glob-match@^1.1.8":
-  version "1.1.9"
-  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.9.tgz#6e63c958c88f35333f78206f7c8660e2ea374de3"
-  integrity sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==
+"@isaacs/nonrecursive-glob-match@^1.1.10":
+  version "1.1.10"
+  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.10.tgz#b3087b177b0e6530bdfc550cd26a56e1ed18d338"
+  integrity sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==
 
 "@jest/diff-sequences@30.5.0":
   version "30.5.0"
@@ -3595,9 +3595,9 @@ auto-bind@~4.0.0:
   integrity sha512-Hdw8qdNiqdJ8LqT0iK0sVzkFbzg6fhnQqqfWhBDxcHZvU75+B+ayzTy8x+k5Ix0Y92XOhOUlx74ps+bA6BeYMQ==
 
 axios@^1.19.0:
-  version "1.22.0"
-  resolved "https://registry.yarnpkg.com/axios/-/axios-1.22.0.tgz#eeeb6dac0acfb33ad66680b68ab443f7a9b47f47"
-  integrity sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==
+  version "1.23.0"
+  resolved "https://registry.yarnpkg.com/axios/-/axios-1.23.0.tgz#7050cdbeb0e85d68621cb315f5a7eda988df9c0b"
+  integrity sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==
   dependencies:
     follow-redirects "^1.16.2"
     form-data "^4.0.6"
@@ -3769,7 +3769,7 @@ brace-expansion@^2.0.1, brace-expansion@^2.0.2:
   dependencies:
     balanced-match "^1.0.0"
 
-brace-expansion@^5.0.12, brace-expansion@^5.0.8:
+brace-expansion@^5.0.8, brace-expansion@^5.1.6:
   version "5.1.6"
   resolved "https://registry.yarnpkg.com/brace-expansion/-/brace-expansion-5.1.6.tgz#a02ee8a59184a210f9af961ee23db89191a1e107"
   integrity sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==
@@ -7407,12 +7407,12 @@ minimatch@^10.0.0, minimatch@^10.2.2:
     brace-expansion "^5.0.8"
 
 minimatch@^11.0.0, minimatch@^11.0.1, minimatch@^11.0.2, minimatch@^11.0.8:
-  version "11.0.21"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.21.tgz#c1b322af84f4a09f531df21df294ac7b144c3882"
-  integrity sha512-MhIDAXkYLC3dd86HJ0tXjjwa1f0KqNG9God8K4clEF1RoSPN2ewMH9qbglXX2r/ik/S1ihBgFUWYVre2jwTpVg==
+  version "11.0.22"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.22.tgz#eef35019c2e2b3b780b7086ff562538de56e56d0"
+  integrity sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==
   dependencies:
-    "@isaacs/nonrecursive-glob-match" "^1.1.8"
-    brace-expansion "^5.0.12"
+    "@isaacs/nonrecursive-glob-match" "^1.1.10"
+    brace-expansion "^5.1.6"
 
 minimatch@^3.0.4, minimatch@^3.1.1:
   version "3.1.5"

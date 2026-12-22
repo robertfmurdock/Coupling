@@ -1,12 +1,12 @@
 {
   "dependencies": {
     "@auth0/auth0-react": "2.32.0",
-    "@continuous-excellence/ze-great-dashboard-aws": "0.47.2",
-    "@continuous-excellence/ze-great-dashboard-tools": "0.47.2",
-    "@aws-sdk/client-apigatewaymanagementapi": "~3.1195.0",
-    "@aws-sdk/client-dynamodb": "3.1195.0",
-    "@aws-sdk/client-lambda": "~3.1195.0",
-    "@aws-sdk/lib-dynamodb": "3.1195.0",
+    "@continuous-excellence/ze-great-dashboard-aws": "0.47.3",
+    "@continuous-excellence/ze-great-dashboard-tools": "0.47.3",
+    "@aws-sdk/client-apigatewaymanagementapi": "~3.1196.0",
+    "@aws-sdk/client-dynamodb": "3.1196.0",
+    "@aws-sdk/client-lambda": "~3.1196.0",
+    "@aws-sdk/lib-dynamodb": "3.1196.0",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/java-common": "^5.0.0",
     "@graphql-codegen/kotlin": "^5.0.0",
