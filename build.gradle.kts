@@ -254,6 +254,30 @@ tasks {
         mustRunAfter(":libraries:repository:dynamo:composeUp")
         inputs.files(localStackRuntime)
     }
+    named("composeDownForcedOnFailure") {
+        if (providers.environmentVariable("GITHUB_ACTIONS").orNull == "true" &&
+            providers.environmentVariable("RUNNER_OS").orNull == "Linux"
+        ) {
+            val listeners = providers.exec {
+                commandLine("sudo", "-n", "ss", "-ltnp", "sport = :443")
+            }
+            val containers = providers.exec {
+                commandLine("docker", "ps", "-a", "--format", "table {{.Names}}\t{{.Status}}\t{{.Ports}}")
+            }
+            doFirst {
+                // Capture port ownership before Compose removes the failed stack.
+                fun report(label: String, output: ExecOutput) {
+                    try {
+                        logger.lifecycle("{}\n{}", label, output.standardOutput.asText.get())
+                    } catch (failure: Exception) {
+                        logger.warn("Could not collect {}: {}", label, failure.message)
+                    }
+                }
+                report("TCP listeners on port 443", listeners)
+                report("Docker containers", containers)
+            }
+        }
+    }
     "versionCatalogUpdate" {
         dependsOn("libraries:js-dependencies:ncuUpgrade")
         dependsOn(provider { gradle.includedBuilds.map { it.task(":versionCatalogUpdate") } })
