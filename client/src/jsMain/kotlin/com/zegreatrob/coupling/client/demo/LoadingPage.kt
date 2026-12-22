@@ -160,11 +160,11 @@ sealed class LoadingAnimationState(
 
     companion object {
         fun generateSequence(): Sequence<Frame<LoadingAnimationState>> = (1..100)
-            .map { frames }
-            .flatten()
+            .asSequence()
+            .flatMap { frames }
             .runningFold(Frame<LoadingAnimationState>(Initial, 0)) { frame, (state, time) ->
                 Frame(state, frame.delay + time)
-            }.asSequence()
+            }
 
         private val frames = listOf(
             Pair(Step1, 100),
