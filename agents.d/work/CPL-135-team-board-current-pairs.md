@@ -29,7 +29,7 @@ audience is too broad, agree on a restricted board before enabling reads.
 
 1. A viewer signs in. Dashboard enforces the independently approved viewer
    policy before allowing access to the board and its request proxy.
-2. The 5×2 panel pins production 1.1.1076 and the approved party.
+2. The 5×2 panel pins production 1.1.1083 and the approved party.
    Dashboard requires preview features. Coupling serves the publisher
    page with either flag value.
 3. Admin bootstrap publishes the reviewed grant independently of board YAML.
@@ -129,3 +129,11 @@ template with only the widget grant added. With a stubbed identity and
 upstream, the packaged board approved the page while the proxy returned
 403 and made zero upstream calls. Withdrawing the grant also removed page
 approval. A disposable bearer enabled one successful mock read.
+
+2026-12-21 — [Release 1.1.1083](https://github.com/robertfmurdock/Coupling/actions/runs/50949563201)
+deployed Dashboard 0.46.0 with the grant and no bearer. RoB saw the old
+white-on-white widget. Advance both pins to Current Pairs 1.1.1083 with
+the same party, publisher policy and audience. The owner must approve the
+Dashboard infrastructure update before the new board can deploy.
+[Dashboard #124](https://github.com/robertfmurdock/ze-great-dashboard/issues/124)
+tracks automatic adoption of immutable releases.

@@ -4,7 +4,7 @@ All authenticated viewers on
 the approved Auth0 audience can submit arbitrary GraphQL queries with an
 enabled credential, including queries for emails and history. The party ID
 is a request label. Only the dedicated read-only Party Secret limits access.
-Review membership, the [publisher policy](https://coupling.zegreatrob.com/widgets/current-pairs/1.1.1076/security.txt)
+Review membership, the [publisher policy](https://coupling.zegreatrob.com/widgets/current-pairs/1.1.1083/security.txt)
 and the [package](../../client/widget/README.md) before enabling it.
 
 ## Operator setup
@@ -23,7 +23,7 @@ secret are already provisioned. Core owns the retained secret, its ARN
 output and the execution role’s scoped read permission.
 
 Review [the grant](current-pairs-grant.json) against the
-[published release](https://assets.zegreatrob.com/coupling/1.1.1076/widgets/current-pairs/grants.json)
+[published release](https://assets.zegreatrob.com/coupling/1.1.1083/widgets/current-pairs/grants.json)
 and approved party. Run **Update AWS infrastructure** with **Dashboard
 infrastructure** on master. Review the GitHub OIDC stack update. It
 publishes the grant as `CurrentPairsGrant` and grants the deployment role
