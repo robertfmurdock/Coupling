@@ -1,4 +1,4 @@
-# CPL-131 — Publish a current-pairs dashboard widget with the Coupling client
+# CPL-131 — Fit Current Pairs cards and backgrounds to the Dashboard panel
 
 **Work card protocol: 4**
 
@@ -36,9 +36,16 @@ Hosted authorization remains a separate decision within this card.
 Covers local styling, responsive sizing and gallery checks after feedback.
 Allow for browser and Kotlin build waits. This assumes Dashboard already
 exposes enough appearance information to the frame. Any required host
-change and the timing of hosted authorization remain uncertain.
+change remains uncertain. Hosted authorization moved to CPL-135.
 
 ## Goal and constraints
+
+**Remaining work after [CPL-134](CPL-134-party-access.md)** is responsive
+sizing and backgrounds in the existing 5×2 Dashboard panel. The widget is
+already published. At 2115×1440 the panel clipped player names. Keep board
+positions unchanged. Coordinate shared CSS, renderer and gallery edits
+with CPL-134, which owns the failure dance and regular-page correction.
+[CPL-135](CPL-135-team-board-current-pairs.md) owns production adoption.
 
 A team looking at a shared dashboard can recognize who is working together
 by familiar player cards and see the next rotation without reloading. Ship
@@ -61,7 +68,7 @@ history. Never embed the secret in client assets, board YAML or screenshots.
 ## Implementation boundary
 
 - Use the [publisher page contract](https://github.com/robertfmurdock/ze-great-dashboard/blob/62c40c062b076a6abb5fce37d8af61ed47be49c8/docs/widget-author.md#publish-a-page).
-  Serve versioned HTML and policy from the prerelease application origin.
+  Serve versioned HTML and policy from the production application origin.
   Limit framing and verification to https://dashboard.zegreatrob.com.
   Keep application startup, sign-in, routing and sockets out of the page.
 - Pin the shared Vite chunks in the HTML import map, the HTML and policy
@@ -87,7 +94,8 @@ history. Never embed the secret in client assets, board YAML or screenshots.
    example with placeholders. Require the exact page origin on the grant.
 4. On mount and refresh, the widget passes its own GraphQL query and
    `config.resource` as the party ID variable through `request(body)`.
-   The dashboard adds the bearer. Coupling enforces party access.
+   Dashboard adds a configured bearer and rejects reads locally when it
+   is missing. Coupling enforces party access on forwarded requests.
    Select only fields needed for the cards. Use the roster and snapshot
    IDs internally. Show grouped names immediately with familiar avatars and a local
    fallback wherever an image is unavailable.
@@ -122,9 +130,12 @@ history. Never embed the secret in client assets, board YAML or screenshots.
 
 ## Plan after reopening
 
-1. Match the player card backgrounds to Dashboard settings. Check what
+1. Capture the packaged widget in Dashboard 0.46.0 using the [team board](../../deploy/dashboard/board.yaml)
+   locally with synthetic data. Check what
    reaches the publisher frame first. Dashboard’s WidgetRequestPanel passes
-   only the resource in config. Compare contrasting board backgrounds with
+   only the resource in config. Match card backgrounds to Dashboard settings.
+   If the frame lacks a theme signal, document the gap before choosing
+   a fallback. Compare contrasting board backgrounds with
    the browser preference held fixed. Check the space around the cards and
    keep names, empty and unavailable messages legible in both captures.
    Revisit the package test that currently expects black text on white.
@@ -139,9 +150,10 @@ history. Never embed the secret in client assets, board YAML or screenshots.
    a solo player and a missing portrait. Keep the larger panel as a control.
    Review how the publisher page receives the prerelease flag before
    changing visuals. Preserve current rendering with the flag off.
-4. Before hosted activation, review the audience and production pins.
-   Keep the five-field grant and separate bearer configuration under
-   operator control. No deployment or private data access in this trial.
+4. Add a browser check that detects clipped names inside the visible
+   panel. Check empty, loading and unavailable states alongside populated
+   groups. Review the actual embedded widget with RoB before promotion.
+   Keep captures local and hand the approved release to CPL-135.
 
 ## Initial outcome and closeout review
 
@@ -615,3 +627,9 @@ rejects an explicitly anonymous grant at startup.
 existing slot and backgrounds that follow Dashboard settings. Keep
 the board positions unchanged. [CPL-134](CPL-134-party-access.md)
 tracks the party access failure design separately.
+
+2026-12-21 — The team board now uses 1.1.1083. RoB confirmed legible
+unavailable text, which does not establish that player names fit or
+backgrounds match. The earlier 5×4 experiment remains a comparison only.
+The [corrected scope](../direction-log.md#2026-12-21--widget-recovery-dance)
+keeps animation work on CPL-134 and live verification on CPL-135.
