@@ -26,8 +26,7 @@ test('the operator pin covers the manifest and every published file', () => {
     assert.equal(widget.url, root + 'index.html')
     assert.equal(widget.integrity, pin(read('index.html')))
     const page = read('index.html').toString()
-    const imageSources = 'https://assets.zegreatrob.com/coupling/shared/assets/ https://avatars.githubusercontent.com'
-    assert.ok(page.includes('img-src ' + imageSources + '"'))
+    assert.ok(page.includes('img-src https:"'))
     const [, assetRoot] = page.match(/<script>(.+?)<\/script>/)
     assert.ok(page.includes("'" + pin(assetRoot) + "'"))
     const [, map] = page.match(/<script type="importmap">(.+?)<\/script>/)
@@ -137,9 +136,10 @@ async function boardPage(browser) {
     if (process.env.PLAYWRIGHT_BROWSER === 'chromium') {
         await page.context().grantPermissions(['local-network-access'], {origin: dashboard})
     }
-    await page.route('https://avatars.githubusercontent.com/**', route => route.request().url().endsWith('/111')
-        ? route.fulfill({path: '../src/jsMain/resources/images/players/autumn.png'})
-        : route.abort())
+    await page.route('https://www.gravatar.com/**', route =>
+        route.fulfill({path: '../src/jsMain/resources/images/players/autumn.png'}))
+    await page.route('https://example.org/**', route =>
+        route.fulfill({path: '../src/jsMain/resources/images/players/rob.png'}))
     return page
 }
 
@@ -158,10 +158,17 @@ test('the team panel replaces Coupling loading cards with fixed-size player card
     await using resources = new AsyncDisposableStack()
     const browser = await require('playwright')[process.env.PLAYWRIGHT_BROWSER].launch()
     resources.defer(() => browser.close())
-    const pairs = names.map(group => ({players: group.map(name => ({id: name, name}))}))
-    pairs[0].players[0].imageURL = 'https://avatars.githubusercontent.com/u/111'
-    pairs[0].players[1].imageURL = 'https://avatars.githubusercontent.com/u/222'
-    const party = {playerList: [], currentPairingSet: {pairs}}
+    const pairs = names.map(group => ({
+        pins: [],
+        players: group.map(name => ({
+            id: name, name, email: name + '@example.org', avatarType: 'Retro', badge: 'Default',
+            callSignAdjective: '', callSignNoun: '', pins: [], unvalidatedEmails: [],
+        })),
+    }))
+    pairs[0].players[0].imageURL = 'https://example.org/saved.png'
+    const party = {playerList: [], currentPairingSet: {
+        __typename: 'PairingSet', id: 'rotation', partyId: 'blue', date: '2026-12-22T00:00:00Z', pairs,
+    }}
 
     const page = await boardPage(browser)
     const loading = Promise.withResolvers()
@@ -175,7 +182,11 @@ test('the team panel replaces Coupling loading cards with fixed-size player card
     loading.resolve(party)
     await frame.getByText('Leona').waitFor()
     assert.equal(await frame.getByRole('progressbar').count(), 0)
-    await frame.locator('img:visible').waitFor()
+    const portraits = frame.locator('[data-player-id] img')
+    assert.equal(await portraits.count(), names.flat().length)
+    await portraits.evaluateAll(images => Promise.all(images.map(image => image.decode())))
+    assert.equal(await portraits.first().getAttribute('src'), 'https://example.org/saved.png')
+    assert.match(await portraits.nth(1).getAttribute('src'), /^https:\/\/www\.gravatar\.com\/avatar\//)
     await capture(panel, 'team')
     const box = await slot.boundingBox()
     const visibleHeight = Math.min(viewport.height, box.y + box.height) - (await panel.boundingBox()).y

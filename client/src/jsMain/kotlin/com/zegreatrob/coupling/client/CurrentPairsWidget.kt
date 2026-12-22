@@ -2,15 +2,15 @@ package com.zegreatrob.coupling.client
 
 import com.zegreatrob.coupling.client.components.CouplingImages
 import com.zegreatrob.coupling.client.components.pairassignments.assignedPairCards
+import com.zegreatrob.coupling.client.components.pairassignments.overlayUpdatedPlayers
 import com.zegreatrob.coupling.client.components.player.PlayerCard
 import com.zegreatrob.coupling.client.demo.LoadingScreen
 import com.zegreatrob.coupling.client.gql.DashboardPairsQuery
 import com.zegreatrob.coupling.client.pairassignments.AccessDance
-import com.zegreatrob.coupling.model.pairassignmentdocument.CouplingPair
-import com.zegreatrob.coupling.model.pairassignmentdocument.withPins
+import com.zegreatrob.coupling.model.pairassignmentdocument.PinnedCouplingPair
 import com.zegreatrob.coupling.model.party.PartyId
-import com.zegreatrob.coupling.model.player.Player
 import com.zegreatrob.coupling.sdk.gql.GqlQuery
+import com.zegreatrob.coupling.sdk.mapper.toDomain
 import com.zegreatrob.minreact.nfc
 import com.zegreatrob.react.dataloader.DataLoadState
 import com.zegreatrob.react.dataloader.DataLoader
@@ -19,13 +19,10 @@ import com.zegreatrob.testmints.action.ActionCannon
 import kotlinx.coroutines.delay
 import kotlinx.js.JsPlainObject
 import react.ChildrenBuilder
-import react.Key
 import react.Props
 import react.create
 import react.dom.client.createRoot
 import react.dom.flushSync
-import react.dom.html.ReactHTML.div
-import react.dom.html.ReactHTML.img
 import react.useEffect
 import react.useEffectEvent
 import react.useEffectOnce
@@ -35,9 +32,6 @@ import web.dom.document
 import web.dom.visibilityChangeEvent
 import web.events.addHandler
 import web.html.HTMLElement
-import web.html.Hidden
-import web.html.`false`
-import web.html.`true`
 import kotlin.js.Promise
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -101,7 +95,12 @@ private val CurrentPairsWidget by nfc<CurrentPairsWidgetProps> { props ->
     )
 }
 
-data class PairsReading(val groups: List<CouplingPair>, val deadline: Instant)
+private fun DashboardPairsQuery.Party.currentGroups() = currentPairingSet?.pairingSetDetails
+    ?.toDomain()
+    ?.overlayUpdatedPlayers(playerList.map { it.playerDetails.toDomain() })
+    ?.pairs?.toList().orEmpty()
+
+data class PairsReading(val groups: List<PinnedCouplingPair>, val deadline: Instant)
 
 external interface CurrentPairsReadingProps : Props {
     var state: DataLoadState<PairsReading?>
@@ -160,27 +159,14 @@ private fun useDashboardRefresh(deadline: Instant?, reload: () -> Unit): Instant
     return now
 }
 
-private fun ChildrenBuilder.currentPairsCards(groups: List<CouplingPair>) {
+private fun ChildrenBuilder.currentPairsCards(groups: List<PinnedCouplingPair>) {
     if (groups.isEmpty()) {
         +"No current pairs"
         return
     }
     groups.forEach { group ->
-        assignedPairCards(group.withPins()) { (player), tilt ->
-            PlayerCard(player, size = 68, tilt = tilt, portrait = portrait(player))
-        }
-    }
-}
-
-private fun portrait(player: Player) = div.create {
-    asDynamic()["data-initial"] = player.name.take(1)
-    player.imageURL?.let { url ->
-        img {
-            key = Key(url)
-            alt = ""
-            src = url
-            hidden = Hidden.`true`
-            onLoad = { it.currentTarget.hidden = Hidden.`false` }
+        assignedPairCards(group) { (player), tilt ->
+            PlayerCard(player, size = 68, tilt = tilt)
         }
     }
 }

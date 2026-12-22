@@ -10,7 +10,7 @@ release, even when all scripts are identical. Use the board and grant from
 one version and review upgrades together. Local output may be newer.
 
 The task runs the release package in the Gradle-managed Dashboard Tools
-host with the team board layout, synthetic readings and a local portrait.
+host with the team board layout, synthetic readings and local portraits.
 Browser captures go to `client/build/reports/current-pairs/`. The host uses
 its normal CDN imports. The fixture replaces the board credentials and
 intercepts publisher and widget asset requests locally.
@@ -34,8 +34,9 @@ We trust the same publisher as the signed-in production application.
 Available browser storage may include Auth0 credentials. The widget
 does not use them. Dashboard checks one HTML download before navigating
 the frame. Review the publisher and the page's network restrictions as
-well as the pins. Approval includes GitHub avatar requests. Missing
-or failed portraits show initials.
+well as the pins. Review the [image disclosure](security.txt) before adoption.
+Saved images can use any HTTPS host. Generated avatars and fallback
+URLs can share raw player emails or names with third parties.
 
 To stop serving a vulnerable release, add its exact version to
 `retiredVersions` in `CurrentPairsPage.kt` and release the server change.
@@ -48,8 +49,9 @@ Party Secret. Already delivered data can remain visible. Reload boards.
 The production Vite invocation emits the page and the dashboard entry
 together. The adapter imports Kotlin’s per-file export because importing
 the application root also starts the app. Both use the same roster lookup,
-group layout, PlayerCard and CardHeader. The widget supplies the portrait
-slot to avoid app-only assets and email-based requests.
+group layout, PlayerCard and CardHeader. The widget uses
+the same PlayerDetails and PairingSetDetails fragments, domain mapping
+and avatar preferences as the regular Current Pairs page.
 
 The [widget](../src/jsMain/kotlin/com/zegreatrob/coupling/client/CurrentPairsWidget.kt)
 uses the client's `DataLoader` and a generated `DashboardPairsQuery`.

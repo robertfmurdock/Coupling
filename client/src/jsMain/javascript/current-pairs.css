@@ -17,18 +17,6 @@ main {
     box-sizing: border-box;
     font: 14px system-ui;
 }
-[data-initial] {
-    width: 68px;
-    height: 68px;
-    display: grid;
-    place-items: center;
-    background: #315b48;
-    color: white;
-    font-size: 2rem;
-}
-[data-initial]::before { content: attr(data-initial); }
-[data-initial] img { position: absolute; width: 68px; height: 68px; }
-[data-initial] img[hidden] { display: none; }
 
 body main {
     width: fit-content;

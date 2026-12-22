@@ -10,7 +10,6 @@ import com.zegreatrob.coupling.client.components.player.PlayerRoster
 import com.zegreatrob.coupling.model.Boost
 import com.zegreatrob.coupling.model.CouplingSocketMessage
 import com.zegreatrob.coupling.model.flatMap
-import com.zegreatrob.coupling.model.map
 import com.zegreatrob.coupling.model.pairassignmentdocument.PairingSet
 import com.zegreatrob.coupling.model.pairassignmentdocument.PinnedCouplingPair
 import com.zegreatrob.coupling.model.pairassignmentdocument.players
@@ -83,16 +82,6 @@ private fun CSSObject.pairAssignmentStyles() {
     borderRadius = 82.px
     borderColor = Color("#ff8c00")
     backgroundColor = Color("#faf0d2")
-}
-
-private fun PairingSet.overlayUpdatedPlayers(players: List<Player>) = currentPlayers(players).let { current ->
-    copy(
-        pairs = pairs.map { pair ->
-            pair.copy(
-                pinnedPlayers = pair.pinnedPlayers.map { it.copy(player = current(it.player)) },
-            )
-        },
-    )
 }
 
 private fun notPairedPlayers(players: List<Player>, pairAssignments: PairingSet?) = if (pairAssignments == null) {

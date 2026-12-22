@@ -14,6 +14,16 @@ Keep the incident here. Put any reusable rule in its
 [owning document](context/README.md#maintaining-guidance) and link back to
 the entry for context.
 
+## 2026-12-22 — Lost Gravatar on the team board
+
+[CPL-131](work_completed/CPL-131-current-pairs-widget.md) restricted portraits
+to GitHub to limit third-party requests. Keeping that restriction after
+adopting PlayerCard meant the widget bypassed the regular avatar preferences.
+Tests enforced the narrower contract and used GitHub examples. RoB saw
+the missing Gravatar on the live board. [CPL-135](work/CPL-135-team-board-current-pairs.md)
+restores the shared rendering path and tests a roster Gravatar through
+the packaged widget. Hosted verification needs the revised policy approval.
+
 ## 2026-12-22 — Overrode the shared card geometry
 
 In the gated [CPL-131 preview](work_completed/CPL-131-current-pairs-widget.md) at

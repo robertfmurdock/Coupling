@@ -39,7 +39,9 @@ test('the widget loads only pinned files through the page import map', () => {
     for (const url of loaded) assert.ok(pinned.has(url), 'Unpinned module ' + url)
 })
 
-const player = (id, name) => ({id, name})
+const player = (id, name) => ({
+    __typename: 'Player', id, name, email: '', badge: 'Default', callSignAdjective: '', callSignNoun: '', unvalidatedEmails: [], pins: [],
+})
 const ada = player('a', 'Ada')
 const lee = player('b', 'Lee')
 const sam = player('c', 'Sam')
@@ -47,7 +49,10 @@ const solo = player('d', 'Alexandria Longname')
 const reading = (...groups) => ({
     data: {party: {
         playerList: [player('a', 'Adele'), lee, solo],
-        currentPairingSet: {pairs: groups.map(players => ({players}))},
+        currentPairingSet: groups.length ? {
+            __typename: 'PairingSet', id: 'rotation', partyId: 'blue', date: '2026-12-22T00:00:00Z',
+            pairs: groups.map(players => ({players, pins: []})),
+        } : null,
     }},
 })
 // DataLoader schedules the query coroutine, then React commits its result.
@@ -110,10 +115,11 @@ test('status text stays black on white even when the surrounding panel is transp
     assert.equal(window.getComputedStyle(container).backgroundColor, 'rgb(255, 255, 255)')
 })
 
-test('the packaged query selects only card data and renders the saved groups', async t => {
+test('the packaged query selects avatar preferences and renders the saved groups', async t => {
     const {container, requests} = await mount(t, reading([ada, lee, sam], [solo]))
     assert.deepEqual(requests[0].variables, {partyId: 'blue'})
-    assert.doesNotMatch(requests[0].query, /email/i)
+    assert.match(requests[0].query, /email/)
+    assert.match(requests[0].query, /avatarType/)
     const groups = Array.from(container.querySelectorAll('[data-assigned-pair]'), group =>
         Array.from(group.querySelectorAll('[data-player-id]'), card => card.dataset.playerId))
     assert.deepEqual(groups, [['a', 'b', 'c'], ['d']])
@@ -192,15 +198,20 @@ test('cleanup stops polling and ignores an outstanding result', async t => {
     assert.equal(container.textContent, '')
 })
 
-test('a portrait stays hidden until loaded and disappears on loss of access', async t => {
-    const kai = {...player('e', 'Kai'), imageURL: 'https://avatars.githubusercontent.com/u/123'}
-    const {container, tick} = await mount(t, reading([kai]), {data: null})
-    const image = container.querySelector('[data-player-id] img')
-    assert.equal(image.hidden, true)
-    image.dispatchEvent(new container.ownerDocument.defaultView.Event('load'))
-    assert.equal(image.hidden, false)
+test('cards use the current roster Gravatar and retain a retired player’s saved portrait until denial', async t => {
+    const saved = 'https://example.org/avatar.png?v=2'
+    const result = reading([{...ada, imageURL: saved}, {...sam, imageURL: saved}])
+    result.data.party.playerList = [
+        {...ada, name: 'Adele', email: 'ada@example.org', avatarType: 'Retro'},
+        {...ada, name: 'Duplicate', imageURL: saved},
+    ]
+    const {container, tick} = await mount(t, result, {data: null})
+    assert.equal(container.querySelector('[data-player-id="a"] img').src,
+        'https://www.gravatar.com/avatar/5bfcf2d8e394674550332640d72db509?default=retro&s=68')
+    assert.equal(container.querySelector('[data-player-id="c"] img').src, saved)
     await tick()
-    assert.equal(container.querySelector('img[src*="avatars.githubusercontent.com"]'), null)
+    assert.equal(container.querySelector('[data-player-id="a"]'), null)
+    assert.equal(container.querySelector('[data-player-id="c"]'), null)
 })
 
 for (const [state, elapsed] of [['idle', 0], ['already refreshing', 30000]]) {
@@ -238,10 +249,11 @@ test('a reply delayed a full minute cannot restore expired cards', async t => {
     assert.equal(container.querySelector('[role=status]')?.textContent, 'Pairs unavailable')
 })
 
-test('a new portrait must load before replacing the same player’s fallback', async t => {
-    const kai = id => ({...player('e', 'Kai'), imageURL: 'https://avatars.githubusercontent.com/u/' + id})
-    const {container, tick} = await mount(t, reading([kai(1)]), reading([kai(2)]))
-    container.querySelector('img').dispatchEvent(new window.Event('load'))
+test('a new avatar preference replaces the previous portrait on refresh', async t => {
+    const kai = {...player('e', 'Kai'), imageURL: 'https://avatars.githubusercontent.com/u/123'}
+    const updated = {...kai, imageURL: null, avatarType: 'DicebearThumbs', email: 'kai@example.org'}
+    const {container, tick} = await mount(t, reading([kai]), reading([updated]))
+    assert.equal(container.querySelector('img').src, kai.imageURL)
     await tick()
-    assert.equal(container.querySelector('img').hidden, true)
+    assert.equal(container.querySelector('img').src, 'https://api.dicebear.com/6.x/thumbs/svg/seed=kai@example.org&size=68')
 })

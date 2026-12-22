@@ -71,7 +71,7 @@ for the audience, full-response disclosure, installation and retirement.
    uses Apollo with the shared loader. [Port and clock tests](../../client/widget/current-pairs.test.mjs)
    verify reply matching, 30-second polling, expiry after one minute,
    clearing on denial, recovery and teardown.
-4. [DashboardPairsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/DashboardPairsTest.kt)
+4. [DashboardPairsTest](https://github.com/robertfmurdock/Coupling/blob/381940967a2e2ef4d1ec18f48f5a33fb765e474b/client/src/jsTest/kotlin/com/zegreatrob/coupling/client/DashboardPairsTest.kt)
    checks roster replacement, saved groups and numeric portrait filtering.
    The team panel scenario in the package tests holds the first response,
    observes the shared loading screen, then checks equal card dimensions,
@@ -560,7 +560,7 @@ widget uses the same underlying `DataLoader`, `ActionCannon` and `GqlQuery`
 with a read-only Dashboard transport. Apollo generates both the document
 and response adapter. No new GraphQL fields.
 
-The [Kotlin test](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/DashboardPairsTest.kt)
+The [Kotlin test](https://github.com/robertfmurdock/Coupling/blob/381940967a2e2ef4d1ec18f48f5a33fb765e474b/client/src/jsTest/kotlin/com/zegreatrob/coupling/client/DashboardPairsTest.kt)
 checks roster replacement and group preservation. Mapping inside the loader
 keeps malformed groups on the unavailable and recovery path. The packaged
 tests use the Dashboard port and a controlled clock. Local production

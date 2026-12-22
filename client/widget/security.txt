@@ -10,15 +10,19 @@ Browsers can retain scripts for a year.
 
 The page asks Dashboard for the selected party's groups and roster on
 mount, every 30 seconds and on return to a visible tab. It requests
-player IDs, names and image URLs and keeps the reading in memory.
+the regular player's details including names, email addresses, badges,
+call signs, avatar preferences and saved image URLs. The saved rotation
+also includes pins and message IDs. The page keeps the reading in memory.
 Anyone who can view the board can submit other GraphQL requests with
 the configured credential and inspect all returned data, including emails
 and history. The resource label does not restrict access. Use a dedicated
 read-only Party Secret. Revoke the grant and secret to withdraw access.
 
-Approving this page allows requests to avatars.githubusercontent.com
-for numeric GitHub user IDs from saved avatar URLs. GitHub and its hosting
-infrastructure receive the ID, viewer IP and request timing. This shared
-origin could receive private data in image URLs. The page shows initials
-when a portrait cannot load. The recovery animation loads
-two portraits from assets.zegreatrob.com/coupling/shared/assets/.
+Player cards can request images from any HTTPS origin, including saved
+image URLs. The image host receives the viewer IP, request timing and
+the requested URL. Gravatar receives an email hash. DiceBear, Multiavatar
+and Robohash can receive raw player emails or names in URLs. Gravatar
+can also receive those URLs as fallback images. A publisher could send
+private response data to any HTTPS host through image requests.
+The recovery animation loads two portraits from
+assets.zegreatrob.com/coupling/shared/assets/.

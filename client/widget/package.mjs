@@ -29,7 +29,7 @@ write('security.txt', policy)
 const html = `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src '${pin(assetRoot)}' '${pin(importMap)}' '${pin(bootstrap)}' ${root}shared/assets/; style-src 'unsafe-inline'; img-src ${root}shared/assets/ https://avatars.githubusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src '${pin(assetRoot)}' '${pin(importMap)}' '${pin(bootstrap)}' ${root}shared/assets/; style-src 'unsafe-inline'; img-src https:">
 <meta name="referrer" content="no-referrer">
 <title>Current pairs</title>
 <script>${assetRoot}</script>

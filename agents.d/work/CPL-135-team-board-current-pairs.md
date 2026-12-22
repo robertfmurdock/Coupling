@@ -26,23 +26,25 @@ the real [board](../../deploy/dashboard/board.yaml). Preserve the GitHub
 panels and their access. CPL-131 owns widget presentation and local trials.
 This card owns the board configuration, deployment wiring and hosted proof.
 
-**Deployed baseline.** Dashboard 0.46.0 serves Current Pairs 1.1.1083
-on the approved board. RoB confirmed readable “Pairs unavailable” with the
-empty secret. All authenticated viewers on the existing audience are
-approved for read-only access including emails and rotation history.
-Preserve the audience, party, endpoint and credential scope.
+**Deployed baseline.** Dashboard 0.46.0 deployed Current Pairs 1.1.1089.
+RoB confirmed the recovery dance before activation and live groups afterward.
+All authenticated viewers on the existing audience are approved for read-only
+access including emails and rotation history. Preserve the audience, party,
+endpoint and credential scope.
 
-[CPL-134](../work_completed/CPL-134-party-access.md) promoted the widget dance and plain
-regular-page recovery on local master. [CPL-131](../work_completed/CPL-131-current-pairs-widget.md)
-promoted responsive cards and the shared loading screen. Adopt a release
-containing both changes. This card adopts reviewed releases and verifies
-the live panel. Keep immutable versioned URLs and matching integrity pins.
+[CPL-134](../work_completed/CPL-134-party-access.md) delivered the recovery
+dance. [CPL-131](../work_completed/CPL-131-current-pairs-widget.md) delivered
+responsive cards and the shared loading screen. This card restores the
+regular PlayerCard portraits and verifies the live panel. Keep immutable
+versioned URLs and matching integrity pins.
 
 ## Feature flow
 
 1. A viewer signs in. Dashboard enforces the independently approved viewer
    policy before allowing access to the board and its request proxy.
-2. The 5×2 panel pins production 1.1.1083 and the approved party.
+2. The 5×2 panel pins one production release and the approved party.
+   The deployed approval follows releases under the reviewed policy.
+   The manual baseline remains 1.1.1083.
    Dashboard requires preview features. Coupling serves the publisher
    page with either flag value.
 3. Admin bootstrap publishes the reviewed grant independently of board YAML.
@@ -69,22 +71,20 @@ the live panel. Keep immutable versioned URLs and matching integrity pins.
   disable the grant and restore the previous board. Keep hosted verification
   open until observed.
 
+## Visual evidence
+
+[Desktop and narrow portrait comparison](https://github.com/robertfmurdock/Coupling/issues/3547)
+uses synthetic players and local images in the Dashboard host.
+
 ## Plan
 
-1. Keep the existing exact grant until the owner approves following
-   production releases. Review the [approval](../../deploy/dashboard/current-pairs-grant.json)
-   and [runbook](../../deploy/dashboard/README.md). The successful master
-   build selects one immutable release. Dashboard verifies it and packages
-   the board and matching grant together.
-2. Obtain push authorization. After push the owner runs **Update AWS
-   infrastructure** on master with **Dashboard infrastructure** and
-   approves the policy. Rerun **Deploy Dashboard** for that build. Verify
-   the deployed artifact and gateway. Check the signed-in panel for the
-   approved dance before adding the bearer when possible.
-3. Only the owner enters the dedicated read-only Party Secret in the
-   existing AWS secret. Follow the runbook and redeploy normally. No
-   GitHub variable or new stack is needed. Never request the token in chat.
-4. Confirm signed-out denial and observe the signed-in team panel with
+1. After push authorization and publication, the owner reviews the
+   [disclosure](../../client/widget/security.txt) and applies the new policy
+   pin through [Dashboard infrastructure](../../deploy/dashboard/README.md#admin-setup).
+   Rerun Deploy Dashboard for that build. The old approval blocks the
+   changed policy. Keep the existing read-only credential.
+2. Verify the deployed artifact and gateway. Confirm signed-out denial,
+   inspect Gravatar and observe the signed-in team panel with
    live groups and a saved rotation on the next poll without a reload.
    Inspect names, other panels and layout warnings on desktop and mobile.
    Record the release, revision and redacted observations. Keep live
@@ -178,3 +178,33 @@ Current Pairs publisher page. Locally packaged production 1.1.1085 with
 the proposed approval and checked the embedded manifest against the
 composed grant. The deployed exact grant remains unchanged. Owner review
 of future release trust and the updated security statement is pending.
+
+2026-12-22 — [Admin bootstrap](https://github.com/robertfmurdock/Coupling/actions/runs/51085403697)
+published the follow policy matching current-pairs-grant.json.
+[Build f79580753](https://github.com/robertfmurdock/Coupling/actions/runs/51100536103)
+deployed 1.1.1088 before the responsive promotion. The stack ZIP matched
+the running Lambda SHA-256. Rebuilding the board from the deployed grant
+digest and served manifest, page, policy and scripts reproduced the entire
+packaged board, including GitHub panels. The signed-out widget POST returned
+401. No current secret version or Lambda bearer binding was present.
+
+The [promotion build](https://github.com/robertfmurdock/Coupling/actions/runs/51117779316)
+at 6c81ae8fc stopped at composeUp when Caddy could not bind host port 443.
+Hosted promotion, signed-in presentation, live reads and refresh remain open.
+
+2026-12-22 — [Build 381940967](https://github.com/robertfmurdock/Coupling/actions/runs/51123003941)
+superseded the failed run and deployed Dashboard. RoB confirmed the
+hosted recovery animation with the secret empty. Secrets Manager still
+reported zero versions. Activation and live rotation verification remain.
+
+2026-12-22 — RoB confirmed live pairs on the hosted panel and reported
+his missing Gravatar. DashboardPairs requests only ID, name and image URL.
+The widget accepts numeric GitHub portraits and overrides PlayerCard's
+normal avatar selection. Gravatar would require a revised publisher
+disclosure and approval. A saved rotation refresh remains unobserved.
+
+2026-12-22 — RoB approved full PlayerCard for release with either flag
+value. Use the same player and rotation fragments, roster overlay and
+portrait selection as the regular page. Saved HTTPS images and providers
+that can receive raw emails require a new disclosure pin. The approval
+proposal changes only that pin. No hosted policy change yet.

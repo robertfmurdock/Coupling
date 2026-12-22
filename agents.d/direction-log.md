@@ -9,6 +9,15 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-22 — Use the regular PlayerCard on Dashboard
+
+When his Gravatar was missing from [CPL-135](work/CPL-135-team-board-current-pairs.md),
+RoB said “i want to use the player card with full feature in this widget”
+and “this is another example of preoptimization cutting things way down too
+early and adding complexity of dubious value”. He approved release with
+normal avatar behavior. Follow the [shared implementation guidance](context/PLAYBOOK_CODE_STYLE.md#design)
+before narrowing a component or duplicating its data mapping.
+
 ## 2026-12-22 — Promote the responsive Current Pairs widget
 
 After reviewing the fixed-size cards, RoB said “long names look good now”

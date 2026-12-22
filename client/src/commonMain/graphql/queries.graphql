@@ -58,8 +58,8 @@ query prepareSpinPageQuery($partyId: PartyId!) {
 
 query DashboardPairs($partyId: PartyId!) {
     party(input: {partyId: $partyId}) {
-        playerList { id name imageURL }
-        currentPairingSet { pairs { players { id name imageURL } } }
+        playerList { ...PlayerDetails }
+        currentPairingSet { ...PairingSetDetails }
     }
 }
 
