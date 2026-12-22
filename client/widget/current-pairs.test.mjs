@@ -12,7 +12,7 @@ const {JSDOM} = createRequire(import.meta.url)('jsdom')
 const {window} = new JSDOM(page, {runScripts: 'dangerously'})
 window.matchMedia = () => Object.assign(new window.EventTarget(), {matches: true})
 const {imports, integrity} = JSON.parse(window.document.querySelector('script[type=importmap]').textContent)
-Object.assign(globalThis, {window, document: window.document, IS_JSDOM: true})
+Object.assign(globalThis, {window, document: window.document, AbortController: window.AbortController, IS_JSDOM: true})
 const local = url => pathToFileURL(join(process.env.VITE_ASSETS, basename(url))).href
 const mappings = new Map(Object.entries(imports).map(([name, url]) => [name, local(url)]))
 
@@ -46,11 +46,12 @@ const sam = player('c', 'Sam')
 const solo = player('d', 'Alexandria Longname')
 const reading = (...groups) => ({
     data: {party: {
-        playerList: [player('a', 'Adele'), lee, solo, player('a', 'Duplicate')],
+        playerList: [player('a', 'Adele'), lee, solo],
         currentPairingSet: {pairs: groups.map(players => ({players}))},
     }},
 })
-const settle = () => new Promise(resolve => setImmediate(resolve))
+// DataLoader schedules the query coroutine, then React commits its result.
+const settle = () => new Promise(resolve => setImmediate(() => setImmediate(resolve)))
 
 test('the built page exchanges the selected party and its reading over the Dashboard port', {timeout: 3000}, async t => {
     const greeting = t.mock.fn()
@@ -113,14 +114,13 @@ test('status text stays black on white even when the surrounding panel is transp
     assert.equal(window.getComputedStyle(background).backgroundColor, 'rgb(255, 255, 255)')
 })
 
-test('uses the selected party and overlays current names within the saved groups', async t => {
+test('the packaged query selects only card data and renders the saved groups', async t => {
     const {container, requests} = await mount(t, reading([ada, lee, sam], [solo]))
     assert.deepEqual(requests[0].variables, {partyId: 'blue'})
     assert.doesNotMatch(requests[0].query, /email/i)
     const groups = Array.from(container.querySelectorAll('[data-assigned-pair]'), group =>
-        Array.from(group.querySelectorAll('[data-player-id]'), card => card.textContent))
-    assert.deepEqual(Array.from(container.querySelectorAll('[data-player-id]'), card => card.dataset.playerId), ['a', 'b', 'c', 'd'])
-    assert.deepEqual(groups, [['Adele', 'Lee', 'Sam'], [solo.name]])
+        Array.from(group.querySelectorAll('[data-player-id]'), card => card.dataset.playerId))
+    assert.deepEqual(groups, [['a', 'b', 'c'], ['d']])
 })
 
 test('replaces a rotation and leaves unchanged cards mounted', async t => {
@@ -135,6 +135,7 @@ test('replaces a rotation and leaves unchanged cards mounted', async t => {
 
 for (const [reason, reply] of Object.entries({
     denial: {data: {party: null}},
+    'empty player group': reading([]),
     partial: {...reading([lee]), errors: [{message: 'private'}]},
     transport: {then: (_, reject) => reject(Error('offline'))},
 })) {
@@ -218,6 +219,7 @@ test('resuming after sleep hides stale cards before awaiting a new reading', asy
     t.mock.timers.setTime(61000)
     document.dispatchEvent(new document.defaultView.Event('visibilitychange'))
     assert.equal(container.querySelector('[role=status]')?.textContent, 'Pairs unavailable')
+    await settle()
     assert.equal(requests.length, 2)
 })
 

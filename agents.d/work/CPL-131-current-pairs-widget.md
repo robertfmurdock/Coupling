@@ -668,3 +668,20 @@ reading, observes a card swap, enables reduced motion and captures the
 initial pose before releasing the reading. The local gallery is at
 `client/build/reports/current-pairs/index.html`. Dashboard's own header
 is partially clipped above “Page ready” in the panel capture.
+
+### 2026-12-22 — Use Coupling's Kotlin/JS query and loader conventions
+
+The [widget](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/CurrentPairsWidget.kt)
+now owns the React root, query and refresh effects. The JavaScript entry
+connects Vite assets and the Dashboard port. The route-specific
+`CouplingQuery` requires a full SDK dispatcher and page actions. The
+widget uses the same underlying `DataLoader`, `ActionCannon` and `GqlQuery`
+with a read-only Dashboard transport. Apollo generates both the document
+and response adapter. No new GraphQL fields.
+
+The [Kotlin test](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/DashboardPairsTest.kt)
+checks roster replacement and group preservation. Mapping inside the loader
+keeps malformed groups on the unavailable and recovery path. The packaged
+tests use the Dashboard port and a controlled clock. Local production
+scripts reachable from the widget grew from 784,421 to 894,807 bytes
+uncompressed. This measures pinned files, not browser transfer.

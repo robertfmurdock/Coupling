@@ -52,6 +52,14 @@ the application root also starts the app. Both use the same roster lookup,
 group layout, PlayerCard and CardHeader. The widget supplies the portrait
 slot to avoid app-only assets and email-based requests.
 
+The [widget](../src/jsMain/kotlin/com/zegreatrob/coupling/client/CurrentPairsWidget.kt)
+uses the client's `DataLoader` and a generated `DashboardPairsQuery`.
+The [query dispatcher](../src/jsMain/kotlin/com/zegreatrob/coupling/client/DashboardQueryDispatcher.kt)
+sends Apollo's serialized request through the Dashboard message port.
+This standalone page has no signed-in route, identity token or mutation
+dispatcher. A refresh can keep the last reading visible for up to a minute
+from the start of its request. Failed reads clear it immediately.
+
 The page keeps its CDN import map. Vite follows the widget’s modules and
 collects named and default imports from packages in `cdn.settings.json`.
 It emits those bindings from installed packages for the widget. Use named

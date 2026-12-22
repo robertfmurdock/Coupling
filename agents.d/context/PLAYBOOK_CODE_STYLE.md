@@ -6,6 +6,10 @@ The contribution sequence is defined in [AGENTS.md](../../AGENTS.md).
 
 ## Design
 
+- Strongly prefer Kotlin for implementation and tests, including Kotlin/JS
+  for browser clients. Follow the owning module's existing data-loading,
+  state and testing conventions. If a host or tool requires JavaScript,
+  keep its adapter small and put application behavior in Kotlin.
 - Try the ordinary implementation in its intended setting first. When a
   limitation affects a design choice, show RoB what happens and discuss the
   tradeoffs together before adding a workaround or optimization.

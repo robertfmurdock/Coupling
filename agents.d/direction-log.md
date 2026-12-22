@@ -9,6 +9,14 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-22 — Kotlin first, including the widget
+
+After seeing the widget's handwritten JavaScript query and refresh logic,
+RoB said “this repository should be aggressively biased toward impl in
+kotlin whenever possible” and questioned the separate client and state
+conventions. [Design guidance](context/PLAYBOOK_CODE_STYLE.md#design)
+applies this to implementation and tests across the repository.
+
 ## 2026-12-22 — Keep player cards fixed at each scale
 
 In the CPL-131 preview a long name widened one card. RoB clarified that
