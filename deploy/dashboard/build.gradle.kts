@@ -59,19 +59,57 @@ tasks {
         approvedViewerPolicy.set("v1:sha256:3175d6def4550e5f1724702a7ed160bf2303f8f04a58452bfc22f6ccab27e35a")
         dependsOn(":kotlinNpmInstall")
     }
+    val captureGithubOidcBootstrapStack = register<Exec>("captureGithubOidcBootstrapStack") {
+        group = "deployment"
+        description = "Captures the deployed GitHub OIDC dashboard bootstrap stack as JSON."
+        commandLine(
+            "aws", "cloudformation", "describe-stacks",
+            "--stack-name", "ze-great-team-dashboard-github-bootstrap",
+            "--region", dashboardRegion,
+            "--output", "json", "--no-cli-pager",
+        )
+        outputs.file(githubOidcDeployedStackFile)
+        outputs.upToDateWhen { false }
+        doFirst {
+            val output = outputs.files.singleFile
+            output.parentFile.mkdirs()
+            standardOutput = output.outputStream()
+        }
+    }
+    val releaseScript = layout.projectDirectory.file("release.cjs")
+    val selection = providers.environmentVariable("CURRENT_PAIRS_RELEASE")
+    val selectedBoard = layout.buildDirectory.file("dashboard/board.yaml")
+    val prepareBoard = register<NodeExec>("prepareDashboardBoard") {
+        group = "deployment"
+        description = "Verifies the promoted Current Pairs release when the deployed administrator policy opts in."
+        setup(project)
+        dependsOn(":kotlinNpmInstall")
+        inputs.files(releaseScript, boardConfig, captureGithubOidcBootstrapStack)
+        outputs.file(selectedBoard)
+        outputs.upToDateWhen { false }
+        arguments.addAll(releaseScript.asFile.absolutePath, boardConfig.asFile.absolutePath)
+        arguments.add(selectedBoard.map { it.asFile.absolutePath })
+        arguments.add(githubOidcDeployedStackFile.asFile.absolutePath)
+        arguments.add(selection)
+    }
+    val packageBoard = if (selection.isPresent) {
+        layout.file(prepareBoard.map { it.outputs.files.singleFile })
+    } else {
+        providers.provider { boardConfig }
+    }
     val dashboardPackage = register<NodeExec>("dashboardPackage") {
         group = "deployment"
         description = "Packages the Ze Great Team dashboard Lambda release."
         setup(project)
         nodeCommand.set("ze-great-dashboard-aws")
         environment("ENABLE_PRERELEASE_FEATURES", "true")
-        arguments.set(dashboardParametersFile.zip(releaseDirectory) { parameters, release -> listOf(
-            "package",
-            "--board-config", boardConfig.asFile.absolutePath,
+        arguments.addAll("package", "--board-config")
+        arguments.add(packageBoard.map { it.asFile.absolutePath })
+        arguments.addAll(dashboardParametersFile.zip(releaseDirectory) { parameters, release -> listOf(
             "--parameters", parameters.asFile.absolutePath,
             "--output", release.asFile.absolutePath,
         ) })
-        inputs.files(boardConfig, dashboardParametersFile)
+        inputs.files(packageBoard, dashboardParametersFile)
         outputs.dir(releaseDirectory)
         dependsOn(dashboardApplicationParameters)
     }
@@ -86,7 +124,8 @@ tasks {
         arguments.set(releaseDirectory.map { listOf(testScript.asFile.absolutePath, it.asFile.absolutePath) })
         val core = projectNodeModulesDir.file("@continuous-excellence/ze-great-dashboard-aws/bootstrap/core-v1.yml")
         val adapter = projectNodeModulesDir.file("@continuous-excellence/ze-great-dashboard-aws/bootstrap/github-oidc-v2.yml")
-        inputs.files(testScript, composeScript, layout.projectDirectory.file("bootstrap.cjs"), grant, core, adapter, boardConfig, dashboardPackage)
+        inputs.file(rootProject.layout.projectDirectory.file("client/widget/security.txt"))
+        inputs.files(testScript, releaseScript, composeScript, layout.projectDirectory.file("bootstrap.cjs"), grant, core, adapter, boardConfig, dashboardPackage)
         arguments.add(core.map { it.asFile.absolutePath })
         arguments.add(adapter.map { it.asFile.absolutePath })
     }
@@ -136,23 +175,6 @@ tasks {
             standardOutput = output.outputStream()
         }
     }
-    val captureGithubOidcBootstrapStack = register<Exec>("captureGithubOidcBootstrapStack") {
-        group = "deployment"
-        description = "Captures the deployed GitHub OIDC dashboard bootstrap stack as JSON."
-        commandLine(
-            "aws", "cloudformation", "describe-stacks",
-            "--stack-name", "ze-great-team-dashboard-github-bootstrap",
-            "--region", dashboardRegion,
-            "--output", "json", "--no-cli-pager",
-        )
-        outputs.file(githubOidcDeployedStackFile)
-        outputs.upToDateWhen { false }
-        doFirst {
-            val output = outputs.files.singleFile
-            output.parentFile.mkdirs()
-            standardOutput = output.outputStream()
-        }
-    }
     val composeDashboard = register<NodeExec>("composeDashboard") {
         group = "deployment"
         description = "Validates the operator grant and prepares the Dashboard deployment template."
@@ -160,9 +182,11 @@ tasks {
         arguments.set(releaseDirectory.zip(composedDirectory) { release, output ->
             listOf(composeScript.asFile.absolutePath, release.asFile.absolutePath, output.asFile.absolutePath)
         })
-        inputs.files(composeScript, boardConfig, dashboardPackage)
+        inputs.files(composeScript, releaseScript, packageBoard, dashboardPackage)
         inputs.files(captureCoreBootstrapStack, captureGithubOidcBootstrapStack)
         arguments.addAll(coreDeployedStackFile.asFile.absolutePath, githubOidcDeployedStackFile.asFile.absolutePath)
+        arguments.add(packageBoard.map { it.asFile.absolutePath })
+        arguments.add(selection.orElse(""))
         // Rotation changes the current secret version without changing the stack outputs.
         outputs.upToDateWhen { false }
         outputs.dir(composedDirectory)

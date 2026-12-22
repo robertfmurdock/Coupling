@@ -4,7 +4,7 @@ All authenticated viewers on
 the approved Auth0 audience can submit arbitrary GraphQL queries with an
 enabled credential, including queries for emails and history. The party ID
 is a request label. Only the dedicated read-only Party Secret limits access.
-Review membership, the [publisher policy](https://coupling.zegreatrob.com/widgets/current-pairs/1.1.1083/security.txt)
+Review membership, the [publisher policy](../../client/widget/security.txt)
 and the [package](../../client/widget/README.md) before enabling it.
 
 ## Operator setup
@@ -22,14 +22,39 @@ The [access stack](../endpoints/README.md#one-time-owner-setup) and core
 secret are already provisioned. Core owns the retained secret, its ARN
 output and the execution role’s scoped read permission.
 
-Review [the grant](current-pairs-grant.json) against the
-[published release](https://assets.zegreatrob.com/coupling/1.1.1083/widgets/current-pairs/grants.json)
-and approved party. Run **Update AWS infrastructure** with **Dashboard
-infrastructure** on master. Review the GitHub OIDC stack update. It
-publishes the grant as `CurrentPairsGrant` and grants the deployment role
-only `secretsmanager:DescribeSecret` for this secret. The statement ID
-includes the grant digest so a revised approval appears as a role change.
-Approve and wait for bootstrap verification. No GitHub variable is needed.
+Review [the proposed approval](current-pairs-grant.json). Setting
+`trustFutureReleases` to true trusts everyone who can publish Coupling
+production code or change the master deployment job with the entire API
+response. The job runs repository code. Keep exact approval if those
+contributors should not have this authority. A page check verifies one
+download. The publisher still controls subsequent browser navigation.
+
+Run **Update AWS infrastructure** with **Dashboard infrastructure** on
+master. Review the GitHub OIDC stack update. It publishes the approval as
+`CurrentPairsGrant` and grants the deployment role only
+`secretsmanager:DescribeSecret` for this secret. The statement ID includes
+the approval digest. Approve and wait for bootstrap verification, then
+rerun **Deploy Dashboard** on the successful master build containing this
+workflow. No GitHub variable is needed.
+
+### Follow client releases
+
+The successful master build sends its client version and manifest digest
+to **Deploy Dashboard** as `CURRENT_PAIRS_RELEASE`. When the deployed
+approval opts in, `prepareDashboardBoard` verifies that release's manifest,
+production HTML, security statement and shared scripts. It writes a copy
+of the team board under `build/dashboard/board.yaml`. Packaging uses that
+copy. Composition checks the approved viewer fingerprint, endpoint, party,
+publisher, credential and statement pin before issuing an exact grant.
+A mismatch stops deployment. The bearer stays separate.
+
+Keep [board.yaml](board.yaml) as the manual baseline. Existing exact
+approvals still use it. To resume manual approval, pin the desired
+manifest and integrity there, replace the follow policy with the matching
+single grant object from the published grants.json with the approved
+party substituted, then approve the infrastructure update and redeploy.
+For a changed security statement, review the new disclosure and update
+`policyPin` through the same administrator workflow.
 
 ### Activate in normal deployment
 
@@ -64,10 +89,18 @@ After adding the credential and redeploying, verify an approved viewer
 sees a saved change within a refresh cycle.
 
 For offline checks use `./gradlew :deploy:dashboard:check`. With read-only
-AWS access, `./gradlew :deploy:dashboard:composeDashboard` prepares the same
-template used by dry runs and deployment under `build/composed`.
+AWS access, set `CURRENT_PAIRS_RELEASE` to the successful build's
+`version:sha256-base64digest` when following releases. Run
+`./gradlew :deploy:dashboard:composeDashboard` to prepare the template
+under `build/composed` without uploading it.
 
 ## Withdraw or recover
+
+To roll back, rerun **Deploy Dashboard** on the earlier successful
+follow-enabled build after reviewing that revision of the entire board
+and deployment code. This rechecks its immutable files against the current
+approval. If the job outputs are unavailable or policy has changed, use
+manual approval above. Avoid overlapping deployment runs.
 
 Revoke the Party Secret in Coupling immediately to stop further reads.
 To withdraw approval, set [the grant](current-pairs-grant.json) to JSON

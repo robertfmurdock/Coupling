@@ -1,6 +1,6 @@
 const {readFileSync, writeFileSync} = require('node:fs')
 const {join} = require('node:path')
-const {createHash} = require('node:crypto')
+const {currentPairs, origin, pin, releasePage, stackOutputs} = require('./release.cjs')
 const {isDeepStrictEqual} = require('node:util')
 const {parse, parseDocument} = require('yaml')
 
@@ -19,18 +19,13 @@ function deployedSettings(core, adapter, describe) {
     return version ? {grant, secretArn, version} : {grant}
 }
 
-function stackOutputs(file) {
-    const [stack] = JSON.parse(readFileSync(file, 'utf8')).Stacks
-    return Object.fromEntries(stack.Outputs.map(({OutputKey, OutputValue}) => [OutputKey, OutputValue]))
-}
-
 function describeSecret(arn) {
     return JSON.parse(require('node:child_process').execFileSync('aws', [
         'secretsmanager', 'describe-secret', '--secret-id', arn, '--region', 'us-east-1', '--output', 'json', '--no-cli-pager',
     ]))
 }
 
-function compose(template, boardText, settings) {
+function compose(template, boardText, settings, selection, viewerPolicy) {
     const document = parseDocument(template)
     if (document.errors.length) throw new Error('Invalid Dashboard template')
     const variables = document.getIn(['Resources', 'ServerFunction', 'Properties', 'Environment', 'Variables'])
@@ -43,18 +38,16 @@ function compose(template, boardText, settings) {
     if (board.auth?.authorization?.mode !== 'authenticated' || board.security !== 'required') {
         throw new Error('Review the Dashboard audience before enabling Current Pairs')
     }
-    const panels = Object.values(board.boards).flatMap(board => board.panels.filter(panel => panel.request_widget))
-    const [panel] = panels
-    if (panels.length !== 1 || panel.id !== 'current-pairs' || panel.type !== 'widget-request') {
-        throw new Error('Expected only the Current Pairs request widget')
-    }
-    const {endpoint, resource, integrity, manifest} = panel.request_widget
-    const origin = 'https://coupling.zegreatrob.com'
+    const {endpoint, resource, integrity, manifest} = currentPairs(board)
     const {widget} = JSON.parse(manifest)
-    const {grant, secretArn, version} = settings
+    const {grant: approval, secretArn, version} = settings
+    const scope = {endpoint, resource, credential: 'coupling', page_origin: origin}
+    const grant = {endpoint, resource, integrity, credential: scope.credential, page_origin: origin}
+    const expected = approval.trustFutureReleases === true
+        ? {...scope, trustFutureReleases: true, viewerPolicy, policyPin: releasePage(manifest, selection).security_policy.integrity}
+        : grant
     if (endpoint !== origin + '/api/graphql' || widget.mode !== 'page' || new URL(widget.url).origin !== origin ||
-        integrity !== 'sha256-' + createHash('sha256').update(manifest).digest('base64') ||
-        !isDeepStrictEqual(grant, {endpoint, resource, integrity, credential: 'coupling', page_origin: origin})) {
+        integrity !== pin(manifest) || !isDeepStrictEqual(approval, expected)) {
         throw new Error('Current Pairs grant does not match the production board')
     }
     variables.set('WIDGET_GRANTS', JSON.stringify([grant]))
@@ -67,15 +60,17 @@ function compose(template, boardText, settings) {
 module.exports = {compose, deployedSettings}
 
 if (require.main === module) {
-    const [release, output, core, adapter] = process.argv.slice(2)
+    const [release, output, core, adapter, board, selection] = process.argv.slice(2)
     const handoff = JSON.parse(readFileSync(join(release, 'deployment.json'), 'utf8'))
     const deploy = handoff.commands.deploy
     const index = deploy.indexOf('--template-file')
     if (index < 0 || deploy[index + 1] !== join(release, handoff.template)) {
         throw new Error('Unexpected Dashboard deployment template path')
     }
-    const template = compose(readFileSync(deploy[index + 1], 'utf8'), readFileSync(join(__dirname, 'board.yaml'), 'utf8'),
-        deployedSettings(stackOutputs(core), stackOutputs(adapter), describeSecret))
+    const parameters = JSON.parse(readFileSync(join(release, 'parameters.json'), 'utf8'))
+    const viewerPolicy = parameters.find(p => p.ParameterKey === 'ApprovedViewerPolicy')?.ParameterValue
+    const template = compose(readFileSync(deploy[index + 1], 'utf8'), readFileSync(board, 'utf8'),
+        deployedSettings(stackOutputs(core), stackOutputs(adapter), describeSecret), selection, viewerPolicy)
     deploy[index + 1] = join(output, handoff.template)
     writeFileSync(deploy[index + 1], template)
     writeFileSync(join(output, 'deployment.json'), JSON.stringify(handoff, null, 2))

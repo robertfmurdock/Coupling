@@ -70,18 +70,16 @@ the live panel. Keep immutable versioned URLs and matching integrity pins.
 
 ## Plan
 
-1. Use the empty credential as the hosted failure case while it remains
-   available. For the next approved widget release verify the published
-   manifest, page, policy and script hashes. Update [board.yaml](../../deploy/dashboard/board.yaml),
-   [admin grant](../../deploy/dashboard/current-pairs-grant.json) and
-   [runbook](../../deploy/dashboard/README.md) together. Keep the party ID.
-   Follow the same process for later presentation changes.
+1. Keep the existing exact grant until the owner approves following
+   production releases. Review the [approval](../../deploy/dashboard/current-pairs-grant.json)
+   and [runbook](../../deploy/dashboard/README.md). The successful master
+   build selects one immutable release. Dashboard verifies it and packages
+   the board and matching grant together.
 2. Obtain push authorization. After push the owner runs **Update AWS
    infrastructure** on master with **Dashboard infrastructure** and
-   approves the grant. If normal deployment rejects the old grant, wait
-   for bootstrap verification and retry only **Deploy Dashboard**.
-   Verify the deployed artifact and gateway. Check the signed-in panel
-   for the approved dance before adding the bearer when possible.
+   approves the policy. Rerun **Deploy Dashboard** for that build. Verify
+   the deployed artifact and gateway. Check the signed-in panel for the
+   approved dance before adding the bearer when possible.
 3. Only the owner enters the dedicated read-only Party Secret in the
    existing AWS secret. Follow the runbook and redeploy normally. No
    GitHub variable or new stack is needed. Never request the token in chat.
@@ -172,3 +170,10 @@ deployed the matching artifact and passed gateway verification. Signed-out
 access returned 401. RoB confirmed readable static fallback text. The
 missing dance belongs to CPL-134. Live party reads and rotation refresh
 remain unverified.
+
+
+2026-12-22 — Adapted Dashboard’s production release example to the
+Current Pairs publisher page. Locally packaged production 1.1.1085 with
+the proposed approval and checked the embedded manifest against the
+composed grant. The deployed exact grant remains unchanged. Owner review
+of future release trust and the updated security statement is pending.

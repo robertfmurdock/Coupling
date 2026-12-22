@@ -7,6 +7,8 @@ on:
 jobs:
   build-job:
     name: "Build"
+    outputs:
+      current-pairs: ${{ steps.widget.outputs.release }}
     permissions:
       id-token: write
       contents: write
@@ -58,6 +60,10 @@ jobs:
           DASHBOARD_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           GRADLE_CHECKS_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
         run: ./gradlew check release -Pversion=${{ env.TAGGER_VERSION }} --scan --stacktrace
+      - name: Identify released Current Pairs package
+        id: widget
+        if: ${{ github.ref == 'refs/heads/master' }}
+        run: echo "release=$TAGGER_VERSION:$(cat client/build/widgets/current-pairs/manifest.integrity)" >> "$GITHUB_OUTPUT"
       - name: Update Contributions
         uses: robertfmurdock/coupling-contribution-action@v4
         if: ${{ github.ref == 'refs/heads/master' }}
@@ -114,4 +120,6 @@ jobs:
           role-to-assume: ${{ vars.DASHBOARD_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
       - name: Deploy and verify dashboard
+        env:
+          CURRENT_PAIRS_RELEASE: ${{ needs.build-job.outputs.current-pairs }}
         run: ./gradlew :deploy:dashboard:dashboardDeploy

@@ -1,7 +1,9 @@
 {
   "endpoint": "https://coupling.zegreatrob.com/api/graphql",
   "resource": "9df8b8ef-f10f-4b75-bde1-d691c148378c",
-  "integrity": "sha256-VH20HoriJmWuZI/DNWZVHBzYF1yyZMoYsMQX4M0Pb2A=",
   "credential": "coupling",
-  "page_origin": "https://coupling.zegreatrob.com"
+  "page_origin": "https://coupling.zegreatrob.com",
+  "trustFutureReleases": true,
+  "policyPin": "sha256-kKPRTiysrKfktyfzeWgMXTahSyUkXHoJ3wkbqGflBJ8=",
+  "viewerPolicy": "v1:sha256:3175d6def4550e5f1724702a7ed160bf2303f8f04a58452bfc22f6ccab27e35a"
 }
