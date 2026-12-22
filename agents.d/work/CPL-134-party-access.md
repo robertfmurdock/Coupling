@@ -1,4 +1,4 @@
-# CPL-134 — Help people recover when they cannot open a party
+# CPL-134 — Animate Current Pairs widget access failures
 
 **Work card protocol: 4**
 
@@ -12,41 +12,71 @@ Assumes existing route results and loading artwork suffice. Allow for
 browser checks and design review. The main uncertainty is whether the
 client can safely distinguish denial from other failures.
 
+**Revised remaining-work estimate (2026-12-21; low confidence): 1 day.**
+
+Reuse the existing choreography. Allow for packaging, browser checks and
+review in the small panel. The main uncertainty is how to share the dancers
+and gate the standalone widget without pulling in the application shell.
+
 ## Goal and constraints
 
-Someone following a party link should know when loading has ended and
-what they can do next. Keep party existence, names and membership private.
-The [Current Pairs gallery](CPL-131-current-pairs-widget.md) prompted this
-work. Review the full party page and the embedded example together before
-choosing where the design applies. Dashboard owns failures before the
-publisher page opens.
+**Start here.** A viewer looking at the Current Pairs widget in the
+[team board](../../deploy/dashboard/board.yaml) should see the failure
+dance when its request fails. The live 1.1.1083 panel currently shows
+only “Pairs unavailable”. The regular Coupling page received the dance
+by mistake. Remove its special failure animation while keeping the useful
+recovery text and navigation. Preserve ordinary loading elsewhere.
+
+[RoB’s clarification](../direction-log.md#2026-12-21--widget-recovery-dance)
+supersedes the earlier scope and promotion below. Keep visual evidence
+local. [CPL-131](CPL-131-current-pairs-widget.md) owns responsive player
+cards and backgrounds. [CPL-135](CPL-135-team-board-current-pairs.md)
+owns production pins, credentials and hosted verification.
 
 ## Feature flow
 
-1. A signed-in party link opens Current Pairs. Show the two cards
-   and progress while the query runs.
-2. For a null party or a failed read, immediately show “We couldn’t open
-   this party” and “My parties” linking to `/parties/`. No denial-specific
-   signal exists. Keep the text neutral and clear prior party details.
-3. Finish three turns, bump, then leave Rob twitching and Autumn upright.
-   Offer pause and resume. Skip motion when disabled.
-4. A present party uses the normal board even without a rotation. Leave
-   the widget and other routes unchanged.
+1. Dashboard opens the approved publisher page. Its [renderer](../../client/src/jsMain/javascript/current-pairs.mjs)
+   requests the selected party. With no bearer the proxy rejects the read.
+   Missing page approval prevents the widget from loading at all and is
+   outside this animation.
+2. On failure clear old names and portraits immediately. Keep “Pairs
+   unavailable” visible while the cards finish three turns, collide and
+   land. Autumn stays upright and Rob tips over and twitches occasionally.
+   Support pause, resume and reduced motion. Keep the message neutral.
+   Omit personal navigation in the widget.
+3. Preserve automatic retry, expiry and cleanup. A repeated failure should
+   not restart the dance on every poll. A good read replaces it immediately
+   with groups or “No current pairs”, even mid-turn.
+4. On the regular signed-in page a failed read should show “We couldn’t
+   open this party” and the keyboard-accessible “My parties” link without
+   the failure dance. Preserve successful reads and unrelated routes.
 
 ## Acceptance evidence
 
-- Capture loading, denial, recovery and reduced motion in the affected
-  surfaces. Verify the message and recovery action with keyboard navigation.
-- Compare missing or ambiguous results, transport errors and an authorized
-  empty party. Keep ambiguous failures neutral. A null result alone cannot
-  establish denial. Check that unrelated missing routes are unchanged.
-- After promotion, confirm recovery with `ENABLE_PRERELEASE_FEATURES`
-  both off and on.
+- Reproduce the original scenario in the **packaged widget inside Dashboard’s
+  5×2 Current Pairs panel**. Use a local board with the grant and no bearer.
+  Record the panel in context at 2115×1440 and a 375 px mobile width.
+  Show loading, the collision, landing, ongoing motion and successful retry.
+  A standalone mock or full-page capture cannot establish widget behavior.
+- Extend the [built widget tests](../../client/widget/current-pairs.test.mjs)
+  so a denied read showing only text fails the enabled scenario. Exercise
+  denied and failed reads after success, an empty party and cleanup. Check
+  motion, clipping, keyboard pause and reduced motion in a real browser.
+- Separately verify the regular page retains recovery without the dance.
+  Label each capture by surface and flag state.
 
 ## Plan
 
-Promotion approved. Visual evidence remains local pending authorization
-to publish the captures for closeout.
+1. Capture both baselines. Trace the widget entry and the existing
+   [dance](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/pairassignments/PartyAccess.kt).
+   Check how the standalone build can honor `ENABLE_PRERELEASE_FEATURES`.
+   Coordinate shared renderer, CSS and fixture edits with CPL-131.
+2. Implement the correction behind the flag. Off preserves today’s shipped
+   behavior on both surfaces. On shows the widget dance and plain regular
+   page recovery. Reuse existing assets and motion support where practical.
+3. Show RoB the actual embedded result and the separate regular-page change
+   before promotion. After approval verify both flag states and hand the
+   published version to CPL-135 for board adoption.
 
 ## Execution log
 
@@ -107,7 +137,14 @@ and `useAnimationsDisabled()`. The normal loader retains its frame sequence.
 CSS animation iterations let the failure dance count turns and pause
 even during the recurring twitch without delaying the recovery link.
 
+2026-12-21 — Reopened scope after RoB saw static text on the deployed
+widget. The previous review exercised only the full page. The [scope
+error](../failure-log.md#2026-12-21--missed-the-current-pairs-widget-dance)
+left the original gallery scenario untested. Neither correction has shipped.
+
 ## Visual evidence
+
+These earlier captures cover the regular page only.
 
 After promotion, Playwright captured `promoted-375.png` with the client
 flag overridden off and `promoted-1100.png` with it on. Both runs

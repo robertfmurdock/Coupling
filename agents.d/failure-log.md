@@ -14,6 +14,25 @@ Keep the incident here. Put any reusable rule in its
 [owning document](context/README.md#maintaining-guidance) and link back to
 the entry for context.
 
+## 2026-12-21 — Missed the Current Pairs widget dance
+
+RoB requested a failure animation while reviewing [Dashboard access states](work/CPL-131-current-pairs-widget.md#2026-12-21--make-status-messages-visible-in-new-widget-releases).
+I framed [CPL-134](work/CPL-134-party-access.md) around following a party
+link in `6ba926d8f`, making the original widget optional. I found a real
+full-page failure in `4eef485c6` and proposed keeping the widget’s neutral
+copy and retry because a personal party list cannot repair a board grant.
+That only explained why the widget should omit the link.
+
+In `791f194eb` I replaced the scope decision with an instruction to leave
+the widget unchanged. The [recorded feedback](direction-log.md#2026-12-21--party-access-motion-study)
+approved the dance. It did not establish agreement to drop the widget.
+I verified motion on the full page and promoted it in `514375411`.
+Even when checking the actual 1.1.1083 widget I accepted a legible static
+message. RoB caught the omission on the live board. I restored the widget
+to the card. Replaying the original denied request inside the team slot
+at design review would have exposed the gap. Implementation and review
+there remain pending.
+
 ## 2026-12-21 — Current Pairs extended beyond the team board
 
 For [CPL-131](work/CPL-131-current-pairs-widget.md), I checked that a denied

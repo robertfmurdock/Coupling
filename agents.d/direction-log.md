@@ -9,6 +9,20 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-21 — Widget recovery dance
+
+Seeing plain text on the deployed board, RoB said “wait i thought the animation was *for* the widget”.
+The [earlier promotion](#2026-12-21--promote-party-access-recovery) shipped
+only the full-page dance. [CPL-134](work/CPL-134-party-access.md) still
+owes the embedded Current Pairs animation.
+
+RoB added “i would never have even thiught the animatuon woukd be relevant to the regular current paurs page”.
+He accepted moving the failure dance to the widget, keeping plain recovery
+on the regular page and reviewing the widget in the Dashboard panel.
+CPL-134 goes first. [CPL-131](work/CPL-131-current-pairs-widget.md) owns
+responsive presentation and [CPL-135](work/CPL-135-team-board-current-pairs.md)
+owns hosted adoption.
+
 ## 2026-12-21 — Promote party access recovery
 
 After reviewing the running [CPL-134](work/CPL-134-party-access.md)
