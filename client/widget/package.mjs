@@ -38,7 +38,7 @@ const html = `<!doctype html>
 <style>${styles}</style>
 <script>${assetRoot}</script>
 <script type="importmap">${importMap}</script>
-<main></main>
+<main${flag === 'true' ? ' data-prerelease' : ''}></main>
 <script type="module">${bootstrap}</script>
 </html>
 `

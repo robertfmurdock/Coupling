@@ -31,55 +31,33 @@ body main:has(.party-access) {
     background: transparent;
 }
 
+body main:has(progress) {
+    margin: 0 auto;
+    align-self: start;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    zoom: .52;
+}
+
 main .party-access :is([role="status"], button) {
     background: white;
     border-radius: 6px;
     padding: 5px 8px;
 }
 
-main [data-assigned-pair] > div:first-child {
-    background: rgb(128 150 160 / 30%);
-}
-
 main [data-assigned-pair] {
-    --portrait: clamp(25px, min(20vw, 100svh - 62px), 68px);
-    zoom: 1;
-    white-space: nowrap;
-    padding: 8px 5px;
+    zoom: .92;
 }
 
-main [data-assigned-pair] [data-player-id] {
-    width: auto;
-    min-width: var(--portrait);
-    max-width: min(26vw, 112px);
-    height: auto;
-    vertical-align: middle;
-    border-width: 2px;
-    margin-inline: 4px;
+@media (max-height: 100px), (max-width: 245px) {
+    main [data-assigned-pair] { zoom: .72; }
 }
 
-main [data-initial], main [data-initial] img {
-    width: var(--portrait);
-    height: var(--portrait);
-    margin: auto;
-    font-size: calc(var(--portrait) * .5);
+@media (min-width: 270px) and (min-height: 130px) {
+    main [data-assigned-pair] { zoom: 1; }
 }
 
-main [data-assigned-pair] [data-card-label] {
-    display: block;
-    font: 600 .8rem/1.12 system-ui;
-    overflow-wrap: anywhere;
-    padding: 2px 4px;
-}
-
-main [data-initial] + div, main [data-assigned-pair] :has(> [data-card-label]),
-main [data-assigned-pair] [data-card-label] {
-    height: auto;
-    transform: none;
-    max-width: 100%;
-    box-sizing: border-box;
-}
-
-@media (min-width: 800px) and (min-height: 210px) {
-    main [data-assigned-pair] { zoom: 1.25; }
+@media (min-width: 800px) and (min-height: 180px) {
+    main [data-assigned-pair] { zoom: 1.4; }
 }

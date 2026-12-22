@@ -95,6 +95,7 @@ async function mountTeamBoard(page, resources, source, reply) {
         path: join(process.env.VITE_ASSETS, basename(route.request().url())),
         headers: {'access-control-allow-origin': page_origin},
     }))
+    resources.defer(() => page.close())
     await page.goto(dashboard)
     return page.frameLocator('iframe')
 }
@@ -112,6 +113,9 @@ async function serveBoardOrigin(page, host) {
 }
 
 async function checkNames(frame, visibleHeight) {
+    const sizes = await frame.locator('[data-player-id]').evaluateAll(cards =>
+        cards.map(card => [card.offsetWidth, card.offsetHeight]))
+    for (const size of sizes) assert.deepEqual(size, sizes[0], 'card dimensions should be independent of names')
     const labels = frame.locator('[data-card-label]')
     assert.deepEqual(await labels.allTextContents(), names.flat())
     const clipped = await labels.evaluateAll((elements, height) => elements.filter(label => {
@@ -139,7 +143,18 @@ async function boardPage(browser) {
     return page
 }
 
-test('the team panel keeps every player name visible on resize', async () => {
+async function checkLoading(page, frame, panel) {
+    await frame.getByRole('progressbar', {name: 'Loading page'}).waitFor()
+    const first = frame.locator('[data-card-label]').first()
+    await first.filter({hasText: 'autumn'}).waitFor({timeout: 5000})
+    await page.emulateMedia({reducedMotion: 'reduce'})
+    await first.filter({hasText: 'rob'}).waitFor({timeout: 5000})
+    assert.deepEqual(await frame.locator('[data-card-label]').allTextContents(), ['rob', 'autumn'])
+    await capture(panel, 'loading')
+    await page.emulateMedia({reducedMotion: 'no-preference'})
+}
+
+test('the team panel replaces Coupling loading cards with fixed-size player cards that fit on resize', async () => {
     await using resources = new AsyncDisposableStack()
     const browser = await require('playwright')[process.env.PLAYWRIGHT_BROWSER].launch()
     resources.defer(() => browser.close())
@@ -149,6 +164,7 @@ test('the team panel keeps every player name visible on resize', async () => {
     const party = {playerList: [], currentPairingSet: {pairs}}
     const current = await boardPage(browser)
     const release = await mountTeamBoard(current, resources, directory, () => Response.json({data: {party}}))
+    await release.getByText('Leona').waitFor()
     await release.locator('img:visible').waitFor()
     await capture(current.locator('iframe'), 'release')
     await current.close()
@@ -158,17 +174,18 @@ test('the team panel keeps every player name visible on resize', async () => {
     let reading = loading.promise
     const frame = await mountTeamBoard(page, resources, process.env.WIDGET_PREVIEW, async () =>
         Response.json({data: {party: await reading}}))
+    resources.defer(() => loading.resolve(null))
     const panel = page.locator('iframe')
     const slot = page.locator('[data-panel-type="widget-request"]')
-    await frame.getByText('Loading pairs…').waitFor()
-    await capture(panel, 'loading')
+    await checkLoading(page, frame, panel)
     loading.resolve(party)
     await frame.getByText('Leona').waitFor()
+    assert.equal(await frame.getByRole('progressbar').count(), 0)
     await frame.locator('img:visible').waitFor()
+    await capture(panel, 'team')
     const box = await slot.boundingBox()
     const visibleHeight = Math.min(viewport.height, box.y + box.height) - (await panel.boundingBox()).y
     await checkNames(frame, visibleHeight)
-    await capture(panel, 'team')
     await capture(slot, 'panel')
     const scheme = await panel.evaluate(element => getComputedStyle(element).colorScheme)
     assert.equal(await frame.locator('html').evaluate(element => getComputedStyle(element).colorScheme), scheme)

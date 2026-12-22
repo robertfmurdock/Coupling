@@ -14,6 +14,16 @@ Keep the incident here. Put any reusable rule in its
 [owning document](context/README.md#maintaining-guidance) and link back to
 the entry for context.
 
+## 2026-12-22 — Overrode the shared card geometry
+
+In the gated [CPL-131 preview](work/CPL-131-current-pairs-widget.md) at
+`a878511d9` I made card width depend on the label to keep long names
+visible. RoB caught the different proportions in the captures. The test
+only measured text bounds and missed 57 px and 116 px cards side by side.
+The corrected preview scales groups, leaves the shared card in charge of
+label fitting and checks both dimensions across players. Very long labels
+can still be small. See [visual guidance](context/PLAYBOOK_CODE_STYLE.md#visual-character).
+
 ## 2026-12-22 — Dashboard trial outside the build
 
 On [CPL-131](work/CPL-131-current-pairs-widget.md) I requested a separate

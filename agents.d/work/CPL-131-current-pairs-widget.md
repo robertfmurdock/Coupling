@@ -652,3 +652,19 @@ text has its own white backing. The failure dance and pause control remain.
 The [package guide](../../client/widget/README.md) describes the build-time
 gate and local captures. Review the embedded preview with RoB before
 promotion. No board edits, hosted trial or grant changes in this slice.
+
+### 2026-12-22 — Keep playing cards uniform and share the loading screen
+
+Owner review superseded the 50 px portrait treatment. The preview now
+scales the whole group of 68 px `PlayerCard` components. Card dimensions
+stay equal across names, including the long two-line example. That name
+is small at team scale. Review legibility with RoB. Any further label
+work belongs to the [shared component](../context/PLAYBOOK_CODE_STYLE.md#visual-character).
+
+The panel and regular page share [LoadingScreen](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/demo/LoadingScreen.kt).
+The route keeps its frame controls. The preview loads the portraits and
+overlay from the shared client assets. The package test holds the first
+reading, observes a card swap, enables reduced motion and captures the
+initial pose before releasing the reading. The local gallery is at
+`client/build/reports/current-pairs/index.html`. Dashboard's own header
+is partially clipped above “Page ready” in the panel capture.

@@ -24,13 +24,13 @@ main {
 [data-initial] img[hidden] { display: none; }
 
 /* The dashboard frame cannot load the page's decorative overlay. */
-main [data-player-id], main [data-player-id] * { background-image: none; }
+main:not([data-prerelease]) [data-player-id], main:not([data-prerelease]) [data-player-id] * { background-image: none; }
 
 @media (min-width: 640px) {
     [data-assigned-pair] { zoom: 1.4; }
 }
 
-[data-card-label] {
+main:not([data-prerelease]) [data-card-label] {
     white-space: normal;
     font-size: max(10px, .8em);
     line-height: 1;

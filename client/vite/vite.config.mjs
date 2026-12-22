@@ -141,7 +141,8 @@ export default defineConfig(async ({command, mode}) => {
             rollupOptions: {
                 external: (id, importer) => Object.hasOwn(cdnSettings, id)
                     && !importer?.startsWith("widget:")
-                    && !importer?.includes("/node_modules/react-dom/"),
+                    && !importer?.includes("/node_modules/react-dom/")
+                    && !importer?.includes("/node_modules/react-flip-toolkit/"),
                 output: {
                     globals: cdnSettings,
                     codeSplitting: {

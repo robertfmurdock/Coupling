@@ -1,8 +1,10 @@
 package com.zegreatrob.coupling.client
 
+import com.zegreatrob.coupling.client.components.CouplingImages
 import com.zegreatrob.coupling.client.components.pairassignments.assignedPairCards
 import com.zegreatrob.coupling.client.components.pairassignments.currentPlayers
 import com.zegreatrob.coupling.client.components.player.PlayerCard
+import com.zegreatrob.coupling.client.demo.LoadingScreen
 import com.zegreatrob.coupling.client.pairassignments.AccessDance
 import com.zegreatrob.coupling.model.pairassignmentdocument.toCouplingPair
 import com.zegreatrob.coupling.model.pairassignmentdocument.withPins
@@ -33,6 +35,12 @@ private fun WidgetPlayer.toPlayer() = defaultPlayer.copy(
 )
 
 private val avatarPath = Regex("""^https://avatars\.githubusercontent\.com/u/\d+(?=\?|$)""")
+
+@JsExport
+fun loadingPairs(rob: String, autumn: String, overlay: String): dynamic {
+    CouplingImages.images = CouplingImages.images.copy(robPng = rob, autumnPng = autumn, overlayPng = overlay)
+    return LoadingScreen.create()
+}
 
 @JsExport
 fun currentPairsCards(party: dynamic): dynamic {

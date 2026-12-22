@@ -16,7 +16,7 @@ go to `client/build/reports/current-pairs/`. The host uses its normal CDN
 imports. The fixture replaces the board credentials and intercepts publisher
 and widget asset requests locally.
 
-The package task selects the responsive stylesheet when
+The package task selects the responsive layout and Coupling loading screen when
 `ENABLE_PRERELEASE_FEATURES=true` at build time. The release package keeps
 the original layout by default. The server cannot change a pinned HTML
 response at runtime. Only the release package is published.

@@ -68,6 +68,11 @@ bright borders, backgrounds, artwork, and accents carry the color. Review palett
 changes in the surrounding page as well as in isolated samples; obtain approval
 for visual changes within the task's agreed scope.
 
+Player cards behave like playing cards. Reuse `PlayerCard` at a consistent
+size within a group. The card owns its proportions, portrait area and label
+fitting. Callers can choose a size, supply a portrait through the component
+API or scale a group as a unit. Keep parent styles out of card internals.
+
 ## Kotlin/JS Interop
 
 - The `jstools` convention enables Kotlin's plain-object plugin.

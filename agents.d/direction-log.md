@@ -9,6 +9,15 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-22 — Keep player cards fixed at each scale
+
+In the CPL-131 preview a long name widened one card. RoB clarified that
+“cards are fixed in structure and visible at various levels of scale. like
+playing cards.” He also said “they should be the same card react widgets
+that we're using everywhere else.” The [visual guidance](context/PLAYBOOK_CODE_STYLE.md#visual-character)
+puts card geometry and label fitting with the shared component. The same
+review requested Coupling's usual loading screen in the panel.
+
 ## 2026-12-22 — Use the build for Dashboard trials
 
 After separate installation and browser prompts on CPL-131, RoB said

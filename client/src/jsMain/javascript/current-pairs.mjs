@@ -1,6 +1,7 @@
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
-import {currentPairsCards, pairsUnavailable} from './Coupling-client/com/zegreatrob/coupling/client/CurrentPairsWidget.export.mjs'
+import {currentPairsCards, loadingPairs, pairsUnavailable} from './Coupling-client/com/zegreatrob/coupling/client/CurrentPairsWidget.export.mjs'
+import overlay from './images/overlay.png?no-inline'
 import rob from './images/players/rob.png'
 import autumn from './images/players/autumn.png'
 import styles from './current-pairs.css?inline'
@@ -63,7 +64,7 @@ export function render({container, config, request}) {
     function resume() {
         if (!document.hidden) refresh()
     }
-    show('Loading pairs…')
+    show(container.hasAttribute('data-prerelease') ? loadingPairs(rob, autumn, overlay) : 'Loading pairs…')
     refresh()
     const poll = setInterval(refresh, 30000)
     document.addEventListener('visibilitychange', resume)

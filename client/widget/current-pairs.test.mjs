@@ -10,6 +10,7 @@ const directory = process.env.WIDGET_DIRECTORY
 const page = readFileSync(join(directory, 'index.html'), 'utf8')
 const {JSDOM} = createRequire(import.meta.url)('jsdom')
 const {window} = new JSDOM(page, {runScripts: 'dangerously'})
+window.matchMedia = () => Object.assign(new window.EventTarget(), {matches: true})
 const {imports, integrity} = JSON.parse(window.document.querySelector('script[type=importmap]').textContent)
 Object.assign(globalThis, {window, document: window.document, IS_JSDOM: true})
 const local = url => pathToFileURL(join(process.env.VITE_ASSETS, basename(url))).href
