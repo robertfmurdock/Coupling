@@ -58,6 +58,13 @@ main [data-assigned-pair] {
     main [data-assigned-pair] { zoom: 1; }
 }
 
+/* Allow three rows of tilted cards and two 6px gaps in a narrow frame. */
+@media (270px <= width <= 340px) and (max-height: 360px) {
+    main:has([data-assigned-pair]:nth-child(3)) [data-assigned-pair] {
+        zoom: clamp(.72, (100dvh - 12px) / (3 * 116px), 1);
+    }
+}
+
 @media (min-width: 800px) and (min-height: 180px) {
     main [data-assigned-pair] { zoom: 1.4; }
 }

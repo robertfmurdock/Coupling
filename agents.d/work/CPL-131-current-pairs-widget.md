@@ -700,3 +700,13 @@ image loading, the Dashboard port and browser timing, including a reading
 received between polls. The Dashboard tools still have no Vite plugin for
 the widget's local CommonJS exports, so the build keeps automatic discovery.
 The preview remains gated.
+
+### 2026-12-22 — Short, narrow frames
+
+At 280×300 the third group's label fell below the frame. The
+[resize check](../../client/widget/package.test.mjs) now visits that size
+before growing to 280×500 and 850×500. The [preview](../../client/widget/preview.css)
+budgets height for three rows when the frame is narrow and at least
+three groups are present. The minimum scale still limits how many rows
+can fit. Review the long two-line name in the local gallery with RoB
+before promotion.

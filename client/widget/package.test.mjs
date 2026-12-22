@@ -204,14 +204,14 @@ test('the team panel replaces Coupling loading cards with fixed-size player card
 })
 
 async function checkResize(panel, frame) {
-    for (const [width, height] of [[850, 500], [280, 500], [850, 500]]) {
+    for (const [width, height] of [[850, 500], [280, 300], [280, 500], [850, 500]]) {
         await panel.evaluate((iframe, [width, height]) => {
             Object.assign(iframe.style, {
                 position: 'fixed', inset: '0', width: width + 'px', height: height + 'px',
                 background: 'var(--surface-raised)',
             })
         }, [width, height])
-        await capture(panel, String(width))
+        await capture(panel, height === 500 ? String(width) : `${width}x${height}`)
         await checkNames(frame, height)
     }
     await panel.evaluate(iframe => iframe.removeAttribute('style'))
