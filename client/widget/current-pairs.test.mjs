@@ -91,12 +91,9 @@ async function mount(t, ...replies) {
     t.mock.timers.enable({apis: ['setInterval', 'setTimeout', 'Date']})
     const container = window.document.querySelector('main')
     const requests = []
-    const cleanup = render({
-        container, config: {resource: 'blue'},
-        request(body) {
-            requests.push(JSON.parse(body))
-            return Promise.resolve(replies.shift())
-        },
+    const cleanup = render(container, 'blue', body => {
+        requests.push(JSON.parse(body))
+        return Promise.resolve(replies.shift())
     })
     t.after(cleanup)
     await settle()
@@ -196,31 +193,41 @@ test('cleanup stops polling and ignores an outstanding result', async t => {
     assert.equal(container.textContent, '')
 })
 
-test('only a successful numeric GitHub avatar replaces the local fallback', async t => {
-    const github = { ...player('e', 'Kai'), imageURL: 'https://avatars.githubusercontent.com/u/123?v=4' }
-    const unsafe = { ...sam, imageURL: 'https://avatars.githubusercontent.com/u/raw@example.org' }
-    const {container, tick} = await mount(t, reading([github, unsafe, {...lee, imageURL: github.imageURL}]), {data: null})
-    const cards = container.querySelectorAll('[data-player-id]')
-    assert.equal(container.querySelectorAll('img').length, 1)
-    const image = cards[0].querySelector('img')
+test('a portrait stays hidden until loaded and disappears on loss of access', async t => {
+    const kai = {...player('e', 'Kai'), imageURL: 'https://avatars.githubusercontent.com/u/123'}
+    const {container, tick} = await mount(t, reading([kai]), {data: null})
+    const image = container.querySelector('[data-player-id] img')
     assert.equal(image.hidden, true)
     image.dispatchEvent(new container.ownerDocument.defaultView.Event('load'))
     assert.equal(image.hidden, false)
-    assert.equal(image.src, 'https://avatars.githubusercontent.com/u/123')
     await tick()
     assert.equal(container.querySelector('img[src*="avatars.githubusercontent.com"]'), null)
 })
 
-test('resuming after sleep hides stale cards before awaiting a new reading', async t => {
-    const {container, requests} = await mount(t, reading([ada]), new Promise(() => {}))
-    assert.equal(container.textContent, 'Adele')
-    const document = container.ownerDocument
+for (const [state, elapsed] of [['idle', 0], ['already refreshing', 30000]]) {
+    test(`resuming while ${state} hides stale cards immediately with only one refresh`, async t => {
+        const {container, requests, tick} = await mount(t, reading([ada]), new Promise(() => {}))
+        await tick(elapsed)
+        assert.equal(container.textContent, 'Adele')
+        t.mock.getter(document, 'hidden', () => false)
+        t.mock.timers.setTime(61000)
+        document.dispatchEvent(new window.Event('visibilitychange'))
+        assert.equal(container.querySelector('[role=status]')?.textContent, 'Pairs unavailable')
+        await settle()
+        assert.equal(requests.length, 2)
+    })
+}
+
+test('a reading fetched between polls expires on its own deadline', async t => {
+    const {container, tick} = await mount(t, reading([ada]), reading([lee]), new Promise(() => {}))
+    await tick(10000)
     t.mock.getter(document, 'hidden', () => false)
-    t.mock.timers.setTime(61000)
-    document.dispatchEvent(new document.defaultView.Event('visibilitychange'))
-    assert.equal(container.querySelector('[role=status]')?.textContent, 'Pairs unavailable')
+    document.dispatchEvent(new window.Event('visibilitychange'))
     await settle()
-    assert.equal(requests.length, 2)
+    await tick(59999)
+    assert.equal(container.textContent, 'Lee')
+    await tick(1)
+    assert.equal(container.querySelector('[role=status]')?.textContent, 'Pairs unavailable')
 })
 
 test('a reply delayed a full minute cannot restore expired cards', async t => {

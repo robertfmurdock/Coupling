@@ -16,7 +16,7 @@ import com.zegreatrob.react.dataloader.DataLoadState
 import com.zegreatrob.react.dataloader.DataLoader
 import com.zegreatrob.react.dataloader.ResolvedState
 import com.zegreatrob.testmints.action.ActionCannon
-import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.js.JsPlainObject
 import react.ChildrenBuilder
 import react.Key
@@ -38,13 +38,11 @@ import web.html.HTMLElement
 import web.html.Hidden
 import web.html.`false`
 import web.html.`true`
-import web.timers.clearInterval
-import web.timers.clearTimeout
-import web.timers.setInterval
-import web.timers.setTimeout
-import kotlin.js.Date
 import kotlin.js.Promise
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 @JsPlainObject
 sealed external interface WidgetAssets {
@@ -90,8 +88,10 @@ private val CurrentPairsWidget by nfc<CurrentPairsWidgetProps> { props ->
     DataLoader(
         getDataAsync = { tools ->
             reload.current = tools.reloadData
-            val deadline = Date.now() + 60_000
-            props.cannon.fire(query)?.party?.let { PairsReading(it.currentGroups(), deadline) }
+            val deadline = Clock.System.now() + 1.minutes
+            props.cannon.fire(query)?.party
+                ?.takeIf { Clock.System.now() < deadline }
+                ?.let { PairsReading(it.currentGroups(), deadline) }
         },
         errorData = { null },
         child = { state ->
@@ -104,7 +104,7 @@ private val CurrentPairsWidget by nfc<CurrentPairsWidgetProps> { props ->
     )
 }
 
-data class PairsReading(val groups: List<CouplingPair>, val deadline: Double)
+data class PairsReading(val groups: List<CouplingPair>, val deadline: Instant)
 
 external interface CurrentPairsReadingProps : Props {
     var state: DataLoadState<PairsReading?>
@@ -118,23 +118,16 @@ private val CurrentPairsReading by nfc<CurrentPairsReadingProps> { props ->
     var previous by useState<ResolvedState<PairsReading?>?>(null)
     val visible = resolved ?: previous
     val reading = visible?.result
-    var expiredAt by useState<Double?>(null)
-    val deadline = reading?.deadline
-    useReadingExpiry(deadline) { expiredAt = deadline }
-    val refresh = useEffectEvent<() -> Unit> {
-        flushSync {
-            if (deadline != null && deadline <= Date.now()) expiredAt = deadline
-            if (resolved != null) {
-                previous = resolved
-                props.refresh()
-            }
+    val now = useDashboardRefresh(reading?.deadline) {
+        if (resolved != null) {
+            previous = resolved
+            props.refresh()
         }
     }
-    useDashboardRefresh(refresh)
     when {
         visible == null -> if (props.prerelease) LoadingScreen() else +"Loading pairs…"
 
-        reading == null || reading.deadline == expiredAt || reading.deadline <= Date.now() -> AccessDance {
+        reading == null || reading.deadline <= now -> AccessDance {
             rob = CouplingImages.images.robPng
             autumn = CouplingImages.images.autumnPng
         }
@@ -143,30 +136,32 @@ private val CurrentPairsReading by nfc<CurrentPairsReadingProps> { props ->
     }
 }
 
-private fun useDashboardRefresh(refresh: () -> Unit) {
+private fun useDashboardRefresh(deadline: Instant?, reload: () -> Unit): Instant {
+    var now by useState { Clock.System.now() }
+    val refresh = useEffectEvent<() -> Unit> {
+        flushSync {
+            now = Clock.System.now()
+            reload()
+        }
+    }
+    useEffect(deadline) {
+        if (deadline != null) {
+            delay(deadline - Clock.System.now())
+            now = Clock.System.now()
+        }
+    }
     useEffectOnce {
         val unsubscribe = document.visibilityChangeEvent.addHandler { if (!document.hidden) refresh() }
-        val poll = setInterval(30.seconds, refresh)
         try {
-            awaitCancellation()
+            while (true) {
+                delay(30.seconds)
+                refresh()
+            }
         } finally {
             unsubscribe()
-            clearInterval(poll)
         }
     }
-}
-
-private fun useReadingExpiry(deadline: Double?, expire: () -> Unit) {
-    useEffect(deadline) {
-        if (deadline == null) return@useEffect
-        val remaining = (deadline - Date.now()).toInt()
-        val expiry = setTimeout(expire, remaining.coerceAtLeast(0))
-        try {
-            awaitCancellation()
-        } finally {
-            clearTimeout(expiry)
-        }
-    }
+    return now
 }
 
 private fun ChildrenBuilder.currentPairsCards(groups: List<CouplingPair>) {

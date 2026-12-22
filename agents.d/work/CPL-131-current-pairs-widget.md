@@ -685,3 +685,18 @@ keeps malformed groups on the unavailable and recovery path. The packaged
 tests use the Dashboard port and a controlled clock. Local production
 scripts reachable from the widget grew from 784,421 to 894,807 bytes
 uncompressed. This measures pinned files, not browser transfer.
+
+### 2026-12-22 — Simplify refresh and expiry
+
+The widget follows the [SecretExpiration](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/party/SecretView.kt)
+pattern for Kotlin time and cancellable effects. `DataLoader` owns each
+request. The view retains the last result during a refresh because the
+loader's pending state has no value. Its minute starts when the request
+starts. Resuming during a stalled request checks expiry immediately and
+leaves that request in flight.
+
+Portrait URL policy is covered in Kotlin. The packaged tests exercise
+image loading, the Dashboard port and browser timing, including a reading
+received between polls. The Dashboard tools still have no Vite plugin for
+the widget's local CommonJS exports, so the build keeps automatic discovery.
+The preview remains gated.

@@ -8,6 +8,30 @@ import kotlin.test.Test
 
 class DashboardPairsTest {
     @Test
+    fun onlyNumericGitHubPortraitsSurviveAndQueryParametersAreRemoved() = setup(object {
+        val portrait = "https://avatars.githubusercontent.com/u/123"
+        val kai = PlayerId.new()
+        val party = DashboardPairsQuery.Party(
+            playerList = listOf(DashboardPairsQuery.PlayerList(kai, "Kai", "$portrait?v=4")),
+            currentPairingSet = DashboardPairsQuery.CurrentPairingSet(
+                listOf(
+                    DashboardPairsQuery.Pair(
+                        listOf(
+                            DashboardPairsQuery.Player(kai, "Kai", null),
+                            DashboardPairsQuery.Player(PlayerId.new(), "Lee", "https://avatars.githubusercontent.com/u/raw@example.org"),
+                            DashboardPairsQuery.Player(PlayerId.new(), "Sam", "https://example.org/u/123"),
+                        ),
+                    ),
+                ),
+            ),
+        )
+    }) exercise {
+        party.currentGroups()
+    } verify { groups ->
+        groups.single().map { it.imageURL }.assertIsEqualTo(listOf(portrait, null, null))
+    }
+
+    @Test
     fun currentRosterReplacesSavedDetailsWithoutRegroupingOrLosingRetiredPlayers() = setup(object {
         val ada = PlayerId.new()
         val lee = PlayerId.new()

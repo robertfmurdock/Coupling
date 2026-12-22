@@ -4,6 +4,6 @@ import rob from './images/players/rob.png'
 import autumn from './images/players/autumn.png'
 import styles from './current-pairs.css?inline'
 
-export function render({container, config, request}) {
-    return mountCurrentPairs(container, config.resource, request, {rob, autumn, overlay, styles})
+export function render(container, resource, request) {
+    return mountCurrentPairs(container, resource, request, {rob, autumn, overlay, styles})
 }
