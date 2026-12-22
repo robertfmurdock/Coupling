@@ -35,7 +35,7 @@ services:
     user: "${UID-}:${GID-}"
     ports:
       - "80:80"
-      - "443:443"
+      - "127.0.0.1:443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./client:/client:ro
