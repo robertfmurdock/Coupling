@@ -13,6 +13,12 @@ gallery. Allow time for packaging, a local rehearsal and hosted verification.
 The largest uncertainty is whether the existing board can safely serve the
 intended audience. Owner decisions and deployment may extend elapsed time.
 
+**Revised remaining-work estimate (2026-12-21; low confidence): 2 hours.**
+
+The deployment path works. Allow for pin verification, owner-run admin
+approval, deployment and a live rotation check. Waiting for a widget release,
+a credential or an observed rotation may extend calendar time.
+
 ## Goal and constraints
 
 Let approved team members see the intended party’s current rotation on
@@ -20,10 +26,16 @@ the real [board](../../deploy/dashboard/board.yaml). Preserve the GitHub
 panels and their access. CPL-131 owns widget presentation and local trials.
 This card owns the board configuration, deployment wiring and hosted proof.
 
-The existing approval for all authenticated viewers covered an unconfigured
-panel. Review who may use the underlying GraphQL credential, including
-access to emails and history beyond what the panel displays. If that
-audience is too broad, agree on a restricted board before enabling reads.
+**Deployed baseline.** Dashboard 0.46.0 serves Current Pairs 1.1.1083
+on the approved board. RoB confirmed readable “Pairs unavailable” with the
+empty secret. All authenticated viewers on the existing audience are
+approved for read-only access including emails and rotation history.
+Preserve the audience, party, endpoint and credential scope.
+
+[CPL-134](CPL-134-party-access.md) goes first and owns the missing widget
+dance and regular-page correction. [CPL-131](CPL-131-current-pairs-widget.md)
+owns card sizing and theme. This card adopts reviewed releases and verifies
+the live panel. Keep immutable versioned URLs and matching integrity pins.
 
 ## Feature flow
 
@@ -58,11 +70,26 @@ audience is too broad, agree on a restricted board before enabling reads.
 
 ## Plan
 
-1. Verify the approved page renders its unavailable state with the secret
-   empty. The owner can then populate the existing secret and
-   [redeploy Dashboard](../../deploy/dashboard/README.md).
-2. Verify the hosted panel, proxy denial, refresh, other panels and layout.
-   Record the deployed revision and redacted evidence before closeout.
+1. Use the empty credential as the hosted failure case while it remains
+   available. For the next approved widget release verify the published
+   manifest, page, policy and script hashes. Update [board.yaml](../../deploy/dashboard/board.yaml),
+   [admin grant](../../deploy/dashboard/current-pairs-grant.json) and
+   [runbook](../../deploy/dashboard/README.md) together. Keep the party ID.
+   Follow the same process for later presentation changes.
+2. Obtain push authorization. After push the owner runs **Update AWS
+   infrastructure** on master with **Dashboard infrastructure** and
+   approves the grant. If normal deployment rejects the old grant, wait
+   for bootstrap verification and retry only **Deploy Dashboard**.
+   Verify the deployed artifact and gateway. Check the signed-in panel
+   for the approved dance before adding the bearer when possible.
+3. Only the owner enters the dedicated read-only Party Secret in the
+   existing AWS secret. Follow the runbook and redeploy normally. No
+   GitHub variable or new stack is needed. Never request the token in chat.
+4. Confirm signed-out denial and observe the signed-in team panel with
+   live groups and a saved rotation on the next poll without a reload.
+   Inspect names, other panels and layout warnings on desktop and mobile.
+   Record the release, revision and redacted observations. Keep live
+   acceptance open until observed.
 
 ## Execution log
 
@@ -137,3 +164,11 @@ the same party, publisher policy and audience. The owner must approve the
 Dashboard infrastructure update before the new board can deploy.
 [Dashboard #124](https://github.com/robertfmurdock/ze-great-dashboard/issues/124)
 tracks automatic adoption of immutable releases.
+
+2026-12-21 — Board revision 07ee15a6f pinned 1.1.1083. The first
+deployment rejected the previous grant. After [admin approval](https://github.com/robertfmurdock/Coupling/actions/runs/50956406962)
+the [Dashboard retry](https://github.com/robertfmurdock/Coupling/actions/runs/50956265028)
+deployed the matching artifact and passed gateway verification. Signed-out
+access returned 401. RoB confirmed readable static fallback text. The
+missing dance belongs to CPL-134. Live party reads and rotation refresh
+remain unverified.
