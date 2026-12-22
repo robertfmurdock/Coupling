@@ -26,7 +26,7 @@ the real [board](../../deploy/dashboard/board.yaml). Preserve the GitHub
 panels and their access. CPL-131 owns widget presentation and local trials.
 This card owns the board configuration, deployment wiring and hosted proof.
 
-**Deployed baseline.** Dashboard 0.46.0 deployed Current Pairs 1.1.1089.
+**Deployed baseline.** Current Pairs 1.1.1092 showed the regular PlayerCard portrait.
 RoB confirmed the recovery dance before activation and live groups afterward.
 All authenticated viewers on the existing audience are approved for read-only
 access including emails and rotation history. Preserve the audience, party,
@@ -78,17 +78,9 @@ uses synthetic players and local images in the Dashboard host.
 
 ## Plan
 
-1. After push authorization and publication, the owner reviews the
-   [disclosure](../../client/widget/security.txt) and applies the new policy
-   pin through [Dashboard infrastructure](../../deploy/dashboard/README.md#admin-setup).
-   Rerun Deploy Dashboard for that build. The old approval blocks the
-   changed policy. Keep the existing read-only credential.
-2. Verify the deployed artifact and gateway. Confirm signed-out denial,
-   inspect Gravatar and observe the signed-in team panel with
-   live groups and a saved rotation on the next poll without a reload.
-   Inspect names, other panels and layout warnings on desktop and mobile.
-   Record the release, revision and redacted observations. Keep live
-   acceptance open until observed.
+Check names, adjacent panels and layout warnings on desktop and mobile.
+The desktop screenshot shows wrapping and a clipped heading in the
+narrow update panels. CPL-135 left their configured dimensions unchanged.
 
 ## Execution log
 
@@ -208,3 +200,16 @@ value. Use the same player and rotation fragments, roster overlay and
 portrait selection as the regular page. Saved HTTPS images and providers
 that can receive raw emails require a new disclosure pin. The approval
 proposal changes only that pin. No hosted policy change yet.
+
+2026-12-22 — [Build e0257bf5d](https://github.com/robertfmurdock/Coupling/actions/runs/51174489694)
+deployed Current Pairs 1.1.1092. The stack artifact matched the running
+Lambda checksum. The grant matched the embedded manifest and the verified
+production files reproduced the packaged board. The signed-out widget
+POST returned 401. RoB’s signed-in desktop capture showed a player name
+and portrait alongside populated GitHub panels. It did not establish
+refresh after a saved change or mobile layout.
+
+2026-12-22 — RoB confirmed the board updated quickly after a new spin.
+This establishes live refresh. The spin may have coincided with the next
+30-second poll. Neither the exact delay nor the revision at the moment
+of the spin was measured.
