@@ -4,6 +4,8 @@
 
 ## Time
 
+**Started** 2026-12-21 at 19:16 EST (local clock).
+
 **Initial estimate (2026-12-21, low confidence):** 4 hours.
 
 Assumes a controlled clock can exercise scheduling in the existing
