@@ -9,6 +9,13 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-22 — Use the build for Dashboard trials
+
+After separate installation and browser prompts on CPL-131, RoB said
+“no ad hoc scripts - again, we have solutions for this” and asked for
+no more ad hoc approvals. Use [Gradle](context/GRADLE_PLAYBOOK.md) to resolve
+Dashboard Tools and run the existing widget suite.
+
 ## 2026-12-21 — Promote the widget recovery dance
 
 After reviewing the widget and shared portrait correction, RoB said

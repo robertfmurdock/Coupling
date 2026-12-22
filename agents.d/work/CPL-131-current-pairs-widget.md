@@ -633,3 +633,22 @@ unavailable text, which does not establish that player names fit or
 backgrounds match. The earlier 5×4 experiment remains a comparison only.
 The [corrected scope](../direction-log.md#2026-12-21--widget-recovery-dance)
 keeps animation work on CPL-134 and live verification on CPL-135.
+
+### 2026-12-22 — Responsive preview in the existing team slot
+
+Dashboard Tools 0.46.0 now comes from the client test dependencies.
+[The package test](../../client/widget/package.test.mjs) uses the real
+board positions and synthetic replies. At 2115×1440 the 845×112 frame
+had 176 px of content. The longest name reached 165 px. The preview
+uses 50 px portraits there, with room for two lines. It keeps a trio,
+pair and solo together at 280×500 and grows back at 850×500.
+
+Dashboard sends no board colors to the page. Chromium painted a white
+canvas until the page matched Dashboard's dark color scheme. Transparent
+gaps now expose the panel surface. Compared the normal surface with a
+light CSS override while keeping the browser preference light. Status
+text has its own white backing. The failure dance and pause control remain.
+
+The [package guide](../../client/widget/README.md) describes the build-time
+gate and local captures. Review the embedded preview with RoB before
+promotion. No board edits, hosted trial or grant changes in this slice.

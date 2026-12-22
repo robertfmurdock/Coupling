@@ -104,6 +104,8 @@ kotlin.sourceSets.jsMain {
 kotlin.sourceSets.jsTest {
     dependencies {
         npmConstrained("sonda")
+        npmConstrained("@continuous-excellence/ze-great-dashboard-tools")
+        npmConstrained("yaml")
         npmConstrained("jsdom")
     }
 }
@@ -133,6 +135,7 @@ dependencies {
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-serialization-core")
 
     jsTestImplementation(project(":libraries:stub-model"))
+    jsTestImplementation("com.zegreatrob.jsmints:playwright")
     jsTestImplementation(project(":libraries:test-action"))
     jsTestImplementation(project(":libraries:test-react"))
     jsTestImplementation(project(":libraries:test-logging"))
@@ -155,20 +158,25 @@ bundlerEnvironment {
 tasks {
     val viteOutput = jsBrowserProductionVite.flatMap { it.outputDirectory }
     val widgetDirectory = layout.buildDirectory.dir("widgets/current-pairs")
-    val packageCurrentPairsWidget = register<NodeExec>("packageCurrentPairsWidget") {
+    val previewDirectory = layout.buildDirectory.dir("preview/current-pairs")
+    fun widgetPackage(name: String, directory: Provider<Directory>, flag: Provider<String>) = register<NodeExec>(name) {
         group = "build"
         description = "Builds the pinned dashboard package for local review"
         setup(project)
         dependsOn(":kotlinNodeJsSetup")
         val sources = layout.projectDirectory.dir("widget")
         taskWorkingDirectory.set(sources)
-        inputs.files(sources.files("security.txt", "package.mjs", "page.mjs"))
+        inputs.files(sources.files("security.txt", "package.mjs", "page.mjs", "preview.css"))
         inputs.dir(viteOutput)
-        outputs.dir(widgetDirectory)
-        arguments.set(widgetDirectory.zip(viteOutput) { out, vite ->
+        outputs.dir(directory)
+        arguments.set(directory.zip(viteOutput) { out, vite ->
             listOf("package.mjs", out.asFile.absolutePath, vite.asFile.absolutePath, clientReleaseVersion)
         })
+        arguments.add(flag)
     }
+    val prerelease = providers.environmentVariable("ENABLE_PRERELEASE_FEATURES").orElse("false")
+    val packageCurrentPairsWidget = widgetPackage("packageCurrentPairsWidget", widgetDirectory, prerelease)
+    val preview = widgetPackage("packageCurrentPairsPreview", previewDirectory, providers.provider { "true" })
 
     val testCurrentPairsWidget = register<NodeExec>("testCurrentPairsWidget") {
         group = "verification"
@@ -182,6 +190,12 @@ tasks {
         inputs.files(fileTree("widget") { include("*.test.mjs") })
         environment("VITE_ASSETS", viteOutput.get().dir("assets").asFile.absolutePath)
         environment("WIDGET_DIRECTORY", widgetDirectory.get().asFile.absolutePath)
+        dependsOn(":e2e:installPlaywrightBrowser")
+        val board = rootProject.layout.projectDirectory.file("deploy/dashboard/board.yaml")
+        inputs.files(preview, board)
+        environment("WIDGET_PREVIEW", previewDirectory.get().asFile.absolutePath)
+        environment("DASHBOARD_BOARD", board.asFile.absolutePath)
+        environment("PLAYWRIGHT_BROWSER", providers.gradleProperty("playwrightBrowser").orElse("chromium").get())
     }
     check { dependsOn(testCurrentPairsWidget) }
 

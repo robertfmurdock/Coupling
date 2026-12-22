@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
+import {createRequire} from 'node:module'
 import {basename, join} from 'node:path'
 import {test} from 'node:test'
 
@@ -61,3 +62,140 @@ test('the example restricts access to an explicitly selected viewer group', () =
     assert.match(board, /^auth:\n/m)
     assert.match(board, /    mode: claim\n    claim: groups\n    values: \[replace-with-authorized-group\]/)
 })
+
+const require = createRequire(import.meta.url)
+const dashboard = 'https://dashboard.zegreatrob.com'
+const names = [['Ada', 'Leona'], ['Alexandria Montgomery', 'Kai', 'Mo'], ['Sam']]
+
+async function mountTeamBoard(page, resources, source, reply) {
+    const {serveDashboard} = require('@continuous-excellence/ze-great-dashboard-tools/testing/host.mjs')
+    const {boards, sources} = require('yaml').parse(readFileSync(process.env.DASHBOARD_BOARD, 'utf8'))
+    for (const source of Object.values(sources)) delete source.github_app
+    const manifest = readFileSync(join(source, 'manifest.json'), 'utf8')
+    const {widget} = JSON.parse(manifest)
+    const [grant] = JSON.parse(readFileSync(join(source, 'grants.json')))
+    const {endpoint, resource, integrity, page_origin} = grant
+    const panel = boards['ze-great-team'].panels.find(panel => panel.id === 'current-pairs')
+    panel.request_widget = {endpoint, resource, integrity, manifest}
+    const host = await serveDashboard(resources, {
+        board: {boards, sources}, prerelease: true, viewerApproval: 'public',
+        grants: [grant], bearers: {[grant.credential]: 'fixture'},
+    }, (url, options) => {
+        if (url === endpoint) return reply()
+        if (String(url).startsWith('http://127.0.0.1:')) return fetch(url, options)
+        return new Response(null, {status: 503})
+    })
+    await serveBoardOrigin(page, host)
+    for (const [url, file] of [[widget.url, 'index.html'], [widget.security_policy.url, 'security.txt']]) {
+        await page.route(url, route => route.fulfill({
+            path: join(source, file), headers: {'access-control-allow-origin': dashboard},
+        }))
+    }
+    await page.route('https://assets.zegreatrob.com/**', route => route.fulfill({
+        path: join(process.env.VITE_ASSETS, basename(route.request().url())),
+        headers: {'access-control-allow-origin': page_origin},
+    }))
+    await page.goto(dashboard)
+    return page.frameLocator('iframe')
+}
+
+// Keep the publisher's exact parent origin while serving the board on loopback.
+async function serveBoardOrigin(page, host) {
+    await page.route(dashboard + '/**', async route => {
+        const request = route.request()
+        const response = await route.fetch({
+            url: request.url().replace(dashboard, host),
+            headers: {...request.headers(), origin: host, host: new URL(host).host},
+        })
+        await route.fulfill({response})
+    })
+}
+
+async function checkNames(frame, visibleHeight) {
+    const labels = frame.locator('[data-card-label]')
+    assert.deepEqual(await labels.allTextContents(), names.flat())
+    const clipped = await labels.evaluateAll((elements, height) => elements.filter(label => {
+        const range = document.createRange()
+        range.selectNodeContents(label)
+        const {top, bottom, left, right} = range.getBoundingClientRect()
+        return top < 0 || bottom > Math.min(height, innerHeight) || left < 0 || right > innerWidth
+    }).map(label => label.textContent), visibleHeight)
+    assert.deepEqual(clipped, [])
+}
+
+const viewport = {width: 2115, height: 1440}
+const capture = (target, name) => target.screenshot({
+    path: join(directory, '../../reports/current-pairs', name + '.png'),
+})
+
+async function boardPage(browser) {
+    const page = await browser.newPage({viewport, colorScheme: 'light'})
+    if (process.env.PLAYWRIGHT_BROWSER === 'chromium') {
+        await page.context().grantPermissions(['local-network-access'], {origin: dashboard})
+    }
+    await page.route('https://avatars.githubusercontent.com/**', route => route.request().url().endsWith('/111')
+        ? route.fulfill({path: '../src/jsMain/resources/images/players/autumn.png'})
+        : route.abort())
+    return page
+}
+
+test('the team panel keeps every player name visible on resize', async () => {
+    await using resources = new AsyncDisposableStack()
+    const browser = await require('playwright')[process.env.PLAYWRIGHT_BROWSER].launch()
+    resources.defer(() => browser.close())
+    const pairs = names.map(group => ({players: group.map(name => ({id: name, name}))}))
+    pairs[0].players[0].imageURL = 'https://avatars.githubusercontent.com/u/111'
+    pairs[0].players[1].imageURL = 'https://avatars.githubusercontent.com/u/222'
+    const party = {playerList: [], currentPairingSet: {pairs}}
+    const current = await boardPage(browser)
+    const release = await mountTeamBoard(current, resources, directory, () => Response.json({data: {party}}))
+    await release.locator('img:visible').waitFor()
+    await capture(current.locator('iframe'), 'release')
+    await current.close()
+
+    const page = await boardPage(browser)
+    const loading = Promise.withResolvers()
+    let reading = loading.promise
+    const frame = await mountTeamBoard(page, resources, process.env.WIDGET_PREVIEW, async () =>
+        Response.json({data: {party: await reading}}))
+    const panel = page.locator('iframe')
+    const slot = page.locator('[data-panel-type="widget-request"]')
+    await frame.getByText('Loading pairs…').waitFor()
+    await capture(panel, 'loading')
+    loading.resolve(party)
+    await frame.getByText('Leona').waitFor()
+    await frame.locator('img:visible').waitFor()
+    const box = await slot.boundingBox()
+    const visibleHeight = Math.min(viewport.height, box.y + box.height) - (await panel.boundingBox()).y
+    await checkNames(frame, visibleHeight)
+    await capture(panel, 'team')
+    await capture(slot, 'panel')
+    const scheme = await panel.evaluate(element => getComputedStyle(element).colorScheme)
+    assert.equal(await frame.locator('html').evaluate(element => getComputedStyle(element).colorScheme), scheme)
+    for (const element of ['body', 'main']) {
+        assert.equal(await frame.locator(element).evaluate(e => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)')
+    }
+    await page.addStyleTag({content: '[data-panel-type="widget-request"] { --surface-raised: #d9e6ee }'})
+    await capture(panel, 'light')
+    await checkResize(panel, frame)
+    for (const [next, label, name] of [[null, 'Pairs unavailable', 'unavailable'], [{playerList: []}, 'No current pairs', 'empty']]) {
+        reading = next
+        await frame.locator('main').evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+        await frame.getByText(label).waitFor()
+        await capture(panel, name)
+    }
+})
+
+async function checkResize(panel, frame) {
+    for (const [width, height] of [[850, 500], [280, 500], [850, 500]]) {
+        await panel.evaluate((iframe, [width, height]) => {
+            Object.assign(iframe.style, {
+                position: 'fixed', inset: '0', width: width + 'px', height: height + 'px',
+                background: 'var(--surface-raised)',
+            })
+        }, [width, height])
+        await capture(panel, String(width))
+        await checkNames(frame, height)
+    }
+    await panel.evaluate(iframe => iframe.removeAttribute('style'))
+}

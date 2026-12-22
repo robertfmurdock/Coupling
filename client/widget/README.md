@@ -9,6 +9,18 @@ The version in the security statement URL changes the manifest pin on every
 release, even when all scripts are identical. Use the board and grant from
 one version and review upgrades together. Local output may be newer.
 
+The same task builds a separate preview in `client/build/preview/current-pairs/`.
+It runs both packages in the Gradle-managed Dashboard Tools host with the
+team board layout, synthetic readings and a local portrait. Browser captures
+go to `client/build/reports/current-pairs/`. The host uses its normal CDN
+imports. The fixture replaces the board credentials and intercepts publisher
+and widget asset requests locally.
+
+The package task selects the responsive stylesheet when
+`ENABLE_PRERELEASE_FEATURES=true` at build time. The release package keeps
+the original layout by default. The server cannot change a pinned HTML
+response at runtime. Only the release package is published.
+
 ## Serving the page
 
 The production server serves the exact reviewed HTML and policy bytes at

@@ -104,11 +104,12 @@ async function mount(t, ...replies) {
     }}
 }
 
-test('the built page shows status text in black on a white background', async t => {
+test('status text stays black on white even when the surrounding panel is transparent', async t => {
     const {container} = await mount(t, reading())
     assert.equal(container.textContent, 'No current pairs')
     assert.equal(window.getComputedStyle(container).color, 'rgb(0, 0, 0)')
-    assert.equal(window.getComputedStyle(document.body).backgroundColor, 'rgb(255, 255, 255)')
+    const background = process.env.ENABLE_PRERELEASE_FEATURES === 'true' ? container : document.body
+    assert.equal(window.getComputedStyle(background).backgroundColor, 'rgb(255, 255, 255)')
 })
 
 test('uses the selected party and overlays current names within the saved groups', async t => {

@@ -1,0 +1,85 @@
+/* Match Dashboard's embedding color scheme so Chromium composites the panel behind the page. */
+html { color-scheme: dark; }
+body {
+    margin: 0;
+    color: black;
+    display: grid;
+    min-height: 100svh;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body main {
+    width: fit-content;
+    margin: auto;
+    padding: 6px 12px;
+    background: white;
+    border-radius: 8px;
+}
+
+body main:has([data-assigned-pair]) {
+    width: 100%;
+    padding: 0;
+    min-height: 100svh;
+    align-content: safe center;
+    align-items: center;
+    background: transparent;
+    gap: 6px clamp(6px, 2vw, 24px);
+}
+
+body main:has(.party-access) {
+    padding: 0 12px;
+    background: transparent;
+}
+
+main .party-access :is([role="status"], button) {
+    background: white;
+    border-radius: 6px;
+    padding: 5px 8px;
+}
+
+main [data-assigned-pair] > div:first-child {
+    background: rgb(128 150 160 / 30%);
+}
+
+main [data-assigned-pair] {
+    --portrait: clamp(25px, min(20vw, 100svh - 62px), 68px);
+    zoom: 1;
+    white-space: nowrap;
+    padding: 8px 5px;
+}
+
+main [data-assigned-pair] [data-player-id] {
+    width: auto;
+    min-width: var(--portrait);
+    max-width: min(26vw, 112px);
+    height: auto;
+    vertical-align: middle;
+    border-width: 2px;
+    margin-inline: 4px;
+}
+
+main [data-initial], main [data-initial] img {
+    width: var(--portrait);
+    height: var(--portrait);
+    margin: auto;
+    font-size: calc(var(--portrait) * .5);
+}
+
+main [data-assigned-pair] [data-card-label] {
+    display: block;
+    font: 600 .8rem/1.12 system-ui;
+    overflow-wrap: anywhere;
+    padding: 2px 4px;
+}
+
+main [data-initial] + div, main [data-assigned-pair] :has(> [data-card-label]),
+main [data-assigned-pair] [data-card-label] {
+    height: auto;
+    transform: none;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+@media (min-width: 800px) and (min-height: 210px) {
+    main [data-assigned-pair] { zoom: 1.25; }
+}

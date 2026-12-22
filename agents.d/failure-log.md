@@ -14,6 +14,16 @@ Keep the incident here. Put any reusable rule in its
 [owning document](context/README.md#maintaining-guidance) and link back to
 the entry for context.
 
+## 2026-12-22 — Dashboard trial outside the build
+
+On [CPL-131](work/CPL-131-current-pairs-widget.md) I requested a separate
+npm install, then ran a temporary Playwright script after RoB directed me
+to use the build. I checked how dependencies resolved but missed that the
+existing widget test task could own the browser scenario too. That cost
+extra approvals and left the first reproduction outside the suite. RoB
+stopped the repeat run. I moved the check into the widget package tests
+and used Gradle's Playwright setup and constrained Dashboard dependency.
+
 ## 2026-12-21 — Missed the Current Pairs widget dance
 
 RoB requested a failure animation while reviewing [Dashboard access states](work/CPL-131-current-pairs-widget.md#2026-12-21--make-status-messages-visible-in-new-widget-releases).

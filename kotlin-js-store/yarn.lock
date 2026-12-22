@@ -580,6 +580,18 @@
     yaml "^2.9.1"
     zod "^4.6.7"
 
+"@continuous-excellence/ze-great-dashboard-client@0.46.0":
+  version "0.46.0"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.46.0.tgz#8da88df3874af3a0855d2f1ccba2b77791a13945"
+  integrity sha512-zJXCfAz8L1bvQIcd/DbiidthEPJTZVGOPLVTjZcjDpYUGtx3EU9ZG3UHfG7hFjdzx12CUI56Rpmi0e3c/FTUnw==
+
+"@continuous-excellence/ze-great-dashboard-tools@0.46.0":
+  version "0.46.0"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.46.0.tgz#794f842a67ba568329b4a9185ab14a6c31397ec4"
+  integrity sha512-Ha81p0M0JvBLseuuMuL5UkWasxQ02ZLcp3gI6YKmklGGlWc9B8RFPzN4WGkkchVlrLWdO7NriLWCRFOPvPs/bA==
+  dependencies:
+    "@continuous-excellence/ze-great-dashboard-client" "0.46.0"
+
 "@csstools/color-helpers@^6.1.3":
   version "6.1.3"
   resolved "https://registry.yarnpkg.com/@csstools/color-helpers/-/color-helpers-6.1.3.tgz#fb5643a6ee828cc10c4a1aa6a6606940f459d780"
