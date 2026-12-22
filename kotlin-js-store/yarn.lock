@@ -571,26 +571,26 @@
   resolved "https://registry.yarnpkg.com/@colors/colors/-/colors-1.5.0.tgz#bb504579c1cae923e6576a4f5da43d25f97bdbd9"
   integrity sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==
 
-"@continuous-excellence/ze-great-dashboard-aws@0.46.0":
-  version "0.46.0"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.46.0.tgz#04a5ded6c3fcd9aea9ed21dfae907552372e4f48"
-  integrity sha512-1R3oAp5ouKJtNWqtnqH2EeiepAd/XZCxQPymzLNofiMFfMFp1u2DTlwcbyxvAhGoqS4nOIr6RN3sAC7MFEXjMQ==
+"@continuous-excellence/ze-great-dashboard-aws@0.47.2":
+  version "0.47.2"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.47.2.tgz#75bf0846e9d4ef3d051964c32d097add3afdae71"
+  integrity sha512-FuH3KVfBVBbgSb0oaOd8c4pCLsgcOGX5hNcrsfZ/X8Lh+u+xMXXnPVWimENKEDJKUdvKhnZ0QYJ4EcYf2oF8ig==
   dependencies:
     fflate "^0.8.4"
     yaml "^2.9.1"
     zod "^4.6.7"
 
-"@continuous-excellence/ze-great-dashboard-client@0.46.0":
-  version "0.46.0"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.46.0.tgz#8da88df3874af3a0855d2f1ccba2b77791a13945"
-  integrity sha512-zJXCfAz8L1bvQIcd/DbiidthEPJTZVGOPLVTjZcjDpYUGtx3EU9ZG3UHfG7hFjdzx12CUI56Rpmi0e3c/FTUnw==
+"@continuous-excellence/ze-great-dashboard-client@0.47.2":
+  version "0.47.2"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.47.2.tgz#08bbe0f30893eac6f751d7b8beeb07d82fd50cce"
+  integrity sha512-jZ9i3hsF5ZlQNFbq4IrQpKx08BPxy++CI/W2GpZ2PmYrxgxaP0oY74v9d4dLCSvo8wD1e0Mw398TF1dcChqqnw==
 
-"@continuous-excellence/ze-great-dashboard-tools@0.46.0":
-  version "0.46.0"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.46.0.tgz#794f842a67ba568329b4a9185ab14a6c31397ec4"
-  integrity sha512-Ha81p0M0JvBLseuuMuL5UkWasxQ02ZLcp3gI6YKmklGGlWc9B8RFPzN4WGkkchVlrLWdO7NriLWCRFOPvPs/bA==
+"@continuous-excellence/ze-great-dashboard-tools@0.47.2":
+  version "0.47.2"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.47.2.tgz#5e49e00bce514c74503f4453d8599320aa555b3e"
+  integrity sha512-wb1byauvLkqUV0fhNGQLYkoBdAmX4CHKAxVLWylkI877vUWYNopA4eeRTx3BLpRbDtN0qqBYYwQCDJnCpbdcVA==
   dependencies:
-    "@continuous-excellence/ze-great-dashboard-client" "0.46.0"
+    "@continuous-excellence/ze-great-dashboard-client" "0.47.2"
 
 "@csstools/color-helpers@^6.1.3":
   version "6.1.3"
@@ -6041,9 +6041,9 @@ immediate@~3.0.5:
   integrity sha512-XXOFtyqDjNDAQxVfYxuF7g9Il/IbWmmlQg2MYKOH8ExIT1qg6xc4zyS3HaEEATgs1btfzxq15ciUiY7gjSXRGQ==
 
 immer@^11.1.8, immer@^11.2.14:
-  version "11.2.16"
-  resolved "https://registry.yarnpkg.com/immer/-/immer-11.2.16.tgz#39f3075bcf57560e2a1e35e938d6f1f8c7ad05cf"
-  integrity sha512-6bHcAbK1Wi2iAzaFWu7BYJc0h8GZPRjl30oMsdsWMJEdgi/2T3FdNz+q2I+yXRvz6JXG9a1eTCMkdLUYXimp+w==
+  version "11.2.26"
+  resolved "https://registry.yarnpkg.com/immer/-/immer-11.2.26.tgz#30191cec384eec78ecffdfbd483bfcf593b1099d"
+  integrity sha512-NHZ1azJ8XTJY0eShnZuSFlvWY+jwtmpx1J69sXHssT9Fl9teTT1en/Majtd/2Ya6JlQwdlwBgKXECybMjgPdqw==
 
 immutable@^5.2.1:
   version "5.2.1"
@@ -6993,9 +6993,9 @@ lru-cache@^10.0.1:
   integrity sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==
 
 lru-cache@^11.0.0, lru-cache@^11.0.1, lru-cache@^11.1.0, lru-cache@^11.2.1, lru-cache@^11.3.5:
-  version "11.6.4"
-  resolved "https://registry.yarnpkg.com/lru-cache/-/lru-cache-11.6.4.tgz#4eb2d69645b6e8e6402d6976d0f6df45a15ced3f"
-  integrity sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==
+  version "11.6.6"
+  resolved "https://registry.yarnpkg.com/lru-cache/-/lru-cache-11.6.6.tgz#b23a420b6a7ec7ab2223fc4ac8ae9a11f0ecaf9a"
+  integrity sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw==
 
 lru-cache@^7.14.1:
   version "7.18.3"
@@ -7039,10 +7039,10 @@ markdown-extensions@^2.0.0:
   resolved "https://registry.yarnpkg.com/markdown-extensions/-/markdown-extensions-2.0.0.tgz#34bebc83e9938cae16e0e017e4a9814a8330d3c4"
   integrity sha512-o5vL7aDWatOTX8LzaS1WMoaoxIiLRQJuIKKe2wAw6IeULDHaqbiqiggmx+pKvZDb1Sj+pE46Sn1T7lCqfFtg1Q==
 
-marked@^18.4.2:
-  version "18.4.2"
-  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.2.tgz#ba1522a70188a1dd59123e43b336da492ffbc64b"
-  integrity sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==
+marked@^18.4.4:
+  version "18.4.4"
+  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.4.tgz#97a2d6697c78b0ce518b27dcbe464f9ca2fb4008"
+  integrity sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==
 
 math-intrinsics@^1.1.0:
   version "1.1.0"
@@ -8842,9 +8842,9 @@ serialize-error@^13.0.2:
     type-fest "^5.4.1"
 
 serialize-javascript@^7.0.2, serialize-javascript@^7.1.1:
-  version "7.1.5"
-  resolved "https://registry.yarnpkg.com/serialize-javascript/-/serialize-javascript-7.1.5.tgz#705b6c784c53c6012390b0698f9f874baafd65d3"
-  integrity sha512-8YxzXvpSvNitephSjF3hUd6xaNJJx8IPXFldxorGn38OqGkRzzSjtzoa2R5BD54jZrZ7kIb3df+oeOzWXEQ+bw==
+  version "7.1.6"
+  resolved "https://registry.yarnpkg.com/serialize-javascript/-/serialize-javascript-7.1.6.tgz#79b13a5eabbad89d26e31f3621c516ac49134568"
+  integrity sha512-ig+UqQwIFgDLXrhdgJBMEvLQ7SwEDlIy7gOdt/7hhqzivcYAbh/VuAtImD0RjEr5UMO2/elTYnurrdMvZOWhRA==
 
 serve-static@^2.2.0:
   version "2.2.1"
@@ -9725,9 +9725,9 @@ urlpattern-polyfill@^10.0.0:
   integrity sha512-IGjKp/o0NL3Bso1PymYURCJxMPNAf/ILOpendP9f5B6e1rTJgdgiOvgfoT8VxCAdY+Wisb9uhGaJJf3yZ2V9nw==
 
 use-debounce@^10.0.4:
-  version "10.1.1"
-  resolved "https://registry.yarnpkg.com/use-debounce/-/use-debounce-10.1.1.tgz#b08b596b60a55fd4c18b44b37fdc02f058baf30a"
-  integrity sha512-kvds8BHR2k28cFsxW8k3nc/tRga2rs1RHYCqmmGqb90MEeE++oALwzh2COiuBLO1/QXiOuShXoSN2ZpWnMmvuQ==
+  version "10.1.2"
+  resolved "https://registry.yarnpkg.com/use-debounce/-/use-debounce-10.1.2.tgz#151a1f2fe2432ab3b9b59241883b9a2c1356bcfa"
+  integrity sha512-q+nNvuiazCf7pr1OAj/pnQQC7fR/pusukkaH0X7cWyAWyqt6E4/Pz4YGeI+6RtGTWkrucat2AHT9Pa5BDOfyXA==
 
 use-sync-external-store@^1.2.2:
   version "1.7.0"
