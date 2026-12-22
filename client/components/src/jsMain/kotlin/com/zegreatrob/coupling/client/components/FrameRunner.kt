@@ -28,14 +28,27 @@ val FrameRunner by nfc<FrameRunnerProps<Any>> { props ->
 
     useEffectOnce {
         val start = window.performance.now()
-        for (frame in frames) {
-            val deadline = start + round(frame.delay / speed)
-            waitForFrame((deadline - window.performance.now()).roundToInt().coerceAtLeast(0))
-            state = frame.data
+        fun elapsed() = window.performance.now() - start
+        fun Frame<*>.dueAt() = round(delay / speed)
+
+        var next = frames.nextOrNull()
+        while (next != null) {
+            waitForFrame((next.dueAt() - elapsed()).roundToInt().coerceAtLeast(0))
+            val now = elapsed()
+            var current: Frame<Any> = next
+            next = frames.nextOrNull()
+            // Keep on-time ties in sequence order. Only skip frames whose deadline has passed.
+            while (next != null && current.dueAt() < now && next.dueAt() <= now) {
+                current = next
+                next = frames.nextOrNull()
+            }
+            state = current.data
         }
     }
     +children(state)
 }
+
+private fun <T> Iterator<T>.nextOrNull(): T? = if (hasNext()) next() else null
 
 private suspend fun waitForFrame(delay: Int) = suspendCancellableCoroutine { continuation ->
     val timer = window.setTimeout({ continuation.resume(Unit) }, delay)

@@ -111,3 +111,9 @@ wants fewer places to maintain operational settings. Keep the grant in
 bootstrap and consume the deployed approval in ordinary deployments.
 [Current Pairs](work/CPL-135-team-board-current-pairs.md) needs no separate
 GitHub environment variable.
+
+## 2026-12-21 — Animation timing after a stall
+
+RoB wants delayed frames to leave the rest of the animation on schedule.
+For [FrameRunner](work_completed/CPL-136-frame-runner.md), show the frame
+due now and skip obsolete steps so a backlog cannot postpone the reveal.

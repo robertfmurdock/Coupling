@@ -67,6 +67,30 @@ class FrameRunnerTest {
     }
 
     @Test
+    fun oneLateCallbackShowsTheCurrentFrameAndKeepsTheNextDeadline() = asyncSetup {
+        clock.install()
+        mount(sequenceOf(0, 100, 200, 300, 400, 500))
+    } exercise {
+        act { clock.fireNextAt(350) }
+    } verify {
+        paints.assertIsEqualTo(listOf(0, 3))
+        reads.assertIsEqualTo(5)
+        clock.pending.assertIsEqualTo(1)
+        clock.nextDeadline.assertIsEqualTo(400)
+    }
+
+    @Test
+    fun resumingPastTheEndAtDoubleSpeedShowsTheFinalFrameImmediately() = asyncSetup {
+        clock.install()
+        mount(sequenceOf(0, 100, 200, 300), speed = 2.0)
+    } exercise {
+        act { clock.fireNextAt(160) }
+    } verify {
+        page.container.textContent.assertIsEqualTo("3")
+        clock.pending.assertIsEqualTo(0)
+    }
+
+    @Test
     fun lateCallbackKeepsOriginalDeadlinesAndTiesInOrder() = asyncSetup {
         clock.install()
         mount(sequenceOf(0, 100, 300, 300), speed = 2.0)

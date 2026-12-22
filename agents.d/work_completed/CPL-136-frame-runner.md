@@ -12,7 +12,7 @@ Assumes a controlled clock can exercise scheduling in the existing
 component suite. The main uncertainty is how late callbacks affect
 closely spaced frames in the demo and pair spins.
 
-**Completed** around 19:30 EST on 2026-12-21 on local master (session
+**First close** around 19:30 EST on 2026-12-21 on local master (session
 clock and Git history). About 14 minutes elapsed and 9–11 minutes focused,
 excluding unattended builds. The existing React effect handled cancellation
 and the component suite supported a controlled clock, resolving the main
@@ -22,6 +22,13 @@ uncertainties much sooner than estimated.
 
 **Revised remaining-work estimate (2026-12-21): 1 hour.** Use the existing
 controlled clock to exercise overdue frames. Allow for browser verification.
+
+**Final close** around 19:53 EST on 2026-12-21 on local master (session
+clock and Git history). About 37 minutes elapsed in total, including
+10 minutes between close and reopening. Roughly 13–17 minutes focused
+across both slices, excluding build waits and a six-minute gap before
+the reopening commit whose cause is unclear. The existing clock and
+Chrome probe covered the new cases with little setup.
 
 ## Goal and constraints
 
@@ -44,6 +51,9 @@ needs a pause or resume API.
    takes the first value for initial render. Its mount effect walks the
    remaining iterator one frame ahead. Each wait uses the offset divided
    by speed, rounded to milliseconds, and elapsed monotonic time.
+   When a callback runs late, the runner reads ahead to the frame due
+   now, skipping obsolete renders and keeping the next future frame.
+   On-time ties still render in sequence order.
    React cleanup cancels the wait and clears the timeout. Exhaustion leaves
    the last value in state.
 
@@ -61,16 +71,13 @@ needs a pause or resume API.
   Compare pending timer counts with the current loader. Avoid real-time
   waits for the full sequence.
 
-## Plan
+## Outcome
 
-Check that one callback catches up to elapsed time without replaying
-expired frames or delaying the final controls. Preserve normal timing.
-
-## Initial outcome
-
-Both flag states retain the same UI. A loader-sized run fell from 1,401
-pending timers at mount to one. The count measures scheduling alone. Late frames still run in order, so a throttled tab can take time
-to catch up.
+Both flag states use the same timing. A loader-sized run fell from 1,401
+pending timers at mount to one. After a stall, the next callback can
+reach the final controls without another timeout for each missed frame.
+Catch-up still generates the intervening states. Browser scheduling and
+the cost of generating a large spin can still affect when users see it.
 
 ## Execution log
 
@@ -86,6 +93,10 @@ loader generation lazy after tracing the eager fold upstream.
 2026-12-21 — Reopened after RoB raised the risk of delayed frames
 extending playback. A separate timer for each overdue step can build
 a backlog even though future deadlines are absolute.
+
+2026-12-21 — Reproduced the backlog with one callback arriving after
+several deadlines. Replaced per-step waits for obsolete frames with one
+scan using elapsed time, as agreed with RoB.
 
 ## Closeout review
 
@@ -105,6 +116,16 @@ checks final return-link focus separately.
 [ReducedMotionTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/ReducedMotionTest.kt)
 covers bypassing and interrupting spins. No real-time pacing measurement.
 
+The second TestMints review distinguished lateness within a single
+step from missing several. At 350 ms the mounted runner shows only
+the initial and 300 ms frames, reads through 400 ms and schedules that
+deadline. At double speed one callback at 160 ms shows the 150 ms final
+frame and leaves no timer. The first implementation showed frame 1 in
+both cases. A follow-up Chrome probe delivered one callback after a
+simulated three-minute stall for each of the demo sequence and spin,
+reaching the final demo state and the spin action. The whole-change
+review kept catch-up in FrameRunner and found no caller changes needed.
+
 ## Retro
 
 The clearest improvement was tracing the loader back through its fold.
@@ -112,3 +133,7 @@ Limiting timers alone would still have built every frame on first use.
 I would keep the small clock test at the component boundary. It makes a
 late callback reproducible without waiting for a long animation or
 depending on browser load.
+
+The original late-callback test let the runner recover before its next
+deadline. That proved the deadline calculation but missed the backlog.
+Firing exactly one callback past several deadlines exposed the difference.
