@@ -35,6 +35,7 @@ seskar = "io.github.turansky.seskar:4.70.0"
 tools-certifier = "com.zegreatrob.tools.certifier:5.11.1"
 tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:5.18.4"
 tools-digger = "com.zegreatrob.tools.digger:5.11.0"
+tools-github-checks = "com.zegreatrob.tools.github-checks:5.11.0"
 tools-work-cards = "com.zegreatrob.tools.work-cards:5.11.0"
 version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
 

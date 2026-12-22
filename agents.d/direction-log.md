@@ -159,3 +159,9 @@ GitHub environment variable.
 RoB wants delayed frames to leave the rest of the animation on schedule.
 For [FrameRunner](work_completed/CPL-136-frame-runner.md), show the frame
 due now and skip obsolete steps so a backlog cannot postpone the reveal.
+
+## 2026-12-22 — Routine Gradle approvals
+
+RoB wants ordinary Gradle work to use the saved wrapper approval. Keep
+[Gradle commands direct](context/AGENT_ENVIRONMENT.md#browser-tests-and-sandboxed-daemons)
+so verification does not repeatedly interrupt him.

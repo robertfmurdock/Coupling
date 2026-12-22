@@ -70,6 +70,9 @@ boards:
         attention: true
         source: coupling
         pipeline: main.yml
+        github_checks:
+          names: [Gradle]
+          progress: [Gradle]
         test_results:
           artifact: ci-evidence
           entry: test-summary.json

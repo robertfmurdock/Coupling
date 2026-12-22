@@ -4,12 +4,13 @@ on:
     branches:
       - master
   pull_request:
-permissions:
-  id-token: write
-  contents: write
 jobs:
   build-job:
     name: "Build"
+    permissions:
+      id-token: write
+      contents: write
+      checks: write
     runs-on: ubuntu-22.04
     concurrency:
       group: ${{ github.ref }}
@@ -55,6 +56,7 @@ jobs:
       - name: Build + Release Coupling
         env:
           DASHBOARD_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GRADLE_CHECKS_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
         run: ./gradlew check release -Pversion=${{ env.TAGGER_VERSION }} --scan --stacktrace
       - name: Update Contributions
         uses: robertfmurdock/coupling-contribution-action@v4

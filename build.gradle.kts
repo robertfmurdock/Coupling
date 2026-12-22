@@ -23,6 +23,7 @@ plugins {
     alias(libs.plugins.gradle.docker.compose)
     alias(libs.plugins.distribution.sha)
     alias(libs.plugins.tools.digger)
+    alias(libs.plugins.tools.github.checks)
     alias(libs.plugins.tools.work.cards)
     alias(libs.plugins.version.catalog.update)
     alias(libs.plugins.apollo) apply false
