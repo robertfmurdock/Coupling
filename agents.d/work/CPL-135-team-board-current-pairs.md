@@ -78,9 +78,10 @@ uses synthetic players and local images in the Dashboard host.
 
 ## Plan
 
-Check names, adjacent panels and layout warnings on desktop and mobile.
-The desktop screenshot shows wrapping and a clipped heading in the
-narrow update panels. CPL-135 left their configured dimensions unchanged.
+Resolve the short desktop layout with the Dashboard owner. At 1366×768
+the 5×2 panel hides player names until scrolled. Widening it leaves the
+same problem. Preserve the approved board until a change is agreed.
+Recheck the outer panel bounds as well as the frame after any fix.
 
 ## Execution log
 
@@ -213,3 +214,18 @@ refresh after a saved change or mobile layout.
 This establishes live refresh. The spin may have coincided with the next
 30-second poll. Neither the exact delay nor the revision at the moment
 of the spin was measured.
+
+2026-12-22 — Replayed the deployed 1.1.1092 manifest in the Dashboard
+0.47.2 Chromium test host with six synthetic players in three groups.
+The 1720×1440 viewport showed all names, including a long two-word name.
+At 1366×768 the roughly 81 px panel left 28 px below its header for an
+83 px frame. Scrolling the panel revealed all names. A temporary 12×2
+trial left 53 px and still hid names. The existing frame-only assertion
+passes in both desktop cases because it misses the host panel boundary.
+
+At 320×568, 390×844 and 430×932 vertical scrolling inside the widget
+revealed every name. No horizontal page overflow or visible layout warnings
+appeared. This was mobile emulation with synthetic data. GitHub sources
+were stubbed. The adjacent Dashboard Updates panel captures matched with
+and without Current Pairs at all five sizes. Its signed-in heading clip
+remains unconfirmed locally. No board configuration changed.
