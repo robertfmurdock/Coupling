@@ -9,7 +9,7 @@ import {pathToFileURL} from 'node:url'
 const directory = process.env.WIDGET_DIRECTORY
 const page = readFileSync(join(directory, 'index.html'), 'utf8')
 const {JSDOM} = createRequire(import.meta.url)('jsdom')
-const {window} = new JSDOM(page)
+const {window} = new JSDOM(page, {runScripts: 'dangerously'})
 const {imports, integrity} = JSON.parse(window.document.querySelector('script[type=importmap]').textContent)
 Object.assign(globalThis, {window, document: window.document, IS_JSDOM: true})
 const local = url => pathToFileURL(join(process.env.VITE_ASSETS, basename(url))).href
@@ -165,6 +165,16 @@ for (const [reason, reply] of Object.entries({
         assert.equal(container.textContent, 'No current pairs')
     })
 }
+
+test('the dance uses Coupling’s shared portraits', async t => {
+    const {container} = await mountWidget(t, true, {data: null})
+    for (const name of ['rob', 'autumn']) {
+        const url = new URL(container.querySelector('.' + name + ' img').src)
+        assert.equal(url.origin, 'https://assets.zegreatrob.com')
+        assert.ok(url.pathname.startsWith('/coupling/shared/assets/' + name + '-'))
+        assert.ok(readFileSync(join(process.env.VITE_ASSETS, basename(url.pathname))).length)
+    }
+})
 
 test('cleanup removes a paused dance and stops retries', async t => {
     const {container, requests, cleanup, tick} = await mountWidget(t, true, {data: null})

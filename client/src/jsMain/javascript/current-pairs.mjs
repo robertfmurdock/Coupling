@@ -1,8 +1,8 @@
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
 import {currentPairsCards, pairsUnavailable} from './Coupling-client/com/zegreatrob/coupling/client/CurrentPairsWidget.export.mjs'
-import rob from './images/players/rob.png?inline'
-import autumn from './images/players/autumn.png?inline'
+import rob from './images/players/rob.png'
+import autumn from './images/players/autumn.png'
 import animations from './com/zegreatrob/coupling/client/animations.css?inline'
 import styles from './current-pairs.css?inline'
 

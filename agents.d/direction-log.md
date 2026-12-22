@@ -9,6 +9,19 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-21 — Dashboard controls and shared portraits
+
+When the widget and Dashboard both showed a pause button, RoB said
+“widgets should be able to respond to the dashboard local controls somehow,
+and if they don't support it we should open issues about that stuff”.
+[Dashboard #125](https://github.com/robertfmurdock/ze-great-dashboard/issues/125)
+tracks the missing motion signal. Keep the accessible fallback until the
+host can control the widget.
+
+On finding embedded portraits in the widget bundle, RoB said “this should
+work the same way as regular coupling”. The [widget guide](../client/widget/README.md)
+describes using Coupling’s shared assets.
+
 ## 2026-12-21 — Widget recovery dance
 
 Seeing plain text on the deployed board, RoB said “wait i thought the animation was *for* the widget”.

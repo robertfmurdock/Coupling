@@ -19,7 +19,6 @@ read-only Party Secret. Revoke the grant and secret to withdraw access.
 Approving this page allows requests to avatars.githubusercontent.com
 for numeric GitHub user IDs from saved avatar URLs. GitHub and its hosting
 infrastructure receive the ID, viewer IP and request timing. This shared
-origin could receive private data in image URLs. The page restricts
-image requests to this origin and shows initials when a portrait cannot
-load. The prerelease recovery animation uses two embedded portraits
-without sending image requests.
+origin could receive private data in image URLs. The page shows initials
+when a portrait cannot load. The prerelease recovery animation loads
+two portraits from assets.zegreatrob.com/coupling/shared/assets/.

@@ -18,6 +18,7 @@ for (const [file, {name}] of graph) {
     hashes[url] = pin(readFileSync(join(vite, file)))
 }
 const importMap = JSON.stringify({imports, integrity: hashes})
+const assetRoot = `window.webpackPublicPath = "${root}shared/"`
 const bootstrap = readFileSync('page.mjs', 'utf8')
 const policy = readFileSync('security.txt')
 const origin = 'https://coupling.zegreatrob.com'
@@ -29,10 +30,11 @@ write('security.txt', policy)
 const html = `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src '${pin(importMap)}' '${pin(bootstrap)}' ${root}shared/assets/; style-src 'unsafe-inline'; img-src ${prerelease ? 'data: ' : ''}https://avatars.githubusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src '${pin(assetRoot)}' '${pin(importMap)}' '${pin(bootstrap)}' ${root}shared/assets/; style-src 'unsafe-inline'; img-src ${prerelease ? root + 'shared/assets/ ' : ''}https://avatars.githubusercontent.com">
 <meta name="referrer" content="no-referrer">
 <title>Current pairs</title>
 <style>body { margin: 0; color: black; background: white }</style>
+<script>${assetRoot}</script>
 <script type="importmap">${importMap}</script>
 <main${prerelease ? ' data-prerelease' : ''}></main>
 <script type="module">${bootstrap}</script>

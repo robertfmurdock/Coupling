@@ -166,8 +166,7 @@ The packaged widget reads `ENABLE_PRERELEASE_FEATURES` at build time.
 Changing the HTML after packaging would invalidate the grant. The regular
 page uses the runtime client flag. Both reuse the [dance](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/pairassignments/AccessDance.kt).
 Keeping it separate from the loader and page avoids importing the router
-and flip toolkit into the standalone widget. Preview HTML permits embedded
-portrait data without adding an external image host.
+and flip toolkit into the standalone widget. The original preview embedded portraits. See the correction below.
 
 Open `build/CPL-134/index.html` for the private local review. The Dashboard trial
 served packaged bytes on intercepted publisher URLs with a local viewer
@@ -190,3 +189,13 @@ Unrelated sources were offline.
 
 Awaiting RoB’s visual review before promotion. Keep production pins and
 hosted verification with CPL-135.
+
+### 2026-12-21 — Review follow-up
+
+[RoB’s feedback](../direction-log.md#2026-12-21--dashboard-controls-and-shared-portraits)
+led to using Coupling’s ordinary PNG imports and shared asset root.
+The recordings above predate this delivery change. Dashboard’s pause
+state stays inside its React tree. Its publisher page receives the resource
+and request replies. [Dashboard #125](https://github.com/robertfmurdock/ze-great-dashboard/issues/125)
+tracks initial and live pause state. Use the board control when available
+and retain local pause on hosts without that support.
