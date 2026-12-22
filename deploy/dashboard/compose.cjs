@@ -13,10 +13,10 @@ function deployedSettings(core, adapter, describe) {
         throw new Error('Expected the dedicated Current Pairs secret ARN')
     }
     const metadata = describe(secretArn)
-    if (metadata.DeletedDate) return undefined
+    if (metadata.DeletedDate) return {grant}
     const version = Object.keys(metadata.VersionIdsToStages ?? {})
         .find(id => metadata.VersionIdsToStages[id].includes('AWSCURRENT'))
-    return version ? {grant, secretArn, version} : undefined
+    return version ? {grant, secretArn, version} : {grant}
 }
 
 function stackOutputs(file) {
@@ -58,7 +58,9 @@ function compose(template, boardText, settings) {
         throw new Error('Current Pairs grant does not match the production board')
     }
     variables.set('WIDGET_GRANTS', JSON.stringify([grant]))
-    variables.set('WIDGET_BEARERS', '{{resolve:secretsmanager:' + secretArn + ':SecretString:::' + version + '}}')
+    if (version) {
+        variables.set('WIDGET_BEARERS', '{{resolve:secretsmanager:' + secretArn + ':SecretString:::' + version + '}}')
+    }
     return document.toString({lineWidth: 0})
 }
 

@@ -53,10 +53,15 @@ PY
 
 Rerun **Deploy Dashboard** on the approved master build. Normal deployment
 reads the deployed stack outputs and current version ID. CloudFormation
-resolves the credential. Missing approval or an empty secret leaves the
-panel disabled. An active grant that disagrees with the board stops upload.
-Verify a signed-out request is denied, the other panels still work and an
-approved viewer sees a saved change within a refresh cycle.
+resolves the credential. Missing approval blocks the publisher page.
+With approval and an empty secret, the page loads and shows “Pairs
+unavailable”. Dashboard denies the request before contacting Coupling.
+An approved grant that disagrees with the board stops upload even when
+there is no credential.
+
+Verify a signed-out request is denied and the other panels still work.
+After adding the credential and redeploying, verify an approved viewer
+sees a saved change within a refresh cycle.
 
 For offline checks use `./gradlew :deploy:dashboard:check`. With read-only
 AWS access, `./gradlew :deploy:dashboard:composeDashboard` prepares the same

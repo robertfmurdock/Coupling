@@ -88,7 +88,23 @@ test('the admin adapter publishes the approval and permits only secret metadata 
     assert.equal(document.toString(), parseDocument(source).toString())
 })
 
-test('deployment requires both admin approval and a current credential version', () => {
+test('an approved page keeps its credentialed grant while no current bearer is available', () => {
+    const core = {CurrentPairsSecretArn: secretArn}
+    const adapter = {CurrentPairsGrant: JSON.stringify(grant)}
+    for (const metadata of [
+        {},
+        {VersionIdsToStages: {v1: ['AWSPREVIOUS']}},
+        {DeletedDate: 'today', VersionIdsToStages: {v1: ['AWSCURRENT']}},
+    ]) {
+        const deployed = deployedSettings(core, adapter, () => metadata)
+        assert.deepEqual(variables(compose(template, board, deployed)), {
+            ...variables(template),
+            WIDGET_GRANTS: JSON.stringify([grant]),
+        })
+    }
+})
+
+test('only an approved request with a current credential receives the secret reference', () => {
     const core = {CurrentPairsSecretArn: secretArn}
     const adapter = {CurrentPairsGrant: JSON.stringify(grant)}
     const current = arn => {
@@ -96,9 +112,6 @@ test('deployment requires both admin approval and a current credential version',
         return {VersionIdsToStages: {v1: ['AWSPREVIOUS'], v2: ['AWSCURRENT']}}
     }
     assert.equal(deployedSettings(core, {}, assert.fail), undefined)
-    assert.equal(deployedSettings(core, adapter, () => ({})), undefined)
-    assert.equal(deployedSettings(core, adapter, () => ({VersionIdsToStages: {v1: ['AWSPREVIOUS']}})), undefined)
-    assert.equal(deployedSettings(core, adapter, arn => ({...current(arn), DeletedDate: 'today'})), undefined)
     assert.deepEqual(deployedSettings(core, adapter, current), settings)
     const rotated = deployedSettings(core, adapter, () => ({VersionIdsToStages: {v3: ['AWSCURRENT']}}))
     assert.equal(variables(compose(template, board, rotated)).WIDGET_BEARERS,

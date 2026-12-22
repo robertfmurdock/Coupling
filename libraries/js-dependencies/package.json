@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "@auth0/auth0-react": "2.32.0",
-    "@continuous-excellence/ze-great-dashboard-aws": "0.45.3",
+    "@continuous-excellence/ze-great-dashboard-aws": "0.46.0",
     "@aws-sdk/client-apigatewaymanagementapi": "~3.1195.0",
     "@aws-sdk/client-dynamodb": "3.1195.0",
     "@aws-sdk/client-lambda": "~3.1195.0",

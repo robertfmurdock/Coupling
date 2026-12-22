@@ -33,7 +33,8 @@ audience is too broad, agree on a restricted board before enabling reads.
    Dashboard requires preview features. Coupling serves the publisher
    page with either flag value.
 3. Admin bootstrap publishes the reviewed grant independently of board YAML.
-   Normal deployment reads it with the core ARN and current secret version.
+   Normal deployment includes the reviewed grant even without a current
+   secret version. Only a current version supplies a bearer reference.
    Validate `endpoint`, `resource`, `integrity`, `credential` and `page_origin`.
    The proxy resolves the credential to a dedicated read-only Party Secret
    separately from GitHub credentials. Keep secrets out of Git, browser
@@ -57,9 +58,9 @@ audience is too broad, agree on a restricted board before enabling reads.
 
 ## Plan
 
-1. After push approval, verify the normal deployment with the old bootstrap.
-   The owner then applies the GitHub OIDC bootstrap update, populates the
-   existing secret and [redeploys Dashboard](../../deploy/dashboard/README.md).
+1. Verify the approved page renders its unavailable state with the secret
+   empty. The owner can then populate the existing secret and
+   [redeploy Dashboard](../../deploy/dashboard/README.md).
 2. Verify the hosted panel, proxy denial, refresh, other panels and layout.
    Record the deployed revision and redacted evidence before closeout.
 
@@ -115,3 +116,16 @@ RoB chose admin CloudFormation over a separate GitHub variable. The local
 change makes the GitHub OIDC stack publish the approval and lets normal
 deployment inspect version metadata. The existing core stack stays intact.
 The new admin update and hosted activation remain pending.
+
+2026-12-21 — [Admin bootstrap](https://github.com/robertfmurdock/Coupling/actions/runs/50933155072)
+published the grant and granted metadata access. The secret remained empty.
+Dashboard 0.45.3 withheld page approval even with the matching grant.
+RoB wants the widget to present its own unavailable state. That requires
+both [DASH-48](https://github.com/robertfmurdock/ze-great-dashboard/issues/123)
+and retaining the grant during credential setup or rotation in Coupling.
+
+Dashboard 0.46.0 and the existing admin grant produced a local Lambda
+template with only the widget grant added. With a stubbed identity and
+upstream, the packaged board approved the page while the proxy returned
+403 and made zero upstream calls. Withdrawing the grant also removed page
+approval. A disposable bearer enabled one successful mock read.
