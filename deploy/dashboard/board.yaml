@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.46.0/board-config.prerelease.schema.json
+# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.47.3/board-config.prerelease.schema.json
 
 auth:
   issuer: https://zegreatrob.us.auth0.com/
@@ -63,15 +63,17 @@ boards:
   ze-great-team:
     refresh: 60s
     attention:
-      treatment: alarm
+      treatment: beacon
     panels:
       - id: coupling-build
         type: pipeline-status
         attention: true
+        contributors: true
+        running_animation: flight-path
         source: coupling
         pipeline: main.yml
         github_checks:
-          names: [Gradle]
+          names: [Gradle, Deploy Dashboard]
           progress: [Gradle]
         test_results:
           artifact: ci-evidence
@@ -99,6 +101,8 @@ boards:
       - id: ze-great-dashboard-build
         type: pipeline-status
         attention: true
+        contributors: true
+        running_animation: telemetry-bloom
         source: ze-great-dashboard
         pipeline: main.yml
         test_results:
@@ -123,6 +127,8 @@ boards:
       - id: ze-great-tools-build
         type: pipeline-status
         attention: true
+        contributors: true
+        running_animation: falling-shapes
         source: ze-great-tools
         pipeline: main.yml
         github_checks:
@@ -154,6 +160,8 @@ boards:
       - id: jsmints-build
         type: pipeline-status
         attention: true
+        contributors: true
+        running_animation: orbit
         source: jsmints
         pipeline: main.yml
         test_results:
@@ -182,6 +190,8 @@ boards:
       - id: testmints-build
         type: pipeline-status
         attention: true
+        contributors: true
+        running_animation: status-weather
         source: testmints
         pipeline: main.yml
         test_results:
@@ -209,6 +219,8 @@ boards:
       - id: testmints-js-build
         type: pipeline-status
         attention: true
+        contributors: true
+        running_animation: release-transit
         source: testmints-js
         pipeline: release.yml
         test_results:
@@ -232,7 +244,7 @@ boards:
         density: compact
       - id: latest-releases-1
         type: http-value
-        label: Latest releases
+        label: Tools & libraries
         refresh: 15m
         density: compact
         position: { x: 0, y: 8, w: 6, h: 2 }
@@ -259,7 +271,7 @@ boards:
             link: https://github.com/robertfmurdock/testmints/releases/latest
       - id: latest-releases-2
         type: http-value
-        label: Latest releases
+        label: Dashboard & Test Mints JS
         refresh: 15m
         density: compact
         position: { x: 6, y: 8, w: 6, h: 2 }
@@ -296,3 +308,32 @@ boards:
               },
               "disclosure": "full-json"
             }
+      - id: services
+        type: http-value
+        label: Live services
+        attention: true
+        density: compact
+        position: { x: 5, y: 10, w: 4, h: 2 }
+        facts:
+          - id: coupling-api
+            label: Coupling API
+            url: https://coupling.zegreatrob.com/api/health
+            link: https://coupling.zegreatrob.com/
+          - id: dashboard-api
+            label: Dashboard
+            url: https://dashboard.zegreatrob.com/health
+            json_path: $.status
+            link: https://dashboard.zegreatrob.com/
+      - id: weekly-cleanup
+        type: pull-request-health
+        label: Weekly cleanup
+        source: coupling
+        base_branch: master
+        build_workflow: main.yml
+        density: compact
+        position: { x: 9, y: 10, w: 3, h: 2 }
+        pull_requests:
+          branch_prefixes: [bot/cleanup/]
+        update_workflows:
+          - workflow: weekly-cleanup-pr.yml
+            branch_prefixes: [master]
