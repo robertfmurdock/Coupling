@@ -5,7 +5,7 @@ ksp = "2.3.16"
 log4j = "2.26.1"
 
 [libraries]
-aws-sdk-s3 = "software.amazon.awssdk:s3:2.61.5"
+aws-sdk-s3 = "software.amazon.awssdk:s3:2.61.6"
 commons-compress = "org.apache.commons:commons-compress:1.28.0"
 jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.23.1"
 jsmints-bom = "com.zegreatrob.jsmints:jsmints-bom:6.19.13"
@@ -20,8 +20,8 @@ log4j-iostreams = { module = "org.apache.logging.log4j:log4j-iostreams", version
 slf4j-api = "org.slf4j:slf4j-api:2.0.20"
 testmints-bom = "com.zegreatrob.testmints:testmints-bom:12.8.0"
 tools-bom = "com.zegreatrob.tools:tools-bom:5.11.0"
-version-catalog-update-plugin = "nl.littlerobots.vcu:plugin:1.1.2"
+version-catalog-update-plugin = "nl.littlerobots.vcu:plugin:1.1.3"
 
 [plugins]
 kotlinter = "org.jmailen.kotlinter:6.0.0"
-version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
+version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.3"
