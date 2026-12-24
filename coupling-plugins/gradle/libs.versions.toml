@@ -5,7 +5,7 @@ ksp = "2.3.16"
 log4j = "2.26.1"
 
 [libraries]
-aws-sdk-s3 = "software.amazon.awssdk:s3:2.61.6"
+aws-sdk-s3 = "software.amazon.awssdk:s3:2.61.7"
 commons-compress = "org.apache.commons:commons-compress:1.28.0"
 jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.23.1"
 jsmints-bom = "com.zegreatrob.jsmints:jsmints-bom:6.19.13"
