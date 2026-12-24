@@ -25,10 +25,10 @@ import web.cssom.Top
 import web.cssom.absolute
 import web.cssom.center
 import web.cssom.flex
+import web.cssom.functions.translate
 import web.cssom.inlineFlex
 import web.cssom.pct
 import web.cssom.relative
-import web.cssom.translate
 
 external interface LoadingPageFrameProps : Props {
     var state: LoadingAnimationState

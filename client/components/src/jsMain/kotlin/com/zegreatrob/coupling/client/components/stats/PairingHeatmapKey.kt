@@ -22,10 +22,10 @@ import web.cssom.center
 import web.cssom.constants.none
 import web.cssom.deg
 import web.cssom.flex
+import web.cssom.functions.linearGradient
 import web.cssom.inlineBlock
 import web.cssom.inlineFlex
 import web.cssom.invoke
-import web.cssom.linearGradient
 import web.cssom.px
 import web.cssom.solid
 import web.cssom.spaceBetween

@@ -26,6 +26,7 @@ import web.cssom.bold
 import web.cssom.center
 import web.cssom.em
 import web.cssom.fr
+import web.cssom.functions.repeat
 import web.cssom.globals.inherit
 import web.cssom.grid
 import web.cssom.integer
@@ -36,7 +37,6 @@ import web.cssom.middle
 import web.cssom.nowrap
 import web.cssom.px
 import web.cssom.relative
-import web.cssom.repeat
 import web.cssom.right
 import web.cssom.row
 import web.cssom.start

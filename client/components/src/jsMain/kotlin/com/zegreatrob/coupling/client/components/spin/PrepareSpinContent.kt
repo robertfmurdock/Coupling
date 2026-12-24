@@ -44,13 +44,13 @@ import web.cssom.column
 import web.cssom.easeOut
 import web.cssom.em
 import web.cssom.flex
+import web.cssom.functions.rgb
 import web.cssom.ident
 import web.cssom.infinite
 import web.cssom.inlineBlock
 import web.cssom.inlineFlex
 import web.cssom.number
 import web.cssom.px
-import web.cssom.rgb
 import web.cssom.s
 import web.cssom.separate
 

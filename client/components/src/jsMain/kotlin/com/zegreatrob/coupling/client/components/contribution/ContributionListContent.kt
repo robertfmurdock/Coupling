@@ -84,7 +84,7 @@ val ContributionListContent by nfc<ContributionListContentProps> { props ->
                             div {
                                 css {
                                     display = Display.grid
-                                    gridTemplateColumns = web.cssom.repeat(5, 1.fr)
+                                    gridTemplateColumns = web.cssom.functions.repeat(5, 1.fr)
                                 }
                                 div {
                                     h4 { +"90%" }

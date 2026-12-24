@@ -39,6 +39,7 @@ import web.cssom.Visibility
 import web.cssom.bold
 import web.cssom.color.black
 import web.cssom.dotted
+import web.cssom.functions.url
 import web.cssom.hidden
 import web.cssom.inlineBlock
 import web.cssom.integer
@@ -46,7 +47,6 @@ import web.cssom.large
 import web.cssom.px
 import web.cssom.relative
 import web.cssom.repeatX
-import web.cssom.url
 import web.html.HTMLElement
 import kotlin.js.Json
 import kotlin.js.json

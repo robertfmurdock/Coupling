@@ -26,14 +26,14 @@ import web.cssom.both
 import web.cssom.center
 import web.cssom.color.black
 import web.cssom.constants.none
+import web.cssom.functions.rgb
+import web.cssom.functions.url
 import web.cssom.hidden
 import web.cssom.inlineBlock
 import web.cssom.outset
 import web.cssom.px
 import web.cssom.relative
 import web.cssom.repeatX
-import web.cssom.rgb
-import web.cssom.url
 
 external interface PinCardProps : Props {
     @Suppress("INLINE_CLASS_IN_EXTERNAL_DECLARATION_WARNING")

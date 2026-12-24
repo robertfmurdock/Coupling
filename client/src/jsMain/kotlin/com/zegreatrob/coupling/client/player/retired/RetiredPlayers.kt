@@ -24,10 +24,10 @@ import web.cssom.FontSize
 import web.cssom.Margin
 import web.cssom.color.darkred
 import web.cssom.color.lightcoral
+import web.cssom.functions.url
 import web.cssom.inlineBlock
 import web.cssom.px
 import web.cssom.repeatX
-import web.cssom.url
 import web.cssom.xxLarge
 
 external interface RetiredPlayersProps : Props {

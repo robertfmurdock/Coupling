@@ -38,6 +38,7 @@ import web.cssom.color.black
 import web.cssom.color.lightsteelblue
 import web.cssom.constants.auto
 import web.cssom.constants.none
+import web.cssom.functions.rgb
 import web.cssom.ident
 import web.cssom.infinite
 import web.cssom.inlineBlock
@@ -47,7 +48,6 @@ import web.cssom.number
 import web.cssom.outset
 import web.cssom.px
 import web.cssom.relative
-import web.cssom.rgb
 import web.cssom.right
 import web.cssom.s
 

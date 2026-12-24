@@ -42,6 +42,7 @@ import web.cssom.constants.none
 import web.cssom.constants.normal
 import web.cssom.contain
 import web.cssom.flex
+import web.cssom.functions.rgb
 import web.cssom.globals.inherit
 import web.cssom.hidden
 import web.cssom.ident
@@ -49,7 +50,6 @@ import web.cssom.invoke
 import web.cssom.middle
 import web.cssom.number
 import web.cssom.px
-import web.cssom.rgb
 import web.cssom.right
 import web.cssom.s
 import web.cssom.solid

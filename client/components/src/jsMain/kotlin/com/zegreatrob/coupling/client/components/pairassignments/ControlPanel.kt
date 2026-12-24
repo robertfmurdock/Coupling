@@ -10,9 +10,9 @@ import web.cssom.BoxShadow
 import web.cssom.Color
 import web.cssom.Display
 import web.cssom.Margin
+import web.cssom.functions.rgb
 import web.cssom.inlineBlock
 import web.cssom.px
-import web.cssom.rgb
 
 external interface ControlPanelProps : Props {
     var party: PartyDetails

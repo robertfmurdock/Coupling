@@ -24,11 +24,11 @@ val ContributionControlPanelFrame = FC<ContributionControlPanelFrameProps> { pro
             margin = 6.px
             display = Display.grid
             fontSize = FontSize.smaller
-            gridTemplateColumns = web.cssom.repeat(2, 1.fr)
+            gridTemplateColumns = web.cssom.functions.repeat(2, 1.fr)
             alignItems = AlignItems.baseline
             if (props.stackAtNarrowWidths == true) {
                 "@media (max-width: 600px)" {
-                    gridTemplateColumns = web.cssom.repeat(1, 1.fr)
+                    gridTemplateColumns = web.cssom.functions.repeat(1, 1.fr)
                 }
             }
         }

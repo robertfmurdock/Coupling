@@ -24,10 +24,10 @@ import web.cssom.Padding
 import web.cssom.bold
 import web.cssom.color.aliceblue
 import web.cssom.color.dimgray
+import web.cssom.functions.rgb
 import web.cssom.inlineBlock
 import web.cssom.outset
 import web.cssom.px
-import web.cssom.rgb
 import web.cssom.xxLarge
 
 external interface PairSectionPanelProps : Props {
