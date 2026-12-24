@@ -20,10 +20,10 @@ import web.cssom.all
 import web.cssom.color.orange
 import web.cssom.deg
 import web.cssom.easeIn
+import web.cssom.functions.rotate
 import web.cssom.ident
 import web.cssom.infinite
 import web.cssom.invoke
-import web.cssom.rotate
 import web.cssom.s
 import web.html.HTMLElement
 

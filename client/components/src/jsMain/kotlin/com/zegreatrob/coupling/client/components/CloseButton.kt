@@ -9,10 +9,10 @@ import web.cssom.ClassName
 import web.cssom.Cursor
 import web.cssom.constants.none
 import web.cssom.em
+import web.cssom.functions.rgb
 import web.cssom.globals.inherit
 import web.cssom.invoke
 import web.cssom.pointer
-import web.cssom.rgb
 import web.html.ButtonType
 import web.html.button
 

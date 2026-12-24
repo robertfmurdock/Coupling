@@ -26,16 +26,16 @@ import web.cssom.column
 import web.cssom.deg
 import web.cssom.em
 import web.cssom.flex
+import web.cssom.functions.rgb
+import web.cssom.functions.rotatex
+import web.cssom.functions.scale
+import web.cssom.functions.url
 import web.cssom.hidden
 import web.cssom.integer
 import web.cssom.px
 import web.cssom.relative
 import web.cssom.repeatX
-import web.cssom.rgb
-import web.cssom.rotatex
-import web.cssom.scale
 import web.cssom.top
-import web.cssom.url
 import web.cssom.visible
 import web.html.HTMLDivElement
 

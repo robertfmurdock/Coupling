@@ -21,13 +21,13 @@ import web.cssom.Display
 import web.cssom.Position
 import web.cssom.Visibility
 import web.cssom.absolute
+import web.cssom.functions.translate
 import web.cssom.hidden
 import web.cssom.inlineBlock
 import web.cssom.integer
 import web.cssom.invoke
 import web.cssom.pct
 import web.cssom.relative
-import web.cssom.translate
 
 external interface SpinAnimationPanelProps : Props {
     var party: PartyDetails

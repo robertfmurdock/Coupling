@@ -15,11 +15,11 @@ import web.cssom.Padding
 import web.cssom.center
 import web.cssom.column
 import web.cssom.flex
+import web.cssom.functions.rgb
 import web.cssom.inlineFlex
 import web.cssom.integer
 import web.cssom.pt
 import web.cssom.px
-import web.cssom.rgb
 import web.cssom.wrap
 
 val NavigationPanel = FC<PropsWithChildren> { props ->

@@ -31,14 +31,14 @@ import web.cssom.em
 import web.cssom.end
 import web.cssom.flex
 import web.cssom.fr
+import web.cssom.functions.repeat
+import web.cssom.functions.rgb
 import web.cssom.grid
 import web.cssom.inlineBlock
 import web.cssom.inlineFlex
 import web.cssom.left
 import web.cssom.outset
 import web.cssom.px
-import web.cssom.repeat
-import web.cssom.rgb
 import web.cssom.right
 import web.html.HTMLElement
 

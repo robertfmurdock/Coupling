@@ -32,13 +32,13 @@ import web.cssom.both
 import web.cssom.center
 import web.cssom.color.black
 import web.cssom.constants.none
+import web.cssom.functions.rgb
+import web.cssom.functions.url
 import web.cssom.hidden
 import web.cssom.px
 import web.cssom.relative
 import web.cssom.repeatX
-import web.cssom.rgb
 import web.cssom.solid
-import web.cssom.url
 import web.window.window
 
 val LoginChooser by nfc<Props> {

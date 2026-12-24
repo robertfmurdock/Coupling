@@ -32,13 +32,13 @@ import web.cssom.bold
 import web.cssom.color.white
 import web.cssom.constants.none
 import web.cssom.deg
+import web.cssom.functions.rotate
 import web.cssom.globals.inherit
 import web.cssom.hidden
 import web.cssom.inlineBlock
 import web.cssom.integer
 import web.cssom.invoke
 import web.cssom.px
-import web.cssom.rotate
 import web.cssom.string
 import web.cssom.visible
 import web.dom.Element

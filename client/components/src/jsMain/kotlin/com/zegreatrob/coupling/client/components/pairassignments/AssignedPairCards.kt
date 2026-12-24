@@ -23,12 +23,12 @@ import web.cssom.color.dimgray
 import web.cssom.column
 import web.cssom.deg
 import web.cssom.em
+import web.cssom.functions.rotatex
 import web.cssom.hidden
 import web.cssom.inlineFlex
 import web.cssom.number
 import web.cssom.px
 import web.cssom.relative
-import web.cssom.rotatex
 import web.html.HTMLElement
 
 val tiltLeft = (-8).deg

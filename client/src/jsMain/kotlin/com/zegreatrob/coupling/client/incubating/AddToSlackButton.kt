@@ -15,11 +15,11 @@ import web.cssom.JustifyContent
 import web.cssom.LineStyle
 import web.cssom.center
 import web.cssom.constants.none
+import web.cssom.functions.rgb
 import web.cssom.inlineFlex
 import web.cssom.integer
 import web.cssom.invoke
 import web.cssom.px
-import web.cssom.rgb
 import web.cssom.solid
 import web.cssom.string
 

@@ -48,6 +48,7 @@ import web.cssom.deg
 import web.cssom.easeIn
 import web.cssom.easeOut
 import web.cssom.em
+import web.cssom.functions.rotate
 import web.cssom.hidden
 import web.cssom.ident
 import web.cssom.infinite
@@ -58,7 +59,6 @@ import web.cssom.invoke
 import web.cssom.number
 import web.cssom.paused
 import web.cssom.px
-import web.cssom.rotate
 import web.cssom.running
 import web.cssom.s
 import web.cssom.solid

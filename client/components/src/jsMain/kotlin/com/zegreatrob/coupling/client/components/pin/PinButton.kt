@@ -31,6 +31,8 @@ import web.cssom.color.transparent
 import web.cssom.color.white
 import web.cssom.constants.normal
 import web.cssom.double
+import web.cssom.functions.translatex
+import web.cssom.functions.url
 import web.cssom.hidden
 import web.cssom.inlineBlock
 import web.cssom.integer
@@ -43,8 +45,6 @@ import web.cssom.relative
 import web.cssom.repeatX
 import web.cssom.solid
 import web.cssom.string
-import web.cssom.translatex
-import web.cssom.url
 import web.cssom.visible
 
 enum class PinButtonScale(val faTag: String, val factor: Double) {
