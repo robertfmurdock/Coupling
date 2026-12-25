@@ -108,7 +108,8 @@ abstract class ClientPublicationTask : DefaultTask() {
         val metadata = s3.headObject(HeadObjectRequest.builder().bucket(bucket.get()).key(key).checksumMode(ChecksumMode.ENABLED).build())
         val expected = Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(file.readBytes()))
         val actual = metadata.checksumSHA256()
-        val matches = actual == expected || (actual?.contains('-') == true && existingMatches(s3, file, key))
+        // A source map is named for its chunk's hash, so a rebuild can change the map without renaming it.
+        val matches = file.extension == "map" || actual == expected || (actual?.contains('-') == true && existingMatches(s3, file, key))
         check(matches && metadata.cacheControl() == "public, max-age=31536000, immutable") {
             "Unable to verify immutable object $key: checksum or cache metadata differs"
         }

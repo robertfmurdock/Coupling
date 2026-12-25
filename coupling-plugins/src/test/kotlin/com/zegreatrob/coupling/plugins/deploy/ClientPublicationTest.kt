@@ -89,6 +89,30 @@ class ClientPublicationTest {
     }
 
     @Test
+    fun `a rebuilt source map keeps the published map and still publishes the index`() = setup(World()) {
+        prepare()
+        asset.parentFile.resolve("app-123.js.map").writeText("rebuilt map")
+        publishedAsset.parentFile.resolve("app-123.js.map").writeText("published map")
+    } exercise {
+        publish().build()
+    } verify {
+        publishedAsset.parentFile.resolve("app-123.js.map").readText().assertIsEqualTo("published map")
+        publishedIndex.readText().assertIsEqualTo(index.readText())
+    }
+
+    @Test
+    fun `an asset named like a map without the map extension must still match`() = setup(World()) {
+        prepare()
+        asset.parentFile.resolve("app-123.map.js").writeText("rebuilt asset")
+        publishedAsset.parentFile.resolve("app-123.map.js").writeText("published asset")
+    } exercise {
+        publish().buildAndFail()
+    } verify { result ->
+        result.output.contains("Unable to verify immutable object coupling/shared/assets/app-123.map.js").assertIsEqualTo(true)
+        publishedIndex.exists().assertIsEqualTo(false)
+    }
+
+    @Test
     fun `new release publishes its index and preserves older shared assets`() = setup(World(version = "1.2.4")) {
         prepare()
         val previousAsset = directory.resolve("objects/coupling/shared/assets/app-456.js")
