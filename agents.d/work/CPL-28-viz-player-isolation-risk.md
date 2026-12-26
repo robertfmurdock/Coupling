@@ -1,6 +1,9 @@
 # CPL-28 — Add Player Isolation Risk Matrix Visualization
+**Work card protocol: 4**
 
 ## Time
+
+Started 2026-12-25 at approximately 22:37 EST (local session clock).
 
 **Revised remaining-work estimate (2026-12-08; low confidence): 1 day.** This is
 a current estimate, not an initial estimate. Assumes the existing data can
