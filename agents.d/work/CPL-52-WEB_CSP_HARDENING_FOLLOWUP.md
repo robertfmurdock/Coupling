@@ -88,18 +88,16 @@ existing prerelease flag; test the features enabled by both flag states. Follow
 A browser requests an application route. Express fetches the versioned Vite
 document, replaces build-time nonce attributes, injects escaped runtime
 configuration and serves uncached HTML with the matching report-only policy.
-The browser loads the module graph through the import map. The embedded
-GraphiQL document still needs to authorize its own scripts under that policy.
+The browser loads the module graph through the import map. GraphiQL reads
+the nonce from Vite metadata for its embedded document.
 
 ## Plan
 
-1. Verify authenticated GraphiQL query execution and authorize its pinned
-   scripts and bootstrap under the inherited policy.
-2. **Tighten directives in useful increments.** Use actual application behavior
+1. **Tighten directives in useful increments.** Use actual application behavior
    and bounded browser evidence to select script, style, connect, frame, image,
    font, worker, object and document directives. Test required integrations and
    unauthorized resources; do not make building measurement tools a delivery step.
-3. **Enforce the shared policy.** Once representative flows pass, enable the
+2. **Enforce the shared policy.** Once representative flows pass, enable the
    enforcing header through the same document path. Close real-service and
    supported-browser gaps, explain necessary compatibility exceptions, and verify
    deployed delivery after an authorized release.
@@ -127,6 +125,25 @@ Local HTTPS readback after proxy reload showed a single report-only policy.
 This was a markup and response check without a network capture. Pending
 requests, truncation and transitive coverage are unknown. No enforcement,
 deployed verification or external OAuth return is claimed.
+
+### GraphiQL · 2026-12-26
+
+The signed-in editor returned a read-only query result before and after its
+three pinned scripts and inline bootstrap received the parent nonce. The
+temporary WDIO scenario used local release assets with prerelease enabled.
+Playwright flagged the pre-existing sandbox combination of scripts and
+same-origin access. The editor depends on direct parent fetcher access.
+Keep the warning policy and sandbox intact. The retained client browser test
+checks nonce propagation for all four scripts. Repeat query execution under
+enforcement separately. Isolating the frame requires a separate decision
+about replacing the parent fetcher bridge.
+
+A fresh signed-out Chrome 159 local Welcome visit ended two seconds after
+the entry control appeared. Release assets with prerelease enabled loaded
+504 esm.sh scripts, 25 static scripts and both third-party loaders. The two
+image responses were static assets. No failed, pending or HTTP error requests
+were observed. Counts used live events without a truncation limit. This
+cannot classify the older unknown image or prove authenticated coverage.
 
 ## Existing Evidence and Limits
 
