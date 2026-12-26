@@ -9,18 +9,16 @@ The version in the security statement URL changes the manifest pin on every
 release, even when all scripts are identical. Use the board and grant from
 one version and review upgrades together. Local output may be newer.
 
-The task checks release pins and runs the preview in the Gradle-managed Dashboard Tools
+The task checks release pins and runs the package in the Gradle-managed Dashboard Tools
 host with the team board layout, synthetic readings and local portraits.
 Browser captures go to `client/build/reports/current-pairs/`. The host uses
 its normal CDN imports. The fixture replaces the board credentials and
 intercepts publisher and widget asset requests locally.
 
-The widget uses Coupling’s loading screen. With `ENABLE_PRERELEASE_FEATURES`
-off, packaging keeps the existing card sizes at each breakpoint. With it on,
-the widget fits the rotation to the frame on load, resize and refresh.
+The widget uses Coupling’s loading screen and fits the rotation to the
+frame on load, resize and refresh with either value of `ENABLE_PRERELEASE_FEATURES`.
 Groups stay together and use a common scale so a smaller roster can use
 more space. Very small frames or large rosters can make names hard to read.
-The test builds this preview separately under `client/build/preview/current-pairs/`.
 The gaps between groups show the Dashboard surface. Boards keep the
 original appearance until the operator adopts a new version and grant.
 

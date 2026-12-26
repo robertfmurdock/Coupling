@@ -78,10 +78,9 @@ uses synthetic players and local images in the Dashboard host.
 
 ## Plan
 
-Review the prerelease widget at the current 5×2 size with RoB. The
-long two-word label fits but is small. Leave Dashboard and the board
-unchanged. After promotion approval, remove the preview gate and verify
-the next authorized deployment on the signed-in board.
+Verify the promoted release and the signed-in board at laptop size.
+Confirm all current groups are visible without scrolling inside the panel
+and review label readability. Keep the existing 5×2 slot and audience.
 
 ## Execution log
 
@@ -272,3 +271,9 @@ rotation. Local Chromium review used six synthetic players at 1366×768,
 1720×1440 and phone widths 320, 390 and 430. A separate Dashboard 0.48.2
 sweep found no internal overflow across 140 frame sizes. Small frames can
 still make long labels hard to read. No hosted preview has been deployed.
+
+2026-12-25 — RoB approved shipping the adaptive sizing in Coupling only.
+The release-package test reproduced four clipped laptop cards before
+promotion. Removed the preview task, flag check and old breakpoints.
+The package test now exercises the same artifact published by release.
+The main app, board layout and Dashboard repository remain unchanged.

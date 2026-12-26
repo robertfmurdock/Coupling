@@ -67,7 +67,6 @@ const dashboard = 'https://dashboard.zegreatrob.com'
 const names = [['Ada', 'Leona'], ['Alexandria Montgomery', 'Kai', 'Mo'], ['Sam']]
 
 async function mountTeamBoard(page, resources, reply) {
-    const directory = process.env.WIDGET_PREVIEW
     const {serveDashboard} = require('@continuous-excellence/ze-great-dashboard-tools/testing/host.mjs')
     const {boards, sources} = require('yaml').parse(readFileSync(process.env.DASHBOARD_BOARD, 'utf8'))
     for (const source of Object.values(sources)) delete source.github_app

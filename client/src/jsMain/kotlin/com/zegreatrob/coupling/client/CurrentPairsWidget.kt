@@ -183,7 +183,7 @@ private fun ChildrenBuilder.currentPairsCards(groups: List<PinnedCouplingPair>) 
 
 private fun useCardScale(panel: HTMLElement, groups: List<PinnedCouplingPair>?) {
     useLayoutEffect(panel, groups) {
-        if (!panel.hasAttribute("data-prerelease") || groups.isNullOrEmpty()) return@useLayoutEffect
+        if (groups.isNullOrEmpty()) return@useLayoutEffect
         // Allow for each card's rounded borders plus 10px padding and 4px margin per group.
         val widths = groups.map { 14 + 82 * it.pinnedPlayers.toList().size }
         fun resize() {

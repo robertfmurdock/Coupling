@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto'
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 
-const [directory, vite, version, flag] = process.argv.slice(2)
+const [directory, vite, version] = process.argv.slice(2)
 const root = 'https://assets.zegreatrob.com/coupling/'
 const pin = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
 const write = (name, bytes) => writeFileSync(join(directory, name), bytes)
@@ -34,7 +34,7 @@ const html = `<!doctype html>
 <title>Current pairs</title>
 <script>${assetRoot}</script>
 <script type="importmap">${importMap}</script>
-<main${flag === 'true' ? ' data-prerelease' : ''}></main>
+<main></main>
 <script type="module">${bootstrap}</script>
 </html>
 `

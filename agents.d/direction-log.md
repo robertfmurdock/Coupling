@@ -14,7 +14,9 @@ commitment. When direction changes, link back to the earlier entry.
 After reviewing the laptop layout, RoB said “no scrolling, recommendation looks reasonable, cards should probably be different sizes based on the grid size available”
 and “the widget should be flexible within the bounds provided”. Keep this
 change in Coupling. The [widget guide](../client/widget/README.md) describes
-the preview. Promotion remains open on [CPL-135](work/CPL-135-team-board-current-pairs.md).
+the sizing. After reviewing the widget-only scope and how sizing works,
+RoB said “brautifuo sounds great. ship it” and approved promotion on
+[CPL-135](work/CPL-135-team-board-current-pairs.md).
 
 ## 2026-12-22 — Configure shared components at the call site
 
