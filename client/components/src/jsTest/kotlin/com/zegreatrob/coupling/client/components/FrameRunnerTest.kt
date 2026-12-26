@@ -7,6 +7,7 @@ import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.render
 import com.zegreatrob.wrapper.testinglibrary.react.external.Result
 import kotlinx.browser.window
 import react.ReactNode
+import react.create
 import kotlin.test.AfterTest
 import kotlin.test.Test
 
@@ -36,6 +37,31 @@ class FrameRunnerTest {
                 ReactNode(it.toString())
             })
         }
+    }
+
+    private fun dance(paused: Boolean) = FrameRunner.create {
+        sequence = sequenceOf(Frame("opening", 0), Frame("landing", 100))
+        speed = 1.0
+        child = { ReactNode(it.toString()) }
+        this.paused = paused
+    }
+
+    @Test
+    fun resumingKeepsTheRemainingTimeOnTheCurrentFrame() = asyncSetup {
+        clock.install()
+        page = render { +dance(false) }
+        clock.fireNextAt(40)
+    } exercise {
+        page.rerender(dance(true))
+        val pending = clock.pending
+        act { clock.fireNextAt(500) }
+        page.rerender(dance(false))
+        val deadline = clock.nextDeadline
+        act { clock.fireNextAt(560) }
+        pending to deadline
+    } verify { timing ->
+        timing.assertIsEqualTo(0 to 560)
+        page.container.textContent.assertIsEqualTo("landing")
     }
 
     @Test

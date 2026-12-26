@@ -135,6 +135,9 @@ test('replaces a rotation and leaves unchanged cards mounted', async t => {
     assert.equal(container.querySelector('[data-player-id]'), card)
 })
 
+const portrait = (container, name) => Array.from(container.querySelectorAll('[data-player-id]'))
+    .find(card => card.textContent === name)?.querySelector('img')
+
 for (const [reason, reply] of Object.entries({
     denial: {data: {party: null}},
     'empty player group': reading([]),
@@ -148,11 +151,11 @@ for (const [reason, reply] of Object.entries({
         assert.doesNotMatch(container.textContent, /Adele|private|offline/)
         assert.match(container.textContent, /Pairs unavailable/)
         assert.equal(container.querySelector('a'), null)
-        const dancer = container.querySelector('.rob img')
+        const dancer = portrait(container, 'rob')
         assert.ok(dancer)
-        assert.ok(container.querySelector('.autumn img'))
+        assert.ok(portrait(container, 'autumn'))
         await tick()
-        assert.equal(container.querySelector('.rob img'), dancer)
+        assert.equal(portrait(container, 'rob'), dancer)
         await tick()
         assert.equal(container.textContent, 'No current pairs')
     })
@@ -161,7 +164,7 @@ for (const [reason, reply] of Object.entries({
 test('the dance uses Coupling’s shared portraits', async t => {
     const {container} = await mount(t, {data: null})
     for (const name of ['rob', 'autumn']) {
-        const url = new URL(container.querySelector('.' + name + ' img').src)
+        const url = new URL(portrait(container, name).src)
         assert.equal(url.origin, 'https://assets.zegreatrob.com')
         assert.ok(url.pathname.startsWith('/coupling/shared/assets/' + name + '-'))
         assert.ok(readFileSync(join(process.env.VITE_ASSETS, basename(url.pathname))).length)
@@ -169,6 +172,7 @@ test('the dance uses Coupling’s shared portraits', async t => {
 })
 
 test('cleanup removes a paused dance and stops retries', async t => {
+    t.mock.method(window, 'matchMedia', () => Object.assign(new window.EventTarget(), {matches: false}))
     const {container, requests, cleanup, tick} = await mount(t, {data: null})
     container.querySelector('button').click()
     await settle()

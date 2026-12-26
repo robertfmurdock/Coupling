@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto'
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 
-const [directory, vite, version] = process.argv.slice(2)
+const [directory, vite, version, prerelease] = process.argv.slice(2)
 const root = 'https://assets.zegreatrob.com/coupling/'
 const pin = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
 const write = (name, bytes) => writeFileSync(join(directory, name), bytes)
@@ -17,7 +17,7 @@ for (const [file, {name}] of graph) {
     hashes[url] = pin(readFileSync(join(vite, file)))
 }
 const importMap = JSON.stringify({imports, integrity: hashes})
-const assetRoot = `window.webpackPublicPath = "${root}shared/"`
+const assetRoot = `window.webpackPublicPath = "${root}shared/"; window.prereleaseMode = ${prerelease === 'true'}`
 const bootstrap = readFileSync('page.mjs', 'utf8')
 const policy = readFileSync('security.txt')
 const origin = 'https://coupling.zegreatrob.com'

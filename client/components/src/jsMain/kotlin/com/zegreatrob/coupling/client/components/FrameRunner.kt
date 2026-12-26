@@ -6,7 +6,7 @@ import kotlinx.browser.window
 import kotlinx.coroutines.suspendCancellableCoroutine
 import react.Props
 import react.ReactNode
-import react.useEffectOnce
+import react.useEffect
 import react.useState
 import kotlin.coroutines.resume
 import kotlin.math.round
@@ -18,34 +18,50 @@ external interface FrameRunnerProps<S> : Props {
     var sequence: Sequence<Frame<S>>
     var speed: Double
     var child: (value: S) -> ReactNode
+    var paused: Boolean?
 }
 
 @ReactFunc
 val FrameRunner by nfc<FrameRunnerProps<Any>> { props ->
     val (sequence, speed, children: (Any) -> ReactNode) = props
-    val (frames) = useState { sequence.iterator() }
-    var state by useState { frames.next().data }
+    val (playback) = useState { Playback(sequence.iterator()) }
+    var state by useState { playback.initial }
 
-    useEffectOnce {
-        val start = window.performance.now()
+    useEffect(props.paused) {
+        if (props.paused != true) playback.play(speed) { state = it }
+    }
+    +children(state)
+}
+
+private class Playback<T>(private val frames: Iterator<Frame<T>>) {
+    val initial = frames.next().data
+    private var next = frames.nextOrNull()
+    private var played = 0.0
+
+    suspend fun play(speed: Double, paint: (T) -> Unit) {
+        val start = window.performance.now() - played
         fun elapsed() = window.performance.now() - start
         fun Frame<*>.dueAt() = round(delay / speed)
 
-        var next = frames.nextOrNull()
-        while (next != null) {
-            waitForFrame((next.dueAt() - elapsed()).roundToInt().coerceAtLeast(0))
-            val now = elapsed()
-            var current: Frame<Any> = next
-            next = frames.nextOrNull()
-            // Keep on-time ties in sequence order. Only skip frames whose deadline has passed.
-            while (next != null && current.dueAt() < now && next.dueAt() <= now) {
-                current = next
+        try {
+            while (true) {
+                var current = next ?: break
+                waitForFrame((current.dueAt() - elapsed()).roundToInt().coerceAtLeast(0))
+                val now = elapsed()
                 next = frames.nextOrNull()
+                // Keep on-time ties in sequence order. Only skip frames whose deadline has passed.
+                while (current.dueAt() < now) {
+                    val following = next ?: break
+                    if (following.dueAt() > now) break
+                    current = following
+                    next = frames.nextOrNull()
+                }
+                paint(current.data)
             }
-            state = current.data
+        } finally {
+            played = elapsed()
         }
     }
-    +children(state)
 }
 
 private fun <T> Iterator<T>.nextOrNull(): T? = if (hasNext()) next() else null

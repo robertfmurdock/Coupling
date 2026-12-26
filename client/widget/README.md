@@ -22,6 +22,12 @@ more space. Very small frames or large rosters can make names hard to read.
 The gaps between groups show the Dashboard surface. Boards keep the
 original appearance until the operator adopts a new version and grant.
 
+With `ENABLE_PRERELEASE_FEATURES=true` at packaging time, a failed or expired
+reading finishes the loading dance with a collision. The default package
+retains the existing CSS dance. Run `./gradlew :client:testCurrentPairsWidget`
+to exercise the prerelease transition in a separate local preview package
+under `client/build/preview/current-pairs/` without changing release pins.
+
 ## Serving the page
 
 The production server serves the exact reviewed HTML and policy bytes at

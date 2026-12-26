@@ -96,6 +96,7 @@ main .party-access button {
 
 @media (prefers-reduced-motion: reduce) {
     main .party-access button { display: none; }
+    .shared-dance { grid-row: auto; }
 }
 
 .party-dancers > div, .party-dancers::after { grid-area: 1 / 1; }
@@ -108,7 +109,8 @@ main .party-access button {
         animation: party-tumble 1.1s ease-out, party-twitch 8.2s ease-in-out 1.1s infinite;
     }
     .party-access :where(.party-dancers:not(.turning)) .autumn { animation: party-hop 1.1s ease-out; }
-    .party-access :where(.party-dancers:not(.turning))::after {
+    .party-access :where(.party-dancers:not(.turning, .shared-dance))::after,
+    .shared-dance:has(.impact)::after {
         content: "";
         width: 50px;
         height: 42px;
@@ -166,3 +168,6 @@ main .party-access button {
     25% { transform: translate(-78px, 13px) rotate(-88deg); }
     68% { transform: translate(-78px, 11px) rotate(-85deg); }
 }
+
+.shared-dance { position: relative; }
+.shared-dance:has(.impact)::after { animation-delay: 0s; animation-duration: .18s; }
