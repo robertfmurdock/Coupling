@@ -16,7 +16,7 @@ and “the widget should be flexible within the bounds provided”. Keep this
 change in Coupling. The [widget guide](../client/widget/README.md) describes
 the sizing. After reviewing the widget-only scope and how sizing works,
 RoB said “brautifuo sounds great. ship it” and approved promotion on
-[CPL-135](work/CPL-135-team-board-current-pairs.md).
+[CPL-135](work_completed/CPL-135-team-board-current-pairs.md).
 
 ## 2026-12-22 — Configure shared components at the call site
 
@@ -28,7 +28,7 @@ regular page keeps the shared default.
 
 ## 2026-12-22 — Use the regular PlayerCard on Dashboard
 
-When his Gravatar was missing from [CPL-135](work/CPL-135-team-board-current-pairs.md),
+When his Gravatar was missing from [CPL-135](work_completed/CPL-135-team-board-current-pairs.md),
 RoB said “i want to use the player card with full feature in this widget”
 and “this is another example of preoptimization cutting things way down too
 early and adding complexity of dubious value”. He approved release with
@@ -40,7 +40,7 @@ before narrowing a component or duplicating its data mapping.
 After reviewing the fixed-size cards, RoB said “long names look good now”
 and approved promotion of the responsive layout and shared loading screen.
 [The widget guide](../client/widget/README.md) describes what new packages
-include. [CPL-135](work/CPL-135-team-board-current-pairs.md) owns hosted adoption.
+include. [CPL-135](work_completed/CPL-135-team-board-current-pairs.md) owns hosted adoption.
 
 ## 2026-12-22 — Kotlin first, including the widget
 
@@ -72,7 +72,7 @@ After reviewing the widget and shared portrait correction, RoB said
 “ok you can promote this to release and close the card”.
 [CPL-134](work_completed/CPL-134-party-access.md) removes the Coupling
 flag from the widget dance and plain page recovery. The hosted board
-upgrade remains with [CPL-135](work/CPL-135-team-board-current-pairs.md).
+upgrade remains with [CPL-135](work_completed/CPL-135-team-board-current-pairs.md).
 
 ## 2026-12-21 — Show limitations before working around them
 
@@ -105,7 +105,7 @@ RoB added “i would never have even thiught the animatuon woukd be relevant to 
 He accepted moving the failure dance to the widget, keeping plain recovery
 on the regular page and reviewing the widget in the Dashboard panel.
 CPL-134 goes first. [CPL-131](work_completed/CPL-131-current-pairs-widget.md) owns
-responsive presentation and [CPL-135](work/CPL-135-team-board-current-pairs.md)
+responsive presentation and [CPL-135](work_completed/CPL-135-team-board-current-pairs.md)
 owns hosted adoption.
 
 ## 2026-12-21 — Promote party access recovery
@@ -129,7 +129,7 @@ This approves implementation behind the prerelease flag.
 RoB asked “ok do we have a card for getting this board.yaml in the repo updated correctly so we can use it appropriately yet”.
 I proposed a separate card for production pins, party selection, viewer
 review, credentials and hosted verification. RoB replied “do it”.
-[CPL-135](work/CPL-135-team-board-current-pairs.md) owns hosted adoption.
+[CPL-135](work_completed/CPL-135-team-board-current-pairs.md) owns hosted adoption.
 [The earlier integration scope](#2026-12-21--current-pairs-integration-scope)
 keeps the local trial and presentation work on CPL-131.
 
@@ -200,7 +200,7 @@ deployment separate.
 RoB asked to move the CloudShell setup into CloudFormation and chose to
 extend the existing bootstrap and automation permissions. “i think that we
 only need two levels - an admin stack set and the normal deployment set”.
-[CPL-135](work/CPL-135-team-board-current-pairs.md) keeps secret provisioning
+[CPL-135](work_completed/CPL-135-team-board-current-pairs.md) keeps secret provisioning
 and IAM in bootstrap and uses the approved grant in normal deployment.
 
 ## 2026-12-21 — Dashboard grant ownership
@@ -208,7 +208,7 @@ and IAM in bootstrap and uses the approved grant in normal deployment.
 RoB expected the widget approval in the existing admin CloudFormation and
 wants fewer places to maintain operational settings. Keep the grant in
 bootstrap and consume the deployed approval in ordinary deployments.
-[Current Pairs](work/CPL-135-team-board-current-pairs.md) needs no separate
+[Current Pairs](work_completed/CPL-135-team-board-current-pairs.md) needs no separate
 GitHub environment variable.
 
 ## 2026-12-21 — Animation timing after a stall

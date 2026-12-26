@@ -20,7 +20,7 @@ the entry for context.
 to GitHub to limit third-party requests. Keeping that restriction after
 adopting PlayerCard meant the widget bypassed the regular avatar preferences.
 Tests enforced the narrower contract and used GitHub examples. RoB saw
-the missing Gravatar on the live board. [CPL-135](work/CPL-135-team-board-current-pairs.md)
+the missing Gravatar on the live board. [CPL-135](work_completed/CPL-135-team-board-current-pairs.md)
 restores the shared rendering path and tests a roster Gravatar through
 the packaged widget. Hosted verification needs the revised policy approval.
 

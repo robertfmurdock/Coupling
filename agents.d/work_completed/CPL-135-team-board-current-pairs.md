@@ -19,6 +19,13 @@ The deployment path works. Allow for pin verification, owner-run admin
 approval, deployment and a live rotation check. Waiting for a widget release,
 a credential or an observed rotation may extend calendar time.
 
+**Completed:** 2026-12-25 at approximately 22:27 EST, on RoB’s acceptance
+in chat after integration on master at about 21:20 EST (local clock,
+push and workflow records). Elapsed about 102 hours, including roughly
+74 hours between the December 22 review and December 25 verification.
+Focused effort across the earlier sessions is unknown. Commit intervals
+also include waits for approvals, deployments and related widget work.
+
 ## Goal and constraints
 
 Let approved team members see the intended party’s current rotation on
@@ -34,9 +41,8 @@ endpoint and credential scope.
 
 [CPL-134](../work_completed/CPL-134-party-access.md) delivered the recovery
 dance. [CPL-131](../work_completed/CPL-131-current-pairs-widget.md) delivered
-responsive cards and the shared loading screen. This card restores the
-regular PlayerCard portraits and verifies the live panel. Keep immutable
-versioned URLs and matching integrity pins.
+responsive cards and the shared loading screen. The live panel uses regular PlayerCard portraits, immutable versioned
+URLs and matching integrity pins.
 
 ## Feature flow
 
@@ -76,11 +82,12 @@ versioned URLs and matching integrity pins.
 [Desktop and narrow portrait comparison](https://github.com/robertfmurdock/Coupling/issues/3547)
 uses synthetic players and local images in the Dashboard host.
 
-## Plan
+## Outcome
 
-Verify the promoted release and the signed-in board at laptop size.
-Confirm all current groups are visible without scrolling inside the panel
-and review label readability. Keep the existing 5×2 slot and audience.
+RoB accepted [release 1.1.1102](https://github.com/robertfmurdock/Coupling/actions/runs/51883160244).
+Current Pairs fits the rotation inside the existing 5×2 slot. Small frames
+and large rosters can make long names difficult to read. The laptop
+measurements used synthetic players. No production viewport was measured.
 
 ## Execution log
 
@@ -277,3 +284,39 @@ The release-package test reproduced four clipped laptop cards before
 promotion. Removed the preview task, flag check and old breakpoints.
 The package test now exercises the same artifact published by release.
 The main app, board layout and Dashboard repository remain unchanged.
+
+2026-12-25 — Pushed eb067b768 to master at about 21:20 EST. The build and
+Dashboard deployment completed. The served 1.1.1102 manifest matched the
+workflow digest. The production HTML, disclosure and 29 script pins
+verified. RoB accepted the release after deployment.
+
+## Closeout review
+
+- [Build](../../.github/workflows/main.yml) passes the published version and
+  manifest digest to [Dashboard packaging](../../deploy/dashboard/build.gradle.kts).
+  [Release verification](../../deploy/dashboard/release.cjs) updates the
+  packaged board copy under the approved policy. [Composition](../../deploy/dashboard/compose.cjs)
+  checks the audience and grant and adds the separate bearer reference
+  only for a current credential. [Composition tests](../../deploy/dashboard/compose.test.cjs)
+  cover upgrade, rollback, altered files, changed grants, withdrawal and
+  missing credentials. [Operator recovery](../../deploy/dashboard/README.md#withdraw-or-recover)
+  remains independent of the widget.
+- The [widget](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/CurrentPairsWidget.kt)
+  sends DashboardPairs through the existing message port, overlays the
+  roster and renders shared PlayerCards. [Renderer tests](../../client/widget/current-pairs.test.mjs)
+  cover portrait selection, replacement, denial, expiration and recovery.
+  [Package tests](../../client/widget/package.test.mjs) exercise the team
+  board, including outer clipping, label bounds, overflow, resize and
+  a smaller rotation. RoB observed live refresh on the earlier release.
+- The whole-change design, test, Gradle and Modern Web Guidance reviews
+  found no further changes. Promotion removed temporary packaging and
+  old breakpoints. With Coupling’s flag off, the widget still adapts.
+  The regular page keeps its original backdrop and sizing.
+
+## Retro
+
+The host fix exposed more height but left too little width for the real
+cards. The most useful check was putting the published widget in the team
+board and measuring each card through its ancestors. I would start there
+next time. That would have exposed the clipping earlier and avoided
+considering a change to another panel before testing the widget itself.

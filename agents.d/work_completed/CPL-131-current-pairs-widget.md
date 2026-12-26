@@ -51,7 +51,7 @@ RoB approved the long names and promotion of the responsive layout and
 shared loading screen on December 22. New packages render the same way
 with Coupling’s `ENABLE_PRERELEASE_FEATURES` on or off. Dashboard still
 requires its own preview flag. Existing pins, board positions, grants
-and the regular page are unchanged by promotion. [CPL-135](../work/CPL-135-team-board-current-pairs.md)
+and the regular page are unchanged by promotion. [CPL-135](CPL-135-team-board-current-pairs.md)
 owns release adoption and live verification. See the [operator guide](../../client/widget/README.md)
 for the audience, full-response disclosure, installation and retirement.
 

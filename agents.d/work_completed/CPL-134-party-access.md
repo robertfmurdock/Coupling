@@ -34,7 +34,7 @@ the dance. The signed-in page offers “My parties” without the dance.
 Neither surface infers why a party is unavailable.
 
 The release change is on local master. Boards already pinned to 1.1.1083
-keep the old widget until [CPL-135](../work/CPL-135-team-board-current-pairs.md)
+keep the old widget until [CPL-135](CPL-135-team-board-current-pairs.md)
 adopts a published version and verifies it live.
 [CPL-131](CPL-131-current-pairs-widget.md) owns player sizing and
 backgrounds. The widget keeps a pause button until
