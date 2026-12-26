@@ -4,6 +4,8 @@
 
 ## Time
 
+Resumed 2026-12-26 at approximately 15:12 EST (local clock). Earlier work began in November. Its focused time is unknown.
+
 **Revised remaining-work estimate (2026-12-08; low confidence): 3 days.** This
 is a current estimate, not an initial estimate. Remaining work spans policy
 design, multiple authenticated and public flows, browser verification and
