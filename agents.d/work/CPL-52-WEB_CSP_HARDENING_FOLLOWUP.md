@@ -93,10 +93,7 @@ the nonce from Vite metadata for its embedded document.
 
 ## Plan
 
-1. **Tighten directives in useful increments.** Use actual application behavior
-   and bounded browser evidence to select script, style, connect, frame, image,
-   font, worker, object and document directives. Test required integrations and
-   unauthorized resources; do not make building measurement tools a delivery step.
+1. Verify blocked inline execution on the release Welcome document.
 2. **Enforce the shared policy.** Once representative flows pass, enable the
    enforcing header through the same document path. Close real-service and
    supported-browser gaps, explain necessary compatibility exceptions, and verify
@@ -144,6 +141,20 @@ the entry control appeared. Release assets with prerelease enabled loaded
 image responses were static assets. No failed, pending or HTTP error requests
 were observed. Counts used live events without a truncation limit. This
 cannot classify the older unknown image or prove authenticated coverage.
+
+### Resource policy · 2026-12-26
+
+The document policy uses the resolved asset origin for CSS, fonts and the
+manifest. The socket follows the configured app scheme and socket authority,
+including a non-default port. Same-origin connections cover GraphQL. Auth0
+uses frames and requests. OAuth navigations do not need connection grants.
+Inline styles remain for Emotion, style attributes and the editor. HTTPS
+images accommodate user-provided avatars and redirects. Data images cover
+inline assets. No worker is required by the observed Welcome flow.
+
+A repeat with the expanded report-only header under the same local Welcome
+conditions had no observed violations or pending requests. This does not
+prove enforcement or cover regional analytics endpoints.
 
 ## Existing Evidence and Limits
 

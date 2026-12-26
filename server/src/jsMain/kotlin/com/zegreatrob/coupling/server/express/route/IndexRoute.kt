@@ -18,6 +18,7 @@ import kotools.types.text.toNotBlankString
 import node.buffer.BufferEncoding
 import node.buffer.base64
 import node.crypto.randomBytes
+import org.w3c.dom.url.URL
 import web.http.fetch
 
 internal fun clientAssetRoot(html: String, clientUrl: String, sharedUrl: String?): String = if ("coupling-shared-assets" in html) {
@@ -48,7 +49,7 @@ fun Express.indexRoute(): Handler = { _, response, _ ->
         val assetRoot = clientAssetRoot(indexHtml, Config.clientUrl, Config.clientAssetsUrl)
         val nonce = randomBytes(24).toString(BufferEncoding.base64)
         response.setHeader("Cache-Control", "no-store")
-        response.setHeader("Content-Security-Policy-Report-Only", "script-src 'nonce-$nonce' 'strict-dynamic'; base-uri 'none'; object-src 'none'")
+        response.setHeader("Content-Security-Policy-Report-Only", documentPolicy(nonce, assetRoot))
         response.type("html")
         val indexStream = Readable.from(arrayOf(indexHtml))
 
@@ -87,6 +88,27 @@ fun Express.indexRoute(): Handler = { _, response, _ ->
         println("Unable to serve client index: $error")
         response.sendStatus(500)
     }
+}
+
+private fun documentPolicy(nonce: String, assetRoot: String): String {
+    val assets = URL(assetRoot, Config.publicUrl).origin
+    val socketScheme = if (URL(Config.publicUrl).protocol == "https:") "wss" else "ws"
+    val socket = URL("$socketScheme://${Config.websocketHost}").origin
+    val auth = "https://${Config.AUTH0_DOMAIN}"
+    return listOf(
+        "script-src 'nonce-$nonce' 'strict-dynamic'",
+        "default-src 'none'",
+        "base-uri 'none'",
+        "object-src 'none'",
+        "frame-ancestors 'self'",
+        "frame-src 'self' $auth",
+        "connect-src 'self' $socket $auth https://ka-f.fontawesome.com https://www.google-analytics.com",
+        "style-src 'self' 'unsafe-inline' $assets https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
+        "font-src 'self' $assets https://fonts.gstatic.com https://ka-f.fontawesome.com",
+        "img-src 'self' https: data:",
+        "manifest-src $assets",
+        "worker-src 'none'",
+    ).joinToString("; ")
 }
 
 private fun rewriteLinksToStaticResources(tag: Tag, assetRoot: String) {
