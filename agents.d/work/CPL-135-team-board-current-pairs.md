@@ -78,12 +78,10 @@ uses synthetic players and local images in the Dashboard host.
 
 ## Plan
 
-Agree on the laptop layout with RoB and the Dashboard owner before changing
-the approved board. A narrower title and modestly smaller cards fit the
-5×2 slot in a local trial. Check the long name for readability and the
-status for wrapping before adopting it. Extend the team-board package
-test to check every label against the frame and outer panel on laptop
-load and resize. Confirm the agreed result on the hosted board.
+Review the prerelease widget at the current 5×2 size with RoB. The
+long two-word label fits but is small. Leave Dashboard and the board
+unchanged. After promotion approval, remove the preview gate and verify
+the next authorized deployment on the signed-in board.
 
 ## Execution log
 
@@ -259,3 +257,18 @@ column left a 345×79 px frame where all six labels fit at 65% scale.
 The latter requires changes in both Dashboard and Coupling. On 0.48.1
 giving Current Pairs one column from Live services at the existing 72%
 scale still clipped the long label. No layout or access changes shipped.
+
+2026-12-25 — RoB chose no scrolling within the supplied frame and ruled
+out other repository changes. This supersedes the joint title trial.
+With `ENABLE_PRERELEASE_FEATURES` on during packaging, Current Pairs
+uses the available width, height and size of each group to fit the
+rotation on load, resize and refresh. Flag off retains the published
+breakpoints. The regular page, disclosure and board are unchanged.
+
+The browser regression first caught four clipped laptop cards and then
+a wrapped final card in a 180×65 frame. It checks card intersection through
+the host, label bounds, internal overflow and growth after a smaller
+rotation. Local Chromium review used six synthetic players at 1366×768,
+1720×1440 and phone widths 320, 390 and 430. A separate Dashboard 0.48.2
+sweep found no internal overflow across 140 frame sizes. Small frames can
+still make long labels hard to read. No hosted preview has been deployed.

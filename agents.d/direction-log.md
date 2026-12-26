@@ -9,6 +9,13 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-25 — Fit Current Pairs inside the supplied frame
+
+After reviewing the laptop layout, RoB said “no scrolling, recommendation looks reasonable, cards should probably be different sizes based on the grid size available”
+and “the widget should be flexible within the bounds provided”. Keep this
+change in Coupling. The [widget guide](../client/widget/README.md) describes
+the preview. Promotion remains open on [CPL-135](work/CPL-135-team-board-current-pairs.md).
+
 ## 2026-12-22 — Configure shared components at the call site
 
 While reviewing the pale backdrop behind Current Pairs, RoB said

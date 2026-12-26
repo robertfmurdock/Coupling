@@ -158,7 +158,8 @@ bundlerEnvironment {
 tasks {
     val viteOutput = jsBrowserProductionVite.flatMap { it.outputDirectory }
     val widgetDirectory = layout.buildDirectory.dir("widgets/current-pairs")
-    val packageCurrentPairsWidget = register<NodeExec>("packageCurrentPairsWidget") {
+    val previewDirectory = layout.buildDirectory.dir("preview/current-pairs")
+    fun widgetPackage(name: String, directory: Provider<Directory>, flag: Provider<String>) = register<NodeExec>(name) {
         group = "build"
         description = "Builds the pinned dashboard package for review and publication"
         setup(project)
@@ -167,11 +168,15 @@ tasks {
         taskWorkingDirectory.set(sources)
         inputs.files(sources.files("security.txt", "package.mjs", "page.mjs"))
         inputs.dir(viteOutput)
-        outputs.dir(widgetDirectory)
-        arguments.set(widgetDirectory.zip(viteOutput) { out, vite ->
+        outputs.dir(directory)
+        arguments.set(directory.zip(viteOutput) { out, vite ->
             listOf("package.mjs", out.asFile.absolutePath, vite.asFile.absolutePath, clientReleaseVersion)
         })
+        arguments.add(flag)
     }
+    val prerelease = providers.environmentVariable("ENABLE_PRERELEASE_FEATURES").orElse("false")
+    val packageCurrentPairsWidget = widgetPackage("packageCurrentPairsWidget", widgetDirectory, prerelease)
+    val preview = widgetPackage("packageCurrentPairsPreview", previewDirectory, providers.provider { "true" })
 
     val testCurrentPairsWidget = register<NodeExec>("testCurrentPairsWidget") {
         group = "verification"
@@ -187,7 +192,8 @@ tasks {
         environment("WIDGET_DIRECTORY", widgetDirectory.get().asFile.absolutePath)
         dependsOn(":e2e:installPlaywrightBrowser")
         val board = rootProject.layout.projectDirectory.file("deploy/dashboard/board.yaml")
-        inputs.file(board)
+        inputs.files(preview, board)
+        environment("WIDGET_PREVIEW", previewDirectory.get().asFile.absolutePath)
         environment("DASHBOARD_BOARD", board.asFile.absolutePath)
         environment("PLAYWRIGHT_BROWSER", providers.gradleProperty("playwrightBrowser").orElse("chromium").get())
     }

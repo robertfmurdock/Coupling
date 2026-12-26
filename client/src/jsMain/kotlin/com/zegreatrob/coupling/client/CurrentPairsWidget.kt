@@ -16,6 +16,7 @@ import com.zegreatrob.react.dataloader.DataLoadState
 import com.zegreatrob.react.dataloader.DataLoader
 import com.zegreatrob.react.dataloader.ResolvedState
 import com.zegreatrob.testmints.action.ActionCannon
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.js.JsPlainObject
 import react.ChildrenBuilder
@@ -26,6 +27,7 @@ import react.dom.flushSync
 import react.useEffect
 import react.useEffectEvent
 import react.useEffectOnce
+import react.useLayoutEffect
 import react.useRef
 import react.useState
 import web.cssom.color.transparent
@@ -33,6 +35,8 @@ import web.dom.document
 import web.dom.visibilityChangeEvent
 import web.events.addHandler
 import web.html.HTMLElement
+import web.window.resizeEvent
+import web.window.window
 import kotlin.js.Promise
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -62,6 +66,7 @@ fun mountCurrentPairs(
     val widget = CurrentPairsWidget.create {
         cannon = ActionCannon(DashboardQueryDispatcher(request))
         partyId = PartyId(resource)
+        panel = container
     }
     flushSync { root.render(widget) }
     return {
@@ -73,6 +78,7 @@ fun mountCurrentPairs(
 external interface CurrentPairsWidgetProps : Props {
     var cannon: ActionCannon<GqlQuery.Dispatcher>
     var partyId: PartyId
+    var panel: HTMLElement
 }
 
 private val CurrentPairsWidget by nfc<CurrentPairsWidgetProps> { props ->
@@ -90,6 +96,7 @@ private val CurrentPairsWidget by nfc<CurrentPairsWidgetProps> { props ->
         child = { state ->
             CurrentPairsReading.create {
                 this.state = state
+                panel = props.panel
                 refresh = { reload.current?.invoke() }
             }
         },
@@ -104,6 +111,7 @@ private fun DashboardPairsQuery.Party.currentGroups() = currentPairingSet?.pairi
 data class PairsReading(val groups: List<PinnedCouplingPair>, val deadline: Instant)
 
 external interface CurrentPairsReadingProps : Props {
+    var panel: HTMLElement
     var state: DataLoadState<PairsReading?>
     var refresh: () -> Unit
 }
@@ -120,6 +128,7 @@ private val CurrentPairsReading by nfc<CurrentPairsReadingProps> { props ->
             props.refresh()
         }
     }
+    useCardScale(props.panel, reading?.groups)
     when {
         visible == null -> LoadingScreen()
 
@@ -170,4 +179,50 @@ private fun ChildrenBuilder.currentPairsCards(groups: List<PinnedCouplingPair>) 
             PlayerCard(player, size = 68, tilt = tilt)
         }
     }
+}
+
+private fun useCardScale(panel: HTMLElement, groups: List<PinnedCouplingPair>?) {
+    useLayoutEffect(panel, groups) {
+        if (!panel.hasAttribute("data-prerelease") || groups.isNullOrEmpty()) return@useLayoutEffect
+        // Allow for each card's rounded borders plus 10px padding and 4px margin per group.
+        val widths = groups.map { 14 + 82 * it.pinnedPlayers.toList().size }
+        fun resize() {
+            val scale = cardScale(widths, panel.clientWidth, panel.clientHeight)
+            panel.style.setProperty("--card-scale", scale.toString())
+        }
+        resize()
+        val unsubscribe = window.resizeEvent.addHandler { resize() }
+        try {
+            awaitCancellation()
+        } finally {
+            unsubscribe()
+            panel.style.removeProperty("--card-scale")
+        }
+    }
+}
+
+// Find the largest common scale that fits whole groups in order, without measuring each trial in the DOM.
+private fun cardScale(widths: List<Int>, width: Int, height: Int): Double {
+    var low = 0.0
+    var high = minOf(1.4, width.toDouble() / widths.max())
+    repeat(10) {
+        val scale = (low + high) / 2
+        val rows = rowsNeeded(widths, scale, width)
+        // Include room for tilted portraits and labels, plus the 4px gap between rows.
+        if (rows * 120 * scale + (rows - 1) * 4 <= height) low = scale else high = scale
+    }
+    return low
+}
+
+private fun rowsNeeded(widths: List<Int>, scale: Double, width: Int): Int {
+    var rows = 1
+    var used = 0.0
+    for (group in widths) {
+        if (used + group * scale > width) {
+            rows++
+            used = 0.0
+        }
+        used += group * scale + 4
+    }
+    return rows
 }

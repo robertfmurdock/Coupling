@@ -67,6 +67,7 @@ const dashboard = 'https://dashboard.zegreatrob.com'
 const names = [['Ada', 'Leona'], ['Alexandria Montgomery', 'Kai', 'Mo'], ['Sam']]
 
 async function mountTeamBoard(page, resources, reply) {
+    const directory = process.env.WIDGET_PREVIEW
     const {serveDashboard} = require('@continuous-excellence/ze-great-dashboard-tools/testing/host.mjs')
     const {boards, sources} = require('yaml').parse(readFileSync(process.env.DASHBOARD_BOARD, 'utf8'))
     for (const source of Object.values(sources)) delete source.github_app
@@ -124,6 +125,9 @@ async function checkNames(frame, visibleHeight) {
         return top < 0 || bottom > Math.min(height, innerHeight) || left < 0 || right > innerWidth
     }).map(label => label.textContent), visibleHeight)
     assert.deepEqual(clipped, [])
+    const overflow = await frame.locator('main').evaluate(element =>
+        [element.scrollWidth - element.clientWidth, element.scrollHeight - element.clientHeight])
+    assert.deepEqual(overflow, [0, 0], 'the rotation should fit without scrolling')
 }
 
 const viewport = {width: 2115, height: 1440}
@@ -154,7 +158,7 @@ async function checkLoading(page, frame, panel) {
     await page.emulateMedia({reducedMotion: 'no-preference'})
 }
 
-test('the team panel replaces Coupling loading cards with fixed-size player cards that fit on resize', async () => {
+test('the team panel replaces Coupling loading cards with equally sized player cards that fit on resize', async () => {
     await using resources = new AsyncDisposableStack()
     const browser = await require('playwright')[process.env.PLAYWRIGHT_BROWSER].launch()
     resources.defer(() => browser.close())
@@ -200,9 +204,20 @@ test('the team panel replaces Coupling loading cards with fixed-size player card
     const backdrops = frame.locator('[data-assigned-pair] > :first-child')
     assert.deepEqual(await backdrops.evaluateAll(elements => elements.map(e => getComputedStyle(e).backgroundColor)),
         names.map(() => 'rgba(0, 0, 0, 0)'))
+    await checkBoardSizes(page, frame, slot)
     await page.addStyleTag({content: '[data-panel-type="widget-request"] { --surface-raised: #d9e6ee }'})
     await capture(panel, 'light')
     await checkResize(panel, frame)
+    await page.setViewportSize({width: 1366, height: 768})
+    await capture(slot, 'before-rotation')
+    const first = frame.locator('[data-player-id]').first()
+    const fullRosterWidth = (await first.boundingBox()).width
+    reading = {...party, currentPairingSet: {...party.currentPairingSet, pairs: pairs.slice(0, 1)}}
+    await frame.locator('main').evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await frame.getByText('Sam').waitFor({state: 'detached'})
+    assert.deepEqual(await frame.locator('[data-card-label]').allTextContents(), names[0])
+    assert.ok((await first.boundingBox()).width > fullRosterWidth, 'a smaller rotation should use the free space')
+    await page.setViewportSize(viewport)
     for (const [next, label, name] of [[null, 'Pairs unavailable', 'unavailable'], [{playerList: []}, 'No current pairs', 'empty']]) {
         reading = next
         await frame.locator('main').evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
@@ -212,7 +227,7 @@ test('the team panel replaces Coupling loading cards with fixed-size player card
 })
 
 async function checkResize(panel, frame) {
-    for (const [width, height] of [[850, 500], [280, 300], [280, 500], [850, 500]]) {
+    for (const [width, height] of [[850, 500], [180, 65], [280, 300], [280, 500], [850, 500]]) {
         await panel.evaluate((iframe, [width, height]) => {
             Object.assign(iframe.style, {
                 position: 'fixed', inset: '0', width: width + 'px', height: height + 'px',
@@ -223,4 +238,28 @@ async function checkResize(panel, frame) {
         await checkNames(frame, height)
     }
     await panel.evaluate(iframe => iframe.removeAttribute('style'))
+}
+
+async function checkBoardSizes(page, frame, slot) {
+    const sizes = []
+    for (const [width, height] of [[1366, 768], [320, 568], [390, 844], [430, 932], [1720, 1440]]) {
+        await page.setViewportSize({width, height})
+        if (width < 500) await slot.scrollIntoViewIfNeeded()
+        await capture(slot, 'board-' + width)
+        const cards = frame.locator('[data-player-id]')
+        const hidden = await cards.evaluateAll(elements => Promise.all(elements.map(card =>
+            new Promise(resolve => {
+                const observer = new IntersectionObserver(([entry]) => {
+                    observer.disconnect()
+                    resolve(entry.intersectionRatio < .999 ? card.textContent : null)
+                })
+                observer.observe(card)
+            })
+        )))
+        assert.deepEqual(hidden.filter(Boolean), [], 'clipped cards at ' + width)
+        await checkNames(frame, height)
+        sizes.push((await cards.first().boundingBox()).width)
+    }
+    assert.ok(sizes.at(-1) > sizes[0], 'a larger slot should show larger cards')
+    await page.setViewportSize(viewport)
 }

@@ -70,13 +70,22 @@ main [data-assigned-pair] {
 
 /* Allow three rows of tilted cards and two 6px gaps in a narrow frame. */
 @media (270px <= width <= 340px) and (max-height: 360px) {
-    main:has([data-assigned-pair]:nth-child(3)) [data-assigned-pair] {
+    main:not([data-prerelease]):has([data-assigned-pair]:nth-child(3)) [data-assigned-pair] {
         zoom: clamp(.72, (100dvh - 12px) / (3 * 116px), 1);
     }
 }
 
 @media (min-width: 800px) and (min-height: 180px) {
     main [data-assigned-pair] { zoom: 1.4; }
+}
+
+body main[data-prerelease]:has([data-assigned-pair]) {
+    gap: 4px;
+}
+
+main[data-prerelease] [data-assigned-pair] {
+    flex: none;
+    zoom: var(--card-scale, 1);
 }
 
 main .party-access {
