@@ -52,7 +52,7 @@ provides the board’s pause state.
 2. The [renderer](../../client/src/jsMain/javascript/current-pairs.mjs)
    keeps its refresh and expiry timers. A failed or expired read now calls
    [pairsUnavailable](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/CurrentPairsWidget.kt)
-   with the normal portrait URLs. [AccessDance](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/pairassignments/AccessDance.kt)
+   with the normal portrait URLs. [AccessDance](https://github.com/robertfmurdock/Coupling/blob/c2133d0f6dbeaa28560a0e6aa117973b9a56d5ec/client/src/jsMain/kotlin/com/zegreatrob/coupling/client/pairassignments/AccessDance.kt)
    reuses the loader’s two players and PlayerCard. After three turns the
    [widget stylesheet](../../client/src/jsMain/javascript/current-pairs.css)
    animates the collision, landing and twitch. Reduced motion shows the
@@ -163,7 +163,7 @@ revisits, not live revocation notifications. No external uploads yet.
 
 The packaged widget reads `ENABLE_PRERELEASE_FEATURES` at build time.
 Changing the HTML after packaging would invalidate the grant. The regular
-page uses the runtime client flag. Both reuse the [dance](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/pairassignments/AccessDance.kt).
+page uses the runtime client flag. Both reuse the [dance](https://github.com/robertfmurdock/Coupling/blob/c2133d0f6dbeaa28560a0e6aa117973b9a56d5ec/client/src/jsMain/kotlin/com/zegreatrob/coupling/client/pairassignments/AccessDance.kt).
 Keeping it separate from the loader and page avoids importing the router
 and flip toolkit into the standalone widget. The original preview
 embedded portraits. See the correction below.

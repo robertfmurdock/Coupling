@@ -4,10 +4,8 @@ import com.zegreatrob.coupling.client.components.CouplingImages
 import com.zegreatrob.coupling.client.components.pairassignments.assignedPairCards
 import com.zegreatrob.coupling.client.components.pairassignments.overlayUpdatedPlayers
 import com.zegreatrob.coupling.client.components.player.PlayerCard
-import com.zegreatrob.coupling.client.demo.LoadingScreen
 import com.zegreatrob.coupling.client.demo.WidgetDance
 import com.zegreatrob.coupling.client.gql.DashboardPairsQuery
-import com.zegreatrob.coupling.client.pairassignments.AccessDance
 import com.zegreatrob.coupling.model.pairassignmentdocument.PinnedCouplingPair
 import com.zegreatrob.coupling.model.party.PartyId
 import com.zegreatrob.coupling.sdk.gql.GqlQuery
@@ -130,19 +128,10 @@ private val CurrentPairsReading by nfc<CurrentPairsReadingProps> { props ->
         }
     }
     useCardScale(props.panel, reading?.groups)
-    when {
-        reading != null && reading.deadline > now -> currentPairsCards(reading.groups)
-
-        window.asDynamic().prereleaseMode == true -> WidgetDance {
-            loading = visible == null
-        }
-
-        visible == null -> LoadingScreen()
-
-        else -> AccessDance {
-            rob = CouplingImages.images.robPng
-            autumn = CouplingImages.images.autumnPng
-        }
+    if (reading != null && reading.deadline > now) {
+        currentPairsCards(reading.groups)
+    } else {
+        WidgetDance { loading = visible == null }
     }
 }
 

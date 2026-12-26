@@ -4,9 +4,11 @@ import com.zegreatrob.coupling.client.components.CouplingImages
 import com.zegreatrob.coupling.client.components.external.reactfliptoolkit.Flipped
 import com.zegreatrob.coupling.client.components.external.reactfliptoolkit.Flipper
 import com.zegreatrob.coupling.client.components.player.PlayerCard
-import com.zegreatrob.coupling.client.pairassignments.loadingDancers
 import com.zegreatrob.coupling.model.pairassignmentdocument.CouplingPair
+import com.zegreatrob.coupling.model.pairassignmentdocument.pairOf
 import com.zegreatrob.coupling.model.player.Player
+import com.zegreatrob.coupling.model.player.PlayerId
+import com.zegreatrob.coupling.model.player.defaultPlayer
 import com.zegreatrob.minreact.ReactFunc
 import com.zegreatrob.minreact.nfc
 import emotion.css.ClassName
@@ -31,6 +33,11 @@ import web.cssom.inlineFlex
 import web.cssom.pct
 import web.cssom.relative
 
+internal fun loadingDancers() = pairOf(
+    defaultPlayer.copy(id = PlayerId.new(), name = "rob", imageURL = CouplingImages.images.robPng),
+    defaultPlayer.copy(id = PlayerId.new(), name = "autumn", imageURL = CouplingImages.images.autumnPng),
+)
+
 external interface LoadingPageFrameProps : Props {
     var state: LoadingAnimationState
     var dancers: CouplingPair.Double?
@@ -51,7 +58,7 @@ val LoadingPageFrame by nfc<LoadingPageFrameProps> { (state, dancers) ->
                 left = 50.pct
                 transform = translate((-50).pct, (-50).pct)
             }
-            val pair = dancers ?: loadingDancers(CouplingImages.images.robPng, CouplingImages.images.autumnPng)
+            val pair = dancers ?: loadingDancers()
             val data = state.data
             Flipper {
                 flipKey = "$data"

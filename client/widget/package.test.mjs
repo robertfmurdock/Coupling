@@ -66,13 +66,13 @@ const require = createRequire(import.meta.url)
 const dashboard = 'https://dashboard.zegreatrob.com'
 const names = [['Ada', 'Leona'], ['Alexandria Montgomery', 'Kai', 'Mo'], ['Sam']]
 
-async function mountTeamBoard(page, resources, reply, packageDir = directory) {
+async function mountTeamBoard(page, resources, reply) {
     const {serveDashboard} = require('@continuous-excellence/ze-great-dashboard-tools/testing/host.mjs')
     const {boards, sources} = require('yaml').parse(readFileSync(process.env.DASHBOARD_BOARD, 'utf8'))
     for (const source of Object.values(sources)) delete source.github_app
-    const manifest = readFileSync(join(packageDir, 'manifest.json'), 'utf8')
+    const manifest = readFileSync(join(directory, 'manifest.json'), 'utf8')
     const {widget} = JSON.parse(manifest)
-    const [grant] = JSON.parse(readFileSync(join(packageDir, 'grants.json')))
+    const [grant] = JSON.parse(readFileSync(join(directory, 'grants.json')))
     const {endpoint, resource, integrity, page_origin} = grant
     const panel = boards['ze-great-team'].panels.find(panel => panel.id === 'current-pairs')
     panel.request_widget = {endpoint, resource, integrity, manifest}
@@ -87,7 +87,7 @@ async function mountTeamBoard(page, resources, reply, packageDir = directory) {
     await serveBoardOrigin(page, host)
     for (const [url, file] of [[widget.url, 'index.html'], [widget.security_policy.url, 'security.txt']]) {
         await page.route(url, route => route.fulfill({
-            path: join(packageDir, file), headers: {'access-control-allow-origin': dashboard},
+            path: join(directory, file), headers: {'access-control-allow-origin': dashboard},
         }))
     }
     await page.route('https://assets.zegreatrob.com/**', route => route.fulfill({
@@ -269,7 +269,7 @@ test('unavailable pairs finish the loading dance, pause and land', async t => {
     resources.defer(() => browser.close())
     const page = await boardPage(browser)
     const reading = Promise.withResolvers()
-    const frame = await mountTeamBoard(page, resources, () => reading.promise, process.env.WIDGET_PREVIEW)
+    const frame = await mountTeamBoard(page, resources, () => reading.promise)
     resources.defer(() => reading.resolve(Response.json({data: {party: null}})))
     const panel = page.locator('iframe')
     const first = frame.locator('[data-card-label]').first()

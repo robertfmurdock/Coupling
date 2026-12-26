@@ -1,10 +1,8 @@
 package com.zegreatrob.coupling.client.demo
 
-import com.zegreatrob.coupling.client.components.CouplingImages
 import com.zegreatrob.coupling.client.components.FrameRunner
 import com.zegreatrob.coupling.client.components.useAnimationsDisabled
 import com.zegreatrob.coupling.client.demo.LoadingAnimationState.Companion.timed
-import com.zegreatrob.coupling.client.pairassignments.loadingDancers
 import react.FC
 import react.Props
 import react.create
@@ -27,13 +25,13 @@ external interface WidgetDanceProps : Props {
 internal val WidgetDance = FC<WidgetDanceProps> { props ->
     val loading = useRef(props.loading)
     useLayoutEffect(props.loading) { loading.current = props.loading }
-    val dancers = useMemo { loadingDancers(CouplingImages.images.robPng, CouplingImages.images.autumnPng) }
+    val dancers = useMemo { loadingDancers() }
     val reduced = useAnimationsDisabled()
     var paused by useState(false)
     div {
         if (!props.loading) className = ClassName(if (paused) "party-access paused" else "party-access")
         div {
-            if (!props.loading) className = ClassName("party-dancers shared-dance")
+            if (!props.loading) className = ClassName("party-dancers")
             ariaHidden = true
             if (reduced) {
                 LoadingPageFrame(if (props.loading) LoadingAnimationState.Initial else landed, dancers)
