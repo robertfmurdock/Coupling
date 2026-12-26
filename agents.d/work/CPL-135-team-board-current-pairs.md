@@ -78,10 +78,12 @@ uses synthetic players and local images in the Dashboard host.
 
 ## Plan
 
-Resolve the short desktop layout with the Dashboard owner. At 1366×768
-the 5×2 panel hides player names until scrolled. Widening it leaves the
-same problem. Preserve the approved board until a change is agreed.
-Recheck the outer panel bounds as well as the frame after any fix.
+Agree on the laptop layout with RoB and the Dashboard owner before changing
+the approved board. A narrower title and modestly smaller cards fit the
+5×2 slot in a local trial. Check the long name for readability and the
+status for wrapping before adopting it. Extend the team-board package
+test to check every label against the frame and outer panel on laptop
+load and resize. Confirm the agreed result on the hosted board.
 
 ## Execution log
 
@@ -236,3 +238,24 @@ appeared. This was mobile emulation with synthetic data. GitHub sources
 were stubbed. The adjacent Dashboard Updates panel captures matched with
 and without Current Pairs at all five sizes. Its signed-in heading clip
 remains unconfirmed locally. No board configuration changed.
+
+2026-12-25 — [Build c8d5a8e87](https://github.com/robertfmurdock/Coupling/actions/runs/51854043790)
+deployed Dashboard 0.48.2 and Current Pairs 1.1.1101 with board revision
+5fb4c7bfc. Verified the release digest against the served manifest, the
+publisher page and disclosure against their pins, and all 29 import-map
+hashes against served assets.
+
+Replayed the published widget in Chromium with the package test's six
+synthetic players, local portraits and stubbed sources. Dashboard 0.48.1
+and 0.48.2 gave the frame 269×79 px at 1366×768. The host now exposes
+the full frame, but four labels wrap below it even with the alert rail
+hidden. IntersectionObserver showed all six at 1720×1440 and only two
+on return to laptop size in the same frame. Scrolling reached every label
+at 320×568, 390×844 and 430×932. These are local measurements.
+
+Temporary 0.48.2 trials at 1366×768 kept the board positions. At 49%
+scale all six fit but the long name was hard to read. A 110 px title
+column left a 345×79 px frame where all six labels fit at 65% scale.
+The latter requires changes in both Dashboard and Coupling. On 0.48.1
+giving Current Pairs one column from Live services at the existing 72%
+scale still clipped the long label. No layout or access changes shipped.
