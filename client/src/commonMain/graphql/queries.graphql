@@ -80,11 +80,19 @@ query newPairsPageQuery($partyId: PartyId!) {
     }
 }
 
-query StatisticsPageQuery($partyId: PartyId!) {
+fragment PartnerSpinDetails on PairingSet {
+    date
+    pairs { players { id name } }
+}
+
+query StatisticsPageQuery($partyId: PartyId!, $partnerHistory: Boolean!) {
     party(input: {partyId: $partyId}) {
         ...PartyDetails
         playerList { ...PlayerDetails }
-        savedSpins: pairingSetList { id }
+        savedSpins: pairingSetList {
+            id
+            ...PartnerSpinDetails @include(if: $partnerHistory)
+        }
         pairList(input: {includeRetired: false}) {
             players { ...PartyPlayerDetails }
             spinsSinceLastPaired

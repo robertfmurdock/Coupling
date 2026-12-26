@@ -47,6 +47,7 @@ external interface PartyStatisticsProps : Props {
     var medianSpinDuration: Duration?
     var chartComponent: FC<CouplingResponsiveLineProps>?
     var savedSpinCount: Int?
+    var partnerHistory: List<PartnerSpin>?
 }
 
 @ReactFunc
@@ -58,7 +59,15 @@ val PartyStatistics by nfc<PartyStatisticsProps> { props ->
                 this.party = party
                 +"Statistics"
             }
-            PartyStatisticsContent(spinsUntilFullRotation, players, medianSpinDuration, pairs, chartComponent, props.savedSpinCount)
+            PartyStatisticsContent(
+                spinsUntilFullRotation,
+                players,
+                medianSpinDuration,
+                pairs,
+                chartComponent,
+                props.savedSpinCount,
+                props.partnerHistory,
+            )
         }
     }
 }
@@ -72,13 +81,14 @@ external interface PartyStatisticsContentProps : Props {
     var pairs: List<PlayerPair>
     var chartComponent: FC<CouplingResponsiveLineProps>?
     var savedSpinCount: Int?
+    var partnerHistory: List<PartnerSpin>?
 }
 
 @ReactFunc
 val PartyStatisticsContent by nfc<PartyStatisticsContentProps> { props ->
     val (spinsUntilFullRotation, players, medianSpinDuration, pairs) = props
 
-    var showPlot by useState(false)
+    var view by useState(StatisticsView.Heatmap)
 
     div {
         css {
@@ -107,17 +117,25 @@ val PartyStatisticsContent by nfc<PartyStatisticsContentProps> { props ->
             }
             div {
                 CouplingButton {
-                    onClick = { showPlot = false }
+                    onClick = { view = StatisticsView.Heatmap }
                     +"Heatmap"
                 }
                 CouplingButton {
-                    onClick = { showPlot = true }
+                    onClick = { view = StatisticsView.RecentPairing }
                     +"Recent Pairing"
+                }
+                if (props.partnerHistory != null) {
+                    CouplingButton {
+                        onClick = { view = StatisticsView.PartnerHistory }
+                        +"Partner history"
+                    }
                 }
             }
 
-            if (showPlot) {
-                div {
+            when (view) {
+                StatisticsView.PartnerHistory -> props.partnerHistory?.let { PartnerHistory(players, it) }
+
+                StatisticsView.RecentPairing -> div {
                     css {
                         width = 600.px
                         height = 600.px
@@ -128,13 +146,17 @@ val PartyStatisticsContent by nfc<PartyStatisticsContentProps> { props ->
                         legend = "Recent Pair Count"
                     }
                 }
-            } else {
-                PlayerHeatmap(players, pairingHeatmapCells(players, pairs, spinsUntilFullRotation, props.savedSpinCount))
-                PairingHeatmapBaseline(players, pairs, spinsUntilFullRotation, props.savedSpinCount)
+
+                StatisticsView.Heatmap -> {
+                    PlayerHeatmap(players, pairingHeatmapCells(players, pairs, spinsUntilFullRotation, props.savedSpinCount))
+                    PairingHeatmapBaseline(players, pairs, spinsUntilFullRotation, props.savedSpinCount)
+                }
             }
         }
     }
 }
+
+private enum class StatisticsView { Heatmap, RecentPairing, PartnerHistory }
 
 private fun List<PlayerPair>.nivoPairHeatLineData() = filter { it.players.size == 2 }
     .map {

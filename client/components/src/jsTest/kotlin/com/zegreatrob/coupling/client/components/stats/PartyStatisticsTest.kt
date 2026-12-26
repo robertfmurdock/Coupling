@@ -7,6 +7,7 @@ import com.zegreatrob.coupling.model.party.PartyDetails
 import com.zegreatrob.coupling.model.party.PartyElement
 import com.zegreatrob.coupling.model.party.PartyId
 import com.zegreatrob.coupling.model.player.Player
+import com.zegreatrob.coupling.model.player.PlayerId
 import com.zegreatrob.coupling.stubmodel.record
 import com.zegreatrob.coupling.stubmodel.stubPartyId
 import com.zegreatrob.coupling.stubmodel.stubPlayer
@@ -18,6 +19,7 @@ import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.render
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.screen
 import com.zegreatrob.wrapper.testinglibrary.react.TestingLibraryReact.within
 import com.zegreatrob.wrapper.testinglibrary.react.external.RenderOptions
+import com.zegreatrob.wrapper.testinglibrary.userevent.UserEvent
 import kotools.types.text.toNotBlankString
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.asList
@@ -26,6 +28,73 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 class PartyStatisticsTest {
+
+    @Test
+    fun partnerHistoryShowsSavedGroupsInOrderAndCountsEachPartnerOnce() = asyncSetup(object {
+        val actor = UserEvent.setup()
+        val alex = stubPlayer().copy(name = "Alex")
+        val blair = stubPlayer().copy(name = "Blair")
+        val former = AssignedPlayer(stubPlayer().id, "Casey")
+        val a = AssignedPlayer(alex.id, "Old name")
+        val b = AssignedPlayer(blair.id, "Blair")
+        val spins = listOf(
+            PartnerSpin(Instant.fromEpochSeconds(1), listOf(listOf(a, b))),
+            PartnerSpin(Instant.fromEpochSeconds(3), listOf(listOf(a, b, former))),
+            PartnerSpin(Instant.fromEpochSeconds(2), listOf(listOf(b))),
+        )
+    }) {
+        render(RenderOptions(wrapper = TestRouter)) {
+            PartyStatistics(PartyDetails(stubPartyId()), listOf(alex, blair), emptyList(), 1, null, partnerHistory = spins)
+        }
+    } exercise {
+        actor.click(screen.getByRole("button", RoleOptions(name = "Partner history")))
+    } verify {
+        val table = screen.getByRole("table")
+        table.querySelectorAll("tbody tr").asList().map { row ->
+            (row as HTMLElement).querySelectorAll("th, td").asList().map { cell ->
+                cell.childNodes.asList().map { it.textContent }
+            }
+        }.assertIsEqualTo(
+            listOf(
+                listOf(listOf("Alex"), listOf("2"), listOf("Blair", "Casey"), listOf("No entry"), listOf("Blair")),
+                listOf(listOf("Blair"), listOf("2"), listOf("Alex", "Casey"), listOf("Solo"), listOf("Alex")),
+            ),
+        )
+    }
+
+    @Test
+    fun shorterWindowDropsOlderPartnersAndKeepsSameNamePlayersDistinct() = asyncSetup(object {
+        val actor = UserEvent.setup()
+        val player = stubPlayer().copy(name = "Pat")
+        val pat = AssignedPlayer(player.id, player.name)
+        val partners = listOf("Former", "Sam", "Sam").mapIndexed { index, name ->
+            AssignedPlayer(PlayerId("partner-$index".toNotBlankString().getOrThrow()), name)
+        }
+        val spins = (0..5).map { index ->
+            val partner = partners[if (index == 0) 0 else 1 + index % 2]
+            PartnerSpin(Instant.fromEpochSeconds(index.toLong()), listOf(listOf(pat, partner)))
+        }
+    }) {
+        render { PartnerHistory(listOf(player), spins) }
+    } exercise {
+        actor.selectOptions(screen.getByRole("combobox", RoleOptions(name = "Saved spins to show")), "5")
+    } verify {
+        val cells = screen.getByRole("table").querySelectorAll("tbody td").asList().map { it.textContent }
+        cells.assertIsEqualTo(listOf("2", "Sam (2)", "Sam (1)", "Sam (2)", "Sam (1)", "Sam (2)"))
+    }
+
+    @Test
+    fun emptyPartnerHistoryDistinguishesNoSpinsFromAnUnavailableView() = asyncSetup(object {
+        val actor = UserEvent.setup()
+    }) {
+        render(RenderOptions(wrapper = TestRouter)) {
+            PartyStatistics(PartyDetails(stubPartyId()), listOf(stubPlayer()), emptyList(), 1, null, partnerHistory = emptyList())
+        }
+    } exercise {
+        actor.click(screen.getByText("Partner history"))
+    } verify {
+        screen.getByText("No saved spins yet.")
+    }
 
     @Test
     fun heatmapCellDescribesPairingsAgainstTheBaseline() = asyncSetup(object {
@@ -53,6 +122,7 @@ class PartyStatisticsTest {
             PartyStatistics(party, players, emptyList(), 3, null, savedSpinCount = 0)
         }
     } verify {
+        screen.queryByText("Partner history").assertIsEqualTo(null)
         val scorecard = screen.getByRole("group", RoleOptions(name = "Pairing distribution"))
         within(scorecard).getByText("0.0")
         within(scorecard).getByText("0 saved spins")

@@ -82,6 +82,11 @@ Statistics for a specific pair:
 ### Statistics Page (Separate Route)
 - **PlayerHeatmap** - D3-based heatmap of player pairing frequency
 - **Recent Pairing Line Chart** - Recharts line showing recent pairing history over time
+- **Partner history** (prerelease) - Active players by saved spin, newest first.
+  Each other member of the assigned group counts as a partner, including
+  former players. Count distinct IDs in the displayed window. Keep solo
+  assignments separate from missing entries. Color identifies people.
+  See [PartnerHistory](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/stats/PartnerHistory.kt).
 
 ## Interactive Features
 
@@ -114,7 +119,8 @@ Statistics for a specific pair:
 - `contributionOverviewPageQuery` - Recent contributions (limit 5)
 
 **Statistics Queries:**
-- `StatisticsPageQuery` - Pair statistics and pairing history
+- `StatisticsPageQuery` - Pair statistics and pairing history. Only prerelease
+  requests dates and group members alongside the party-wide saved spin IDs.
 - `partyMedianSpinDurationQuery` - Median time between rotations
 - `partySpinsUntilFullRotationQuery` - Spins needed for full rotation
 - `partyPairsRecentTimesPairedQuery` - Recent pairing frequency

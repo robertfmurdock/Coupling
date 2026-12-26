@@ -14,7 +14,10 @@ commitment. When direction changes, link back to the earlier entry.
 In response to CPL-28's proposed traffic-light scores, RoB said
 “we have to be careful about recommendations and judgement in this app, so reconsider the visualization with that and other documented philosophy in mind”.
 Apply the [collaboration metrics guidance](context/PERSONA.md#collaboration-metrics-and-team-agency)
-to the choice of observations as well as their labels.
+to the choice of observations as well as their labels. After seeing the
+Partner history proposal, RoB said “seems reasonable to me. lets get it in - as a new visualization only available as prerelease, its low risk ti get a look at it”.
+The [Statistics inventory](context/CONTRIBUTION_VISUALIZATIONS.md#statistics-page-separate-route)
+records the scope. Promotion remains open.
 
 ## 2026-12-25 — Fit Current Pairs inside the supplied frame
 
