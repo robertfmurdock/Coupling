@@ -93,11 +93,16 @@ the nonce from Vite metadata for its embedded document.
 
 ## Plan
 
-1. Verify blocked inline execution on the release Welcome document.
-2. **Enforce the shared policy.** Once representative flows pass, enable the
-   enforcing header through the same document path. Close real-service and
-   supported-browser gaps, explain necessary compatibility exceptions, and verify
-   deployed delivery after an authorized release.
+1. Verify successful Slack and Discord installation returns with authorized
+   test workspaces and check remaining supported browsers, especially Safari.
+   Confirm regional analytics delivery. GraphiQL sandbox isolation remains
+   a separate design decision.
+2. Once compatibility gaps are resolved, switch IndexRoute to enforcement
+   and update the packaged response contract in the same slice. Repeat the
+   authorized and unmarked script checks below with release assets.
+3. After an owner-authorized release, verify the delivered header, fresh
+   nonces, no-store and real integrations through the existing infrastructure.
+   Leave this card open until that evidence is available.
 
 Each implementation slice follows [AGENTS.md](../../AGENTS.md), including focused
 red–green–refactor and the full `./gradlew check` commit gate. No artificial red
@@ -155,6 +160,33 @@ inline assets. No worker is required by the observed Welcome flow.
 A repeat with the expanded report-only header under the same local Welcome
 conditions had no observed violations or pending requests. This does not
 prove enforcement or cover regional analytics endpoints.
+
+### Local enforcement experiment · 2026-12-26
+
+The outgoing policy remains report-only in both flag states. The packaged
+response test checks that no enforcing header accompanies it. Successful
+provider returns, regional analytics and Safari remain unverified, so the
+owner requested a smaller safe increment. Keep the cancellation scenarios.
+
+During the local experiment a Playwright case loaded Welcome and tested an
+inherited frame with one authorized control. The browser rejected both a
+parser-inserted unmarked script and an inline handler. Chrome allowed a
+script dynamically created by executing code under strict-dynamic. That
+case cannot establish rejection of unauthorized parser-inserted scripts.
+
+Local release assets in Chrome 159 covered Auth0, account, party, contribution
+views and cancellation returns for both flag settings. The local setting was
+restored. With prerelease enabled, a signed-in GraphiQL query succeeded and
+the pair assignments view received a socket frame. Temporary checks used
+the normal browser fixtures. Navigation from Incubating reached Discord
+and Slack. A provider telemetry warning failed the Slack browser-log check.
+Neither installation was approved. Browser runs also saw intermittent
+GraphQL and socket failures in party tests. The subsequent suite passed.
+
+Chrome 159 and Firefox 162 loaded Welcome and rejected unmarked script
+in inherited markup. Fresh visits used the same two-second cutoff with
+no pending requests or event cap. Firefox emitted two unclassified warnings.
+No Safari, regional analytics or deployed enforcement claim is made.
 
 ## Existing Evidence and Limits
 

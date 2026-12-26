@@ -41,6 +41,7 @@ test('each application document authorizes only its configuration and marked bui
         const response = await fetch(base + path)
         const html = await response.text()
         assert.equal(response.status, 200)
+        assert.equal(response.headers.has('content-security-policy'), false, 'application CSP must remain report-only')
         const policy = response.headers.get('content-security-policy-report-only')
         const [scripts, ...directives] = policy.split('; ')
         assert.deepEqual(directives, [

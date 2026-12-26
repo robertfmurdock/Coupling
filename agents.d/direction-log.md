@@ -9,6 +9,13 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-26 — Commit only push-ready increments
+
+After I recommended holding the CPL-52 enforcement commit, RoB said
+“ok please dont commit anythunt in the future that isnt safe to push. amend until this one is, or find a way to make incremental orogress safely”.
+The [contribution protocol](../AGENTS.md#contribution-protocol) applies this
+to every commit. Push and release authorization remain separate.
+
 ## 2026-12-25 — Reconsider isolation grades
 
 In response to CPL-28's proposed traffic-light scores, RoB said

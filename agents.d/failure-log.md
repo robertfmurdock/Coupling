@@ -14,6 +14,18 @@ Keep the incident here. Put any reusable rule in its
 [owning document](context/README.md#maintaining-guidance) and link back to
 the entry for context.
 
+## 2026-12-26 — Committed CSP enforcement with unresolved compatibility risks
+
+I committed enforcement after local checks passed despite missing Safari,
+regional analytics and successful provider return coverage. When RoB asked
+whether to push, I recommended holding the commit. The suite could only
+prove the flows it exercised. An immediate push could have blocked required
+resources for existing users. I amended the unpushed change to keep the
+[CPL-52 policy](work/CPL-52-WEB_CSP_HARDENING_FOLLOWUP.md#plan) report-only
+and added a response assertion against accidental enforcement. Applying the
+[push decision](../AGENTS.md#contribution-protocol) before committing would
+have kept this experiment out of the outgoing history.
+
 ## 2026-12-22 — Lost Gravatar on the team board
 
 [CPL-131](work_completed/CPL-131-current-pairs-widget.md) restricted portraits

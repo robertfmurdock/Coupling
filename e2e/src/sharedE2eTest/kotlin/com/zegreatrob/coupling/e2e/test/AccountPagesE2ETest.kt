@@ -11,6 +11,20 @@ private val signedInBrowser = asyncTestTemplate<E2eBrowser> { test ->
 
 class AccountPagesE2ETest {
     @Test
+    fun slackReturnWithoutAGrantShowsMissingParameters() = signedInBrowser {} exercise {
+        goTo("/integration/slack/callback?error=access_denied")
+        waitForText("Slack Install")
+        waitUntil(5_000) { evaluate(pageText).contains("code and state missing") }
+    } verify { }
+
+    @Test
+    fun discordReturnWithoutAGrantShowsCancellation() = signedInBrowser {} exercise {
+        goTo("/integration/discord/callback?error=access_denied")
+        waitForText("Discord Install")
+        waitUntil(5_000) { evaluate(pageText).contains("Discord installation was cancelled or is incomplete. Please start again.") }
+    } verify { }
+
+    @Test
     fun aboutPageWillRenderSuccessfully() = signedInBrowser {} exercise {
         goTo("/about")
         waitForText("About This App")
@@ -26,3 +40,5 @@ class AccountPagesE2ETest {
         email.assertIsEqualTo(PRIMARY_AUTHORIZED_USERNAME)
     }
 }
+
+private val pageText: () -> String = js("(function() { return document.body.innerText; })")

@@ -13,6 +13,10 @@ ones, answer this question in your review.
 **If this commit went live right now, what would change for existing users,
 and has that change been authorized?**
 
+Commit only changes you would recommend pushing immediately. If a known risk
+would make you advise holding the push, resolve it or deliver a smaller safe
+slice. Keep the risky part out of the commit even when local checks pass.
+
 Preserve existing behavior unless the change is intentional and authorized.
 Gate new user-visible UI changes behind `ENABLE_PRERELEASE_FEATURES`. Keep
 the current UI with the flag off. Incorporate owner feedback and remove
