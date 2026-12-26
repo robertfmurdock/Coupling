@@ -11,6 +11,16 @@ private val unauthenticatedBrowser = asyncTestTemplate<E2eBrowser> { test ->
 
 class WelcomeE2ETest {
     @Test
+    fun welcomeLoadsWithAuthorizedReleaseScripts() = unauthenticatedBrowser {
+        goTo("/welcome")
+    } exercise {
+        button("Come on in!").waitForVisible()
+        evaluate(releaseScriptsAuthorized)
+    } verify { authorized ->
+        authorized.assertIsEqualTo(true)
+    }
+
+    @Test
     fun whenTheEnterButtonIsPressedWillRedirectToAuth0() = unauthenticatedBrowser {
         goTo("/welcome")
         button("Come on in!").waitForVisible()
@@ -23,3 +33,15 @@ class WelcomeE2ETest {
         origin.assertIsEqualTo("https://zegreatrob.us.auth0.com")
     }
 }
+
+private val releaseScriptsAuthorized: () -> Boolean = js(
+    """(function() {
+        const nonce = document.querySelector('meta[property="csp-nonce"]').nonce;
+        return !!nonce && nonce !== '__CSP_NONCE__' &&
+            document.querySelector('script[type="importmap"]').nonce === nonce &&
+            document.querySelector('script[type="module"][src]').nonce === nonce &&
+            document.querySelector('script[src^="https://kit.fontawesome.com/"]').nonce === nonce &&
+            document.querySelector('script[src^="https://www.googletagmanager.com/"]').nonce === nonce &&
+            Array.from(document.querySelectorAll('script:not([src])')).every(script => script.nonce === nonce);
+    })""",
+)

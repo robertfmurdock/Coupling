@@ -15,6 +15,9 @@ import js.promise.catch
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotools.types.text.toNotBlankString
+import node.buffer.BufferEncoding
+import node.buffer.base64
+import node.crypto.randomBytes
 import web.http.fetch
 
 internal fun clientAssetRoot(html: String, clientUrl: String, sharedUrl: String?): String = if ("coupling-shared-assets" in html) {
@@ -43,6 +46,9 @@ val indexHtmlPromise
 fun Express.indexRoute(): Handler = { _, response, _ ->
     indexHtmlPromise.then { indexHtml ->
         val assetRoot = clientAssetRoot(indexHtml, Config.clientUrl, Config.clientAssetsUrl)
+        val nonce = randomBytes(24).toString(BufferEncoding.base64)
+        response.setHeader("Cache-Control", "no-store")
+        response.setHeader("Content-Security-Policy-Report-Only", "script-src 'nonce-$nonce' 'strict-dynamic'; base-uri 'none'; object-src 'none'")
         response.type("html")
         val indexStream = Readable.from(arrayOf(indexHtml))
 
@@ -51,14 +57,15 @@ fun Express.indexRoute(): Handler = { _, response, _ ->
         rewritingStream.on("startTag") { tag ->
 
             rewriteLinksToStaticResources(tag, assetRoot)
+            tag.attrs.firstOrNull { it.name == "nonce" && it.value == "__CSP_NONCE__" }?.value = nonce
 
             rewritingStream.emitStartTag(tag)
 
             if (tag.tagName == "title") {
-                replaceNextText = Config.appTitle
+                replaceNextText = Config.appTitle.replace("&", "&amp;").replace("<", "&lt;")
             }
             if (tag.tagName == "head") {
-                rewritingStream.emitRaw(injectVariablesForClient(assetRoot))
+                rewritingStream.emitRaw(injectVariablesForClient(assetRoot, nonce))
             }
         }
 
@@ -90,16 +97,18 @@ private fun rewriteLinksToStaticResources(tag: Tag, assetRoot: String) {
     }.toTypedArray()
 }
 
-private fun Express.injectVariablesForClient(assetRoot: String) = """<script>
+private fun Express.injectVariablesForClient(assetRoot: String, nonce: String) = """<script nonce="$nonce">
     window.prereleaseMode = ${Config.prereleaseMode};
-    window.auth0ClientId = "${Config.AUTH0_CLIENT_ID}";
-    window.auth0Domain = "${Config.AUTH0_DOMAIN}";
-    window.basename = "${Config.clientBasename}";
-    window.expressEnv = "$env";
-    window.webpackPublicPath = "$assetRoot/";
-    window.websocketHost = "${Config.websocketHost}/";
+    window.auth0ClientId = ${scriptString(Config.AUTH0_CLIENT_ID)};
+    window.auth0Domain = ${scriptString(Config.AUTH0_DOMAIN)};
+    window.basename = ${scriptString(Config.clientBasename)};
+    window.expressEnv = ${scriptString(env)};
+    window.webpackPublicPath = ${scriptString(assetRoot + "/")};
+    window.websocketHost = ${scriptString(Config.websocketHost + "/")};
     </script>
 """.trimIndent()
+
+private fun scriptString(value: String) = JSON.stringify(value).replace("<", "\\u003c")
 
 fun healthRoute(): Handler = { request, response, _ ->
     request.setUser(

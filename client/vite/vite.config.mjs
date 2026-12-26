@@ -134,6 +134,7 @@ export default defineConfig(async ({command, mode}) => {
     const {cdnSettings, cdnImportMap} = generateCdnInformation(isServing, env.VITE_CDN_JSON_PATH);
     return ({
         root: "kotlin",
+        html: {cspNonce: isServing ? undefined : "__CSP_NONCE__"},
         server: {
             port: 3000
         },

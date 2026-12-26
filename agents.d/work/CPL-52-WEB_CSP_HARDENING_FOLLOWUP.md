@@ -1,6 +1,6 @@
 # CPL-52 — Enforce a compatible content security policy
 
-**Work card protocol: 2**
+**Work card protocol: 4**
 
 ## Time
 
@@ -83,13 +83,18 @@ existing prerelease flag; test the features enabled by both flag states. Follow
 - After an authorized release, verify delivered headers and real integration
   behavior through existing infrastructure. No environment promotion sequence.
 
-## Safe Slice Sequence
+## Feature Flow
 
-1. **Authorize trusted application scripts.** Read the existing renderer tests and
-   source inventory; reuse the evidence below. Declare a small useful renderer
-   contract and failing scenarios before edits. Implement nonce/hash authorization
-   with its cross-layer changes and tests in existing suites. Resolve import-map,
-   configuration and caching requirements for that slice.
+A browser requests an application route. Express fetches the versioned Vite
+document, replaces build-time nonce attributes, injects escaped runtime
+configuration and serves uncached HTML with the matching report-only policy.
+The browser loads the module graph through the import map. The embedded
+GraphiQL document still needs to authorize its own scripts under that policy.
+
+## Plan
+
+1. Verify authenticated GraphiQL query execution and authorize its pinned
+   scripts and bootstrap under the inherited policy.
 2. **Tighten directives in useful increments.** Use actual application behavior
    and bounded browser evidence to select script, style, connect, frame, image,
    font, worker, object and document directives. Test required integrations and
@@ -102,6 +107,26 @@ existing prerelease flag; test the features enabled by both flag states. Follow
 Each implementation slice follows [AGENTS.md](../../AGENTS.md), including focused
 red–green–refactor and the full `./gradlew check` commit gate. No artificial red
 is required for documentation. Pushing, release and deployment need authorization.
+
+## Execution Log
+
+### Application scripts · 2026-12-26
+
+Vite marks release scripts, preloads and its nonce metadata before runtime
+values enter the document. Express substitutes only the designated nonce
+attributes and creates a separately authorized configuration script. This
+trusts the release artifact, including the existing Font Awesome and Tag
+Manager loaders and scripts they load under strict-dynamic. No CDN host
+grant was added. Caddy no longer adds a competing application policy.
+
+The packaged Express test covers flag-off responses, fresh nonces, no-store,
+an unmarked script, configuration escaping and shared asset rewriting.
+The local flag-on Welcome check used Chrome 159 with release assets.
+All 21 import map entries matched generated CDN URLs and parameters.
+Local HTTPS readback after proxy reload showed a single report-only policy.
+This was a markup and response check without a network capture. Pending
+requests, truncation and transitive coverage are unknown. No enforcement,
+deployed verification or external OAuth return is claimed.
 
 ## Existing Evidence and Limits
 

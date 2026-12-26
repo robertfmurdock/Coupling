@@ -178,16 +178,16 @@ tasks {
         dependsOn(serverAssemble)
     }
 
-    val testCurrentPairsPage = register<NodeExec>("testCurrentPairsPage") {
+    val testPackagedPages = register<NodeExec>("testPackagedPages") {
         group = "verification"
-        description = "Checks pinned widget delivery through the packaged Express application"
+        description = "Checks application and pinned widget delivery through the packaged Express application"
         setup(project)
-        val test = layout.projectDirectory.file("src/packedTest/js/current-pairs.test.mjs")
+        val tests = layout.projectDirectory.dir("src/packedTest/js")
         inputs.files(copyServerExecutable, copyServerIcons, copyServerViews)
-        inputs.files(test, layout.projectDirectory.file("deploy/config.local.json"))
-        arguments.set(listOf("--test", test.asFile.absolutePath))
+        inputs.files(tests, layout.projectDirectory.file("deploy/config.local.json"))
+        arguments.set(listOf("--test", tests.asFile.absolutePath + "/*.test.mjs"))
     }
-    check { dependsOn(testCurrentPairsPage) }
+    check { dependsOn(testPackagedPages) }
 
     register("start") {
         group = "application"
