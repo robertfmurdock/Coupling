@@ -1,4 +1,5 @@
-# CPL-28 — Add Player Isolation Risk Matrix Visualization
+# CPL-28 — Explore partner history by player
+
 **Work card protocol: 4**
 
 ## Time
@@ -16,122 +17,46 @@ See the [timing evidence](../research/work-card-timing-retrospective.md); the
 available intervals are not calibrated forecasts.
 
 ## Goal
-Create a scatter plot or bubble chart identifying players at risk of knowledge silos based on their pairing patterns. Helps coaches prioritize who needs pairing attention.
 
-## User Value
-Tech leads can:
-- Immediately see which players need pairing attention
-- Prioritize who to pair next based on isolation risk
-- Balance technical specialists who legitimately pair less
-- Track impact of deliberate rotation interventions
+Help a team answer “Who was assigned together, and in what order?” A player
+might spend three spins with one partner and then three with another, or
+alternate between the two. Pair totals alone cannot show the difference.
 
-## Design Specification
+## Feature Flow
 
-**Visualization Type:** Scatter plot with bubbles  
-**Library:** Nivo `@nivo/scatterplot`
+Statistics already shows pair counts, spins since a pair last appeared and
+a recent-count chart. Its party-level `pairingSetList` currently requests
+only spin IDs. The History page reads the saved groups. Those groups can
+identify partners, solo assignments and players missing from a spin.
+Contribution records independently describe recorded participation.
 
-**Axes:**
-- X-axis: Number of unique pair partners (in selected window)
-- Y-axis: Spins since last rotation (time since pairing with someone new)
-- Bubble size: Total contributions in period (larger = more active)
-- Color: Risk score (green = healthy, yellow = watch, red = isolated)
+## Plan
 
-**Risk Score Calculation:**
-```kotlin
-Risk Score = (1 / unique_partners) * spins_since_last_new_pair * (1 / total_contributions_ratio)
-// Higher score = higher isolation risk
-```
+Review a proposed **Partner history** view on Statistics. Keep the current
+page with prerelease features off. With them on, let the team inspect a
+window of saved spins in order. Use current players as rows in roster order.
+Count distinct partners by ID across the displayed spins. Keep each name
+visible in its spin, including former partners and every other member of a
+group. Distinguish a solo assignment from no entry. Leave the reason unknown.
 
-**Color Thresholds:**
-- Green (healthy): Risk < 0.3, or >5 unique partners
-- Yellow (watch): Risk 0.3-0.7
-- Red (isolated): Risk > 0.7, or <2 unique partners
+Example with the newest saved spin first
 
-**Data Requirements:**
-- Source: `PlayerPair.spinsSinceLastPaired` + `Contribution.participantEmails`
-- Aggregate per player:
-  - Count unique pair partners in window
-  - Max spins since last new partner
-  - Total contributions count
+| Player | Distinct partners | Spin 4 | Spin 3 | Spin 2 | Spin 1 |
+| --- | ---: | --- | --- | --- | --- |
+| Alex | 2 | Blair | Blair | Casey | Solo |
+| Blair | 1 | Alex | Alex | Solo | No entry |
+| Casey | 1 | Solo | No entry | Alex | Solo |
 
-**Interaction:**
-- Hover: Show player name, stats breakdown, risk score
-- Click: Navigate to player's pairing history detail
-- Optional: Add quadrant lines (e.g., <3 unique partners = risk zone)
+Check repeated partners, duplicate names, short and empty histories, and
+lineup changes. Review the page with long names, keyboard navigation and
+horizontal scrolling at 1280×900 and 390×844.
 
-**Styling:**
-- 600x600px container with white background
-- Color-coded bubbles with player initials/avatars
-- Legend explaining color coding
+## Execution Log
 
-## Technical Implementation
-
-### Files to Create
-1. `client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/contribution/PlayerIsolationRiskMatrix.kt`
-2. `libraries/action/src/commonMain/kotlin/com/zegreatrob/coupling/action/stats/IsolationRisk.kt` - Risk calculation logic
-
-### Files to Modify
-1. `client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/stats/PairFrequencyControls.kt`
-   - Add `PlayerIsolationRisk` to `Visualization` enum
-
-2. `client/src/jsMain/kotlin/com/zegreatrob/coupling/client/contribution/ContributionVisualization.kt`
-   - Add `when` branch for `PlayerIsolationRisk`
-   - May need to query player-level aggregated data
-
-### Data Aggregation
-```kotlin
-data class PlayerIsolationMetrics(
-    val player: Player,
-    val uniquePartners: Int,
-    val spinsSinceLastNewPartner: Int,
-    val totalContributions: Int,
-    val riskScore: Float
-)
-
-fun calculatePlayerIsolation(
-    players: List<Player>,
-    contributions: List<Contribution>,
-    pairingHistory: List<PairingSet>,
-    window: Duration
-): List<PlayerIsolationMetrics> {
-    // For each player:
-    // - Count unique partners from pairingHistory in window
-    // - Find most recent pairing with a new partner, calculate spins since
-    // - Count contributions by participantEmails in window
-    // - Calculate risk score
-}
-```
-
-### Risk Score Formula
-```kotlin
-fun calculateRiskScore(
-    uniquePartners: Int,
-    spinsSinceLastNewPartner: Int,
-    contributionsRatio: Float // player contributions / avg team contributions
-): Float {
-    val diversityFactor = if (uniquePartners == 0) 1.0f else 1.0f / uniquePartners
-    val recencyFactor = spinsSinceLastNewPartner.toFloat()
-    val activityFactor = if (contributionsRatio == 0f) 1.0f else 1.0f / contributionsRatio
-    
-    return diversityFactor * recencyFactor * activityFactor
-}
-```
-
-## Constraints
-- Requires both contribution and pairing history data
-- May need to extend GraphQL query to include player-level aggregations
-- Should handle edge cases: new players, players on PTO, specialists
-
-## Validation
-- Generate fake data with:
-  - Balanced player (green)
-  - Isolated player (red)
-  - New player (edge case)
-- Verify risk score calculation matches expectations
-- Test bubble sizing relative to contribution volume
-- Confirm color coding thresholds work visually
-- Run `./gradlew :client:check` and `./gradlew :libraries:action:check`
-
-## Open Questions
-- Should PTO/vacation players be filtered out or marked differently?
-- Should specialists (e.g., only pairs with 1-2 people on specific work) have adjusted thresholds?
+- 2026-12-25 — RoB asked to reconsider judgment and recommendations under
+  the [collaboration metrics guidance](../context/PERSONA.md#collaboration-metrics-and-team-agency).
+  The original score rises with every spin after everyone has paired with
+  everyone. Its activity factor also changes when attribution changes, even
+  for identical assignments. Neither effect establishes knowledge isolation.
+  The proposed sequence replaces the score, risk colors, contribution sizing
+  and intervention ranking. Repeats and gaps remain open to interpretation.

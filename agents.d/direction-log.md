@@ -9,6 +9,13 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-25 — Reconsider isolation grades
+
+In response to CPL-28's proposed traffic-light scores, RoB said
+“we have to be careful about recommendations and judgement in this app, so reconsider the visualization with that and other documented philosophy in mind”.
+Apply the [collaboration metrics guidance](context/PERSONA.md#collaboration-metrics-and-team-agency)
+to the choice of observations as well as their labels.
+
 ## 2026-12-25 — Fit Current Pairs inside the supplied frame
 
 After reviewing the laptop layout, RoB said “no scrolling, recommendation looks reasonable, cards should probably be different sizes based on the grid size available”
