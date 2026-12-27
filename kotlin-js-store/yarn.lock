@@ -571,26 +571,26 @@
   resolved "https://registry.yarnpkg.com/@colors/colors/-/colors-1.5.0.tgz#bb504579c1cae923e6576a4f5da43d25f97bdbd9"
   integrity sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==
 
-"@continuous-excellence/ze-great-dashboard-aws@0.48.3":
-  version "0.48.3"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.48.3.tgz#2b433d2675265f832c4cef4dd0e87f3704c85d7a"
-  integrity sha512-Otgz2ToYmPwoo+E789nsdT+AlK0yGunuNOCU/BQhWc7gj/RQKha4zl/8I1LTJ8/t34oFLl4HXUBICGDCaGatpw==
+"@continuous-excellence/ze-great-dashboard-aws@0.48.6":
+  version "0.48.6"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.48.6.tgz#d480ebf38ed59a4059082ff2fca981a365fbb134"
+  integrity sha512-j4brYvIKv0bzE0AByS1ZHLonsj4zcq0ze4IS7KgIak/OZujd81KLK4Bj4kKlBtwA7MwlJ3roOQOeKogmrh3efQ==
   dependencies:
     fflate "^0.8.4"
     yaml "^2.9.1"
     zod "^4.6.7"
 
-"@continuous-excellence/ze-great-dashboard-client@0.48.3":
-  version "0.48.3"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.48.3.tgz#4bd1c0ea585b4b80857b3541469123fb93d50a83"
-  integrity sha512-/pW78x/691cEGNNU9R9MBzQAuwANqpnJA3yVvquVUvExl1mpGjeqFqniGbASw6TYJTVeCgMmazzRs0PywXGY7w==
+"@continuous-excellence/ze-great-dashboard-client@0.48.6":
+  version "0.48.6"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.48.6.tgz#05254d9138d602d3bea56e43699434ac549efea7"
+  integrity sha512-cUBxZANR/1GHlRrP7+0VVH/RYWBNYb14BIvsb2IOCL9Wm86MansFgkHNo49S/S8CEOiZdMQJKcnz0FfqBXv4dw==
 
-"@continuous-excellence/ze-great-dashboard-tools@0.48.3":
-  version "0.48.3"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.48.3.tgz#4346ec67ceb6fa20fecb607d3c089bfab908f3c1"
-  integrity sha512-P/b/0jJEHJ+P17UutTnvsHos3Ku+SgCInyV48dlSmoYow/9irq4QA037bG5VNh6icYqA1coquSaPNNXV9+b4Fg==
+"@continuous-excellence/ze-great-dashboard-tools@0.48.6":
+  version "0.48.6"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.48.6.tgz#19f1ae2428b413ea420d4e6dd6544f3f58721212"
+  integrity sha512-aqfCzoyVceXk0d8Cts9jjtPvf6tpPjGFzAQcSMIlGWWuPbzZHDn+ZA6F8y85O+/C21a7WAMcg5Mcig6E/DjVYA==
   dependencies:
-    "@continuous-excellence/ze-great-dashboard-client" "0.48.3"
+    "@continuous-excellence/ze-great-dashboard-client" "0.48.6"
 
 "@csstools/color-helpers@^6.1.3":
   version "6.1.3"
@@ -3346,9 +3346,9 @@
     tslib "^2.6.3"
 
 "@whatwg-node/node-fetch@^0.9.1":
-  version "0.9.6"
-  resolved "https://registry.yarnpkg.com/@whatwg-node/node-fetch/-/node-fetch-0.9.6.tgz#a01510911dbac1189ffcb2df318cd5ac132cb530"
-  integrity sha512-iKhzfaG8rzl3ptFMe/VNXlZ3pejdV6NtdmLHf9E8920uYNZ9wW3DqWucnLHf6TuUFDV7x/H9RMjxACeJFlwcig==
+  version "0.9.7"
+  resolved "https://registry.yarnpkg.com/@whatwg-node/node-fetch/-/node-fetch-0.9.7.tgz#b7ff0c6cd037198666643eee5a042fe223d17466"
+  integrity sha512-+l1z5ct4z28m3YItFExH14ybzZRNDKW2rr1MieczHzXlWRoQ3JqojffhW//AuFchMv9ZgytPK2TESAwULovYlA==
   dependencies:
     "@fastify/busboy" "^3.2.3"
     "@whatwg-node/disposablestack" "^0.1.0"
@@ -7397,9 +7397,9 @@ minimatch@^10.0.0, minimatch@^10.2.2:
     brace-expansion "^5.0.8"
 
 minimatch@^11.0.0, minimatch@^11.0.1, minimatch@^11.0.2, minimatch@^11.0.8:
-  version "11.0.27"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.27.tgz#c7c1fc72b56474127b5fb64683ef9ec6e4777c13"
-  integrity sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==
+  version "11.0.28"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.28.tgz#397c2aa5f717d6be0d8b19a5e2b774178ee67845"
+  integrity sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==
   dependencies:
     "@isaacs/nonrecursive-glob-match" "^1.1.13"
     brace-expansion "^5.1.6"
@@ -7708,9 +7708,9 @@ nth-check@^2.0.1:
     boolbase "^1.0.0"
 
 nunjucks@^3.2.4:
-  version "3.2.4"
-  resolved "https://registry.yarnpkg.com/nunjucks/-/nunjucks-3.2.4.tgz#f0878eef528ce7b0aa35d67cc6898635fd74649e"
-  integrity sha512-26XRV6BhkgK0VOxfbU5cQI+ICFUtMLixv1noZn1tGU38kQH5A5nmmbk/O45xdyBhD1esk47nKrY0mvQpZIhRjQ==
+  version "3.2.5"
+  resolved "https://registry.yarnpkg.com/nunjucks/-/nunjucks-3.2.5.tgz#7c6a6193181e53d7a00f6785f9e7be5a26d84bc4"
+  integrity sha512-VdLtjCagwDbB+oefi2YJr66sEwMsYIsamnNivhg2W7ZsIYh2K4XHe/Og7RFJDORvZ7p6fZMuJ0XEz1hD8CwwMw==
   dependencies:
     a-sync-waterfall "^1.0.0"
     asap "^2.0.3"
@@ -8756,9 +8756,9 @@ safe-regex2@^5.0.0:
   integrity sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==
 
 sax@>=0.6.0:
-  version "2.0.0"
-  resolved "https://registry.yarnpkg.com/sax/-/sax-2.0.0.tgz#a5bc6ca34613511262432020da47fcd6b15c494c"
-  integrity sha512-/uNnF3CshqWeVUk22AKAqN8GSYZL0zUX8dO1IB3GaR+cBHQjCMf41GoQWXX0HIKvUK4AxLhcsY6EYxOVxSzIfg==
+  version "2.0.1"
+  resolved "https://registry.yarnpkg.com/sax/-/sax-2.0.1.tgz#cf63b8e0074fedc0384294da399e7f7ee1ae5adf"
+  integrity sha512-3EGFTcmUfMSr5kv7XkRjsSAGgSza416ZQltLa777RtdT3vQeOO9FIisJzqe/u9dE3/MgFUg9uG5j7T+rHnJrvA==
 
 saxes@^6.0.0:
   version "6.0.0"
@@ -9042,10 +9042,10 @@ socks@^2.8.3:
     ip-address "^10.1.1"
     smart-buffer "^4.2.0"
 
-sonda@^0.14.0:
-  version "0.14.0"
-  resolved "https://registry.yarnpkg.com/sonda/-/sonda-0.14.0.tgz#66101003afd04e10cee4e44a18809ea877f753f1"
-  integrity sha512-NAneRzAkk8KTW1G/Z8n3kUIUjZ8u6B1yRGq1onkD+D93CSOq/aTRVkHHutD/9R6M72Jei3AIpCbkSr8tjzZVdw==
+sonda@^0.15.0:
+  version "0.15.0"
+  resolved "https://registry.yarnpkg.com/sonda/-/sonda-0.15.0.tgz#b1d940d0033bafbadf54a47cff3902c0b2e98afa"
+  integrity sha512-z6jRDX19hk5iE11IT6qSsBN4m0Q6hhVV1hvfImFyTd6KUDyKxP7oI2qeMSDgV0PgYhsOyc69jedCpGsNm+Wxuw==
   dependencies:
     "@jridgewell/remapping" "^2.3.5"
     tiny-open "^1.3.0"
@@ -9848,7 +9848,7 @@ vite-plugin-html@^3.2.2:
     node-html-parser "^5.3.3"
     pathe "^0.2.0"
 
-vite@^8.4.1:
+vite@^8.4.6:
   version "8.4.6"
   resolved "https://registry.yarnpkg.com/vite/-/vite-8.4.6.tgz#c4de148df623ffc5f6a3a269963b7a68d62be6f2"
   integrity sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw==
