@@ -232,10 +232,10 @@ tasks {
     }
 
     named<KotlinJsIrLink>("compileTestDevelopmentExecutableKotlinJs") {
-        // TODO(KT-92360): Kotlin 2.5.0 crashes on VOID at startup in Webpack with per-file output.
+        // KFC patches VOID in per-file output. BigInt avoids the boxed Long cycle during Number initialization in Webpack.
         // https://youtrack.jetbrains.com/issue/KT-92360
-        // Remove this test-only flag when :client:jsBrowserTest --rerun passes without it. Keep Vite per-file.
-        compilerOptions.freeCompilerArgs.add("-Xir-per-module")
+        // TODO(KT-92360): Remove this test-only flag when :client:jsBrowserTest --rerun passes without it.
+        compilerOptions.freeCompilerArgs.add("-Xes-long-as-bigint")
         dependsOn(lookupCdnUrls)
     }
     compileProductionExecutableKotlinJs {}
