@@ -218,6 +218,8 @@ test('two builds share players and refresh only the changed contribution', {time
     const blocked = await denied.evaluate(() => window.blockedPortraits)
     assert.ok(blocked.some(url => url.startsWith('https://www.gravatar.com')),
         'the other panel must not inherit image approval through the shared roster')
+    const portraitWidths = () => portraits.evaluateAll(images => images.map(image => Math.round(image.getBoundingClientRect().width)))
+    assert.deepEqual(await portraitWidths(), [30, 30])
     const dimensions = await cards.evaluateAll(elements => elements.map(card => [card.offsetWidth, card.offsetHeight]))
     assert.deepEqual(dimensions[0], dimensions[1])
     await capture(page.locator('#panel-build'), 'after-1280')
@@ -242,6 +244,7 @@ test('two builds share players and refresh only the changed contribution', {time
     assert.deepEqual(await cards.locator('[data-card-label]').allTextContents(), ['Ada'])
     await first.getByRole('listitem', {name: 'Co-author, Lee'}).waitFor()
     assert.deepEqual(calls.slice(3), [lookup(next), lookup(missing), shared])
+    assert.deepEqual(await portraitWidths(), [30])
     await capture(page.locator('#panel-build'), 'fallback')
     await page.setViewportSize(viewports[1])
     await capture(page.locator('#panel-build'), 'after-390')

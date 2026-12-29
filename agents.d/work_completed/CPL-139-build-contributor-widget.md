@@ -27,6 +27,11 @@ overlapping agent work and review. Discovery and unattended waits make
 that range uncertain. Reusing report identity mapping and the existing
 widget harness saved most of the estimated implementation time.
 
+**Size revision:** 2026-12-29 around 16:50–16:54 EST, about four
+additional elapsed minutes and a few focused minutes by session activity.
+Total elapsed about two hours including the gap after initial closeout.
+Combined focused effort roughly 40–60 minutes.
+
 ## Visual evidence
 
 [Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
@@ -123,6 +128,12 @@ showed a broken image. The widget now keeps the name and role on image
 failure. Only the synthetic build grant opts in. The narrow host retains
 build status and reports insufficient space.
 
+2026-12-29 — Reopened at about 16:50 EST at RoB’s request to match
+the smaller player cards on the contribution list. The browser measured
+68px portraits before the change. The widget now uses size 30, as in
+[ContributionCardHeader](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/contribution/ContributionCardHeader.kt).
+The role label keeps its own font size and the credits wrap naturally.
+
 ## Closeout review
 
 With preview off, the [native fixture](../../client/widget/contributors.test.mjs)
@@ -142,8 +153,9 @@ live configuration, publication or credential changes are included.
 - **Client.** The [entry](../../client/src/jsMain/javascript/contributors.mjs)
   mounts [ContributorsWidget](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/ContributorsWidget.kt).
   It watches the roster, requests IDs once and unsubscribes on unmount.
-  It reuses PlayerCard and the [scale calculation](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/DashboardCardScale.kt)
-  extracted from Current Pairs. [BuildCreditsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/BuildCreditsTest.kt)
+  It reuses PlayerCard. Only Current Pairs uses the [scale calculation](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/DashboardCardScale.kt)
+  after the size revision. The host test measures the rendered portrait
+  width for both contribution and reported credits. [BuildCreditsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/BuildCreditsTest.kt)
   distinguishes two Sams by ID, keeps unknown participants unnamed in
   partial matches and checks unique names, repeats and missing authors.
 - **SDK and GraphQL.** [Apollo operations](../../client/src/commonMain/graphql/queries.graphql)
@@ -172,5 +184,7 @@ I would keep the shared roster and independent lookups. The two-panel
 trial caught a real distinction between sharing data and sharing image
 permission. I should have tried the complete manifest in the host first.
 The local package gives operators a way to review exactly what they would
-serve. The next decision for adoption is where to host it and which
+serve. The compact version trades smaller printed names for
+more room for contributors. Role labels keep their original size.
+The next decision for adoption is where to host it and which
 portrait providers the board’s viewers can trust.

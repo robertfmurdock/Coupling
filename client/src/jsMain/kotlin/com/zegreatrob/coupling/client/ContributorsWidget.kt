@@ -61,7 +61,6 @@ fun mountContributors(
     CouplingImages.images = CouplingImages.images.copy(overlayPng = overlay)
     val root = createRoot(container)
     val widget = ContributorsWidget.create {
-        panel = container
         partyId = PartyId(resource)
         transfer = data
         cannon = ActionCannon(DashboardQueryDispatcher(request))
@@ -75,7 +74,6 @@ fun mountContributors(
 }
 
 external interface ContributorsWidgetProps : Props {
-    var panel: HTMLElement
     var partyId: PartyId
     var transfer: BuildTransfer
     var cannon: ActionCannon<GqlQuery.Dispatcher>
@@ -110,7 +108,6 @@ private val ContributorsWidget by nfc<ContributorsWidgetProps> { props ->
         }
     }
     val credits = buildCredits(transfer.author, transfer.coAuthors.orEmpty().toList(), roster, ids)
-    useCardScale(props.panel, List(credits.size) { 96 })
     ul {
         className = ClassName("build-credits")
         role = AriaRole.list
@@ -135,7 +132,7 @@ private val ContributorCredit by nfc<ContributorCreditProps> { props ->
             +credit.name
         } else {
             onError = { failedPortrait = player }
-            PlayerCard(player, size = 68)
+            PlayerCard(player, size = 30)
         }
     }
 }
