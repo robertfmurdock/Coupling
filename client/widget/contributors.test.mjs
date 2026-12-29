@@ -84,21 +84,14 @@ async function buildBoard(resources, preview, service) {
     build.refresh = '3s'
     assert.equal(build.detail_widget.request.manifest, manifest)
     if (!preview) delete build.detail_widget
-    else {
-        // Dashboard #135: 0.51.0 allows the transfer only without an image grant.
-        // Keep the packaged manifest intact and exercise its renderer separately.
-        const request = build.detail_widget.request
-        const {images, ...transferOnly} = JSON.parse(manifest)
-        assert.ok(images.origins.includes(new URL(root).origin))
-        request.manifest = JSON.stringify(transferOnly)
-        request.integrity = pin(request.manifest)
-        if (service.namesOnly) build.detail_widget.transfer = ['author', 'coAuthors']
-    }
+    else if (service.namesOnly) build.detail_widget.transfer = ['author', 'coAuthors']
     if (!service.namesOnly) panels.push({...build, id: 'release', label: 'Release', pipeline: 'release.yml', position: {...build.position, x: 6}})
     const host = await serveDashboard(resources, {
         board: {sources, boards}, prerelease: preview, viewerApproval: preview ? 'public' : undefined,
         grants: preview ? panels.map(({id, pipeline}) => ({
-            ...grant, panel: id, integrity: build.detail_widget.request.integrity,
+            ...grant, panel: id,
+            // Approve the synthetic build fixture alone, even when another panel shares its roster.
+            ...(id === 'build' ? {images_integrity: grant.integrity} : {}),
             transfer: {...grant.transfer, pipeline, projection: build.detail_widget.transfer},
         })) : undefined,
         bearers: preview ? {coupling: 'synthetic'} : undefined,
@@ -109,6 +102,12 @@ async function buildBoard(resources, preview, service) {
         return Response.json({jobs: []})
     })
     const page = await widgetPage(resources)
+    await page.addInitScript(() => {
+        window.blockedPortraits = []
+        document.addEventListener('securitypolicyviolation', event => {
+            if (event.effectiveDirective === 'img-src') window.blockedPortraits.push(event.blockedURI)
+        })
+    })
     await page.clock.install()
     await page.goto(host)
     return page
@@ -132,7 +131,7 @@ const roster = ['Ada', 'Lee', 'Alexandria Montgomery', 'Kai'].map((name, i) => (
     badge: 'Default', callSignAdjective: '', callSignNoun: '', unvalidatedEmails: [],
 }))
 
-test('the packaged module loads saved and Gravatar portraits and cleans up its shared read', async () => {
+test('unmounting the packaged module stops the shared roster subscription', async () => {
     await using resources = new AsyncDisposableStack()
     const page = await widgetPage(resources)
     const imports = Object.fromEntries(widget.imports.filter(file => file.name).map(file => [file.name, file.url]))
@@ -157,16 +156,6 @@ test('the packaged module loads saved and Gravatar portraits and cleans up its s
     }, {url: widget.url, roster, resource: grant.resource, headSha: firstSha})
     const cards = page.locator('[data-player-id]')
     await page.getByRole('listitem', {name: 'Contributor, Kai'}).waitFor()
-    const portraits = cards.locator('img')
-    assert.equal(await portraits.count(), 2)
-    await portraits.evaluateAll(images => Promise.all(images.map(image => image.decode())))
-    assert.deepEqual(await portraits.evaluateAll(images => images.map(img => new URL(img.src).hostname)),
-        ['www.gravatar.com', 'avatars.githubusercontent.com'])
-    await cards.first().evaluate(async card => {
-        const overlay = new Image()
-        overlay.src = getComputedStyle(card).backgroundImage.slice(5, -2)
-        await overlay.decode()
-    })
     await capture(page, 'standalone')
     await page.evaluate(() => window.unmount())
     await page.waitForFunction(() => window.stopped)
@@ -207,15 +196,32 @@ test('two builds share players and refresh only the changed contribution', {time
     await Promise.all([first, second].map(frame => frame.getByRole('listitem', {name: 'Author, Ada'}).waitFor()))
     players.resolve()
     await first.getByText('Alexandria Montgomery').waitFor()
-    await second.locator('[data-player-id="p1"]').waitFor()
+    const denied = second.getByRole('listitem', {name: 'Contributor, Lee'})
+    await denied.waitFor()
     const lookup = hash => ['DashboardContributors', grant.resource, hash]
     const shared = ['DashboardRoster', grant.resource, undefined]
     assert.deepEqual(calls.slice().sort(), [shared, lookup(firstSha), lookup(secondSha)].sort())
     const cards = first.locator('[data-player-id]')
     assert.deepEqual(await cards.locator('[data-card-label]').allTextContents(), ['Alexandria Montgomery', 'Kai'])
+    const portraits = cards.locator('img')
+    assert.equal(await portraits.count(), 2)
+    await portraits.evaluateAll(images => Promise.all(images.map(image => image.decode())))
+    assert.deepEqual(await portraits.evaluateAll(images => images.map(img => new URL(img.src).hostname)),
+        ['www.gravatar.com', 'avatars.githubusercontent.com'])
+    await cards.first().evaluate(async card => {
+        const overlay = new Image()
+        overlay.src = getComputedStyle(card).backgroundImage.slice(5, -2)
+        await overlay.decode()
+    })
+    await denied.locator('img').waitFor({state: 'detached'})
+    assert.match(await denied.innerText(), /Lee/)
+    const blocked = await denied.evaluate(() => window.blockedPortraits)
+    assert.ok(blocked.some(url => url.startsWith('https://www.gravatar.com')),
+        'the other panel must not inherit image approval through the shared roster')
     const dimensions = await cards.evaluateAll(elements => elements.map(card => [card.offsetWidth, card.offsetHeight]))
     assert.deepEqual(dimensions[0], dimensions[1])
     await capture(page.locator('#panel-build'), 'after-1280')
+    await capture(page.locator('#panel-release'), 'denied-1280')
     const forCommit = (request, hash) =>
         request.url().endsWith('/api/widget/team/build') && request.postData()?.includes(hash)
     const pending = page.waitForRequest(request => forCommit(request, next))

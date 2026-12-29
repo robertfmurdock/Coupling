@@ -23,7 +23,7 @@ map to individual commits.
 
 [Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
 and the [standalone renderer](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198843261)
-use synthetic data. Keep the issue open for portrait captures in Dashboard.
+use synthetic data. See [the issue](https://github.com/robertfmurdock/Coupling/issues/3560) for integrated captures.
 
 ## Feature Flow
 
@@ -48,7 +48,7 @@ who contributed to each build’s own head commit.
    Keep names readable while waiting for players or when a match fails.
    Never expose participant emails on the board.
 
-The [opt-in package](../../client/widget/README.md#build-contributors-preview-pending-dashboard-image-support)
+The [opt-in package](../../client/widget/README.md#build-contributors-preview)
 depends on Dashboard’s `ENABLE_PRERELEASE_FEATURES` gate and an explicit
 board selection and grants. With preview off the native build remains.
 Coupling does not activate the module or change the team board. Live
@@ -56,16 +56,7 @@ adoption and promotion are outside this card.
 
 ## Plan
 
-1. Resume when [Dashboard #135](https://github.com/robertfmurdock/ze-great-dashboard/issues/135)
-   supports approved image origins on transfers. Adapt the grant example
-   to the released contract. Keep regular PlayerCard portraits.
-2. Replace the test-only image-free manifest in
-   [the build fixture](../../client/widget/contributors.test.mjs)
-   with the full package and reviewed fixture image approval. Run
-   `./gradlew :client:testCurrentPairsWidget`. Check portrait and overlay
-   decoding in the real frame, denied images, long names, status visibility
-   and constrained layouts. Keep the shared-read and replacement checks.
-3. Capture the integrated result and finish the closeout review.
+Publish integrated captures and complete the whole-change review.
 
 ## Execution Log
 
@@ -114,3 +105,10 @@ Vite now treats the re-export as side-effect free, and the package test
 checks the emitted scripts for unintended imports. The standalone fixture
 decoded both portrait paths and the overlay, then verified unsubscribe.
 This local evidence does not resolve the Dashboard restriction.
+
+2026-12-29 — Dashboard 0.52.0 resolves [#135](https://github.com/robertfmurdock/ze-great-dashboard/issues/135).
+The full package rendered both portrait paths and the overlay in a build.
+An adjacent panel sharing the roster lacked image approval and initially
+showed a broken image. The widget now keeps the name and role on image
+failure. Only the synthetic build grant opts in. The narrow host retains
+build status and reports insufficient space.

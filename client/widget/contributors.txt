@@ -16,6 +16,7 @@ Optional portraits contact the approved image hosts directly. They see
 viewer IP, timing and image paths which may include a saved URL, a name,
 an email hash or a raw email address. Gravatar may receive fallback URLs.
 The module host serves shared artwork. Any approved image origin, including
-other tenants there, could receive the full response through image URLs.
+other tenants there, could receive commit data and full service replies
+through image URLs.
 Review redirects. Revoke grants and the secret and reload boards to stop
 access. Revocation cannot remove previously received data.

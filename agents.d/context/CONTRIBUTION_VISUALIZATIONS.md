@@ -90,7 +90,7 @@ Statistics for a specific pair:
 
 ### Dashboard build panels
 
-The [contributor module](../../client/widget/README.md#build-contributors-preview-pending-dashboard-image-support)
+The [contributor module](../../client/widget/README.md#build-contributors-preview)
 matches the displayed SHA to the last commit of a contribution. The people
 credited can span multiple commits. When no recorded players resolve, use
 the reported author and co-authors. Only unique display names get fallback

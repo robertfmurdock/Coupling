@@ -103,7 +103,7 @@ together and use a production party ID and dedicated read-only secret.
    Enable prerelease features on the dashboard. Remove obsolete grants on
    upgrades. Revoke the dedicated secret when retiring the panel.
 
-## Build contributors (preview, pending Dashboard image support)
+## Build contributors (preview)
 
 Run `./gradlew :client:packageContributorsWidget` to produce
 `client/build/widgets/contributors/`. The module displays player cards
@@ -111,22 +111,17 @@ for a build's head commit. No current board selects it. Client releases
 can include the shared code chunks, but they do not publish this package
 or grant access to Coupling.
 
-**Dashboard 0.51.0 rejects this package's image declaration on a build
-transfer.** Wait for [Dashboard #135](https://github.com/robertfmurdock/ze-great-dashboard/issues/135)
-before configuring a board. Removing the declaration leaves broken portraits.
-The dashboard's `ENABLE_PRERELEASE_FEATURES` flag gates build widgets.
-Keep the native panel when it is off.
+Use Dashboard 0.52.0 or later. The dashboard's `ENABLE_PRERELEASE_FEATURES`
+flag gates build widgets. Keep the native panel when it is off.
 
 ### Verify locally
 
-`./gradlew :client:testCurrentPairsWidget` also exercises the contributor
-module. The Dashboard Tools fixture uses a separate image-free manifest
-with synthetic replies to check shared reads, changed commits and fallback.
-The standalone Chromium fixture uses the packaged module and local image
-files to check Gravatar, a saved image and the overlay. See
-`client/build/reports/contributors/`. Neither test proves image approval
-inside a build panel. Repeat the hosted-frame test with the full manifest
-before adoption.
+`./gradlew :client:testCurrentPairsWidget` exercises the packaged manifest
+in Dashboard Tools with synthetic data. Two builds share a roster while
+only one has image approval. The fixture checks portrait and overlay
+decoding, readable names when blocked, changed commits and fallback.
+See `client/build/reports/contributors/`. Verify the actual hosting
+headers and redirects separately before adoption.
 
 ### Prepare a review
 
@@ -141,9 +136,11 @@ before adoption.
   blocked. Use a dedicated read-only Party Secret on a restricted board.
   Supply the credential through Dashboard on the server.
 - Match the board, panel, workflow, source, party resource, endpoint and
-  manifest pin in the example and each grant. Separately review image
-  authorization against the Dashboard release that adds transfer support.
-  The generated grants contain no image approval.
+  manifest pin in the example and each grant. The generated grants omit image
+  approval. After review, copy the grant’s `integrity` value into
+  `images_integrity` on each panel grant approved for portraits. Review
+  again whenever the manifest changes. Other panels retain names and roles
+  if images fail, even when sharing the roster.
 - Keep the roster request identical across panels that should share it.
   The module watches the party roster and makes one contribution request
   per mount when a SHA exists. It uses exact player IDs when available.

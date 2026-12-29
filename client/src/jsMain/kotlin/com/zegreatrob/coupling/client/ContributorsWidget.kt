@@ -116,12 +116,26 @@ private val ContributorsWidget by nfc<ContributorsWidgetProps> { props ->
         role = AriaRole.list
         ariaLabel = "Build contributors"
         if (credits.isEmpty()) li { +"Contributors unavailable" }
-        credits.forEach { credit ->
-            li {
-                ariaLabel = "${credit.role}, ${credit.name}"
-                span { +credit.role }
-                if (credit.player == null) +credit.name else PlayerCard(credit.player, size = 68)
-            }
+        credits.forEach { item -> +ContributorCredit.create { credit = item } }
+    }
+}
+
+external interface ContributorCreditProps : Props {
+    var credit: BuildCredit
+}
+
+private val ContributorCredit by nfc<ContributorCreditProps> { props ->
+    val credit = props.credit
+    val player = credit.player
+    var failedPortrait by useState<Player?>(null)
+    li {
+        ariaLabel = "${credit.role}, ${credit.name}"
+        span { +credit.role }
+        if (player == null || player == failedPortrait) {
+            +credit.name
+        } else {
+            onError = { failedPortrait = player }
+            PlayerCard(player, size = 68)
         }
     }
 }
@@ -134,7 +148,7 @@ private fun DashboardRosterQuery.players(reply: RosterReply): List<Player> {
     }.getOrDefault(emptyList())
 }
 
-internal data class BuildCredit(val role: String, val name: String, val player: Player?)
+data class BuildCredit(val role: String, val name: String, val player: Player?)
 
 internal fun buildCredits(
     author: String?,

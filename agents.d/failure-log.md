@@ -25,6 +25,9 @@ used text, so it never exercised the [transfer-specific restriction](https://git
 Validating a transfer with the intended image declaration during planning
 would have surfaced this before implementation. I raised the portrait
 decision with RoB before committing a renderer.
+[Dashboard #135](https://github.com/robertfmurdock/ze-great-dashboard/issues/135)
+led to per-panel approval in 0.52.0. The [fixture](../client/widget/contributors.test.mjs)
+now checks both approval states with the packaged manifest.
 
 ## 2026-12-26 — Committed CSP enforcement with unresolved compatibility risks
 
