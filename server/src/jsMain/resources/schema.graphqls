@@ -176,6 +176,8 @@ type Party {
     accessType: AccessType!
     boost: BoostDetails
     contributionReport(input: ContributionsInput): ContributionReport
+    """Contributions whose last commit exactly matches the supplied hash."""
+    contributionReportByHash(input: ContributionHashInput!): ContributionReport
     currentPairingSet: PairingSet
     integration: PartyIntegration
     pair(input: PairInput) : Pair
@@ -202,6 +204,10 @@ input PairInput {
 
 input PairListInput {
     includeRetired: Boolean
+}
+
+input ContributionHashInput {
+    hash: String!
 }
 
 input ContributionsInput {

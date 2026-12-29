@@ -100,8 +100,16 @@ class DynamoContributionRepository private constructor(override val userId: User
         .sortedByDescending { "${it.data.element.integrationDateTime ?: it.data.element.dateTime} ${it.data.element.id.value}" }
 
     private suspend fun ContributionQueryParams.performDynamoQuery() = queryForItemList(
-        contributionListQuery(partyId, window, limit),
+        hash?.let { contributionHashQuery(partyId, it) } ?: contributionListQuery(partyId, window, limit),
         limited = limit != null,
+    )
+
+    private fun contributionHashQuery(partyId: PartyId, hash: String) = json(
+        "TableName" to prefixedTableName,
+        "KeyConditionExpression" to "tribeId = :tribeId",
+        "FilterExpression" to "#hash = :hash",
+        "ExpressionAttributeNames" to json("#hash" to "hash"),
+        "ExpressionAttributeValues" to json(":tribeId" to partyId.value.toString(), ":hash" to hash),
     )
 
     private fun contributionListQuery(partyId: PartyId, window: Duration?, limit: Int?) = if (window != null) {

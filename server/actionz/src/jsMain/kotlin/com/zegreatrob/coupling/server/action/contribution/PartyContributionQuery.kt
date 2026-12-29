@@ -9,22 +9,16 @@ import com.zegreatrob.coupling.model.elements
 import com.zegreatrob.coupling.model.party.PartyId
 import com.zegreatrob.coupling.repository.contribution.ContributionGet
 import com.zegreatrob.testmints.action.annotation.ActionMint
-import kotlin.time.Duration
 
 @ActionMint
-data class PartyContributionQuery(val partyId: PartyId, val window: Duration?, val limit: Int?) {
+data class PartyContributionQuery(val params: ContributionQueryParams) {
     interface Dispatcher {
         val contributionRepository: ContributionGet
-        suspend fun perform(query: PartyContributionQuery): ContributionReport {
-            val contributions = contributionRepository.get(
-                ContributionQueryParams(
-                    partyId = query.partyId,
-                    window = query.window,
-                    limit = query.limit,
-                ),
-            )
-            return contributionReport(contributions, query.partyId)
-        }
+
+        suspend fun perform(query: PartyContributionQuery): ContributionReport = contributionReport(
+            contributionRepository.get(query.params),
+            query.params.partyId,
+        )
     }
 }
 

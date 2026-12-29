@@ -9,6 +9,7 @@ import com.zegreatrob.coupling.server.entity.boost.userBoostResolver
 import com.zegreatrob.coupling.server.entity.boost.userPlayerListResolve
 import com.zegreatrob.coupling.server.entity.contribution.clearContributionsResolver
 import com.zegreatrob.coupling.server.entity.contribution.pairContributionReportResolver
+import com.zegreatrob.coupling.server.entity.contribution.partyContributionReportByHashResolver
 import com.zegreatrob.coupling.server.entity.contribution.partyContributionReportResolver
 import com.zegreatrob.coupling.server.entity.contribution.partyContributorResolver
 import com.zegreatrob.coupling.server.entity.contribution.saveContributionResolver
@@ -144,6 +145,7 @@ fun couplingResolvers() = json(
         "spinsUntilFullRotation" to spinsUntilFullRotationResolve,
         "boost" to partyBoostResolver,
         "contributionReport" to partyContributionReportResolver,
+        "contributionReportByHash" to partyContributionReportByHashResolver,
     ),
     "ContributionReport" to json(
         "contributors" to partyContributorResolver,

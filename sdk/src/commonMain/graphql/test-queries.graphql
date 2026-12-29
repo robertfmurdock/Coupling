@@ -231,6 +231,17 @@ query partyPairPlayerIdsQuery($partyId: PartyId!, $pairInput: PairInput!) {
     }
 }
 
+query buildContributors($partyId: PartyId!, $otherPartyId: PartyId!, $head: String!, $first: String!) {
+    party(input: {partyId: $partyId}) {
+        head: contributionReportByHash(input: {hash: $head}) { contributors { playerId } }
+        first: contributionReportByHash(input: {hash: $first}) { contributors { playerId } }
+        blank: contributionReportByHash(input: {hash: " "}) { contributors { playerId } }
+    }
+    other: party(input: {partyId: $otherPartyId}) {
+        contributionReportByHash(input: {hash: $head}) { contributors { playerId } }
+    }
+}
+
 query partyContributionReportContributionsQuery($partyId: PartyId!, $reportInput: ContributionsInput) {
     party(input: {partyId: $partyId}) {
         contributionReport(input: $reportInput) {

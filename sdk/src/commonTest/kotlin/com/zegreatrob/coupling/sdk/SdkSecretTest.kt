@@ -6,6 +6,7 @@ import com.zegreatrob.coupling.action.CommandResult
 import com.zegreatrob.coupling.action.VoidResult
 import com.zegreatrob.coupling.action.pairassignmentdocument.SavePairAssignmentsCommand
 import com.zegreatrob.coupling.action.pairassignmentdocument.fire
+import com.zegreatrob.coupling.action.party.SaveContributionCommand
 import com.zegreatrob.coupling.action.party.SavePartyCommand
 import com.zegreatrob.coupling.action.party.fire
 import com.zegreatrob.coupling.action.player.SavePlayerCommand
@@ -17,6 +18,7 @@ import com.zegreatrob.coupling.model.party.PartyId
 import com.zegreatrob.coupling.model.party.Secret
 import com.zegreatrob.coupling.sdk.gql.GqlQuery
 import com.zegreatrob.coupling.sdk.mapper.toDomain
+import com.zegreatrob.coupling.sdk.schema.BuildContributorsQuery
 import com.zegreatrob.coupling.sdk.schema.CreateSecretsForTwoPartiesMutation
 import com.zegreatrob.coupling.sdk.schema.CurrentPairAssignmentsQuery
 import com.zegreatrob.coupling.sdk.schema.PartyDetailsAndListQuery
@@ -24,6 +26,7 @@ import com.zegreatrob.coupling.sdk.schema.PartyDetailsQuery
 import com.zegreatrob.coupling.sdk.schema.PartyPlayersDetailsQuery
 import com.zegreatrob.coupling.sdk.schema.PartySecretListQuery
 import com.zegreatrob.coupling.sdk.schema.type.CreateSecretInput
+import com.zegreatrob.coupling.stubmodel.stubContributionInput
 import com.zegreatrob.coupling.stubmodel.stubPairAssignmentDoc
 import com.zegreatrob.coupling.stubmodel.stubPartyDetails
 import com.zegreatrob.coupling.stubmodel.stubPartyId
@@ -102,6 +105,35 @@ class SdkSecretTest {
         secret.readOnly.assertIsEqualTo(true)
         stored?.single()?.readOnly.assertIsEqualTo(true)
         stored?.single()?.lastUsedTimestamp.assertIsNotEqualTo(null)
+    }
+
+    @Test
+    fun readOnlySeesOnlyItsOwnPartyContributorsForTheLastCommit() = asyncSetup(SecretFixture()) {
+        issue()
+        sdk().fire(SavePlayerCommand(party.id, player))
+        val unrelated = stubPlayer()
+        sdk().fire(SavePlayerCommand(party.id, unrelated))
+        val matched = stubContributionInput().copy(
+            firstCommit = "a".repeat(40),
+            integrationDateTime = Clock.System.now() - 60.seconds,
+            hash = "b".repeat(40),
+            commitCount = 2,
+            participantEmails = setOf(player.email),
+        )
+        val newer = stubContributionInput().copy(
+            integrationDateTime = Clock.System.now(),
+            participantEmails = setOf(unrelated.email),
+        )
+        sdk().fire(SaveContributionCommand(party.id, listOf(matched, newer)))
+        sdk().fire(SavePartyCommand(other))
+        sdk().fire(SaveContributionCommand(other.id, listOf(matched.copy(participantEmails = setOf(unrelated.email)))))
+    } exercise {
+        tokenSdk.fire(GqlQuery(BuildContributorsQuery(party.id, other.id, head = "b".repeat(40), first = "a".repeat(40))))
+    } verify { result ->
+        result?.party?.head?.contributors?.map { it.playerId }.assertIsEqualTo(listOf(player.id))
+        result?.party?.first?.contributors?.map { it.playerId }.assertIsEqualTo(emptyList())
+        result?.party?.blank.assertIsEqualTo(null)
+        result?.other.assertIsEqualTo(null)
     }
 
     @Test
