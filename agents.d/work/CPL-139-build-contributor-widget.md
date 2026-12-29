@@ -4,6 +4,8 @@
 
 ## Time
 
+**Started:** 2026-12-29 14:57 EST (local clock).
+
 **Initial estimate (2026-12-29, low confidence):** 1 day.
 
 Allow for Kotlin builds and a local Dashboard browser trial. [CPL-131](../work_completed/CPL-131-current-pairs-widget.md)
@@ -23,8 +25,8 @@ A teammate looking at several builds for one party should see the players
 who contributed to each build’s own head commit.
 
 1. Show Dashboard’s reported author and ordered co-authors immediately.
-   The current `contributors-v1` transfer supplies names. Dashboard #134
-   requests the displayed build’s full head SHA alongside them.
+   Use `transfer: [headSha, author, coAuthors]` and an exact panel grant
+   with `share_reads: true` for the preview.
 2. Share one scheduled GraphQL `playerList` read across approved widgets
    for the same party on the same board. Use Dashboard’s `watch` with an
    identical request body independent of the build. Keep credentials in
@@ -48,9 +50,8 @@ is outside this card.
 
 ## Plan
 
-1. Record and commit the start time before implementation.
-2. Confirm Dashboard #134 supports the SHA with shared reads and one-off
-   requests. Verify how Coupling records the head SHA for multi-commit
+1. Upgrade Dashboard Tools and AWS to 0.51.0 and check the current board.
+2. Verify how Coupling records the head SHA for multi-commit
    contributions. The current `ContributionsInput` filters by window and
    limit only. Provide an exact party-scoped GraphQL lookup if needed,
    testing a hit, a miss and isolation between parties.
@@ -71,3 +72,6 @@ is outside this card.
 RoB clarified that build widgets should share the party roster and prefer
 commit-specific contribution data. This supersedes matching by display
 name as the primary source. Dashboard #134 tracks the missing SHA.
+
+2026-12-29 — Dashboard 0.51.0 includes DASH-169 and DASH-170, resolving
+the upstream prerequisite. The existing names-only grant cannot supply a SHA.
