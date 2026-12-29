@@ -127,7 +127,7 @@ private val ContributorCredit by nfc<ContributorCreditProps> { props ->
     var failedPortrait by useState<Player?>(null)
     li {
         ariaLabel = "${credit.role}, ${credit.name}"
-        span { +credit.role }
+        if (credit.role != "Contributor") span { +credit.role }
         if (player == null || player == failedPortrait) {
             +credit.name
         } else {

@@ -200,6 +200,8 @@ test('two builds share players and refresh only the changed contribution', {time
     await Promise.all([first, second].map(frame => frame.getByRole('listitem', {name: 'Author, Ada'}).waitFor()))
     players.resolve()
     await first.getByText('Alexandria Montgomery').waitFor()
+    const recorded = first.getByRole('listitem', {name: 'Contributor, Kai'})
+    assert.doesNotMatch(await recorded.innerText(), /Contributor/)
     const denied = second.getByRole('listitem', {name: 'Contributor, Lee'})
     await denied.waitFor()
     const lookup = hash => ['DashboardContributors', grant.resource, hash]
@@ -218,7 +220,7 @@ test('two builds share players and refresh only the changed contribution', {time
         await overlay.decode()
     })
     await denied.locator('img').waitFor({state: 'detached'})
-    assert.match(await denied.innerText(), /Lee/)
+    assert.equal(await denied.innerText(), 'Lee')
     const blocked = await denied.evaluate(() => window.blockedPortraits)
     assert.ok(blocked.some(url => url.startsWith('https://www.gravatar.com')),
         'the other panel must not inherit image approval through the shared roster')
@@ -254,6 +256,8 @@ test('two builds share players and refresh only the changed contribution', {time
     await second.getByText('Leona').waitFor()
     await first.locator('[data-player-id="p0"]').waitFor()
     assert.deepEqual(await cards.locator('[data-card-label]').allTextContents(), ['Ada'])
+    await first.getByText('Author', {exact: true}).waitFor()
+    await first.getByText('Co-author', {exact: true}).waitFor()
     await first.getByRole('listitem', {name: 'Co-author, Lee'}).waitFor()
     assert.deepEqual(calls.slice(3), [lookup(next), lookup(missing), shared])
     assert.deepEqual(await portraitWidths(), [30])

@@ -96,7 +96,8 @@ credited can span multiple commits. When no recorded players resolve, use
 the reported author and co-authors. Only unique display names get fallback
 cards. Use the contribution list’s PlayerCard size of 30 and wrap credits
 without scaling up. PlayerCard owns portrait preferences and proportions.
-The preview places cards beside status when space permits. Reported names
+Keep contributor roles in accessible names. Show visible roles only for
+reported authors and co-authors. The preview places cards beside status when space permits. Reported names
 remain available through the build status even when cards cannot fit.
 
 ## Interactive Features

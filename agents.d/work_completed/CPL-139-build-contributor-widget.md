@@ -37,6 +37,10 @@ activity, following a gap of about an hour awaiting Dashboard support.
 Roughly 3 h 8 min elapsed overall and 45–65 minutes focused, including
 the earlier work and a few minutes for placement.
 
+**Label revision:** 2026-12-29 around 18:07–18:10 EST by session activity.
+Total elapsed about 3 h 13 min, roughly 45–70 minutes focused including
+layout measurements and review.
+
 ## Visual evidence
 
 [Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
@@ -149,6 +153,12 @@ the frame in the 6×10 example, and keyboard access to names without a
 frame at 2×4 in a 1280×720 viewport. This checks the team panel’s grid
 dimensions with fixture data, not a deployed board.
 
+2026-12-29 — Reopened to remove repeated Contributor labels. At 1280×720
+the 195×173px fixture panel had 172×61px free below status. Dashboard
+0.53.0 measured a 495×174px minimum there and 309×202px beside status.
+The host checks the block before mounting the frame, independently of
+card content. Measurements depend on font size and panel layout.
+
 ## Closeout review
 
 With preview off, the [native fixture](../../client/widget/contributors.test.mjs)
@@ -170,7 +180,9 @@ live configuration, publication or credential changes are included.
   It watches the roster, requests IDs once and unsubscribes on unmount.
   It reuses PlayerCard. Only Current Pairs uses the [scale calculation](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/DashboardCardScale.kt)
   after the size revision. The host test measures the rendered portrait
-  width for both contribution and reported credits. [BuildCreditsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/BuildCreditsTest.kt)
+  width for both contribution and reported credits. It checks that recorded
+  credits have accessible names without a repeated visible role and that
+  reported credits still show Author and Co-author. [BuildCreditsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/BuildCreditsTest.kt)
   distinguishes two Sams by ID, keeps unknown participants unnamed in
   partial matches and checks unique names, repeats and missing authors.
 - **SDK and GraphQL.** [Apollo operations](../../client/src/commonMain/graphql/queries.graphql)
@@ -200,7 +212,7 @@ trial caught a real distinction between sharing data and sharing image
 permission. I should have tried the complete manifest in the host first.
 The local package gives operators a way to review exactly what they would
 serve. The compact version trades smaller printed names for
-more room for contributors. Role labels keep their original size.
+more room for contributors. Only fallback roles need visible labels.
 The 2×4 trial also makes screen size a decision for adoption. Verify
 the target display before changing the board. Decide where to host it and which
 portrait providers the board’s viewers can trust.
