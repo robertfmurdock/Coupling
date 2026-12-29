@@ -111,8 +111,18 @@ for a build's head commit. No current board selects it. Client releases
 can include the shared code chunks, but they do not publish this package
 or grant access to Coupling.
 
-Use Dashboard 0.52.0 or later. The dashboard's `ENABLE_PRERELEASE_FEATURES`
-flag gates build widgets. Keep the native panel when it is off.
+Use Dashboard 0.53.0 or later. The dashboard's `ENABLE_PRERELEASE_FEATURES`
+flag gates build widgets. The example keeps `contributors: true` and
+moves the reported names onto the status with `contributor_display: status`.
+Click the status or press Enter on it to read the names.
+`detail_placement: beside-status` puts the widget in a second column when
+space permits. It can stack below or disappear if the panel is too small.
+At 1280×720 the example fits in 6×10 grid cells. A 2×4 panel shows a
+space warning and keeps the names accessible on the status.
+
+Both settings belong on the panel only. Keep them out of grants. Remove
+both settings and `detail_widget` before disabling preview to restore
+the native panel.
 
 ### Verify locally
 

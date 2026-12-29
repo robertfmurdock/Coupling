@@ -82,9 +82,13 @@ async function buildBoard(resources, preview, service) {
     boards.team.refresh = '30s'
     const [build] = panels
     build.refresh = '3s'
+    if (service.position) build.position = service.position
     assert.equal(build.detail_widget.request.manifest, manifest)
-    if (!preview) delete build.detail_widget
-    else if (service.namesOnly) build.detail_widget.transfer = ['author', 'coAuthors']
+    if (!preview) {
+        delete build.detail_widget
+        delete build.contributor_display
+        delete build.detail_placement
+    } else if (service.namesOnly) build.detail_widget.transfer = ['author', 'coAuthors']
     if (!service.namesOnly) panels.push({...build, id: 'release', label: 'Release', pipeline: 'release.yml', position: {...build.position, x: 6}})
     const host = await serveDashboard(resources, {
         board: {sources, boards}, prerelease: preview, viewerApproval: preview ? 'public' : undefined,
@@ -222,7 +226,15 @@ test('two builds share players and refresh only the changed contribution', {time
     assert.deepEqual(await portraitWidths(), [30, 30])
     const dimensions = await cards.evaluateAll(elements => elements.map(card => [card.offsetWidth, card.offsetHeight]))
     assert.deepEqual(dimensions[0], dimensions[1])
-    await capture(page.locator('#panel-build'), 'after-1280')
+    const panel = page.locator('#panel-build')
+    const credits = panel.getByRole('button', {name: /Head commit/})
+    assert.equal(await credits.count(), 1)
+    assert.match(await credits.innerText(), /Passed/)
+    const status = await credits.boundingBox()
+    const frame = await panel.locator('iframe').boundingBox()
+    assert.ok(frame.x >= status.x + status.width, 'the contributor widget belongs beside the build status')
+    assert.ok(frame.y < status.y + status.height, 'the widget frame starts in the status row')
+    await capture(panel, 'after-1280')
     await capture(page.locator('#panel-release'), 'denied-1280')
     const forCommit = (request, hash) =>
         request.url().endsWith('/api/widget/team/build') && request.postData()?.includes(hash)
@@ -268,4 +280,20 @@ test('a names-only transfer keeps reported credits when the roster is denied', a
     await frame.getByRole('listitem', {name: 'Co-author, Lee'}).waitFor()
     assert.deepEqual(calls, ['DashboardRoster'])
     assert.equal(await frame.locator('[data-player-id]').count(), 0)
+})
+
+test('a compact build keeps reported names on its status when cards cannot fit', async () => {
+    await using resources = new AsyncDisposableStack()
+    const page = await buildBoard(resources, true, {
+        sha: firstSha,
+        position: {x: 0, y: 0, w: 2, h: 4},
+        query: () => Response.json({data: {party: {playerList: [], contributionReportByHash: null}}}),
+    })
+    const panel = page.locator('#panel-build')
+    const status = panel.getByRole('button', {name: /Passed · Head commit · Author Ada/})
+    await panel.getByText(/Contributors needs more space/).waitFor()
+    assert.equal(await panel.locator('iframe').count(), 0)
+    await capture(panel, 'compact-1280')
+    await status.press('Enter')
+    await panel.getByText('Co-authors Lee', {exact: true}).waitFor()
 })

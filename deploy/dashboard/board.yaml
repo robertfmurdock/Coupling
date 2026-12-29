@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.52.0/board-config.prerelease.schema.json
+# yaml-language-server: $schema=https://public-assets.zegreatrob.com/dashboard/0.53.0/board-config.prerelease.schema.json
 
 auth:
   issuer: https://zegreatrob.us.auth0.com/

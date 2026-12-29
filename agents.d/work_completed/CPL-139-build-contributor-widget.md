@@ -32,6 +32,11 @@ additional elapsed minutes and a few focused minutes by session activity.
 Total elapsed about two hours including the gap after initial closeout.
 Combined focused effort roughly 40–60 minutes.
 
+**Placement revision:** 2026-12-29 about 18:00–18:05 EST by session
+activity, following a gap of about an hour awaiting Dashboard support.
+Roughly 3 h 8 min elapsed overall and 45–65 minutes focused, including
+the earlier work and a few minutes for placement.
+
 ## Visual evidence
 
 [Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
@@ -69,7 +74,8 @@ adoption and promotion are outside this card.
 
 ## Outcome
 
-The opt-in package runs in Dashboard 0.52.0 with per-panel image approval.
+The opt-in package uses Dashboard 0.53.0 to place cards beside status
+with per-panel image approval. Select the status to see reported names.
 Failed portraits retain names and roles. A late contribution needs a
 remount and very small panels can show a host space warning.
 
@@ -134,6 +140,15 @@ the smaller player cards on the contribution list. The browser measured
 [ContributionCardHeader](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/contribution/ContributionCardHeader.kt).
 The role label keeps its own font size and the credits wrap naturally.
 
+2026-12-29 — Reopened after [Dashboard #136](https://github.com/robertfmurdock/ze-great-dashboard/issues/136).
+The [generated example](../../client/widget/contributors.mjs) moves the
+native names action to status and asks for the adjacent widget column.
+The host controls stacking and space warnings. No grant changes are needed.
+The browser fixture verifies one names action on status, the location of
+the frame in the 6×10 example, and keyboard access to names without a
+frame at 2×4 in a 1280×720 viewport. This checks the team panel’s grid
+dimensions with fixture data, not a deployed board.
+
 ## Closeout review
 
 With preview off, the [native fixture](../../client/widget/contributors.test.mjs)
@@ -186,5 +201,6 @@ permission. I should have tried the complete manifest in the host first.
 The local package gives operators a way to review exactly what they would
 serve. The compact version trades smaller printed names for
 more room for contributors. Role labels keep their original size.
-The next decision for adoption is where to host it and which
+The 2×4 trial also makes screen size a decision for adoption. Verify
+the target display before changing the board. Decide where to host it and which
 portrait providers the board’s viewers can trust.
