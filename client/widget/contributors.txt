@@ -1,0 +1,21 @@
+Coupling build contributors
+
+For restricted Dashboard viewers only. The module receives the displayed
+commit hash and reported author and co-author names when available. It
+sends the hash and configured party ID to Coupling GraphQL once per mount.
+The reply contains contributor player IDs. A separate scheduled read shares
+the party roster across approved panels, including names, emails, avatar
+preferences and saved image URLs. The module keeps replies in memory.
+
+Trust the module publisher and the service with all of these fields.
+Every viewer can submit other requests and read all data accessible with
+the credential. Use a dedicated read-only Party Secret and review everyone
+admitted to the board. The resource label does not restrict access.
+
+Optional portraits contact the approved image hosts directly. They see
+viewer IP, timing and image paths which may include a saved URL, a name,
+an email hash or a raw email address. Gravatar may receive fallback URLs.
+The module host serves shared artwork. Any approved image origin, including
+other tenants there, could receive the full response through image URLs.
+Review redirects. Revoke grants and the secret and reload boards to stop
+access. Revocation cannot remove previously received data.

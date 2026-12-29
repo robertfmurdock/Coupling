@@ -22,7 +22,8 @@ map to individual commits.
 ## Visual evidence
 
 [Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
-use synthetic data. Keep the issue open for working portrait captures.
+and the [standalone renderer](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198843261)
+use synthetic data. Keep the issue open for portrait captures in Dashboard.
 
 ## Feature Flow
 
@@ -47,31 +48,24 @@ who contributed to each build’s own head commit.
    Keep names readable while waiting for players or when a match fails.
    Never expose participant emails on the board.
 
-Ship an opt-in widget package with example board configuration, policy and
-grant instructions. With `ENABLE_PRERELEASE_FEATURES` off, keep existing
-behavior. With it on, allow the configured preview. After owner approval,
-remove the Coupling gate while retaining board opt-in. Live board adoption
-is outside this card.
+The [opt-in package](../../client/widget/README.md#build-contributors-preview-pending-dashboard-image-support)
+depends on Dashboard’s `ENABLE_PRERELEASE_FEATURES` gate and an explicit
+board selection and grants. With preview off the native build remains.
+Coupling does not activate the module or change the team board. Live
+adoption and promotion are outside this card.
 
 ## Plan
 
-1. Blocked on [Dashboard #135](https://github.com/robertfmurdock/ze-great-dashboard/issues/135).
-   Resume with a release that supports explicitly approved image origins
-   on build transfers. Keep regular PlayerCard portraits. No initials substitute.
-   The local checkout has a draft at `.tmp/CPL-139-widget.patch` based on
-   `bacf9f42b`. It is outside Git. Check it with `git apply --check` before
-   applying it. Adapt the example approval to the released contract.
-2. Run `./gradlew :client:testCurrentPairsWidget`. Verify actual decoding of
-   Gravatar, saved portrait and overlay plus equal card sizes, denied image
-   access and narrow frames. In Dashboard Tools, show two builds for one party
-   with different SHAs and identical reported names. Verify one shared
-   roster read per refresh, one lookup per widget for its own SHA and
-   distinct cards when recorded participants differ. Change one commit
-   during a delayed lookup and check both panels for stale attribution.
-3. Verify fallback with no SHA, an empty result and a failed lookup, including
-   one panel succeeding while another falls back. Inspect long, repeated
-   and ambiguous names, missing portraits and roster failure at both sizes.
-   Check accessible attribution, visible build status and the flag-off baseline.
+1. Resume when [Dashboard #135](https://github.com/robertfmurdock/ze-great-dashboard/issues/135)
+   supports approved image origins on transfers. Adapt the grant example
+   to the released contract. Keep regular PlayerCard portraits.
+2. Replace the test-only image-free manifest in
+   [the build fixture](../../client/widget/contributors.test.mjs)
+   with the full package and reviewed fixture image approval. Run
+   `./gradlew :client:testCurrentPairsWidget`. Check portrait and overlay
+   decoding in the real frame, denied images, long names, status visibility
+   and constrained layouts. Keep the shared-read and replacement checks.
+3. Capture the integrated result and finish the closeout review.
 
 ## Execution Log
 
@@ -112,3 +106,11 @@ Current Pairs uses a publisher page. Build transfers require a module.
 The shared CDN script response lacked CORS permission for an opaque
 origin, so the draft builds a portable directory for a reviewed HTTPS
 origin. Confirm origin and headers before any future hosted adoption.
+
+2026-12-29 — RoB approved retaining the implementation without activating
+it. The module and tests now live in the client. The local patch is obsolete.
+The Kotlin export initially brought the renderer into the main bundle.
+Vite now treats the re-export as side-effect free, and the package test
+checks the emitted scripts for unintended imports. The standalone fixture
+decoded both portrait paths and the overlay, then verified unsubscribe.
+This local evidence does not resolve the Dashboard restriction.

@@ -51,8 +51,7 @@ function generateCdnInformation(isServing, cdnJsonPath) {
 
 // The app uses external CDN URLs. The widget pins local builds of the same
 // imports, including explicit named exports for CommonJS packages.
-async function collectWidgetImports(context, entry, cdnSettings) {
-    const packages = new Map()
+async function collectWidgetImports(context, entry, cdnSettings, packages) {
     const modules = new Set([entry.id])
     for (const id of modules) {
         const module = id === entry.id ? entry : await context.load({id, resolveDependencies: true})
@@ -74,24 +73,32 @@ async function collectWidgetImports(context, entry, cdnSettings) {
             packages.set(name, bindings)
         }
     }
-    return packages
 }
 
-function currentPairsWidget(cdnSettings) {
-    const source = path.resolve("kotlin/current-pairs.mjs")
+function dashboardWidgets(cdnSettings) {
+    const entries = new Map()
+    const packages = new Map()
+    let collected = 0
     const vendor = new Map()
-    let entry
     return {
-        name: "current-pairs",
+        name: "dashboard-widgets",
         apply: "build",
         buildStart() {
-            entry = this.emitFile({
-                type: "chunk", name: "current-pairs", id: source, preserveSignature: "strict",
-            })
+            for (const name of ["current-pairs", "contributors"]) {
+                const id = path.resolve("kotlin/" + name + ".mjs")
+                const reference = this.emitFile({type: "chunk", name, id, preserveSignature: "strict"})
+                entries.set(id, {name, reference})
+            }
+        },
+        transform(code, id) {
+            // Kotlin re-exports the mount from the app entry. Only the widget calls it.
+            if (id.endsWith("/ContributorsWidget.export.mjs")) return {code, moduleSideEffects: false}
         },
         async moduleParsed(module) {
-            if (module.id !== source) return
-            const packages = await collectWidgetImports(this, module, cdnSettings)
+            if (!entries.has(module.id)) return
+            await collectWidgetImports(this, module, cdnSettings, packages)
+            // Emit one shared adapter for the bindings required by either widget.
+            if (++collected !== entries.size) return
             for (const [name, bindings] of packages) {
                 const reference = this.emitFile({
                     type: "chunk", name: name.replace(/[@/]/g, "-"), id: "widget:" + name, preserveSignature: "strict",
@@ -110,19 +117,21 @@ function currentPairsWidget(cdnSettings) {
             }
         },
         generateBundle(options, bundle) {
-            const files = new Map([[this.getFileName(entry), {name: "current-pairs"}]])
-            for (const file of files.keys()) {
-                const chunk = bundle[file]
-                for (const dependency of [...chunk.imports, ...chunk.dynamicImports]) {
-                    if (vendor.has(dependency)) {
-                        files.set(this.getFileName(vendor.get(dependency).reference), {name: dependency})
-                    } else {
-                        if (!bundle[dependency]) this.error("Unpinned widget import: " + dependency)
-                        files.set(dependency, {})
+            for (const {name, reference} of entries.values()) {
+                const files = new Map([[this.getFileName(reference), {name}]])
+                for (const file of files.keys()) {
+                    const chunk = bundle[file]
+                    for (const dependency of [...chunk.imports, ...chunk.dynamicImports]) {
+                        if (vendor.has(dependency)) {
+                            files.set(this.getFileName(vendor.get(dependency).reference), {name: dependency})
+                        } else {
+                            if (!bundle[dependency]) this.error("Unpinned widget import: " + dependency)
+                            files.set(dependency, {})
+                        }
                     }
                 }
+                this.emitFile({type: "asset", fileName: name + "-graph.json", source: JSON.stringify([...files])})
             }
-            this.emitFile({type: "asset", fileName: "widget-graph.json", source: JSON.stringify([...files])})
         },
     }
 }
@@ -170,7 +179,7 @@ export default defineConfig(async ({command, mode}) => {
             },
         },
         plugins: [
-            currentPairsWidget(cdnSettings),
+            dashboardWidgets(cdnSettings),
             createHtmlPlugin({
                 template: 'index.html',
                 inject: {

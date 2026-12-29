@@ -88,6 +88,14 @@ Statistics for a specific pair:
   assignments separate from missing entries. Color identifies people.
   See [PartnerHistory](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/stats/PartnerHistory.kt).
 
+### Dashboard build panels
+
+The [contributor module](../../client/widget/README.md#build-contributors-preview-pending-dashboard-image-support)
+matches the displayed SHA to the last commit of a contribution. The people
+credited can span multiple commits. When no recorded players resolve, use
+the reported author and co-authors. Only unique display names get fallback
+cards. The shared PlayerCard owns portrait preferences and proportions.
+
 ## Interactive Features
 
 **Time Windows** (enum: `ContributionWindow`):

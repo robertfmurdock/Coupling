@@ -102,3 +102,50 @@ together and use a production party ID and dedicated read-only secret.
    server as `{"coupling":"REPLACE_WITH_DEDICATED_READ_ONLY_PARTY_SECRET"}`.
    Enable prerelease features on the dashboard. Remove obsolete grants on
    upgrades. Revoke the dedicated secret when retiring the panel.
+
+## Build contributors (preview, pending Dashboard image support)
+
+Run `./gradlew :client:packageContributorsWidget` to produce
+`client/build/widgets/contributors/`. The module displays player cards
+for a build's head commit. No current board selects it. Client releases
+can include the shared code chunks, but they do not publish this package
+or grant access to Coupling.
+
+**Dashboard 0.51.0 rejects this package's image declaration on a build
+transfer.** Wait for [Dashboard #135](https://github.com/robertfmurdock/ze-great-dashboard/issues/135)
+before configuring a board. Removing the declaration leaves broken portraits.
+The dashboard's `ENABLE_PRERELEASE_FEATURES` flag gates build widgets.
+Keep the native panel when it is off.
+
+### Verify locally
+
+`./gradlew :client:testCurrentPairsWidget` also exercises the contributor
+module. The Dashboard Tools fixture uses a separate image-free manifest
+with synthetic replies to check shared reads, changed commits and fallback.
+The standalone Chromium fixture uses the packaged module and local image
+files to check Gravatar, a saved image and the overlay. See
+`client/build/reports/contributors/`. Neither test proves image approval
+inside a build panel. Repeat the hosted-frame test with the full manifest
+before adoption.
+
+### Prepare a review
+
+- Set `-PcontributorsWidgetBase=https://widgets.example.org/contributors/`
+  to a dedicated HTTPS release directory. Only `public/` contains files for
+  that directory. Serve JavaScript with the module MIME type and allow
+  cross-origin reads from the sandbox. Keep the generated board and grants
+  for operator review. The default origin and party ID are placeholders.
+- Review the [disclosure](contributors.txt), each image origin, redirects
+  and the full viewer group. The roster includes player emails for normal
+  avatar selection. Saved portraits outside the reviewed origins can be
+  blocked. Use a dedicated read-only Party Secret on a restricted board.
+  Supply the credential through Dashboard on the server.
+- Match the board, panel, workflow, source, party resource, endpoint and
+  manifest pin in the example and each grant. Separately review image
+  authorization against the Dashboard release that adds transfer support.
+  The generated grants contain no image approval.
+- Keep the roster request identical across panels that should share it.
+  The module watches the party roster and makes one contribution request
+  per mount when a SHA exists. It uses exact player IDs when available.
+  A failed or empty lookup keeps the reported names, with cards for unique
+  name matches. A contribution saved later needs a new mount.

@@ -173,17 +173,36 @@ tasks {
         })
     }
 
+    val contributorsDirectory = layout.buildDirectory.dir("widgets/contributors")
+    val packageContributorsWidget = register<NodeExec>("packageContributorsWidget") {
+        group = "build"
+        description = "Packages the contributor module for a Dashboard build panel"
+        setup(project)
+        dependsOn(":kotlinNodeJsSetup")
+        val sources = layout.projectDirectory.dir("widget")
+        taskWorkingDirectory.set(sources)
+        inputs.files(sources.files("contributors.mjs", "contributors.txt"))
+        inputs.file(layout.projectDirectory.file("src/jsMain/resources/images/overlay.png"))
+        inputs.dir(viteOutput)
+        outputs.dir(contributorsDirectory)
+        val base = providers.gradleProperty("contributorsWidgetBase").orElse("https://widgets.example.org/contributors/")
+        arguments.set(contributorsDirectory.zip(viteOutput) { out, vite ->
+            listOf("contributors.mjs", out.asFile.absolutePath, vite.asFile.absolutePath)
+        }.zip(base) { args, url -> args + url })
+    }
+
     val testCurrentPairsWidget = register<NodeExec>("testCurrentPairsWidget") {
         group = "verification"
-        description = "Exercises the dashboard module through its request and cleanup contract"
+        description = "Exercises the Current Pairs and contributor packages in Dashboard Tools and Chromium"
         setup(project)
         dependsOn(":kotlinNpmInstall")
         taskWorkingDirectory.set(layout.projectDirectory.dir("widget"))
-        arguments.set(listOf("--test", "current-pairs.test.mjs", "package.test.mjs"))
-        inputs.files(packageCurrentPairsWidget)
+        arguments.set(listOf("--test", "current-pairs.test.mjs", "package.test.mjs", "contributors.test.mjs"))
+        inputs.files(packageCurrentPairsWidget, packageContributorsWidget)
         inputs.dir(viteOutput)
         inputs.files(fileTree("widget") { include("*.test.mjs") })
         environment("VITE_ASSETS", viteOutput.get().dir("assets").asFile.absolutePath)
+        environment("CONTRIBUTORS_DIRECTORY", contributorsDirectory.get().asFile.absolutePath)
         environment("WIDGET_DIRECTORY", widgetDirectory.get().asFile.absolutePath)
         dependsOn(":e2e:installPlaywrightBrowser")
         val board = rootProject.layout.projectDirectory.file("deploy/dashboard/board.yaml")

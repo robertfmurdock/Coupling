@@ -11,10 +11,12 @@ import okio.Buffer
 import kotlin.js.Promise
 
 internal class DashboardQueryDispatcher(private val request: (String) -> Promise<Any>) : GqlQuery.Dispatcher {
-    override suspend fun <D : Query.Data> perform(query: GqlQuery<D>): D {
-        val body = buildJsonString { query.query.composeJsonRequest(this) }
-        val reply = request(body).await()
-        val reader = Buffer().writeUtf8(JSON.stringify(reply)).jsonReader()
-        return query.query.parseResponse(reader).dataAssertNoErrors
-    }
+    override suspend fun <D : Query.Data> perform(query: GqlQuery<D>): D = query.query.dashboardResponse(request(query.query.dashboardBody()).await())
+}
+
+internal fun Query<*>.dashboardBody() = buildJsonString { composeJsonRequest(this) }
+
+internal fun <D : Query.Data> Query<D>.dashboardResponse(reply: Any): D {
+    val reader = Buffer().writeUtf8(JSON.stringify(reply)).jsonReader()
+    return parseResponse(reader).dataAssertNoErrors
 }

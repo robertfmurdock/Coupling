@@ -56,6 +56,20 @@ query prepareSpinPageQuery($partyId: PartyId!) {
     }
 }
 
+query DashboardRoster($partyId: PartyId!) {
+    party(input: {partyId: $partyId}) {
+        playerList { ...PlayerDetails }
+    }
+}
+
+query DashboardContributors($partyId: PartyId!, $hash: String!) {
+    party(input: {partyId: $partyId}) {
+        contributionReportByHash(input: {hash: $hash}) {
+            contributors { playerId }
+        }
+    }
+}
+
 query DashboardPairs($partyId: PartyId!) {
     party(input: {partyId: $partyId}) {
         playerList { ...PlayerDetails }

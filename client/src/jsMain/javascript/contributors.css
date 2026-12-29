@@ -1,0 +1,36 @@
+html { color-scheme: dark; }
+body { margin: 0; }
+.build-credits {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-content: safe center;
+    flex-wrap: wrap;
+    gap: 4px;
+    overflow: auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100svh;
+    color: white;
+    font: 14px system-ui;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.build-credits > li {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+.build-credits:has([data-player-id]) > li {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    zoom: var(--card-scale, 1);
+}
+.build-credits > li > span {
+    margin-block-end: 2px;
+    display: block;
+    font-weight: bold;
+    font-size: 12px;
+}

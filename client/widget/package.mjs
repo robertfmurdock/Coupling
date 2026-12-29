@@ -8,7 +8,7 @@ const pin = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base
 const write = (name, bytes) => writeFileSync(join(directory, name), bytes)
 
 mkdirSync(directory, {recursive: true})
-const graph = JSON.parse(readFileSync(join(vite, 'widget-graph.json')))
+const graph = JSON.parse(readFileSync(join(vite, 'current-pairs-graph.json')))
 const imports = {}
 const hashes = {}
 for (const [file, {name}] of graph) {
