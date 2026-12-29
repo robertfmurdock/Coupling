@@ -14,6 +14,18 @@ Keep the incident here. Put any reusable rule in its
 [owning document](context/README.md#maintaining-guidance) and link back to
 the entry for context.
 
+## 2026-12-29 — Missed the build transfer image restriction
+
+I concluded [CPL-139](work/CPL-139-build-contributor-widget.md) could use
+the regular portrait path after verifying SHA selection and shared reads.
+I applied the general request module image guidance to build transfers.
+The published Dashboard 0.51.0 host rejected our first board with “Use a
+build transfer module without external images.” Its upstream crew fixture
+used text, so it never exercised the [transfer-specific restriction](https://github.com/robertfmurdock/ze-great-dashboard/blob/0.51.0/packages/shared/src/board-config.ts#L332).
+Validating a transfer with the intended image declaration during planning
+would have surfaced this before implementation. I raised the portrait
+decision with RoB before committing a renderer.
+
 ## 2026-12-26 — Committed CSP enforcement with unresolved compatibility risks
 
 I committed enforcement after local checks passed despite missing Safari,

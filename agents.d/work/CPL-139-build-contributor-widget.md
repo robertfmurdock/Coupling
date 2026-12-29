@@ -19,6 +19,11 @@ Waiting for [Dashboard #134](https://github.com/robertfmurdock/ze-great-dashboar
 could extend elapsed time. The main uncertainty is how stored contributions
 map to individual commits.
 
+## Visual evidence
+
+[Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
+use synthetic data. Keep the issue open for working portrait captures.
+
 ## Feature Flow
 
 A teammate looking at several builds for one party should see the players
@@ -50,14 +55,20 @@ is outside this card.
 
 ## Plan
 
-1. Capture the built-in contributor view at narrow and wide sizes. Package
-   the widget using the [Current Pairs](../../client/widget/README.md) work
-   where applicable. In Dashboard Tools, show two builds for one party
+1. Blocked on [Dashboard #135](https://github.com/robertfmurdock/ze-great-dashboard/issues/135).
+   Resume with a release that supports explicitly approved image origins
+   on build transfers. Keep regular PlayerCard portraits. No initials substitute.
+   The local checkout has a draft at `.tmp/CPL-139-widget.patch` based on
+   `bacf9f42b`. It is outside Git. Check it with `git apply --check` before
+   applying it. Adapt the example approval to the released contract.
+2. Run `./gradlew :client:testCurrentPairsWidget`. Verify actual decoding of
+   Gravatar, saved portrait and overlay plus equal card sizes, denied image
+   access and narrow frames. In Dashboard Tools, show two builds for one party
    with different SHAs and identical reported names. Verify one shared
    roster read per refresh, one lookup per widget for its own SHA and
    distinct cards when recorded participants differ. Change one commit
    during a delayed lookup and check both panels for stale attribution.
-2. Verify fallback with no SHA, an empty result and a failed lookup, including
+3. Verify fallback with no SHA, an empty result and a failed lookup, including
    one panel succeeding while another falls back. Inspect long, repeated
    and ambiguous names, missing portraits and roster failure at both sizes.
    Check accessible attribution, visible build status and the flag-off baseline.
@@ -87,3 +98,17 @@ uses the party partition and exact last commit. Select `contributors { playerId 
 The read-only SDK scenario distinguishes a hit, first commit miss, blank
 input and inaccessible party in one operation. DynamoDB filters after
 reading the partition, so a lookup still costs a party history read.
+
+2026-12-29 — The local draft uses Apollo queries, the shared card and an
+independently hosted module package. Dashboard Tools 0.51.0 rejected its
+image declaration before mounting. Without the declaration the host shared
+one roster across two SHAs. A replacement commit superseded an outstanding
+lookup, GraphQL failure preserved reported credits, and a names-only transfer
+kept both roles after a denied roster. Chromium blocked portraits and artwork.
+At 390 × 844 the host reported insufficient room. The restored portrait
+contract reproduces the host rejection. No renderer or grants shipped.
+
+Current Pairs uses a publisher page. Build transfers require a module.
+The shared CDN script response lacked CORS permission for an opaque
+origin, so the draft builds a portable directory for a reviewed HTTPS
+origin. Confirm origin and headers before any future hosted adoption.

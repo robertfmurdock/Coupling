@@ -9,6 +9,14 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2026-12-29 — Preserve regular portraits in build panels
+
+After Dashboard rejected the image declaration for [CPL-139](work/CPL-139-build-contributor-widget.md),
+I offered initials for the preview. RoB chose “Open a Dashboard issue and keep regular portraits as a requirement”.
+[Dashboard #135](https://github.com/robertfmurdock/ze-great-dashboard/issues/135)
+tracks support. Keep the [shared card](context/PLAYBOOK_CODE_STYLE.md#visual-character)
+and the player's normal portrait preferences.
+
 ## 2026-12-26 — Commit only push-ready increments
 
 After I recommended holding the CPL-52 enforcement commit, RoB said
