@@ -16,7 +16,7 @@ the entry for context.
 
 ## 2026-12-29 — Missed the build transfer image restriction
 
-I concluded [CPL-139](work/CPL-139-build-contributor-widget.md) could use
+I concluded [CPL-139](work_completed/CPL-139-build-contributor-widget.md) could use
 the regular portrait path after verifying SHA selection and shared reads.
 I applied the general request module image guidance to build transfers.
 The published Dashboard 0.51.0 host rejected our first board with “Use a

@@ -19,11 +19,19 @@ Waiting for [Dashboard #134](https://github.com/robertfmurdock/ze-great-dashboar
 could extend elapsed time. The main uncertainty is how stored contributions
 map to individual commits.
 
+**Completed:** 2026-12-29 about 16:44 EST on local master (30551dc7d).
+Elapsed about 1 h 47 min from the recorded start, including about an hour
+waiting for Dashboard image support. Session activity, local clock and
+Git history suggest roughly 35–55 minutes of focused work including
+overlapping agent work and review. Discovery and unattended waits make
+that range uncertain. Reusing report identity mapping and the existing
+widget harness saved most of the estimated implementation time.
+
 ## Visual evidence
 
 [Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
 and the [standalone renderer](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198843261)
-use synthetic data. See [the issue](https://github.com/robertfmurdock/Coupling/issues/3560) for integrated captures.
+use synthetic data. See [the integrated captures](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8200855928).
 
 ## Feature Flow
 
@@ -54,9 +62,11 @@ board selection and grants. With preview off the native build remains.
 Coupling does not activate the module or change the team board. Live
 adoption and promotion are outside this card.
 
-## Plan
+## Outcome
 
-Publish integrated captures and complete the whole-change review.
+The opt-in package runs in Dashboard 0.52.0 with per-panel image approval.
+Failed portraits retain names and roles. A late contribution needs a
+remount and very small panels can show a host space warning.
 
 ## Execution Log
 
@@ -112,3 +122,55 @@ An adjacent panel sharing the roster lacked image approval and initially
 showed a broken image. The widget now keeps the name and role on image
 failure. Only the synthetic build grant opts in. The narrow host retains
 build status and reports insufficient space.
+
+## Closeout review
+
+With preview off, the [native fixture](../../client/widget/contributors.test.mjs)
+shows the build and mounts no frame. With preview on, an operator still
+has to host the package, configure the panel and grant access. No promotion,
+live configuration, publication or credential changes are included.
+
+- **Package and host.** [Gradle](../../client/build.gradle.kts) runs the
+  [packager](../../client/widget/contributors.mjs) over a separate
+  [Vite graph](../../client/vite/vite.config.mjs). Package assertions check
+  module pins, absent image approval and isolation from Current Pairs and
+  the app. The Chromium fixture mounts the package in Dashboard Tools.
+  Two builds make distinct SHA requests and one shared read. Refresh
+  updates both without repeating lookups. A new SHA aborts a pending
+  request. GraphQL failure and denied roster access retain reported names.
+  Only the approved panel decodes both portraits and the overlay.
+- **Client.** The [entry](../../client/src/jsMain/javascript/contributors.mjs)
+  mounts [ContributorsWidget](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/ContributorsWidget.kt).
+  It watches the roster, requests IDs once and unsubscribes on unmount.
+  It reuses PlayerCard and the [scale calculation](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/DashboardCardScale.kt)
+  extracted from Current Pairs. [BuildCreditsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/BuildCreditsTest.kt)
+  distinguishes two Sams by ID, keeps unknown participants unnamed in
+  partial matches and checks unique names, repeats and missing authors.
+- **SDK and GraphQL.** [Apollo operations](../../client/src/commonMain/graphql/queries.graphql)
+  use the [Dashboard adapter](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/DashboardQueryDispatcher.kt)
+  to send the party ID and, only for contributors, the hash.
+  [SdkSecretTest](../../sdk/src/commonTest/kotlin/com/zegreatrob/coupling/sdk/SdkSecretTest.kt)
+  exercises the real service separately from the synthetic browser replies.
+  `readOnlySeesOnlyItsOwnPartyContributorsForTheLastCommit` finds the older
+  matching record, misses its first commit, rejects blank input and
+  cannot read the same hash in another party.
+- **Query and repository.** The [resolver](../../server/src/jsMain/kotlin/com/zegreatrob/coupling/server/entity/contribution/PartyContributionReportResolver.kt)
+  passes party and hash to the existing [report query](../../server/actionz/src/jsMain/kotlin/com/zegreatrob/coupling/server/action/contribution/PartyContributionQuery.kt).
+  The cache keys on all query parameters. [DynamoDB](../../libraries/repository/dynamo/src/jsMain/kotlin/com/zegreatrob/coupling/repository/dynamo/DynamoContributionRepository.kt)
+  filters the party partition before the existing participant mapping.
+
+The whole-change architecture, style, Gradle and TestMints reviews kept
+one report path and separate tests for identity, authorization and host
+behavior. The browser and Modern Web Guidance reviews led to named list
+items and readable credits on portrait failure. The final fixture removes
+the temporary image-free manifest. Live hosting, redirects and third-party
+image delivery remain unverified.
+
+## Retro
+
+I would keep the shared roster and independent lookups. The two-panel
+trial caught a real distinction between sharing data and sharing image
+permission. I should have tried the complete manifest in the host first.
+The local package gives operators a way to review exactly what they would
+serve. The next decision for adoption is where to host it and which
+portrait providers the board’s viewers can trust.
