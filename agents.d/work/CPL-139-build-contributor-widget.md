@@ -1,0 +1,73 @@
+# CPL-139 — Show the latest commit’s contributors as player cards in the build panel
+
+**Work card protocol: 4**
+
+## Time
+
+**Initial estimate (2026-12-29, low confidence):** 1 day.
+
+Allow for Kotlin builds and a local Dashboard browser trial. [CPL-131](../work_completed/CPL-131-current-pairs-widget.md)
+established card rendering in a full panel. The main uncertainty is fitting
+recognizable cards into a build panel under its asset and space limits.
+
+**Revised remaining-work estimate (2026-12-29, low confidence):** 3 days.
+
+Includes a party-scoped contribution lookup and a multi-panel trial.
+Waiting for [Dashboard #134](https://github.com/robertfmurdock/ze-great-dashboard/issues/134)
+could extend elapsed time. The main uncertainty is how stored contributions
+map to individual commits.
+
+## Feature Flow
+
+A teammate looking at several builds for one party should see the players
+who contributed to each build’s own head commit.
+
+1. Show Dashboard’s reported author and ordered co-authors immediately.
+   The current `contributors-v1` transfer supplies names. Dashboard #134
+   requests the displayed build’s full head SHA alongside them.
+2. Share one scheduled GraphQL `playerList` read across approved widgets
+   for the same party on the same board. Use Dashboard’s `watch` with an
+   identical request body independent of the build. Keep credentials in
+   the host and keep different parties and access scopes separate.
+3. When a SHA is available, each widget independently calls `request` once
+   for the configured party’s contribution for that SHA. Roster refreshes
+   never repeat this lookup. Ignore replies for a superseded commit.
+4. Prefer the matched contribution’s nonempty participant list, even when
+   it differs from Dashboard’s names. Resolve participants to player cards
+   using Coupling’s identity mapping. If the SHA or contribution is missing,
+   empty or unavailable, use Dashboard’s reported contributors instead.
+   Match fallback names only when unique, preserving roles, order and repeats.
+   Keep names readable while waiting for players or when a match fails.
+   Never expose participant emails on the board.
+
+Ship an opt-in widget package with example board configuration, policy and
+grant instructions. With `ENABLE_PRERELEASE_FEATURES` off, keep existing
+behavior. With it on, allow the configured preview. After owner approval,
+remove the Coupling gate while retaining board opt-in. Live board adoption
+is outside this card.
+
+## Plan
+
+1. Record and commit the start time before implementation.
+2. Confirm Dashboard #134 supports the SHA with shared reads and one-off
+   requests. Verify how Coupling records the head SHA for multi-commit
+   contributions. The current `ContributionsInput` filters by window and
+   limit only. Provide an exact party-scoped GraphQL lookup if needed,
+   testing a hit, a miss and isolation between parties.
+3. Capture the built-in contributor view at narrow and wide sizes. Package
+   the widget using the [Current Pairs](../../client/widget/README.md) work
+   where applicable. In Dashboard Tools, show two builds for one party
+   with different SHAs and identical reported names. Verify one shared
+   roster read per refresh, one lookup per widget for its own SHA and
+   distinct cards when recorded participants differ. Change one commit
+   during a delayed lookup and check both panels for stale attribution.
+4. Verify fallback with no SHA, an empty result and a failed lookup, including
+   one panel succeeding while another falls back. Inspect long, repeated
+   and ambiguous names, missing portraits and roster failure at both sizes.
+   Check accessible attribution, visible build status and the flag-off baseline.
+
+## Execution Log
+
+RoB clarified that build widgets should share the party roster and prefer
+commit-specific contribution data. This supersedes matching by display
+name as the primary source. Dashboard #134 tracks the missing SHA.
