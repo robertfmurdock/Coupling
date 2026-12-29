@@ -50,19 +50,18 @@ is outside this card.
 
 ## Plan
 
-1. Upgrade Dashboard Tools and AWS to 0.51.0 and check the current board.
-2. Verify how Coupling records the head SHA for multi-commit
-   contributions. The current `ContributionsInput` filters by window and
-   limit only. Provide an exact party-scoped GraphQL lookup if needed,
-   testing a hit, a miss and isolation between parties.
-3. Capture the built-in contributor view at narrow and wide sizes. Package
+1. Add an exact party-scoped GraphQL lookup by `Contribution.hash`.
+   `ContributionsInput` currently filters by window and limit only. Test a
+   multi-commit hit, a miss and isolation between parties. Return the matched
+   report’s contributor player IDs without sending emails to the widget.
+2. Capture the built-in contributor view at narrow and wide sizes. Package
    the widget using the [Current Pairs](../../client/widget/README.md) work
    where applicable. In Dashboard Tools, show two builds for one party
    with different SHAs and identical reported names. Verify one shared
    roster read per refresh, one lookup per widget for its own SHA and
    distinct cards when recorded participants differ. Change one commit
    during a delayed lookup and check both panels for stale attribution.
-4. Verify fallback with no SHA, an empty result and a failed lookup, including
+3. Verify fallback with no SHA, an empty result and a failed lookup, including
    one panel succeeding while another falls back. Inspect long, repeated
    and ambiguous names, missing portraits and roster failure at both sizes.
    Check accessible attribution, visible build status and the flag-off baseline.
@@ -75,3 +74,14 @@ name as the primary source. Dashboard #134 tracks the missing SHA.
 
 2026-12-29 — Dashboard 0.51.0 includes DASH-169 and DASH-170, resolving
 the upstream prerequisite. The existing names-only grant cannot supply a SHA.
+
+2026-12-29 — Updated Dashboard Tools, Client and AWS together to 0.51.0.
+The installed Tools build example exercised a shared roster alongside a
+failed lookup in Chromium. It uses a fixture service and a single panel.
+The current board and its grants remain unchanged.
+
+[Digger input mapping](../../cli/src/commonMain/kotlin/com/zegreatrob/coupling/cli/party/ContributionInput.kt)
+uses the **last** commit for `hash` and the first for the ID. Participants
+can cover the whole contribution. [CI](../../.github/workflows/main.yml)
+uploads it after the release step. A one-time lookup during the build can
+therefore keep Dashboard’s credits until the widget mounts again.
