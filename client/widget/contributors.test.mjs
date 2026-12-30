@@ -286,18 +286,37 @@ test('a names-only transfer keeps reported credits when the roster is denied', a
     assert.equal(await frame.locator('[data-player-id]').count(), 0)
 })
 
-test('a compact build keeps reported names on its status when cards cannot fit', async () => {
+test('a compact build fits two cards beside status and keeps reported names when space runs out', async () => {
     await using resources = new AsyncDisposableStack()
     const page = await buildBoard(resources, true, {
         sha: firstSha,
         position: {x: 0, y: 0, w: 2, h: 4},
-        query: () => Response.json({data: {party: {playerList: [], contributionReportByHash: null}}}),
+        query({operationName}) {
+            const contributors = [{playerId: 'p2'}, {playerId: 'p3'}]
+            const party = operationName === 'DashboardRoster' ? {playerList: roster} : {contributionReportByHash: {contributors}}
+            return Response.json({data: {party}})
+        },
     })
     const panel = page.locator('#panel-build')
     const status = panel.getByRole('button', {name: /Passed · Head commit · Author Ada/})
-    await panel.getByText(/Contributors needs more space/).waitFor()
-    assert.equal(await panel.locator('iframe').count(), 0)
+    const frame = panel.frameLocator('iframe')
+    const cards = frame.locator('[data-player-id]')
+    await frame.getByRole('listitem', {name: 'Contributor, Kai'}).waitFor()
+    await cards.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
+    const bounds = await cards.evaluateAll(elements => elements.map(card => {
+        const {top, bottom, left, right} = card.getBoundingClientRect()
+        return {top, fits: top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth}
+    }))
+    assert.equal(bounds.length, 2)
+    assert.ok(bounds.every(card => card.fits), JSON.stringify(bounds))
+    assert.equal(bounds[0].top, bounds[1].top)
+    const button = await status.boundingBox()
+    const slot = await panel.locator('iframe').boundingBox()
+    assert.ok(slot.x >= button.x + button.width && slot.y < button.y + button.height)
     await capture(panel, 'compact-1280')
+    await page.setViewportSize({width: 1280, height: 420})
+    await panel.locator('iframe').waitFor({state: 'detached'})
+    await capture(panel, 'compact-short')
     await status.press('Enter')
     await panel.getByText('Co-authors Lee', {exact: true}).waitFor()
 })

@@ -41,6 +41,11 @@ the earlier work and a few minutes for placement.
 Total elapsed about 3 h 13 min, roughly 45–70 minutes focused including
 layout measurements and review.
 
+**Compact row revision:** 2026-12-29 about 18:54–19:06 EST by session
+activity. About 4 h 9 min elapsed overall, including a 45-minute gap
+before this revision and several minutes for package availability.
+Roughly 50–75 focused minutes overall including the new fixture and review.
+
 ## Visual evidence
 
 [Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
@@ -78,7 +83,7 @@ adoption and promotion are outside this card.
 
 ## Outcome
 
-The opt-in package uses Dashboard 0.53.0 to place cards beside status
+The opt-in package uses Dashboard 0.53.1 to place cards beside status
 with per-panel image approval. Select the status to see reported names.
 Failed portraits retain names and roles. A late contribution needs a
 remount and very small panels can show a host space warning.
@@ -159,6 +164,16 @@ the 195×173px fixture panel had 172×61px free below status. Dashboard
 The host checks the block before mounting the frame, independently of
 card content. Measurements depend on font size and panel layout.
 
+2026-12-29 — Reopened after the compact row change for Dashboard #136.
+The 0.53.0 compact fixture never mounted the widget. Dashboard 0.53.1
+uses the same settings and grants. At 1280×720 two contributor portraits
+fit in one status row in a 2×4 panel. At 1280×420 the frame is removed
+and the status still opens the reported names. A separate local trial
+with the team build’s Gradle and Deploy Dashboard check names displayed
+the checks without a widget. [Dashboard’s layout rule](https://github.com/robertfmurdock/ze-great-dashboard/blob/4c644c8c1962c6876022132621bcf9d9497f2965/packages/client/src/build-detail.ts#L43-L48)
+excludes panels with a check report from the compact layout. Keep that
+limitation in mind before changing a board.
+
 ## Closeout review
 
 With preview off, the [native fixture](../../client/widget/contributors.test.mjs)
@@ -179,7 +194,8 @@ live configuration, publication or credential changes are included.
   mounts [ContributorsWidget](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/ContributorsWidget.kt).
   It watches the roster, requests IDs once and unsubscribes on unmount.
   It reuses PlayerCard. Only Current Pairs uses the [scale calculation](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/DashboardCardScale.kt)
-  after the size revision. The host test measures the rendered portrait
+  after the size revision. The compact fixture checks both card rectangles inside the frame, their
+  row alignment and the position beside status. The host test measures the rendered portrait
   width for both contribution and reported credits. It checks that recorded
   credits have accessible names without a repeated visible role and that
   reported credits still show Author and Co-author. [BuildCreditsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/BuildCreditsTest.kt)
@@ -213,6 +229,6 @@ permission. I should have tried the complete manifest in the host first.
 The local package gives operators a way to review exactly what they would
 serve. The compact version trades smaller printed names for
 more room for contributors. Only fallback roles need visible labels.
-The 2×4 trial also makes screen size a decision for adoption. Verify
+The 2×4 trial makes both screen size and visible checks relevant. Verify
 the target display before changing the board. Decide where to host it and which
 portrait providers the board’s viewers can trust.

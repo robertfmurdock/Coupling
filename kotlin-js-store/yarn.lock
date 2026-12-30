@@ -571,26 +571,26 @@
   resolved "https://registry.yarnpkg.com/@colors/colors/-/colors-1.5.0.tgz#bb504579c1cae923e6576a4f5da43d25f97bdbd9"
   integrity sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==
 
-"@continuous-excellence/ze-great-dashboard-aws@0.53.0":
-  version "0.53.0"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.53.0.tgz#aa42d6db4136767145155bc225fe1ffd5f755c92"
-  integrity sha512-BDY73bm+KOSmY70TV4jq+idsFT4abpCzahg8aRkis58b8yFpxK2DkEplJqGUfRlFWvVvgZiwYwhiLvOB7OP+Kg==
+"@continuous-excellence/ze-great-dashboard-aws@0.53.1":
+  version "0.53.1"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.53.1.tgz#b2385b2e02e3353d7816a6bc59085999862503d4"
+  integrity sha512-HIzZVCYCbDIDiyJ99t0tc7bh1Ju6ne3a6fQm73z83UERlIAbA+q2W3em/kmyqo0RmEGNz4UTu8j9+gjM8cNqFg==
   dependencies:
     fflate "^0.8.4"
     yaml "^2.9.1"
     zod "^4.6.7"
 
-"@continuous-excellence/ze-great-dashboard-client@0.53.0":
-  version "0.53.0"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.53.0.tgz#2fac200909b833653f587dad7967c1ff372281aa"
-  integrity sha512-va+4dtzeTDMvrLbK7UXU61919dLyFu+KrXdGlrvGEi0d/yNPxI0kMR1oJImuiE3dbokuVuegevhhFOvP5hYEAw==
+"@continuous-excellence/ze-great-dashboard-client@0.53.1":
+  version "0.53.1"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.53.1.tgz#9e2e00ea7704219ff052da71c8e67c08bc486109"
+  integrity sha512-i/SSvFyxqY5fPNNU6AzaUgEpDEVNbSuGD8YtcvqaZ0OZjQtLzcuRC6WB7/xMzDkRZWJ+CtRla9mAS7HlqBD3uw==
 
-"@continuous-excellence/ze-great-dashboard-tools@0.53.0":
-  version "0.53.0"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.53.0.tgz#1f90560432565d71dac2800f6973ef3033a0054d"
-  integrity sha512-/qOxofcBg/speYu+e0EjI88eedHm4i+wS+/kc6DbGq9RaV/sbzVYkET7Bmy9oLY6garXHaidVbZySzgfTafAEA==
+"@continuous-excellence/ze-great-dashboard-tools@0.53.1":
+  version "0.53.1"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.53.1.tgz#bfcb0232c809a1d9b05ef6f203f0861f7b162a5f"
+  integrity sha512-mo2mXb+BKkKBr4ovu8nvZNEaqGTFVi6wnV88YhAwRxqQaOZQNcgEyscn28mnCgbsLAwWLd+cpu6qq/1KaP6aAg==
   dependencies:
-    "@continuous-excellence/ze-great-dashboard-client" "0.53.0"
+    "@continuous-excellence/ze-great-dashboard-client" "0.53.1"
 
 "@csstools/color-helpers@^6.1.3":
   version "6.1.3"
