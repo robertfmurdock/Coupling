@@ -1,6 +1,7 @@
 package com.zegreatrob.coupling.client
 
 import com.zegreatrob.coupling.client.components.CouplingImages
+import com.zegreatrob.coupling.client.components.TiltedCards
 import com.zegreatrob.coupling.client.components.player.PlayerCard
 import com.zegreatrob.coupling.client.gql.DashboardContributorsQuery
 import com.zegreatrob.coupling.client.gql.DashboardRosterQuery
@@ -25,6 +26,7 @@ import react.useEffectOnce
 import react.useState
 import web.aria.AriaRole
 import web.aria.list
+import web.cssom.Angle
 import web.cssom.ClassName
 import web.dom.document
 import web.html.HTMLElement
@@ -113,12 +115,18 @@ private val ContributorsWidget by nfc<ContributorsWidgetProps> { props ->
         role = AriaRole.list
         ariaLabel = "Build contributors"
         if (credits.isEmpty()) li { +"Contributors unavailable" }
-        credits.forEach { item -> +ContributorCredit.create { credit = item } }
+        TiltedCards(credits) { angle, item ->
+            +ContributorCredit.create {
+                credit = item
+                tilt = angle
+            }
+        }
     }
 }
 
 external interface ContributorCreditProps : Props {
     var credit: BuildCredit
+    var tilt: Angle
 }
 
 private val ContributorCredit by nfc<ContributorCreditProps> { props ->
@@ -132,7 +140,7 @@ private val ContributorCredit by nfc<ContributorCreditProps> { props ->
             +credit.name
         } else {
             onError = { failedPortrait = player }
-            PlayerCard(player, size = 30)
+            PlayerCard(player, tilt = props.tilt, size = 30)
         }
     }
 }

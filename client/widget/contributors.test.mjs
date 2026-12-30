@@ -237,8 +237,9 @@ test('two builds share players and refresh only the changed contribution', {time
     const blocked = await denied.evaluate(() => window.blockedPortraits)
     assert.ok(blocked.some(url => url.startsWith('https://www.gravatar.com')),
         'the other panel must not inherit image approval through the shared roster')
-    const portraitWidths = () => portraits.evaluateAll(images => images.map(image => Math.round(image.getBoundingClientRect().width)))
+    const portraitWidths = () => portraits.evaluateAll(images => images.map(image => image.offsetWidth))
     assert.deepEqual(await portraitWidths(), [30, 30])
+    await assertCardRow(cards)
     const dimensions = await cards.evaluateAll(elements => elements.map(card => [card.offsetWidth, card.offsetHeight]))
     assert.deepEqual(dimensions[0], dimensions[1])
     const panel = page.locator('#panel-build')
@@ -370,9 +371,13 @@ async function assertCardRow(cards) {
     await cards.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
     const bounds = await cards.evaluateAll(elements => elements.map(card => {
         const {top, bottom, left, right} = card.getBoundingClientRect()
-        return {top, fits: top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth}
+        const matrix = new DOMMatrix(getComputedStyle(card).transform)
+        const angle = Math.round(Math.atan2(matrix.b, matrix.a) * 180 / Math.PI)
+        return {top, left, right, angle, fits: top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth}
     }))
     assert.equal(bounds.length, 2)
     assert.ok(bounds.every(card => card.fits), JSON.stringify(bounds))
     assert.equal(bounds[0].top, bounds[1].top)
+    assert.deepEqual(bounds.map(card => card.angle), [-8, 8])
+    assert.ok(Math.abs(bounds[1].left - bounds[0].right) < 3, 'tilted cards sit edge to edge')
 }

@@ -94,8 +94,10 @@ The [contributor module](../../client/widget/README.md#build-contributors-previe
 matches the displayed SHA to the last commit of a contribution. The people
 credited can span multiple commits. When no recorded players resolve, use
 the reported author and co-authors. Only unique display names get fallback
-cards. Use the contribution list’s PlayerCard size of 30 and wrap credits
-without scaling up. PlayerCard owns portrait preferences and proportions.
+cards. Use the contribution list’s TiltedCards layout and PlayerCard
+size of 30. Let the card margins space adjacent portraits and wrap the
+credits. In a short frame the group scales down to fit the angled corners.
+PlayerCard owns portrait preferences and proportions.
 Keep contributor roles in accessible names. Show Author and Co-author
 above text credits and above portraits when the frame has room. The
 preview fits cards beside status with GitHub checks below when the report

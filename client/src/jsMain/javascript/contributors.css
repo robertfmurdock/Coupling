@@ -6,7 +6,7 @@ body { margin: 0; }
     justify-content: center;
     align-content: safe center;
     flex-wrap: wrap;
-    gap: 4px 16px;
+    row-gap: 6px;
     overflow: auto;
     list-style: none;
     margin: 0;
@@ -22,6 +22,13 @@ body { margin: 0; }
     min-inline-size: 0;
     max-inline-size: 100%;
 }
+.build-credits > li:not(:has([data-player-id])) {
+    margin-inline: 8px;
+}
+.build-credits > li:has([data-player-id]) {
+    display: grid;
+    justify-items: center;
+}
 .build-credits > li > span {
     margin-block-end: 2px;
     display: block;
@@ -30,6 +37,10 @@ body { margin: 0; }
 }
 /* The compact iframe has room for the card alone. The list item names its role. */
 @media (height < 4rem) {
+    /* Leave room for the tilted corners in Dashboard’s 44px row. */
+    .build-credits > li:has([data-player-id]) {
+        font-size: 12.5px;
+    }
     .build-credits > li:has([data-player-id]) > span {
         display: none;
     }

@@ -51,6 +51,10 @@ activity. About 6 hours elapsed overall, including the gap of roughly
 95 minutes after the previous revision and the release wait. Roughly
 60–85 focused minutes including the new layout trials and review.
 
+**Card spacing revision:** 2026-12-29 about 21:04–21:10 EST by session
+activity. Roughly 6 h 13 min elapsed overall, including the few minutes
+between requests, and 65–90 focused minutes including visual review.
+
 ## Visual evidence
 
 [Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
@@ -192,6 +196,13 @@ checks, duration and a test count, the second check required scrolling
 at 2×4 for a fresh run. Longer age text displaced the cards. Both examples
 fit without scrolling at 2×5 compact. The team board is unchanged.
 
+2026-12-29 — Reopened to match the spacing and angles of the contribution
+list. [TiltedPlayerList](../../client/components/src/jsMain/kotlin/com/zegreatrob/coupling/client/components/TiltedPlayerList.kt)
+and the widget now share TiltedCards. It passes angles from −8° to +8°
+to PlayerCard and keeps a single item upright. Credits retain their order
+including unmatched names. Short frames reduce the group’s font size to
+fit the rotated corners. Full-height cards retain their original size.
+
 ## Closeout review
 
 With preview off, the [native fixture](../../client/widget/contributors.test.mjs)
@@ -215,7 +226,9 @@ live configuration, publication or credential changes are included.
   after the size revision. The 2×4 fixture checks both card rectangles,
   their placement beside status, and keyboard access to the second check.
   The 2×5 example checks fallback roles, unclipped cards, footer text
-  and both checks without scrolling. The host test measures the rendered portrait
+  and both checks without scrolling. The wide and compact cases check
+  the opposing angles, adjacent edges and full card bounds. The host test
+  measures the unrotated portrait
   width for both contribution and reported credits. It checks that recorded
   credits have accessible names without a repeated visible role and that
   reported credits still show Author and Co-author. [BuildCreditsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/BuildCreditsTest.kt)
@@ -249,6 +262,7 @@ permission. I should have tried the complete manifest in the host first.
 The local package gives operators a way to review exactly what they would
 serve. The compact version trades smaller printed names for
 more room for contributors. Only fallback roles need visible labels.
-The 2×4 trial makes both screen size and visible checks relevant. Verify
+Sharing the tilt calculation preserved the order of mixed credits without
+having to invent players for unmatched names. The 2×4 trial makes both screen size and visible checks relevant. Verify
 the target display before changing the board. Decide where to host it and which
 portrait providers the board’s viewers can trust.

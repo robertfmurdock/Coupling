@@ -119,9 +119,10 @@ Click the status or press Enter on it to read the names.
 space permits. It can stack below or disappear if the panel is too small.
 
 The example uses a 2×5 panel with `density: compact`. At 1280×720 this
-fits two 30px portraits beside status and two short GitHub checks below,
-even with a test count and duration in the fixture. In the 44px row the
-cards keep author roles in their accessible names. Taller frames and
+fits two tilted player cards beside status and two short GitHub checks below,
+even with a test count and duration in the fixture. In the 44px row,
+portraits shrink from 30px to about 27px to fit the tilt. Cards keep
+author roles in their accessible names. Taller frames and
 text-only credits show those roles above the names.
 
 A 2×4 panel can also work. Tab through the checks to see the second result.
