@@ -2,12 +2,14 @@
 
 package remix.run.router
 
-sealed external interface DataStrategyResultType {
-    companion object {
-        @seskar.js.JsValue("data")
-        val data: DataStrategyResultType
+import js.reflect.unsafeCast
+import js.union.JsUnion
 
-        @seskar.js.JsValue("error")
-        val error: DataStrategyResultType
-    }
-}
+@JsUnion
+sealed external interface DataStrategyResultType
+
+inline val DataStrategyResultType.Companion.data: DataStrategyResultType
+    get() = unsafeCast("data")
+
+inline val DataStrategyResultType.Companion.error: DataStrategyResultType
+    get() = unsafeCast("error")

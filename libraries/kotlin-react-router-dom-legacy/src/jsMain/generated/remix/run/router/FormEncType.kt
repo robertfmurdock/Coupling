@@ -2,18 +2,20 @@
 
 package remix.run.router
 
-sealed external interface FormEncType {
-    companion object {
-        @seskar.js.JsValue("application/x-www-form-urlencoded")
-        val applicationXWwwFormUrlencoded: FormEncType
+import js.reflect.unsafeCast
+import js.union.JsUnion
 
-        @seskar.js.JsValue("multipart/form-data")
-        val multipartFormData: FormEncType
+@JsUnion
+sealed external interface FormEncType
 
-        @seskar.js.JsValue("application/json")
-        val applicationJson: FormEncType
+inline val FormEncType.Companion.applicationXWwwFormUrlencoded: FormEncType
+    get() = unsafeCast("application/x-www-form-urlencoded")
 
-        @seskar.js.JsValue("text/plain")
-        val textPlain: FormEncType
-    }
-}
+inline val FormEncType.Companion.multipartFormData: FormEncType
+    get() = unsafeCast("multipart/form-data")
+
+inline val FormEncType.Companion.applicationJson: FormEncType
+    get() = unsafeCast("application/json")
+
+inline val FormEncType.Companion.textPlain: FormEncType
+    get() = unsafeCast("text/plain")

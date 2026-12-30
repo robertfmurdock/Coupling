@@ -2,12 +2,14 @@
 
 package remix.run.router
 
-sealed external interface RevalidationState {
-    companion object {
-        @seskar.js.JsValue("idle")
-        val idle: RevalidationState
+import js.reflect.unsafeCast
+import js.union.JsUnion
 
-        @seskar.js.JsValue("loading")
-        val loading: RevalidationState
-    }
-}
+@JsUnion
+sealed external interface RevalidationState
+
+inline val RevalidationState.Companion.idle: RevalidationState
+    get() = unsafeCast("idle")
+
+inline val RevalidationState.Companion.loading: RevalidationState
+    get() = unsafeCast("loading")

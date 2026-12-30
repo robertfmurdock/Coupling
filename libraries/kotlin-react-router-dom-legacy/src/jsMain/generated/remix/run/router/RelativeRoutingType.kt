@@ -2,12 +2,14 @@
 
 package remix.run.router
 
-sealed external interface RelativeRoutingType {
-    companion object {
-        @seskar.js.JsValue("route")
-        val route: RelativeRoutingType
+import js.reflect.unsafeCast
+import js.union.JsUnion
 
-        @seskar.js.JsValue("path")
-        val path: RelativeRoutingType
-    }
-}
+@JsUnion
+sealed external interface RelativeRoutingType
+
+inline val RelativeRoutingType.Companion.route: RelativeRoutingType
+    get() = unsafeCast("route")
+
+inline val RelativeRoutingType.Companion.path: RelativeRoutingType
+    get() = unsafeCast("path")
