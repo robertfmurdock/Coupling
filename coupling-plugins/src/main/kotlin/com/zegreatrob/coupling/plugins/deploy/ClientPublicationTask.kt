@@ -38,6 +38,10 @@ abstract class ClientPublicationTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val currentPairsDirectory: DirectoryProperty
 
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val contributorsDirectory: DirectoryProperty
+
     @get:Input
     abstract val bucket: Property<String>
 
@@ -90,15 +94,28 @@ abstract class ClientPublicationTask : DefaultTask() {
             }
         }
         logger.lifecycle("Client asset verification: ${elapsedSeconds(verificationStarted)} s")
-        publishCurrentPairs(objects)
+        val widgets = "coupling/${version.get()}/widgets"
+        val pairs = currentPairsDirectory.get().asFile
+        publishWidget(objects, "$widgets/current-pairs", pairs, pairs, listOf("index.html", "board.yaml", "grants.json"))
+        publishContributors(objects, "$widgets/contributors")
         objects.put(index, "coupling/${version.get()}/index.html", contentType(index))
     }
 
-    private fun publishCurrentPairs(objects: ImmutableS3Objects) {
-        val directory = currentPairsDirectory.get().asFile
-        val root = "coupling/${version.get()}/widgets/current-pairs"
-        objects.put(directory.resolve("security.txt"), "$root/security.txt", "text/plain", "no-store")
-        for (name in listOf("index.html", "manifest.json", "manifest.integrity", "board.yaml", "grants.json")) {
+    private fun publishContributors(objects: ImmutableS3Objects, root: String) {
+        val directory = contributorsDirectory.get().asFile
+        val publicFiles = directory.resolve("public")
+        val assets = publicFiles.resolve("assets")
+        val modules = assets.listFiles().orEmpty().filter { it.extension == "js" }.sortedBy { it.name }
+        require(modules.isNotEmpty()) { "Contributor widget has no modules" }
+        for (asset in modules + assets.resolve("overlay.png")) {
+            objects.put(asset, "$root/assets/${asset.name}", contentType(asset), "public, max-age=31536000, immutable")
+        }
+        publishWidget(objects, root, directory, publicFiles)
+    }
+
+    private fun publishWidget(objects: ImmutableS3Objects, root: String, directory: File, publicFiles: File, files: List<String> = emptyList()) {
+        objects.put(publicFiles.resolve("security.txt"), "$root/security.txt", "text/plain", "no-store")
+        for (name in files + listOf("manifest.integrity", "manifest.json")) {
             val file = directory.resolve(name)
             objects.put(file, "$root/$name", contentType(file), "no-cache")
         }

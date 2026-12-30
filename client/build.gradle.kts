@@ -173,7 +173,7 @@ tasks {
         })
     }
 
-    val contributorsDirectory = layout.buildDirectory.dir("widgets/contributors")
+    val contributorsPackage = layout.buildDirectory.dir("widgets/contributors")
     val packageContributorsWidget = register<NodeExec>("packageContributorsWidget") {
         group = "build"
         description = "Packages the contributor module for a Dashboard build panel"
@@ -184,9 +184,9 @@ tasks {
         inputs.files(sources.files("contributors.mjs", "contributors.txt"))
         inputs.file(layout.projectDirectory.file("src/jsMain/resources/images/overlay.png"))
         inputs.dir(viteOutput)
-        outputs.dir(contributorsDirectory)
-        val base = providers.gradleProperty("contributorsWidgetBase").orElse("https://widgets.example.org/contributors/")
-        arguments.set(contributorsDirectory.zip(viteOutput) { out, vite ->
+        outputs.dir(contributorsPackage)
+        val base = providers.gradleProperty("contributorsWidgetBase").orElse("https://coupling.zegreatrob.com/widgets/contributors/$clientReleaseVersion/")
+        arguments.set(contributorsPackage.zip(viteOutput) { out, vite ->
             listOf("contributors.mjs", out.asFile.absolutePath, vite.asFile.absolutePath)
         }.zip(base) { args, url -> args + url })
     }
@@ -202,7 +202,7 @@ tasks {
         inputs.dir(viteOutput)
         inputs.files(fileTree("widget") { include("*.test.mjs") })
         environment("VITE_ASSETS", viteOutput.get().dir("assets").asFile.absolutePath)
-        environment("CONTRIBUTORS_DIRECTORY", contributorsDirectory.get().asFile.absolutePath)
+        environment("CONTRIBUTORS_DIRECTORY", contributorsPackage.get().asFile.absolutePath)
         environment("WIDGET_DIRECTORY", widgetDirectory.get().asFile.absolutePath)
         dependsOn(":e2e:installPlaywrightBrowser")
         val board = rootProject.layout.projectDirectory.file("deploy/dashboard/board.yaml")
@@ -289,8 +289,8 @@ tasks {
         group = "deployment"
         enabled = isClientRelease(rootProject.version.toString())
         sourceDirectory.set(jsBrowserProductionVite.flatMap { it.outputDirectory })
-        currentPairsDirectory.set(widgetDirectory)
-        dependsOn(packageCurrentPairsWidget)
+        currentPairsDirectory.set(packageCurrentPairsWidget.map { widgetDirectory.get() })
+        contributorsDirectory.set(packageContributorsWidget.map { contributorsPackage.get() })
         bucket.set("assets.zegreatrob.com")
         version.set(clientReleaseVersion)
     }

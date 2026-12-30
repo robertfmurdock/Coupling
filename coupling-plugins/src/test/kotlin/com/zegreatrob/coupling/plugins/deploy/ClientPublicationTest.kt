@@ -148,9 +148,43 @@ class ClientPublicationTest {
             root.resolve(name).readText().assertIsEqualTo(name)
         }
         val puts = commands().filter { it.startsWith("s3api put-object") }
-        puts.none { it.contains(".js ") }.assertIsEqualTo(true)
+        puts.none { it.contains("/current-pairs/") && it.contains(".js ") }.assertIsEqualTo(true)
         puts.first { it.contains("security.txt") }.contains("--cache-control no-store").assertIsEqualTo(true)
         puts.last().contains("coupling/$version/index.html").assertIsEqualTo(true)
+    }
+
+    @Test
+    fun `contributors publish their public files and pinned manifest beside current pairs`() = setup(World()) {
+        prepare()
+    } exercise {
+        publish().build()
+    } verify {
+        contributors.resolve("assets/entry.js").readText().assertIsEqualTo("module")
+        contributors.resolve("assets/overlay.png").readText().assertIsEqualTo("artwork")
+        contributors.resolve("security.txt").readText().assertIsEqualTo("portrait policy")
+        contributors.resolve("manifest.integrity").readText().assertIsEqualTo("pin")
+        contributors.resolve("manifest.json").readText().assertIsEqualTo("contributors")
+        contributors.resolve("grants.json").exists().assertIsEqualTo(false)
+        contributors.resolve("board.yaml").exists().assertIsEqualTo(false)
+        existing.readText().assertIsEqualTo("manifest.json")
+        val puts = commands().filter { it.startsWith("s3api put-object") && it.contains("/contributors/") }
+        puts.first { it.contains("entry.js") }.contains("--content-type text/javascript").assertIsEqualTo(true)
+        puts.first { it.contains("overlay.png") }.contains("--content-type image/png").assertIsEqualTo(true)
+        puts.last().contains("/contributors/manifest.json").assertIsEqualTo(true)
+    }
+
+    @Test
+    fun `a conflicting contributor module prevents publishing its manifest and the client index`() = setup(World()) {
+        prepare()
+        contributors.resolve("assets").mkdirs()
+        contributors.resolve("assets/entry.js").writeText("original")
+    } exercise {
+        publish().buildAndFail()
+    } verify { result ->
+        result.output.contains("Unable to publish immutable object coupling/$version/widgets/contributors/assets/entry.js").assertIsEqualTo(true)
+        contributors.resolve("assets/entry.js").readText().assertIsEqualTo("original")
+        contributors.resolve("manifest.json").exists().assertIsEqualTo(false)
+        publishedIndex.exists().assertIsEqualTo(false)
     }
 
     @Test
@@ -169,6 +203,7 @@ class ClientPublicationTest {
     private class World(val version: String = "1.2.3") : AutoCloseable {
         val directory = Files.createTempDirectory("client-publication-test").toFile().canonicalFile
         val existing = directory.resolve("objects/coupling/$version/widgets/current-pairs/manifest.json")
+        val contributors = directory.resolve("objects/coupling/$version/widgets/contributors")
         val index = directory.resolve("client/index.html")
         val asset = directory.resolve("client/assets/app-123.js")
         val publishedIndex = directory.resolve("objects/coupling/$version/index.html")
@@ -191,6 +226,15 @@ class ClientPublicationTest {
             for (name in listOf("index.html", "board.yaml", "grants.json", "manifest.integrity", "manifest.json")) {
                 widget.resolve(name).writeText(name)
             }
+            val module = directory.resolve("contributors")
+            module.resolve("public/assets").mkdirs()
+            module.resolve("public/assets/entry.js").writeText("module")
+            module.resolve("public/assets/overlay.png").writeText("artwork")
+            module.resolve("public/security.txt").writeText("portrait policy")
+            module.resolve("manifest.json").writeText("contributors")
+            module.resolve("manifest.integrity").writeText("pin")
+            module.resolve("board.yaml").writeText("example")
+            module.resolve("grants.json").writeText("example")
             writeFakeAws(directory)
             s3Server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
                 executor = java.util.concurrent.Executors.newCachedThreadPool()
@@ -231,6 +275,7 @@ class ClientPublicationTest {
                 tasks.register<ClientPublicationTask>("publishClient") {
                     sourceDirectory.set(layout.projectDirectory.dir("client"))
                     currentPairsDirectory.set(layout.projectDirectory.dir("widget"))
+                    contributorsDirectory.set(layout.projectDirectory.dir("contributors"))
                     bucket.set("bucket")
                     version.set("$version")
                     awsExecutable.set(layout.projectDirectory.file("aws").asFile.absolutePath)

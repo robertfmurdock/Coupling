@@ -107,9 +107,14 @@ together and use a production party ID and dedicated read-only secret.
 
 Run `./gradlew :client:packageContributorsWidget` to produce
 `client/build/widgets/contributors/`. The module displays player cards
-for a build's head commit. No current board selects it. Client releases
-can include the shared code chunks, but they do not publish this package
-or grant access to Coupling.
+for a build's head commit. Client releases publish the module, its imports,
+overlay, security statement, manifest and integrity pin under
+`coupling/<version>/widgets/contributors/` in the same bucket as Current
+Pairs. The example board and grants stay local. Publication does not
+enable a panel or grant access to Coupling.
+
+The manifest targets `https://coupling.zegreatrob.com/widgets/contributors/<version>/`.
+The server still needs a public route for those files before board adoption.
 
 Use Dashboard 0.53.3 or later. The dashboard's `ENABLE_PRERELEASE_FEATURES`
 flag gates build widgets. The example keeps `contributors: true` and
@@ -145,11 +150,12 @@ headers and redirects separately before adoption.
 
 ### Prepare a review
 
-- Set `-PcontributorsWidgetBase=https://widgets.example.org/contributors/`
-  to a dedicated HTTPS release directory. Only `public/` contains files for
+- To test another host, override the package base with
+  `-PcontributorsWidgetBase=https://widgets.example.org/contributors/`.
+  Only `public/` contains files for
   that directory. Serve JavaScript with the module MIME type and allow
   cross-origin reads from the sandbox. Keep the generated board and grants
-  for operator review. The default origin and party ID are placeholders.
+  for operator review. The party ID is a placeholder.
 - Review the [disclosure](contributors.txt), each image origin, redirects
   and the full viewer group. The roster includes player emails for normal
   avatar selection. Saved portraits outside the reviewed origins can be
