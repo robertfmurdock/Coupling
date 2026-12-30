@@ -2,26 +2,27 @@
 
 package remix.run.router
 
+import js.reflect.unsafeCast
+import js.union.JsUnion
+
 /**
  * Active navigation/fetcher form methods are exposed in lowercase on the
  * RouterState
  */
+@JsUnion
+sealed external interface FormMethod
 
-sealed external interface FormMethod {
-    companion object {
-        @seskar.js.JsValue("GET")
-        val GET: FormMethod
+inline val FormMethod.Companion.GET: FormMethod
+    get() = unsafeCast("GET")
 
-        @seskar.js.JsValue("POST")
-        val POST: FormMethod
+inline val FormMethod.Companion.POST: FormMethod
+    get() = unsafeCast("POST")
 
-        @seskar.js.JsValue("PUT")
-        val PUT: FormMethod
+inline val FormMethod.Companion.PUT: FormMethod
+    get() = unsafeCast("PUT")
 
-        @seskar.js.JsValue("PATCH")
-        val PATCH: FormMethod
+inline val FormMethod.Companion.PATCH: FormMethod
+    get() = unsafeCast("PATCH")
 
-        @seskar.js.JsValue("DELETE")
-        val DELETE: FormMethod
-    }
-}
+inline val FormMethod.Companion.DELETE: FormMethod
+    get() = unsafeCast("DELETE")
