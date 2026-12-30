@@ -96,11 +96,11 @@ credited can span multiple commits. When no recorded players resolve, use
 the reported author and co-authors. Only unique display names get fallback
 cards. Use the contribution list’s PlayerCard size of 30 and wrap credits
 without scaling up. PlayerCard owns portrait preferences and proportions.
-Keep contributor roles in accessible names. Show visible roles only for
-reported authors and co-authors. The preview places cards beside status
-when space permits. The compact row requires a build without a visible
-GitHub checks report. Reported names remain available through the build
-status even when cards cannot fit.
+Keep contributor roles in accessible names. Show Author and Co-author
+above text credits and above portraits when the frame has room. The
+preview fits cards beside status with GitHub checks below when the report
+context and first result fit. The example uses 2×5 cells at compact
+density. Reported names remain available through the build status.
 
 ## Interactive Features
 

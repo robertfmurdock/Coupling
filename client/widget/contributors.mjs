@@ -67,9 +67,10 @@ boards:
         contributors: true
         contributor_display: status
         detail_placement: beside-status
-        position: { x: 0, y: 0, w: 6, h: 10 }
+        density: compact
+        position: { x: 0, y: 0, w: 2, h: 5 }
         detail_widget:
-          label: Contributors
+          label: Players
           transfer: ${JSON.stringify(projection)}
           request:
             endpoint: ${endpoint}

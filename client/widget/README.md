@@ -111,22 +111,27 @@ for a build's head commit. No current board selects it. Client releases
 can include the shared code chunks, but they do not publish this package
 or grant access to Coupling.
 
-Use Dashboard 0.53.1 or later. The dashboard's `ENABLE_PRERELEASE_FEATURES`
+Use Dashboard 0.53.3 or later. The dashboard's `ENABLE_PRERELEASE_FEATURES`
 flag gates build widgets. The example keeps `contributors: true` and
 moves the reported names onto the status with `contributor_display: status`.
 Click the status or press Enter on it to read the names.
 `detail_placement: beside-status` puts the widget in a second column when
 space permits. It can stack below or disappear if the panel is too small.
-At 1280×720 the example fits in 6×10 grid cells. In a plain 2×4 panel,
-two 30px portraits fit beside status with a compact footer. Dashboard
-skips this compact layout when a GitHub checks report is visible, even
-if the report fits without scrolling. Allow more room for builds showing
-checks, including the team board’s Coupling build. If neither layout fits,
-reported names remain available on the status.
 
-Both settings belong on the panel only. Keep them out of grants. Remove
-both settings and `detail_widget` before disabling preview to restore
-the native panel.
+The example uses a 2×5 panel with `density: compact`. At 1280×720 this
+fits two 30px portraits beside status and two short GitHub checks below,
+even with a test count and duration in the fixture. In the 44px row the
+cards keep author roles in their accessible names. Taller frames and
+text-only credits show those roles above the names.
+
+A 2×4 panel can also work. Tab through the checks to see the second result.
+When longer metadata leaves too little space for the first result,
+Dashboard can drop the widget. Reported names remain on the status.
+Check the actual board with its longest labels and running builds.
+
+Keep placement and density settings out of grants. Before disabling
+preview, remove `contributor_display`, `detail_placement` and
+`detail_widget` to restore the native panel.
 
 ### Verify locally
 

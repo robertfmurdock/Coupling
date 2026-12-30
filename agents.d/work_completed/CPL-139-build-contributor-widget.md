@@ -46,6 +46,11 @@ activity. About 4 h 9 min elapsed overall, including a 45-minute gap
 before this revision and several minutes for package availability.
 Roughly 50–75 focused minutes overall including the new fixture and review.
 
+**Compact checks revision:** 2026-12-29 about 20:44–20:59 EST by session
+activity. About 6 hours elapsed overall, including the gap of roughly
+95 minutes after the previous revision and the release wait. Roughly
+60–85 focused minutes including the new layout trials and review.
+
 ## Visual evidence
 
 [Native panels and blocked preview](https://github.com/robertfmurdock/Coupling/issues/3560#issuecomment-8198621990)
@@ -83,7 +88,7 @@ adoption and promotion are outside this card.
 
 ## Outcome
 
-The opt-in package uses Dashboard 0.53.1 to place cards beside status
+The opt-in package uses Dashboard 0.53.3 to place cards beside status
 with per-panel image approval. Select the status to see reported names.
 Failed portraits retain names and roles. A late contribution needs a
 remount and very small panels can show a host space warning.
@@ -174,6 +179,19 @@ the checks without a widget. [Dashboard’s layout rule](https://github.com/robe
 excludes panels with a check report from the compact layout. Keep that
 limitation in mind before changing a board.
 
+2026-12-29 — Reopened for [DASH-176](https://github.com/robertfmurdock/ze-great-dashboard/commit/b6cdbae4ae7244ed81ecdf200884044b3eea9cb9).
+With checks visible the 0.53.1 host did not mount the frame at 2×4.
+In a compact frame without checks, the fallback roles took 17px of the
+44px height and cropped both cards. The widget now omits the visible
+role above a portrait in short frames. The list item still identifies
+the role, as do the status popover and text-only fallback.
+
+The 0.53.3 [package example](../../client/widget/contributors.mjs) uses a
+2×5 compact panel and the shorter label Players. At 1280×720 with synthetic
+checks, duration and a test count, the second check required scrolling
+at 2×4 for a fresh run. Longer age text displaced the cards. Both examples
+fit without scrolling at 2×5 compact. The team board is unchanged.
+
 ## Closeout review
 
 With preview off, the [native fixture](../../client/widget/contributors.test.mjs)
@@ -194,8 +212,10 @@ live configuration, publication or credential changes are included.
   mounts [ContributorsWidget](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/ContributorsWidget.kt).
   It watches the roster, requests IDs once and unsubscribes on unmount.
   It reuses PlayerCard. Only Current Pairs uses the [scale calculation](../../client/src/jsMain/kotlin/com/zegreatrob/coupling/client/DashboardCardScale.kt)
-  after the size revision. The compact fixture checks both card rectangles inside the frame, their
-  row alignment and the position beside status. The host test measures the rendered portrait
+  after the size revision. The 2×4 fixture checks both card rectangles,
+  their placement beside status, and keyboard access to the second check.
+  The 2×5 example checks fallback roles, unclipped cards, footer text
+  and both checks without scrolling. The host test measures the rendered portrait
   width for both contribution and reported credits. It checks that recorded
   credits have accessible names without a repeated visible role and that
   reported credits still show Author and Co-author. [BuildCreditsTest](../../client/src/jsTest/kotlin/com/zegreatrob/coupling/client/BuildCreditsTest.kt)

@@ -28,3 +28,9 @@ body { margin: 0; }
     font-weight: bold;
     font-size: 12px;
 }
+/* The compact iframe has room for the card alone. The list item names its role. */
+@media (height < 4rem) {
+    .build-credits > li:has([data-player-id]) > span {
+        display: none;
+    }
+}

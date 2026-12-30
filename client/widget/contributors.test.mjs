@@ -12,6 +12,7 @@ const capture = (target, name) => target.screenshot({
 })
 const firstSha = 'a'.repeat(40)
 const secondSha = 'b'.repeat(40)
+const wide = {x: 0, y: 0, w: 6, h: 10}
 const viewports = [{width: 1280, height: 720}, {width: 390, height: 844}]
 
 function workflow(sha, id) {
@@ -82,7 +83,11 @@ async function buildBoard(resources, preview, service) {
     boards.team.refresh = '30s'
     const [build] = panels
     build.refresh = '3s'
-    if (service.position) build.position = service.position
+    if (service.position) {
+        build.position = service.position
+        delete build.density
+    }
+    if (service.checks) build.github_checks = {names: service.checks, progress: ['Gradle']}
     assert.equal(build.detail_widget.request.manifest, manifest)
     if (!preview) {
         delete build.detail_widget
@@ -103,6 +108,13 @@ async function buildBoard(resources, preview, service) {
         if (url === grant.endpoint) return service.query(JSON.parse(options.body))
         if (String(url).includes('/build.yml/runs')) return workflow(service.sha, 1)
         if (String(url).includes('/release.yml/runs')) return workflow(secondSha, 2)
+        if (service.checks && String(url).includes('/check-runs')) {
+            const runs = service.checks.map((name, index) => ({
+                name, id: index + 1, head_sha: service.sha, status: 'completed', conclusion: 'success',
+                app: null, output: {title: null, summary: null},
+            }))
+            return Response.json({total_count: runs.length, check_runs: runs})
+        }
         return Response.json({jobs: []})
     })
     const page = await widgetPage(resources)
@@ -119,7 +131,7 @@ async function buildBoard(resources, preview, service) {
 
 test('the native build remains available without the preview', async () => {
     await using resources = new AsyncDisposableStack()
-    const page = await buildBoard(resources, false, {sha: firstSha})
+    const page = await buildBoard(resources, false, {sha: firstSha, position: wide})
     const slot = page.locator('#panel-build')
     await slot.getByText(/Ada/).first().waitFor({state: 'attached'})
     for (const size of viewports) {
@@ -178,6 +190,7 @@ test('two builds share players and refresh only the changed contribution', {time
     const missing = 'd'.repeat(40)
     const service = {
         sha: firstSha,
+        position: wide,
         async query({operationName, variables}) {
             const {partyId, hash} = variables
             calls.push([operationName, partyId, hash])
@@ -272,6 +285,7 @@ test('a names-only transfer keeps reported credits when the roster is denied', a
     const page = await buildBoard(resources, true, {
         sha: firstSha,
         namesOnly: true,
+        position: wide,
         query({operationName}) {
             calls.push(operationName)
             return new Response(null, {status: 403})
@@ -286,11 +300,12 @@ test('a names-only transfer keeps reported credits when the roster is denied', a
     assert.equal(await frame.locator('[data-player-id]').count(), 0)
 })
 
-test('a compact build fits two cards beside status and keeps reported names when space runs out', async () => {
+test('a compact build fits two cards above GitHub checks and keeps reported names when space runs out', async () => {
     await using resources = new AsyncDisposableStack()
     const page = await buildBoard(resources, true, {
         sha: firstSha,
         position: {x: 0, y: 0, w: 2, h: 4},
+        checks: ['Gradle', 'Deploy Dashboard'],
         query({operationName}) {
             const contributors = [{playerId: 'p2'}, {playerId: 'p3'}]
             const party = operationName === 'DashboardRoster' ? {playerList: roster} : {contributionReportByHash: {contributors}}
@@ -302,6 +317,56 @@ test('a compact build fits two cards beside status and keeps reported names when
     const frame = panel.frameLocator('iframe')
     const cards = frame.locator('[data-player-id]')
     await frame.getByRole('listitem', {name: 'Contributor, Kai'}).waitFor()
+    await assertCardRow(cards)
+    const button = await status.boundingBox()
+    const slot = await panel.locator('iframe').boundingBox()
+    assert.ok(slot.x >= button.x + button.width && slot.y < button.y + button.height)
+    const report = panel.getByRole('region', {name: 'GitHub checks'})
+    const first = report.getByText(/Gradle · success/)
+    const second = report.getByText(/Deploy Dashboard · success/)
+    const visibleInReport = async check => {
+        const area = await report.boundingBox()
+        const result = await check.boundingBox()
+        return result.y >= area.y && result.y + result.height <= area.y + area.height
+    }
+    assert.ok(await visibleInReport(first))
+    await capture(panel, 'compact-1280')
+    await report.locator('summary').first().press('Tab')
+    assert.ok(await visibleInReport(second))
+    await page.setViewportSize({width: 1280, height: 420})
+    await panel.locator('iframe').waitFor({state: 'detached'})
+    await capture(panel, 'compact-short')
+    await status.press('Enter')
+    await panel.getByText('Co-authors Lee', {exact: true}).waitFor()
+})
+
+test('the packaged example fits both fallback cards and both checks without scrolling', async () => {
+    const [example] = parse(artifact('board.yaml')).boards.team.panels
+    assert.deepEqual(example.position, {x: 0, y: 0, w: 2, h: 5})
+    assert.equal(example.density, 'compact')
+    await using resources = new AsyncDisposableStack()
+    const page = await buildBoard(resources, true, {
+        sha: firstSha,
+        checks: ['Gradle', 'Deploy Dashboard'],
+        query({operationName}) {
+            const party = operationName === 'DashboardRoster' ? {playerList: roster} : {contributionReportByHash: null}
+            return Response.json({data: {party}})
+        },
+    })
+    const panel = page.locator('#panel-build')
+    const frame = panel.frameLocator('iframe')
+    await frame.getByRole('listitem', {name: 'Author, Ada'}).locator('img').waitFor()
+    await frame.getByRole('listitem', {name: 'Co-author, Lee'}).locator('img').waitFor()
+    await assertCardRow(frame.locator('[data-player-id]'))
+    const report = panel.getByRole('region', {name: 'GitHub checks'})
+    await report.getByText(/Deploy Dashboard · success/).waitFor()
+    assert.ok(await report.evaluate(node => node.scrollHeight <= node.clientHeight))
+    const label = panel.getByText(example.detail_widget.label, {exact: true}).filter({visible: true})
+    assert.ok(await label.evaluate(node => node.scrollWidth <= node.clientWidth), 'widget label fits the compact footer')
+    await capture(panel, 'compact-fallback')
+})
+
+async function assertCardRow(cards) {
     await cards.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
     const bounds = await cards.evaluateAll(elements => elements.map(card => {
         const {top, bottom, left, right} = card.getBoundingClientRect()
@@ -310,13 +375,4 @@ test('a compact build fits two cards beside status and keeps reported names when
     assert.equal(bounds.length, 2)
     assert.ok(bounds.every(card => card.fits), JSON.stringify(bounds))
     assert.equal(bounds[0].top, bounds[1].top)
-    const button = await status.boundingBox()
-    const slot = await panel.locator('iframe').boundingBox()
-    assert.ok(slot.x >= button.x + button.width && slot.y < button.y + button.height)
-    await capture(panel, 'compact-1280')
-    await page.setViewportSize({width: 1280, height: 420})
-    await panel.locator('iframe').waitFor({state: 'detached'})
-    await capture(panel, 'compact-short')
-    await status.press('Enter')
-    await panel.getByText('Co-authors Lee', {exact: true}).waitFor()
-})
+}
