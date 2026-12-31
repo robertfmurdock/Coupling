@@ -59,7 +59,8 @@ boards:
     panels:
       - id: coupling-build
         type: pipeline-status
-        label: Coupling
+        density: compact
+        label: Coupling · Gradle build → Deploy
         attention: true
         contributors: true
         running_animation: flight-path
@@ -71,10 +72,87 @@ boards:
         test_results:
           artifact: ci-evidence
           entry: test-summary.json
-        position: { x: 0, y: 0, w: 2, h: 4 }
+        position: { x: 0, y: 0, w: 4, h: 4 }
+      - id: ze-great-dashboard-build
+        type: pipeline-status
+        density: compact
+        label: Dashboard
+        attention: true
+        contributors: true
+        running_animation: telemetry-bloom
+        source: ze-great-dashboard
+        pipeline: main.yml
+        test_results:
+          artifact: ci-evidence
+          entry: test-summary.json
+        position: { x: 4, y: 0, w: 4, h: 4 }
+      - id: ze-great-tools-build
+        type: pipeline-status
+        density: compact
+        label: Tools
+        attention: true
+        contributors: true
+        running_animation: falling-shapes
+        source: ze-great-tools
+        pipeline: main.yml
+        github_checks:
+          names: [Gradle]
+          progress: [Gradle]
+        test_results:
+          artifact: ci-evidence
+          entry: test-summary.json
+        position: { x: 8, y: 0, w: 4, h: 4 }
+      - id: jsmints-build
+        type: pipeline-status
+        density: compact
+        label: JS Mints
+        attention: true
+        contributors: true
+        running_animation: release-transit
+        source: jsmints
+        pipeline: main.yml
+        test_results:
+          artifact: ci-evidence
+          entry: test-summary.json
+        position: { x: 0, y: 4, w: 4, h: 4 }
+      - id: testmints-build
+        type: pipeline-status
+        density: compact
+        label: Test Mints
+        attention: true
+        contributors: true
+        running_animation: status-weather
+        source: testmints
+        pipeline: main.yml
+        test_results:
+          artifact: ci-evidence
+          entry: test-summary.json
+        position: { x: 4, y: 4, w: 4, h: 4 }
+      - id: current-pairs
+        type: widget-request
+        label: Current Pairs
+        density: compact
+        position: { x: 8, y: 4, w: 4, h: 4 }
+        request_widget:
+          endpoint: https://coupling.zegreatrob.com/api/graphql
+          resource: 9df8b8ef-f10f-4b75-bde1-d691c148378c
+          integrity: sha256-VH20HoriJmWuZI/DNWZVHBzYF1yyZMoYsMQX4M0Pb2A=
+          manifest: |
+            {
+              "widget": {
+                "mode": "page",
+                "url": "https://coupling.zegreatrob.com/widgets/current-pairs/1.1.1083/index.html",
+                "integrity": "sha256-KgJLcHWOyUJPE8KaKdFFmmKkFNKwZEWyPorMg4cjMzM=",
+                "security_policy": {
+                  "url": "https://coupling.zegreatrob.com/widgets/current-pairs/1.1.1083/security.txt",
+                  "integrity": "sha256-VbfBVJDQZCQHHvb4ujeXrR6+UI4qe7XJihC9+Jf11M4="
+                }
+              },
+              "disclosure": "full-json"
+            }
       - id: coupling-automatic-updates
         type: pull-request-health
-        label: Coupling Updates
+        label: ↻ Coupling
         source: coupling
         base_branch: master
         build_workflow: main.yml
@@ -89,23 +167,11 @@ boards:
           - workflow: update-gradle-wrapper.yml
             branch_prefixes:
               - master
-        position: { x: 0, y: 4, w: 2, h: 4 }
+        position: { x: 0, y: 8, w: 2, h: 2 }
         density: compact
-      - id: ze-great-dashboard-build
-        type: pipeline-status
-        label: Dashboard
-        attention: true
-        contributors: true
-        running_animation: telemetry-bloom
-        source: ze-great-dashboard
-        pipeline: main.yml
-        test_results:
-          artifact: ci-evidence
-          entry: test-summary.json
-        position: { x: 2, y: 0, w: 2, h: 4 }
       - id: ze-great-dashboard-automatic-updates
         type: pull-request-health
-        label: Dashboard Updates
+        label: ↻ Dashboard
         source: ze-great-dashboard
         base_branch: main
         build_workflow: main.yml
@@ -116,26 +182,11 @@ boards:
           - workflow: dependency-update.yml
             branch_prefixes:
               - main
-        position: { x: 2, y: 4, w: 2, h: 4 }
+        position: { x: 2, y: 8, w: 2, h: 2 }
         density: compact
-      - id: ze-great-tools-build
-        type: pipeline-status
-        label: Tools
-        attention: true
-        contributors: true
-        running_animation: falling-shapes
-        source: ze-great-tools
-        pipeline: main.yml
-        github_checks:
-          names: [Gradle]
-          progress: [Gradle]
-        test_results:
-          artifact: ci-evidence
-          entry: test-summary.json
-        position: { x: 4, y: 0, w: 2, h: 4 }
       - id: ze-great-tools-automatic-updates
         type: pull-request-health
-        label: Tools Updates
+        label: ↻ Tools
         source: ze-great-tools
         base_branch: main
         build_workflow: main.yml
@@ -150,23 +201,11 @@ boards:
           - workflow: update-gradle-wrapper.yml
             branch_prefixes:
               - main
-        position: { x: 4, y: 4, w: 2, h: 4 }
+        position: { x: 4, y: 8, w: 2, h: 2 }
         density: compact
-      - id: jsmints-build
-        type: pipeline-status
-        label: JS Mints
-        attention: true
-        contributors: true
-        running_animation: release-transit
-        source: jsmints
-        pipeline: main.yml
-        test_results:
-          artifact: ci-evidence
-          entry: test-summary.json
-        position: { x: 6, y: 0, w: 2, h: 4 }
       - id: jsmints-automatic-updates
         type: pull-request-health
-        label: JS Mints Updates
+        label: ↻ JS Mints
         source: jsmints
         base_branch: master
         build_workflow: main.yml
@@ -181,23 +220,11 @@ boards:
           - workflow: update-gradle-wrapper.yml
             branch_prefixes:
               - master
-        position: { x: 6, y: 4, w: 2, h: 4 }
+        position: { x: 0, y: 10, w: 2, h: 2 }
         density: compact
-      - id: testmints-build
-        type: pipeline-status
-        label: Test Mints
-        attention: true
-        contributors: true
-        running_animation: status-weather
-        source: testmints
-        pipeline: main.yml
-        test_results:
-          artifact: ci-evidence
-          entry: test-summary.json
-        position: { x: 8, y: 0, w: 2, h: 4 }
       - id: testmints-automatic-updates
         type: pull-request-health
-        label: Test Mints Updates
+        label: ↻ Test Mints
         source: testmints
         base_branch: master
         build_workflow: main.yml
@@ -212,14 +239,27 @@ boards:
           - workflow: update-gradle-wrapper.yml
             branch_prefixes:
               - master
-        position: { x: 8, y: 4, w: 2, h: 4 }
+        position: { x: 2, y: 10, w: 2, h: 2 }
         density: compact
+      - id: weekly-cleanup
+        type: pull-request-health
+        label: Weekly cleanup
+        source: coupling
+        base_branch: master
+        build_workflow: main.yml
+        density: compact
+        position: { x: 4, y: 10, w: 2, h: 2 }
+        pull_requests:
+          branch_prefixes: [bot/cleanup/]
+        update_workflows:
+          - workflow: weekly-cleanup-pr.yml
+            branch_prefixes: [master]
       - id: latest-releases-1
         type: http-value
         label: Packages
         refresh: 15m
         density: compact
-        position: { x: 0, y: 8, w: 4, h: 4 }
+        position: { x: 6, y: 8, w: 3, h: 4 }
         facts:
           - id: tagger-latest-version
             label: Tagger
@@ -241,7 +281,7 @@ boards:
         label: Libraries
         refresh: 15m
         density: compact
-        position: { x: 4, y: 8, w: 3, h: 4 }
+        position: { x: 9, y: 8, w: 3, h: 2 }
         facts:
           - id: jsmints-latest-version
             label: JS Mints
@@ -253,34 +293,12 @@ boards:
             url: https://api.github.com/repos/robertfmurdock/testmints/releases/latest
             json_path: $.tag_name
             link: https://github.com/robertfmurdock/testmints/releases/latest
-      - id: current-pairs
-        type: widget-request
-        label: Current Pairs
-        density: compact
-        position: { x: 7, y: 8, w: 5, h: 4 }
-        request_widget:
-          endpoint: https://coupling.zegreatrob.com/api/graphql
-          resource: 9df8b8ef-f10f-4b75-bde1-d691c148378c
-          integrity: sha256-VH20HoriJmWuZI/DNWZVHBzYF1yyZMoYsMQX4M0Pb2A=
-          manifest: |
-            {
-              "widget": {
-                "mode": "page",
-                "url": "https://coupling.zegreatrob.com/widgets/current-pairs/1.1.1083/index.html",
-                "integrity": "sha256-KgJLcHWOyUJPE8KaKdFFmmKkFNKwZEWyPorMg4cjMzM=",
-                "security_policy": {
-                  "url": "https://coupling.zegreatrob.com/widgets/current-pairs/1.1.1083/security.txt",
-                  "integrity": "sha256-VbfBVJDQZCQHHvb4ujeXrR6+UI4qe7XJihC9+Jf11M4="
-                }
-              },
-              "disclosure": "full-json"
-            }
       - id: services
         type: http-value
         label: Live services
         attention: true
         density: compact
-        position: { x: 10, y: 0, w: 2, h: 4 }
+        position: { x: 9, y: 10, w: 3, h: 2 }
         facts:
           - id: coupling-api
             label: Coupling API
@@ -291,16 +309,3 @@ boards:
             url: https://dashboard.zegreatrob.com/health
             json_path: $.status
             link: https://dashboard.zegreatrob.com/
-      - id: weekly-cleanup
-        type: pull-request-health
-        label: Weekly cleanup
-        source: coupling
-        base_branch: master
-        build_workflow: main.yml
-        density: compact
-        position: { x: 10, y: 4, w: 2, h: 4 }
-        pull_requests:
-          branch_prefixes: [bot/cleanup/]
-        update_workflows:
-          - workflow: weekly-cleanup-pr.yml
-            branch_prefixes: [master]
