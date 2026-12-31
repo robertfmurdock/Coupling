@@ -572,26 +572,26 @@
   resolved "https://registry.yarnpkg.com/@colors/colors/-/colors-1.5.0.tgz#bb504579c1cae923e6576a4f5da43d25f97bdbd9"
   integrity sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==
 
-"@continuous-excellence/ze-great-dashboard-aws@0.53.3":
-  version "0.53.3"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.53.3.tgz#0daa8b43e41dc4ac1342f376daad2f3b22664e84"
-  integrity sha512-RZhC+15HeSroU0Zm9XmKDGT4QuW9P3rfmI3NMZDXgFD1ZLaovPq+DOucwv3uXP/vxz2rgzRweFeDxr49y/rqhA==
+"@continuous-excellence/ze-great-dashboard-aws@0.53.4":
+  version "0.53.4"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-aws/-/ze-great-dashboard-aws-0.53.4.tgz#2ddac5640825de0a12c8883c86f45c929b36d27e"
+  integrity sha512-sfy+BDxAGWmeRshsY6EqVbb8eb8nAlEXszzzGzwN1I9dHx7ThqLGUjh/Kp+9UGTwHEJiSl0Ihy/3yOGBDeMNKw==
   dependencies:
     fflate "^0.8.4"
     yaml "^2.9.1"
     zod "^4.6.7"
 
-"@continuous-excellence/ze-great-dashboard-client@0.53.3":
-  version "0.53.3"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.53.3.tgz#898848a1db5fb0d697a2e9db33b43f88cda6454e"
-  integrity sha512-anQVwRQf3JowMMl225dIEJFiMorSH9GsnvTqLlWFUDl9O+X5Brp8mi3MF9I05ysGloOHdubvYXxixkB1mfaJSA==
+"@continuous-excellence/ze-great-dashboard-client@0.53.4":
+  version "0.53.4"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-client/-/ze-great-dashboard-client-0.53.4.tgz#870c6b658dae93c1bdc4091c3b7beb519896f58b"
+  integrity sha512-boW8mCVsz0yJQopJaqGkQYizrc5IoU/2cYQ8k0dByF6xY+/8Ny1og3ais/8ExpAAaoteu3LF3TIIia4w0jCydg==
 
-"@continuous-excellence/ze-great-dashboard-tools@0.53.3":
-  version "0.53.3"
-  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.53.3.tgz#becf2a6a1a84596fe2d9e69945ff1cc0a20e65ce"
-  integrity sha512-2mCIrY/99PsLIXBTnnI0DBS+ubAvwC4j38Rgx1iqQHPjuLzUvwZ+SDeFqhBs6sowFHwY/28HUeAoXsJcBSUJ4Q==
+"@continuous-excellence/ze-great-dashboard-tools@0.53.4":
+  version "0.53.4"
+  resolved "https://registry.yarnpkg.com/@continuous-excellence/ze-great-dashboard-tools/-/ze-great-dashboard-tools-0.53.4.tgz#fee0abd896739f3addb3f9635ddf62c9ce07e872"
+  integrity sha512-+Kjk4ahHQD63WDdiILUvhRkGUAuOWdcCi9Ltj9Tfz1bKA36Vy9iZ2rqt6iEIIsDTfxgnzrlbzisX6LRPoH5WSw==
   dependencies:
-    "@continuous-excellence/ze-great-dashboard-client" "0.53.3"
+    "@continuous-excellence/ze-great-dashboard-client" "0.53.4"
 
 "@csstools/color-helpers@^6.1.3":
   version "6.1.3"
@@ -1769,10 +1769,10 @@
   resolved "https://registry.yarnpkg.com/@inquirer/type/-/type-4.3.2.tgz#48f7fd5590a16871d93c92e120f2cb0f7deccfcd"
   integrity sha512-8qv52TJcz1pUvUcZ4VFJ2xSQQEI3DVbCUJFfVORQ6qAqgb8XaUuNZaZ6ET3D8p9ZBv2dWvNAKPamXNYk+o2vig==
 
-"@isaacs/nonrecursive-glob-match@^1.1.14":
-  version "1.1.14"
-  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.14.tgz#9e00a89a7b2e5a6c961d438708c6bee4e174cee9"
-  integrity sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==
+"@isaacs/nonrecursive-glob-match@^1.1.15":
+  version "1.1.15"
+  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.15.tgz#3e7b69a0a80810c81f70c3323bbce4388eed9b1a"
+  integrity sha512-k5L4bTNYePBv0vodIwXOLYyhJRHKI+V0imNgqVNZSAPf7m7Lsrt+4LwmiPAUAkFeNl/d5/V9c59S/IPSreedNg==
 
 "@jest/diff-sequences@30.5.0":
   version "30.5.0"
@@ -3004,6 +3004,19 @@
     import-meta-resolve "^4.0.0"
     jiti "^2.6.1"
 
+"@wdio/config@10.3.0":
+  version "10.3.0"
+  resolved "https://registry.yarnpkg.com/@wdio/config/-/config-10.3.0.tgz#f3847acf6679ac480e70836173b9d9ff2d878b0f"
+  integrity sha512-OBAzkfHDv9yOtzvm+oSFVLBVxYBBDeRe0/Gjn1n/grBK5dO++R0aqTYZKfbgLbR8D+X1zx8mBYe25oOUPALI6Q==
+  dependencies:
+    "@wdio/logger" "10.3.0"
+    "@wdio/types" "10.3.0"
+    "@wdio/utils" "10.3.0"
+    deepmerge-ts "^9.0.0"
+    glob "^15.0.16"
+    import-meta-resolve "^4.0.0"
+    jiti "^2.6.1"
+
 "@wdio/display-server@10.2.0":
   version "10.2.0"
   resolved "https://registry.yarnpkg.com/@wdio/display-server/-/display-server-10.2.0.tgz#44faf74ba08f98ff766168bfa7b18acfadbda7f4"
@@ -3076,6 +3089,16 @@
     safe-regex2 "^5.0.0"
     strip-ansi "^7.1.0"
 
+"@wdio/logger@10.3.0":
+  version "10.3.0"
+  resolved "https://registry.yarnpkg.com/@wdio/logger/-/logger-10.3.0.tgz#87a803f31fb2f66cf7743cc4d0f221119ed964d9"
+  integrity sha512-BBXWCtmSSpHCs9BJ8mDt+6GnolQ0nZjgWb8DceXLNHpYIA5kZFBRV06rsAD0FP+Ue11I9Cjp/ePuifQSR06Eow==
+  dependencies:
+    chalk "^6.0.1"
+    loglevel "^1.6.0"
+    loglevel-plugin-prefix "^0.8.4"
+    safe-regex2 "^5.0.0"
+
 "@wdio/mocha-framework@10.2.0":
   version "10.2.0"
   resolved "https://registry.yarnpkg.com/@wdio/mocha-framework/-/mocha-framework-10.2.0.tgz#720aa3be13a86c8994463e4d4cbf64ae1ebb5647"
@@ -3093,10 +3116,22 @@
   resolved "https://registry.yarnpkg.com/@wdio/protocols/-/protocols-10.2.0.tgz#740049fe2100d01bb1c5db11cd52594e4561a3b6"
   integrity sha512-HuSsvpv7hV8hbhFdlMraz7c+Bpu9O4FiKg2XdztZupj59wx0c7n7YPnZRGEY5yW3/wRt9PfqWkBI0EO81Y+Zqw==
 
+"@wdio/protocols@10.3.0":
+  version "10.3.0"
+  resolved "https://registry.yarnpkg.com/@wdio/protocols/-/protocols-10.3.0.tgz#c2e596609be106ee162beb7571fe2d7db2e66f5c"
+  integrity sha512-/fRxVpYC+xrdcO3Is7G/7DIzfLDminxdkyP8lyhM+Jb9yES4fzlc+/p+Z5sjFzbubCeOWBJl14adPiymVesHTQ==
+
 "@wdio/repl@10.2.0":
   version "10.2.0"
   resolved "https://registry.yarnpkg.com/@wdio/repl/-/repl-10.2.0.tgz#467b1275a303a4604d0d7d54724cb43723a65604"
   integrity sha512-bVx6C9c1LgAzOyWevg796NwghExw28oPLp0NlfYGc0gErxO8wtpvLJGwCYLXQ/V372b2en5H4OZ05QXoGmXOWw==
+  dependencies:
+    "@types/node" "^22.20.4"
+
+"@wdio/repl@10.3.0":
+  version "10.3.0"
+  resolved "https://registry.yarnpkg.com/@wdio/repl/-/repl-10.3.0.tgz#e4077e09e5856249504775363b09a8bb99422979"
+  integrity sha512-UBDm004y6ahUPwYJkJHvmQuwY9bPOIS3QVsMhsDV+/DFDpLP6a+KVwihnsf/hD3R3o4rZ5U44PGWI83p8Qlq4w==
   dependencies:
     "@types/node" "^22.20.4"
 
@@ -3160,6 +3195,13 @@
   dependencies:
     "@types/node" "^22.20.4"
 
+"@wdio/types@10.3.0":
+  version "10.3.0"
+  resolved "https://registry.yarnpkg.com/@wdio/types/-/types-10.3.0.tgz#d4fab3fcd028776c2616d90f14bd4459cc0b141f"
+  integrity sha512-P6V5+MDl38XPwHC3Lh5mMksf4nQEc/t3lf9D79AFE7KoO/I+IT56/qpbYFO9Mva0gVtoogk56H4S5CXJXKBj8w==
+  dependencies:
+    "@types/node" "^22.20.4"
+
 "@wdio/utils@10.2.0":
   version "10.2.0"
   resolved "https://registry.yarnpkg.com/@wdio/utils/-/utils-10.2.0.tgz#4f01366c23802d622e0467f3acb99c69df2a7bdd"
@@ -3182,6 +3224,25 @@
     safaridriver "^3.0.0"
     split2 "^4.2.0"
     wait-port "^1.1.0"
+
+"@wdio/utils@10.3.0":
+  version "10.3.0"
+  resolved "https://registry.yarnpkg.com/@wdio/utils/-/utils-10.3.0.tgz#2a2a86f660834796741cd8b285dbf70d0580a650"
+  integrity sha512-V2CadqjeaYaaicjZw4jU4pSxYpbJKlvkhkgSGj01RTKne23fI51ZeSTYebP45JtSqqVJth8bGyaDs5UYEiDJFA==
+  dependencies:
+    "@puppeteer/browsers" "^3.2.1"
+    "@wdio/logger" "10.3.0"
+    "@wdio/types" "10.3.0"
+    aria-query "^5.3.2"
+    deepmerge-ts "^9.0.0"
+    edgedriver "^8.0.0"
+    electron-to-chromium "^1.5.439"
+    geckodriver "^8.0.0"
+    get-port "^7.0.0"
+    import-meta-resolve "^4.0.0"
+    locate-app "^2.2.24"
+    mitt "^3.0.1"
+    safaridriver "^3.0.0"
 
 "@webassemblyjs/ast@1.14.1", "@webassemblyjs/ast@^1.14.1":
   version "1.14.1"
@@ -3380,10 +3441,10 @@
   resolved "https://registry.yarnpkg.com/@xtuc/long/-/long-4.2.2.tgz#d291c6a4e97989b5c61d9acf396ae4fe133a718d"
   integrity sha512-NuHqBY1PB/D8xU6s/thBgOAiAP7HOYDQ32+BFZILJ8ivkUkAHQnWfn6WhL79Owj1qmUnoN/YPhktdIoucipkAQ==
 
-"@zip.js/zip.js@^2.23.0":
-  version "2.31.1"
-  resolved "https://registry.yarnpkg.com/@zip.js/zip.js/-/zip.js-2.31.1.tgz#5b88ce630c9e9222ad3a99543a6a24422e74d204"
-  integrity sha512-g4M77DgIk9cKzBOg5PpUZzmNNJ2zhCRo9eFI23V53zXPp+8X4MHHR4LI1PMwvml5x4U6IVP4sdR28Nc+ZtMoLw==
+"@zip.js/zip.js@^2.29.0":
+  version "2.33.0"
+  resolved "https://registry.yarnpkg.com/@zip.js/zip.js/-/zip.js-2.33.0.tgz#b7432af936eedef2f2821d09d41f6c802f8dbd6a"
+  integrity sha512-FIOvXEu6xna6/phtyGSRNZTxrQDyoMhQ0PMZLMkzTzJwDnoFa1I2l8RkjHTlR3OMZ7NIT5SyCLQSzrCViMjQUg==
 
 a-sync-waterfall@^1.0.0:
   version "1.0.1"
@@ -4687,10 +4748,10 @@ d3@^7.9.2:
     d3-transition "^3.0.2"
     d3-zoom "^3.0.1"
 
-data-uri-to-buffer@8.0.1:
-  version "8.0.1"
-  resolved "https://registry.yarnpkg.com/data-uri-to-buffer/-/data-uri-to-buffer-8.0.1.tgz#ffa245182455c09f6d6fa6f58855e627f1f8e05f"
-  integrity sha512-uQpz2DxniOjAe35bl540vz44jsMwmcVN5Spn3b7/GlvZIo1jZRp6nCmk7cPzn2xDkhEZC5RYb0ffAuwlXRjyuw==
+data-uri-to-buffer@8.0.2:
+  version "8.0.2"
+  resolved "https://registry.yarnpkg.com/data-uri-to-buffer/-/data-uri-to-buffer-8.0.2.tgz#269d67545366b67ed5087c5928b2437721cd2d33"
+  integrity sha512-JIiqyAvOQVTr/do0+i7dRhmXyozpwVuzlAT+shy3/Nv7wXTRKKTT53fPP8SsAd/RjDXU6YGuCosZlM30yte86A==
 
 data-uri-to-buffer@^4.0.0:
   version "4.0.1"
@@ -4756,11 +4817,6 @@ decamelize@^4.0.0:
   resolved "https://registry.yarnpkg.com/decamelize/-/decamelize-4.0.0.tgz#aa472d7bf660eb15f3494efd531cab7f2a709837"
   integrity sha512-9iE1PgSik9HeIIw2JO94IidnE3eBoQrFJ3w7sFuzSX4DpmZ3v5sZpUiV5Swcf6mQEF+Y0ru8Neo+p+nyh2J+hQ==
 
-decamelize@^6.0.1:
-  version "6.0.1"
-  resolved "https://registry.yarnpkg.com/decamelize/-/decamelize-6.0.1.tgz#e858c37870153e1f733e92347ac3a3f009081ca7"
-  integrity sha512-G7Cqgaelq68XHJNGlZ7lrNQyhZGsFqpwtGFexqUv4IQdjKoSYF7ipZ9UuTJZUSQXFj/XaoBLuEVIVqr8EJngEQ==
-
 decamelize@^7.0.0:
   version "7.0.0"
   resolved "https://registry.yarnpkg.com/decamelize/-/decamelize-7.0.0.tgz#c61376d91a50cae8459db06701ad8cd5b2648770"
@@ -4792,6 +4848,11 @@ deepmerge-ts@^8.0.0:
   version "8.0.3"
   resolved "https://registry.yarnpkg.com/deepmerge-ts/-/deepmerge-ts-8.0.3.tgz#8788571fd0e1b76900f6a1c08429aa12b4f5af76"
   integrity sha512-akKjGyLp+T+3Qri8/wwvjtQl6AeQFd2Md9+N0l3Qn0Mf1YjM4GtruoE8ZuF8/KEH1dQJN905XhEFTDd9yAuF/Q==
+
+deepmerge-ts@^9.0.0:
+  version "9.0.0"
+  resolved "https://registry.yarnpkg.com/deepmerge-ts/-/deepmerge-ts-9.0.0.tgz#d1e7a974a754852410848d1d56cef92adb4e0a67"
+  integrity sha512-7BQ3Z4lRn/RnUaMYFEr8o8kwpebOwNM/LApISRI8KQSlQ+ofj7oUh0jp4gYOC1sLI/Oy3b9vgAoJ4CeabWtpWQ==
 
 default-browser-id@^5.0.0:
   version "5.0.1"
@@ -5013,13 +5074,13 @@ ecdsa-sig-formatter@1.0.11:
     safe-buffer "^5.0.1"
 
 edgedriver@^8.0.0:
-  version "8.0.0"
-  resolved "https://registry.yarnpkg.com/edgedriver/-/edgedriver-8.0.0.tgz#5f790bf80bed116d7b3dcba45d315d258a1c4b05"
-  integrity sha512-h4twAKTFILvpjrxfeN1gslvnggztA6Cgb4iHQdLzEq3TivaHHlf6qEETpCgU7+iw9JIWjcveeckrDlbcY28a/A==
+  version "8.1.0"
+  resolved "https://registry.yarnpkg.com/edgedriver/-/edgedriver-8.1.0.tgz#8f2c2ff68cb2ffd4253d4b9adcfa39078b3d42cd"
+  integrity sha512-NnDDQxca1b66jQ3aAPzJWazx40WSgFQzxtaTBwsjDNdVs8fAORgwgL1wJkNuMaTInAIYEzTGBGvNal4mkDSVIQ==
   dependencies:
-    "@zip.js/zip.js" "^2.23.0"
-    decamelize "^6.0.1"
-    undici "^8.11.2"
+    "@zip.js/zip.js" "^2.29.0"
+    decamelize "^7.0.0"
+    undici "^8.14.1"
 
 ee-first@1.1.1:
   version "1.1.1"
@@ -5039,9 +5100,9 @@ ejs@^7.0.1:
   integrity sha512-LcDSEP6Oclb9sTiSyG0MpG0RuKvLDRxCOOt+2sIk+kdk1rMkFU8SRnT0qaNt5zvU0LOV1YXXOvIoZL/sKwabvw==
 
 electron-to-chromium@^1.5.439, electron-to-chromium@^1.5.513:
-  version "1.5.516"
-  resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.516.tgz#276642173fa6471ce26359c0ba4c95d0d3cf1fea"
-  integrity sha512-qcVQGedSRCTGwKH73iaJeqt8zolKv69/exvw/V3bQrXvsMdlHtN39bQyXd9VbiqnItnpdrpB4Bod6+YSJHIRXg==
+  version "1.5.517"
+  resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.517.tgz#07baf337dccb7122cd03bd8a2b880550b5b6038c"
+  integrity sha512-xLabu7/GolFWpERFLb/RNIVTAsOEmMfWHcCwFnv0I5yqs9O5FMpMxrmSiceqan+qmqLP9JxM9BLVB0TCzVGAqw==
 
 emoji-regex@^10.2.1, emoji-regex@^10.3.0:
   version "10.6.0"
@@ -5342,9 +5403,9 @@ exit-hook@^5.1.0:
   integrity sha512-INjr2xyxHo7bhAqf5ong++GZPPnpcuBcaXUKt03yf7Fie9yWD7FapL4teOU0+awQazGs5ucBh7xWs/AD+6nhog==
 
 expect-webdriverio@^8.0.0:
-  version "8.1.0"
-  resolved "https://registry.yarnpkg.com/expect-webdriverio/-/expect-webdriverio-8.1.0.tgz#41bb5311e50e0d779d8c706d75cbce8895ccebb5"
-  integrity sha512-2wClKWXeEg/DoqLBv+UgRqKnt2EK9mkf8WRPzZ8AIj8UWKaDJfVdQI6+QRg+XOvOAY2Lp5Za7VcA6ZjRdcq47Q==
+  version "8.2.0"
+  resolved "https://registry.yarnpkg.com/expect-webdriverio/-/expect-webdriverio-8.2.0.tgz#506a0f11b31966f1f9fb95c233827b852786ffa3"
+  integrity sha512-gnf7uhobFYFHKlSHPdvFyxHhNc43SfLBJagcJf3cGbR7Xf+x016ZupA48cb5YCRHF2yLut4A3XuuYQjeEGnkcQ==
   dependencies:
     "@vitest/snapshot" "^5.0.2"
     expect "^30.5.2"
@@ -5678,14 +5739,14 @@ function-bind@^1.1.2:
   integrity sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==
 
 geckodriver@^8.0.0:
-  version "8.0.0"
-  resolved "https://registry.yarnpkg.com/geckodriver/-/geckodriver-8.0.0.tgz#2691f270c43a8dbfbb6f42aad7a916371f3ac2ec"
-  integrity sha512-2jGCA6deI5MAjODxmHljPqvaUccGbeeqMUHXlW4k3FNDp4YDpxSI+P5QG+w5KIsnCeuGEfTTNi2euKqHI1eD6Q==
+  version "8.1.0"
+  resolved "https://registry.yarnpkg.com/geckodriver/-/geckodriver-8.1.0.tgz#534a3939c977dfab2480ac5970b05a21ff4d1a42"
+  integrity sha512-eD8YGRr74U+2IKRqiAWXHQlAojGqDDXd3r5d9JVFUcJsvyR+SYe17Hc0pXBTPAhbY8GcBQgVWpR3tI1+LRXazQ==
   dependencies:
-    "@zip.js/zip.js" "^2.23.0"
-    decamelize "^6.0.1"
-    modern-tar "^0.8.5"
-    undici "^8.11.2"
+    "@zip.js/zip.js" "^2.29.0"
+    decamelize "^7.0.0"
+    modern-tar "^0.8.7"
+    undici "^8.14.1"
 
 generator-function@^2.0.1:
   version "2.0.1"
@@ -5747,13 +5808,13 @@ get-stream@^9.0.1:
     "@sec-ant/readable-stream" "^0.4.1"
     is-stream "^4.0.1"
 
-get-uri@8.0.4:
-  version "8.0.4"
-  resolved "https://registry.yarnpkg.com/get-uri/-/get-uri-8.0.4.tgz#85a579e94c3a820a830f9a762b362abf7b1e4e8c"
-  integrity sha512-3hrrHmQCU5IxMBn+gSnGS5CG8xniUpolTFzldTv/ucNWCfoxiYt0uxdr/u2PeSw+cHP3teDMiywTqQDQevXXJw==
+get-uri@8.0.5:
+  version "8.0.5"
+  resolved "https://registry.yarnpkg.com/get-uri/-/get-uri-8.0.5.tgz#87fa83db371a058674649f8f6aa3c518de265b78"
+  integrity sha512-Y4qHAjgfbR8xVzxgq/+DSL/FKju1asYR4RZa04FKJr42p4/Qu6b+oJVv/V4zT04h/nx5TU2C8QCqUbvPL+gkzw==
   dependencies:
     basic-ftp "^6.2.4"
-    data-uri-to-buffer "8.0.1"
+    data-uri-to-buffer "8.0.2"
     debug "^4.3.4"
 
 github-slugger@^2.0.0:
@@ -5785,6 +5846,14 @@ glob@^14.0.2, glob@^14.0.3, glob@^14.0.5:
     minimatch "^11.0.8"
     minipass "^7.1.3"
     path-scurry "^3.0.0"
+
+glob@^15.0.16:
+  version "15.0.20"
+  resolved "https://registry.yarnpkg.com/glob/-/glob-15.0.20.tgz#68842274a99799a67956f1e5263f2b2a6a7f5ce6"
+  integrity sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==
+  dependencies:
+    minimatch "^11.0.31"
+    path-scurry "^4.1.8"
 
 glob@^7.1.3, glob@^7.1.7:
   version "7.2.3"
@@ -7415,12 +7484,12 @@ minimatch@^10.0.0, minimatch@^10.2.2:
   dependencies:
     brace-expansion "^5.0.8"
 
-minimatch@^11.0.0, minimatch@^11.0.1, minimatch@^11.0.2, minimatch@^11.0.8:
-  version "11.0.31"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.31.tgz#0ed6471cfdd89d4ea5cf999582a5f8fc65d6ca76"
-  integrity sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==
+minimatch@^11.0.0, minimatch@^11.0.1, minimatch@^11.0.2, minimatch@^11.0.31, minimatch@^11.0.8:
+  version "11.0.33"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.33.tgz#91028d3b896cfebc27c00d646cefb2d50d8ddcf2"
+  integrity sha512-c3tJtUdqWVMukGJK5Zuw5Ch4dWm3iUYV6+dnHEiAoXedMbXpXBJiP21ZOiUOlYQmsgvORlVZih5gVlDqGQ0ddw==
   dependencies:
-    "@isaacs/nonrecursive-glob-match" "^1.1.14"
+    "@isaacs/nonrecursive-glob-match" "^1.1.15"
     brace-expansion "^5.1.6"
 
 minimatch@^3.0.4, minimatch@^3.1.1:
@@ -7536,7 +7605,7 @@ mocha@^12.0.2:
     supports-color "^8.1.1"
     workerpool "^10.0.0"
 
-modern-tar@^0.8.5, modern-tar@^0.8.7:
+modern-tar@^0.8.7:
   version "0.8.7"
   resolved "https://registry.yarnpkg.com/modern-tar/-/modern-tar-0.8.7.tgz#17851bd0bd3999c1a41ac1625e98ac8faef5ff6e"
   integrity sha512-q17gyzLiCw2wf/Rcl5c3EA5ynB2hOHb5+qMpbaILOQBaTiBx9bumfXC5sMk0wQrVoLtlBhW77dJTnLArlczsGg==
@@ -7619,9 +7688,9 @@ node-html-parser@^5.3.3:
     he "1.2.0"
 
 node-releases@^2.0.70:
-  version "2.0.71"
-  resolved "https://registry.yarnpkg.com/node-releases/-/node-releases-2.0.71.tgz#d469bb3dff8318bf94a620c571edc5535b6db135"
-  integrity sha512-cStaBkGexA4a3nKGgUOEwSMTmRkRtj6KQGFAPpa/erYWTA72Hkc63mAP1pAC+TA96cdXdGbX5mKDojzdqRR1Kg==
+  version "2.0.72"
+  resolved "https://registry.yarnpkg.com/node-releases/-/node-releases-2.0.72.tgz#9b9a6974ae43e2fe27ca39945cd892ea47e729a3"
+  integrity sha512-DfKVDIpTT6idibqkOHHrgDpjY30KNm2NDr1i4pTFwDxkhS4C+9ydkx0IAV9WVMYc5kBtCsNTgTc2BXPcdRELDw==
 
 non-error@^0.1.0:
   version "0.1.0"
@@ -7855,14 +7924,14 @@ p-timeout@^3.2.0:
   dependencies:
     p-finally "^1.0.0"
 
-pac-proxy-agent@9.1.4:
-  version "9.1.4"
-  resolved "https://registry.yarnpkg.com/pac-proxy-agent/-/pac-proxy-agent-9.1.4.tgz#a510eb66dc7583b4a29459f06402e822daca6b1d"
-  integrity sha512-RvS0OIG6f1UO/gUsxsmaDkwNQ18Nwi3nra0yCCO/AmDW3qeg23eVtEKXAUhGAeZtDASun83/bFvy2KeuJB7R7A==
+pac-proxy-agent@9.1.5:
+  version "9.1.5"
+  resolved "https://registry.yarnpkg.com/pac-proxy-agent/-/pac-proxy-agent-9.1.5.tgz#15fd04879ccd643d9c7e6bfd9194c1e607f64bee"
+  integrity sha512-sTYHhPYW3zWikaFyOGOWdOvNtnHgREfDa9BLKi3CW4gtL83tcXOAYv8+G0fXlOzlVvqOBVqzX3Xb5dgaOTjHHQ==
   dependencies:
     agent-base "9.0.1"
     debug "^4.3.4"
-    get-uri "8.0.4"
+    get-uri "8.0.5"
     http-proxy-agent "9.1.1"
     https-proxy-agent "9.1.2"
     pac-resolver "9.0.4"
@@ -8041,6 +8110,11 @@ path-scurry@^3.0.0:
     lru-cache "^11.0.0"
     minipass "^7.1.2"
 
+path-scurry@^4.1.8:
+  version "4.1.8"
+  resolved "https://registry.yarnpkg.com/path-scurry/-/path-scurry-4.1.8.tgz#d8f4b39a092bc8dbd3000c635a2fbb56bbf20464"
+  integrity sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==
+
 path-to-regexp@^8.0.0, path-to-regexp@^8.1.0:
   version "8.4.2"
   resolved "https://registry.yarnpkg.com/path-to-regexp/-/path-to-regexp-8.4.2.tgz#795c420c4f7ca45c5b887366f622ee0c9852cccd"
@@ -8213,16 +8287,16 @@ proxy-agent-negotiate@1.1.1:
   integrity sha512-fkaDmvPmDRIOfY4K0yL8fa/o+Cs1OtPN6TL9W/vRB69Ez5X4Mi3oqAMAv0ZgMRx/dEU3Jj2du5B40lodq14IKA==
 
 proxy-agent@^8.0.4:
-  version "8.0.6"
-  resolved "https://registry.yarnpkg.com/proxy-agent/-/proxy-agent-8.0.6.tgz#fc08cdff7a8565dea6dee1b42b0ec71fba610206"
-  integrity sha512-84UtWphs8Q4R7GvwN3u7GBmEZPsUFMLko2B87j8vk3Z8OgfAacOnEVXjwtZwVOQXO5ij2UQdmbfP2fsTyA+Dfg==
+  version "8.0.7"
+  resolved "https://registry.yarnpkg.com/proxy-agent/-/proxy-agent-8.0.7.tgz#10fada9c5bcb2e4e987b1191cd3c934df04b7b7f"
+  integrity sha512-BvzTOisQEXEA/jmyJKq3F2TyExz3SsLyk9zxk4n/znKk5WoGzbn6GCrsVOgePLdwVwTX6c3KZfLBwh65T6bxSw==
   dependencies:
     agent-base "9.0.1"
     debug "^4.3.4"
     http-proxy-agent "9.1.1"
     https-proxy-agent "9.1.2"
     lru-cache "^7.14.1"
-    pac-proxy-agent "9.1.4"
+    pac-proxy-agent "9.1.5"
     proxy-from-env "^2.0.0"
     socks-proxy-agent "10.1.1"
 
@@ -8739,9 +8813,9 @@ rw@1:
   integrity sha512-PdhdWy89SiZogBLaw42zdeqtRJ//zFd2PgQavcICDUgJT5oW10QCRKbJ6bg4r0/UY2M6BWd5tkxuGFRvCkgfHQ==
 
 safaridriver@^3.0.0:
-  version "3.0.0"
-  resolved "https://registry.yarnpkg.com/safaridriver/-/safaridriver-3.0.0.tgz#1b78cb4e2c3ef04b6f23cde5917967f3ec19a857"
-  integrity sha512-NJSsR0tgn5j4fhg7vj4kD5mQ+t2ZRH3GX1jdUYraEjej9j8ZtBXEe4WZh2/89i7S9+GO3cZKWhUisWb7gyjRwA==
+  version "3.1.0"
+  resolved "https://registry.yarnpkg.com/safaridriver/-/safaridriver-3.1.0.tgz#f6603be5b77b3061eda138b35eb0ffce3926f672"
+  integrity sha512-S38P8VTqRTs7V6aJE8aZeqoVlbihzTEYIDxndjGQ7AXS5uvyFKDH5+IdjHVEWHkul2GAmfxz2sjE8hfd/0gXFQ==
 
 safe-buffer@5.2.1, safe-buffer@^5.0.1, safe-buffer@~5.2.0:
   version "5.2.1"
@@ -9570,7 +9644,7 @@ undici@^7.19.0, undici@^7.25.0:
   resolved "https://registry.yarnpkg.com/undici/-/undici-7.30.5.tgz#5630498632aa706a0705e650f5cd704020a4b217"
   integrity sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==
 
-undici@^8.11.2, undici@^8.12.3:
+undici@^8.12.3, undici@^8.14.1:
   version "8.14.1"
   resolved "https://registry.yarnpkg.com/undici/-/undici-8.14.1.tgz#3f89641da088c09a0dc64d1b92b27b6fc9b55fd9"
   integrity sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==
@@ -9936,7 +10010,24 @@ webdriver@10.2.0:
     undici "^8.12.3"
     ws "^8.21.0"
 
-webdriverio@10.2.0, webdriverio@^10.2.0:
+webdriver@10.3.0:
+  version "10.3.0"
+  resolved "https://registry.yarnpkg.com/webdriver/-/webdriver-10.3.0.tgz#072b8ca1aeea8f0f797284e9395d7a5df872330e"
+  integrity sha512-WGepZcxSEGYOCM8Zx5Yfmmb7d0VBh443wqClrMso2O+fmQ+BKjzbdIL2h8ngtPurvS6uhLFghAqIkbojjljeQA==
+  dependencies:
+    "@types/node" "^22.20.4"
+    "@types/ws" "^8.5.3"
+    "@wdio/config" "10.3.0"
+    "@wdio/logger" "10.3.0"
+    "@wdio/protocols" "10.3.0"
+    "@wdio/types" "10.3.0"
+    "@wdio/utils" "10.3.0"
+    deepmerge-ts "^9.0.0"
+    https-proxy-agent "^9.1.0"
+    undici "^8.12.3"
+    ws "^8.21.0"
+
+webdriverio@10.2.0:
   version "10.2.0"
   resolved "https://registry.yarnpkg.com/webdriverio/-/webdriverio-10.2.0.tgz#9ecef48e110cab74775310a654734a9153ce7e3d"
   integrity sha512-efmXasjo/+tWN+C5HCqsaPIJDJLH7smua1aeizL/DoEDg7f4YYVLgD9Zhav9DYrrouag9C04Mmj6bo6a2KA3hA==
@@ -9964,6 +10055,33 @@ webdriverio@10.2.0, webdriverio@^10.2.0:
     serialize-error "^13.0.2"
     urlpattern-polyfill "^10.0.0"
     webdriver "10.2.0"
+
+webdriverio@^10.2.0:
+  version "10.3.0"
+  resolved "https://registry.yarnpkg.com/webdriverio/-/webdriverio-10.3.0.tgz#7b7e2a95673e41019a0946c8499578f9569b3391"
+  integrity sha512-uegfCFXdu2wbef6Yi7dWYV8yX/NfhomP6l2RzjzBFCcDQAqJKWZ/4JmTpKYUhG6cQd7SNE8vlylUeM7kFa+Oww==
+  dependencies:
+    "@types/node" "^22.20.4"
+    "@types/sinonjs__fake-timers" "^15.0.1"
+    "@wdio/config" "10.3.0"
+    "@wdio/logger" "10.3.0"
+    "@wdio/protocols" "10.3.0"
+    "@wdio/repl" "10.3.0"
+    "@wdio/types" "10.3.0"
+    "@wdio/utils" "10.3.0"
+    archiver "^8.0.0"
+    aria-query "^5.3.0"
+    cheerio "^1.0.0-rc.12"
+    css-shorthand-properties "^1.1.1"
+    css-value "^0.0.1"
+    htmlfy "^0.8.1"
+    jszip "^3.10.1"
+    lodash.clonedeep "^4.5.0"
+    query-selector-shadow-dom "^1.0.1"
+    rgb2hex "0.2.5"
+    serialize-error "^13.0.2"
+    urlpattern-polyfill "^10.0.0"
+    webdriver "10.3.0"
 
 webidl-conversions@^8.0.1:
   version "8.0.1"
