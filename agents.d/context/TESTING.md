@@ -59,6 +59,13 @@ Exercise automatic work through the operation that promises it. For example,
 call the migration party repository's `load()` against local DynamoDB and verify
 the returned party and persisted changes before wiring in catalog selection.
 
+When repeated work can leak resources even on success, measure the resource
+at the boundary that owns cleanup. Take a baseline, run a short batch of
+the actual operation, allow a bounded time for cleanup, and check that the
+count returns to baseline or below. For example, `localExpressSmoke` counts
+unreaped `ssl_client` processes around repeated HTTPS health checks in an
+isolated Caddy container.
+
 Ask what complicated setup, extensive mocks or real waits prove. If they
 only help reach a decision, consider separating it from orchestration and
 testing it directly. Prefer a controlled clock or a bounded wait for an
