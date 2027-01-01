@@ -14,6 +14,18 @@ Keep the incident here. Put any reusable rule in its
 [owning document](context/README.md#maintaining-guidance) and link back to
 the entry for context.
 
+## 2027-01-01 — Duplicated Caddy for a routine health check
+
+The [CPL-140 smoke test](work_completed/CPL-140-reap-caddy-health-check-children.md)
+started a second Caddy to repeat safe probes. Local checks passed, but
+the [master build](https://github.com/robertfmurdock/Coupling/actions/runs/53156693341)
+lost the container before inspection. Running it in the foreground with
+CI's UID and GID of 1001 exposed a permission error creating
+`/data/caddy/pki` on the anonymous volume. Local verification missed
+that identity difference. Trying the probes on the running service first
+would have avoided the extra storage and startup path. The smoke task now
+[reuses the stack](context/TESTING_LOCAL_ENVIRONMENT.md#reuse-the-local-stack).
+
 ## 2026-12-29 — Missed the build transfer image restriction
 
 I concluded [CPL-139](work_completed/CPL-139-build-contributor-widget.md) could use

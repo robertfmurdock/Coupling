@@ -9,6 +9,13 @@ Separate proposals from his response. Link the guide that reflects the
 decision and identify any ideas still open or deferred. An aside creates no
 commitment. When direction changes, link back to the earlier entry.
 
+## 2027-01-01 — Reuse persistent containers
+
+After the extra Caddy instance broke the master build, RoB asked to
+“make agents bias toward using the persistent containers we're already
+committed to”. The [local stack guide](context/TESTING_LOCAL_ENVIRONMENT.md#reuse-the-local-stack)
+now makes reuse the default and explains when isolation is warranted.
+
 ## 2026-12-29 — Preserve regular portraits in build panels
 
 After Dashboard rejected the image declaration for [CPL-139](work_completed/CPL-139-build-contributor-widget.md),

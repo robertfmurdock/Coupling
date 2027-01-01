@@ -27,6 +27,20 @@ can leave the Gradle task up to date. It uses Gradle's existing E2E credential p
 fixture. It verifies API readback, presence, pair-assignment broadcast, disconnect,
 reconnect, and cleanup. The ordinary `check` suite stays local.
 
+## Reuse the local stack
+
+Use the persistent Compose services for routine tests and diagnostic probes.
+Let the existing Gradle tasks handle startup and readiness. Look up a running
+container by Compose project and service when a check needs to inspect it or
+run a command inside it. Leave shared services running after the check.
+
+Isolate only the part that would disrupt another user of the stack or
+requires incompatible settings. For example, repeat HTTPS health checks
+on the running Caddy. Use a separate Caddy for an outage experiment that
+disconnects it from Express. See the [CPL-140 incident](../failure-log.md#2027-01-01--duplicated-caddy-for-a-routine-health-check).
+
+## Startup and credentials
+
 The endpoint suites start Express, Caddy, and local DynamoDB automatically.
 To start the same stack for development, run `./gradlew :server:start` and
 open `https://localhost`. This builds the server and client and verifies

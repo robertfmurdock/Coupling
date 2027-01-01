@@ -143,25 +143,9 @@ abstract class LocalExpressSmoke : DefaultTask() {
 
     @TaskAction
     fun verifyCaddyHealthCheck() {
-        // Compose run shares Express without publishing ports or using the developer's CA.
-        val container = docker(
-            "compose", "-p", composeProject.get(), "run", "--rm", "--no-deps", "-d",
-            "-v", "/data", "-v", "/config", "caddy",
-        )
-        try {
-            awaitHealthy(container)
-            verifyProbeCleanup(container)
-        } finally {
-            docker("stop", container)
-        }
-    }
-
-    private fun awaitHealthy(container: String) {
-        repeat(40) {
-            if (docker("inspect", "--format", "{{.State.Health.Status}}", container) == "healthy") return
-            Thread.sleep(250)
-        }
-        error("Isolated Caddy did not become healthy")
+        val container = docker("compose", "-p", composeProject.get(), "ps", "-q", "caddy")
+        check(container.isNotBlank()) { "No running Caddy container for ${composeProject.get()}" }
+        verifyProbeCleanup(container)
     }
 
     private fun verifyProbeCleanup(container: String) {

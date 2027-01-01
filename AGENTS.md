@@ -84,6 +84,8 @@ revisions in the [direction log](agents.d/direction-log.md).
   daemons and [stop sandboxed ones before browser runs](agents.d/context/AGENT_ENVIRONMENT.md#browser-tests-and-sandboxed-daemons).
   Use `./gradlew :module:task` for focused checks and `./gradlew -q listWorkCards`
   for open cards and estimates.
+- Default to the [persistent Compose services](agents.d/context/TESTING_LOCAL_ENVIRONMENT.md#reuse-the-local-stack)
+  for tests and probes. Before adding a container, explain what requires isolation.
 - Reuse tasks and fixtures. Keep probes temporary. Extend existing entry
   points for recurring work and put repository automation in Gradle.
   Apply [tooling guidance](agents.d/context/TOOLING_LIFETIME.md) before

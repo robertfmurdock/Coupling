@@ -63,8 +63,8 @@ When repeated work can leak resources even on success, measure the resource
 at the boundary that owns cleanup. Take a baseline, run a short batch of
 the actual operation, allow a bounded time for cleanup, and check that the
 count returns to baseline or below. For example, `localExpressSmoke` counts
-unreaped `ssl_client` processes around repeated HTTPS health checks in an
-isolated Caddy container.
+unreaped `ssl_client` processes around repeated HTTPS health checks in the
+Caddy container started by `composeUp`.
 
 Ask what complicated setup, extensive mocks or real waits prove. If they
 only help reach a decision, consider separating it from orchestration and
