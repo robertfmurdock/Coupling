@@ -31,6 +31,7 @@ services:
       timeout: 1s
       retries: 20
   caddy:
+    init: true
     image: caddy:2.4.6-alpine
     user: "${UID-}:${GID-}"
     ports:

@@ -14,7 +14,9 @@ import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnResolution
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension
+import java.io.ByteArrayOutputStream
 import java.time.Duration
+import javax.inject.Inject
 
 plugins {
     id("com.zegreatrob.coupling.plugins.versioning")
@@ -131,9 +133,69 @@ dependencies {
     localStackRuntime(project(":client"))
 }
 
-tasks.register("localExpressSmoke") {
+@DisableCachingByDefault(because = "Checks live Docker processes")
+abstract class LocalExpressSmoke : DefaultTask() {
+    @get:Inject
+    abstract val execOperations: ExecOperations
+
+    @get:Input
+    abstract val composeProject: Property<String>
+
+    @TaskAction
+    fun verifyCaddyHealthCheck() {
+        // Compose run shares Express without publishing ports or using the developer's CA.
+        val container = docker(
+            "compose", "-p", composeProject.get(), "run", "--rm", "--no-deps", "-d",
+            "-v", "/data", "-v", "/config", "caddy",
+        )
+        try {
+            awaitHealthy(container)
+            verifyProbeCleanup(container)
+        } finally {
+            docker("stop", container)
+        }
+    }
+
+    private fun awaitHealthy(container: String) {
+        repeat(40) {
+            if (docker("inspect", "--format", "{{.State.Health.Status}}", container) == "healthy") return
+            Thread.sleep(250)
+        }
+        error("Isolated Caddy did not become healthy")
+    }
+
+    private fun verifyProbeCleanup(container: String) {
+        val test = docker(
+            "inspect", "--format", "{{range .Config.Healthcheck.Test}}{{println .}}{{end}}", container,
+        ).lines()
+        check(test.first() == "CMD") { "Expected an exec-form Caddy health check" }
+        val probe = test.drop(1).toTypedArray()
+        val before = zombieCount(container)
+        repeat(5) { docker("exec", container, *probe) }
+        Thread.sleep(1000)
+        val after = zombieCount(container)
+        check(after <= before) { "Caddy health checks increased ssl_client zombies from $before to $after" }
+        logger.lifecycle("Caddy ssl_client zombies before and after health checks: {} -> {}", before, after)
+    }
+
+    private fun zombieCount(container: String) = docker("exec", container, "ps", "-o", "stat,comm")
+        .lineSequence()
+        .count { it.startsWith("Z") && it.substringAfter(" ").trim() == "ssl_client" }
+
+    private fun docker(vararg arguments: String): String {
+        val output = ByteArrayOutputStream()
+        execOperations.exec {
+            commandLine("docker", *arguments)
+            standardOutput = output
+        }
+        return output.toString(Charsets.UTF_8).trim()
+    }
+}
+
+tasks.register<LocalExpressSmoke>("localExpressSmoke") {
+    composeProject.set(dockerCompose.projectName)
     group = "verification"
-    description = "Verifies the local Express runner through HTTPS using the Caddy CA."
+    description = "Verifies local Express over HTTPS with the Caddy CA and checks Caddy health probe cleanup."
     dependsOn(tasks.named("composeUp"))
     val caddyCa = providers.environmentVariable("HOME").map { "$it/caddy_data/caddy/pki/authorities/local/root.crt" }
     val headers = providers.exec {
@@ -144,7 +206,7 @@ tasks.register("localExpressSmoke") {
             "https://localhost/api/health",
         )
     }.standardOutput.asText
-    doLast {
+    doFirst {
         val expected = "x-coupling-runner: express-local"
         check(headers.get().lineSequence().any { it.trim().equals(expected, ignoreCase = true) }) {
             "Expected the local Express runner at https://localhost."
